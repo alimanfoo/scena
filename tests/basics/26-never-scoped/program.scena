@@ -7,9 +7,7 @@
     <action>
       <do>Append the line One to log.txt.</do>
     </action>
-    <action>
-      <do routine="Quiet"/>
-    </action>
+    <call routine="Quiet"/>
     <action>
       <do>Append the line Three to log.txt.</do>
     </action>

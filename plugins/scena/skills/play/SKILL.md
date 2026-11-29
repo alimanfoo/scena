@@ -19,8 +19,10 @@ argument-hint: "<scena file>"
     </action>
   </routine>
 
-  <action>
-    <when>the conversation has been summarised, and the program's text is no longer in it</when>
-    <do>Read the program file again in full, then carry on following it from where you were.</do>
-  </action>
+  <when>
+    <condition>the conversation has been summarised, and the program's text is no longer in it</condition>
+    <action>
+      <do>Read the program file again in full, then carry on following it from where you were.</do>
+    </action>
+  </when>
 </prompt>

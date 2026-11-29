@@ -11,14 +11,17 @@ instruction, which the agent follows literally. A `goal` alone makes it a task,
 which the agent achieves by its own method. Give an action both only when
 stating the outcome helps the agent check or adapt its method.
 
-**When an action shouldn't repeat work that's already done, say so in its
-`when`,** because an agent carries out a `do` even when its goal already holds.
+**When an action shouldn't repeat work that's already done, guard it with a
+`when` that says so,** because an agent carries out a `do` even when its goal
+already holds.
 
 ```xml
-<action>
-  <when>done.txt doesn't exist yet</when>
-  <do>Create the file done.txt.</do>
-</action>
+<when>
+  <condition>done.txt doesn't exist yet</condition>
+  <action>
+    <do>Create the file done.txt.</do>
+  </action>
+</when>
 ```
 
 **Put the reason for an instruction after it, in the same `do`.** A reason
@@ -37,6 +40,13 @@ where a constraint in the prompt depends on the agent's attention.
 
 ## Routines
 
+**To use an action in more than one place, give it a routine of its own,** and
+call that routine wherever it's needed. A routine is the only part of a program
+that has a name.
+
+**Give a call its specifics as `context` in the `call`,** and write the routine
+to refer to them, as in "the question" or "the text".
+
 **Put routines that only some runs need in another file, and call them with
 `from`.** Their text then costs nothing until a call reaches them.
 
@@ -51,20 +61,21 @@ reaches it.
 
 ## Choices
 
-**Give a `choice` an otherwise when doing nothing isn't acceptable.** A `choice`
-with no matching action does nothing. To stop when the situation is not one the
-program covers, make the otherwise an action that stops and reports.
+**Give a `choice` an `otherwise` when doing nothing isn't acceptable.** A
+`choice` in which no `when` holds, and that has no `otherwise`, does nothing. To
+stop when the situation is not one the program covers, make the `otherwise`
+stop and report.
 
 ## Loops
 
 **Give an `until` a bound,** such as a number of passes, so that the loop ends
 even if its condition never holds.
 
-## Standing actions
+## Handlers
 
-**State a standing action's `when` as something that arrives,** such as a reply
-or a tool result, rather than as a state that stays true. A standing action
-fires once for each arrival.
+**State a handler's condition as something that arrives,** such as a reply
+or a tool result, rather than as a state that stays true. A handler fires once
+for each arrival.
 
 **Describe what a message says, not who sent it.** Write "the latest message
 you have received asks you to deploy", not "the user's latest message asks you
@@ -73,6 +84,6 @@ it as the user.
 
 ## Placement
 
-**Put scoped content and standing actions before long routines,** because after
+**Put scoped content and handlers before long routines,** because after
 compaction a harness may keep only the start of an invoked prompt. Put content
 meant to last a whole session in an instruction file or a hook.

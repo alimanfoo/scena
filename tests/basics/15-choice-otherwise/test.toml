@@ -1,5 +1,5 @@
-purpose = "A final action without a when is the otherwise."
-covers = ["4.4 otherwise"]
+purpose = "A choice runs its otherwise when no when in it holds."
+covers = ["4.5 otherwise"]
 
 [setup.files]
 "colour.txt" = "green\n"

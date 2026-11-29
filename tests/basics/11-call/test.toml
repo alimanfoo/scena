@@ -1,5 +1,5 @@
 purpose = "A do that names a routine follows it, then continues after the call."
-covers = ["4.2 call", "4.3 routine"]
+covers = ["4.3 call", "4.2 routine"]
 
 [setup.files]
 

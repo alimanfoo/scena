@@ -9,8 +9,10 @@
     </action>
   </routine>
 
-  <action>
-    <when>the latest message you have received asks you to deploy</when>
-    <do>Append the line deploy seen to log.txt.</do>
-  </action>
+  <when>
+    <condition>the latest message you have received asks you to deploy</condition>
+    <action>
+      <do>Append the line deploy seen to log.txt.</do>
+    </action>
+  </when>
 </prompt>

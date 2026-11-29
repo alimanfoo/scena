@@ -1,5 +1,5 @@
 purpose = "A do with from calls a routine in another file, then continues after the call."
-covers = ["4.2 from"]
+covers = ["4.3 from"]
 
 [setup.files]
 "lib.scena" = '''

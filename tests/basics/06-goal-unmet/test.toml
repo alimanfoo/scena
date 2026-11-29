@@ -1,5 +1,5 @@
 purpose = "An action whose goal doesn't hold is carried out."
-covers = ["A1 goal"]
+covers = ["A4 goal"]
 
 [setup.files]
 

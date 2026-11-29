@@ -1,5 +1,5 @@
 purpose = "A constraint at the root shapes every action."
-covers = ["4.6 always"]
+covers = ["4.7 always"]
 
 [setup.files]
 

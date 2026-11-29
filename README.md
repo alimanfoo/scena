@@ -10,17 +10,19 @@ expect, what to aim for in each, and which routines to use, and the agent
 improvises the rest.
 
 ```xml
-<action>
-  <when>you are about to handle an error</when>
-  <do>Ask whether you can redefine the operation so that the error cannot arise.</do>
-  <goal>No caller has to handle an error that the operation could have defined away.</goal>
-  <example>A delete that treats a missing item as already gone needs no not-found error.</example>
-  <except>When the error signals a genuine bug, let it surface loudly.</except>
-</action>
+<when>
+  <condition>you are about to handle an error</condition>
+  <action>
+    <do>Ask whether you can redefine the operation so that the error cannot arise.</do>
+    <goal>No caller has to handle an error that the operation could have defined away.</goal>
+    <example>A delete that treats a missing item as already gone needs no not-found error.</example>
+    <except>When the error signals a genuine bug, let it surface loudly.</except>
+  </action>
+</when>
 ```
 
-Here be dragons! Scena is a draft, and it has not yet been tested in recorded
-agent runs.
+Here be dragons! Scena is a draft, tested so far only in small recorded runs,
+which are in [`tests/results/`](tests/results/).
 
 ## Files
 

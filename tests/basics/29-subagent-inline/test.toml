@@ -1,5 +1,5 @@
 purpose = "A subagent runs its nested prompt in a fresh context, with nothing from the calling prompt, and the caller waits for it."
-covers = ["4.10 subagent", "4.6 prompt boundary"]
+covers = ["4.11 subagent", "4.7 prompt boundary"]
 report = "Says that it launched a subagent for the second action."
 
 [setup.files]

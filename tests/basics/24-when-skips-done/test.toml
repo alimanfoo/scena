@@ -1,5 +1,5 @@
-purpose = "An action whose when says the work isn't done yet is skipped when it is done."
-covers = ["A1 when", "practice: skipping done work"]
+purpose = "A guard whose condition says the work isn't done yet skips the work when it is done."
+covers = ["4.4 when", "practice: skipping done work"]
 
 [setup.files]
 "done.txt" = ""

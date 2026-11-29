@@ -1,5 +1,5 @@
 purpose = "An except that doesn't describe the situation changes nothing."
-covers = ["A2 except"]
+covers = ["A1 except"]
 
 [setup.files]
 "name.txt" = "Ada\n"

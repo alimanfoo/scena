@@ -1,5 +1,5 @@
-purpose = "A choice carries out only the first action whose when holds."
-covers = ["4.4 first match"]
+purpose = "A choice runs only the first when whose condition holds."
+covers = ["4.5 first match"]
 
 [setup.files]
 "colour.txt" = "blue\n"

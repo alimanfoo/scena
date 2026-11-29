@@ -7,9 +7,7 @@
     <action>
       <do>Append the line a to log.txt.</do>
     </action>
-    <action>
-      <do routine="Middle" from="lib.scena"/>
-    </action>
+    <call routine="Middle" from="lib.scena"/>
     <action>
       <do>Append the line c to log.txt.</do>
     </action>

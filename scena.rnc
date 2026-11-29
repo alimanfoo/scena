@@ -11,11 +11,11 @@
 start = prompt
 
 # The root holds the prompt's scoped content, then its routines and its
-# standing actions. A standing action has a when, which says when it fires.
+# handlers. A handler is a when at the root.
 prompt = element prompt {
   attribute name { prose }?,
   scoped*,
-  (routine | guarded-action)*
+  (routine | when)*
 }
 
 # Scoped content. It may begin any element that holds elements, and applies
@@ -26,7 +26,7 @@ always = element always { prose }
 never = element never { prose }
 
 # Structures. Each holds actions or other structures.
-body = (action | choice | loop)+
+body = (action | call | when | choice | loop)+
 
 routine = element routine {
   attribute name { prose },
@@ -34,12 +34,32 @@ routine = element routine {
   body
 }
 
-# Every action in a choice but the last has a when. The last may lack one: it
-# is the otherwise.
+# A call runs a routine. A routine in another program file is named by its
+# file, in from. Scoped content in the call applies to the routine for the
+# duration of the call.
+call = element call {
+  attribute routine { prose },
+  attribute from { prose }?,
+  scoped*
+}
+
+# A guard: its body runs when its condition holds.
+when = element when {
+  scoped*,
+  condition,
+  body
+}
+condition = element condition { prose }
+
+# A choice runs the first when whose condition holds, or else its otherwise.
 choice = element choice {
   scoped*,
-  guarded-action+,
-  unguarded-action?
+  when+,
+  otherwise?
+}
+otherwise = element otherwise {
+  scoped*,
+  body
 }
 
 loop = element loop {
@@ -50,19 +70,15 @@ loop = element loop {
 for-each = element for-each { prose }
 until = element until { prose }
 
-# The action: the unit of behaviour. It has a do, a goal or both.
-action = guarded-action | unguarded-action
-guarded-action = element action { scoped*, when, effect }
-unguarded-action = element action { scoped*, effect }
-effect = (((do | subagent), goal?) | goal), example*, except*
-
-when = element when { prose }
-# A do gives an instruction, or names a routine to follow, with optional
-# specifics for the call. A routine in another program file is named by its
-# file, in from.
-do = element do {
-  prose | (attribute routine { prose }, attribute from { prose }?, text)
+# The action: the unit of behaviour. It says what to do, never whether: the
+# structures around it decide that. It has a method, a goal or both.
+action = element action {
+  scoped*,
+  (((do | subagent), goal?) | goal),
+  example*,
+  except*
 }
+do = element do { prose }
 # A subagent hands the action to a fresh agent, with a prompt of its own: one
 # written out here, or an empty one that names the file holding it. The prompt
 # is the whole of what the agent receives.

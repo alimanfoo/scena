@@ -1,0 +1,8 @@
+purpose = "A guard can hold a sequence, including a call, which runs in order when its condition holds."
+covers = ["4.4 when", "4.3 call"]
+
+[setup.files]
+"flag.txt" = ""
+
+[expect.files]
+"log.txt" = ["A", "B", "C", "D"]

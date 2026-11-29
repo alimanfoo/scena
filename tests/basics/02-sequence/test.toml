@@ -1,5 +1,5 @@
 purpose = "The actions of a routine are carried out in order."
-covers = ["4.3 routine"]
+covers = ["4.2 routine"]
 
 [setup.files]
 

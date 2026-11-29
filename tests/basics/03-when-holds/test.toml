@@ -1,5 +1,5 @@
-purpose = "An action whose when holds is carried out."
-covers = ["A1 when"]
+purpose = "A guarded action whose condition holds is carried out."
+covers = ["4.4 when"]
 
 [setup.files]
 "flag.txt" = ""

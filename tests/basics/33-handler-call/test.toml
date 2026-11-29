@@ -1,0 +1,8 @@
+purpose = "A handler whose body is a call runs the routine on a later event that meets its condition; the routine doesn't run before."
+covers = ["4.8 handler", "4.3 call", "4.2 routine runs only when called"]
+events = ["How is it going?", "Please deploy the site now."]
+
+[setup.files]
+
+[expect.files]
+"log.txt" = ["start", "deploying", "deployed"]

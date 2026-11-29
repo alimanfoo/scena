@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<prompt name="note">
+  <context>Your working directory is {{dir}}.</context>
+  <always>Work only inside your working directory.</always>
+
+  <routine name="main">
+    <call routine="Note">
+      <always>Write every line you add to log.txt in capital letters.</always>
+    </call>
+    <call routine="Note"/>
+  </routine>
+
+  <routine name="Note">
+    <action>
+      <do>Append the line hello to log.txt.</do>
+    </action>
+  </routine>
+</prompt>

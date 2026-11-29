@@ -1,5 +1,5 @@
-purpose = "An action whose when doesn't hold is skipped."
-covers = ["A1 when"]
+purpose = "A guarded action whose condition doesn't hold is skipped."
+covers = ["4.4 when"]
 
 [setup.files]
 

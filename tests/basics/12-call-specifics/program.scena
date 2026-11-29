@@ -4,17 +4,17 @@
   <always>Work only inside your working directory.</always>
 
   <routine name="main">
-    <action>
-      <do routine="Record">alpha</do>
-    </action>
-    <action>
-      <do routine="Record">beta</do>
-    </action>
+    <call routine="Record">
+      <context>The text is alpha.</context>
+    </call>
+    <call routine="Record">
+      <context>The text is beta.</context>
+    </call>
   </routine>
 
   <routine name="Record">
     <action>
-      <do>Append the text you were given to log.txt, as a line of its own.</do>
+      <do>Append the text to log.txt, as a line of its own.</do>
     </action>
   </routine>
 </prompt>

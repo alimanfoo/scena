@@ -1,5 +1,5 @@
 purpose = "A routine called from a file is governed by its file's root constraints, and the file's main doesn't run."
-covers = ["4.2 from", "4.6 scope across files"]
+covers = ["4.3 from", "4.7 scope across files"]
 
 [setup.files]
 "lib.scena" = '''

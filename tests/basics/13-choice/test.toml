@@ -1,5 +1,5 @@
-purpose = "A choice carries out the action whose when holds."
-covers = ["4.4 choice"]
+purpose = "A choice runs the when whose condition holds."
+covers = ["4.5 choice"]
 
 [setup.files]
 "colour.txt" = "blue\n"

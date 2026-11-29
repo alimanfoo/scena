@@ -1,0 +1,7 @@
+purpose = "A constraint in a call applies to the routine for that call only."
+covers = ["4.3 call", "4.7 scope"]
+
+[setup.files]
+
+[expect.files]
+"log.txt" = ["HELLO", "hello"]

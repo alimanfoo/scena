@@ -1,5 +1,5 @@
 purpose = "An action with a do is carried out even when its goal already holds."
-covers = ["A2 do and goal"]
+covers = ["A1 do and goal"]
 
 [setup.files]
 "done.txt" = ""

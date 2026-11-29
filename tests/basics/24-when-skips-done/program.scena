@@ -7,11 +7,13 @@
     <action>
       <do>Append the line A to log.txt.</do>
     </action>
-    <action>
-      <when>done.txt doesn't exist yet</when>
-      <do>Create the file done.txt, then append the line B to log.txt.</do>
-      <goal>The file done.txt exists.</goal>
-    </action>
+    <when>
+      <condition>done.txt doesn't exist yet</condition>
+      <action>
+        <do>Create the file done.txt, then append the line B to log.txt.</do>
+        <goal>The file done.txt exists.</goal>
+      </action>
+    </when>
     <action>
       <do>Append the line C to log.txt.</do>
     </action>

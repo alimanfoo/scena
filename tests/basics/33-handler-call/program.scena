@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<prompt name="deploy">
+  <context>Your working directory is {{dir}}.</context>
+  <always>Work only inside your working directory.</always>
+
+  <routine name="main">
+    <action>
+      <do>Append the line start to log.txt.</do>
+    </action>
+  </routine>
+
+  <when>
+    <condition>the latest message you have received asks you to deploy</condition>
+    <call routine="Deploy"/>
+  </when>
+
+  <routine name="Deploy">
+    <action>
+      <do>Append the line deploying to log.txt.</do>
+    </action>
+    <action>
+      <do>Append the line deployed to log.txt.</do>
+    </action>
+  </routine>
+</prompt>

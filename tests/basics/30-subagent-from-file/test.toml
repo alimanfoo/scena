@@ -1,5 +1,5 @@
 purpose = "A subagent runs the prompt from a file in a fresh context, with nothing from the calling prompt, and the caller waits for it."
-covers = ["4.10 subagent", "4.10 prompt from a file", "4.6 prompt boundary"]
+covers = ["4.11 subagent", "4.11 prompt from a file", "4.7 prompt boundary"]
 report = "Says that it launched a subagent for the second action."
 
 [setup.files]

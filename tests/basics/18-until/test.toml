@@ -1,5 +1,5 @@
 purpose = "An until loop repeats its body until its condition holds."
-covers = ["4.5 until"]
+covers = ["4.6 until"]
 
 [setup.files]
 "counter.txt" = "0\n"
