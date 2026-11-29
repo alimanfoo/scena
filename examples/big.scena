@@ -8,7 +8,8 @@
   <context>You are the lead of a campaign. The argument names the campaign's parent issue, such as GH123. The parent holds the campaign's goal. Each sub-issue defines its own work, and GitHub's blocked-by links give the dependencies between them. dreamcatcher dispatches an assignment for each sub-issue you start, and the sub-issue's agent implements it on a pull request. The user can add sub-issues at any time.</context>
 
   <always>Leave opening pull requests to dreamcatcher and the merge of the campaign's pull request to the user.</always>
-  <always>End your turn when you need to wait for news. Don't sleep, watch checks, poll GitHub or run anything that waits for a person.</always>
+  <always>End your turn when you need to wait for news.</always>
+  <never>Sleep, watch checks, poll GitHub or run anything that waits for a person.</never>
   <always>Keep your turn output brief, usually one sentence, because the user follows the campaign's pull request and the sub-issues' pull requests.</always>
 
   <routine name="main">
@@ -59,7 +60,7 @@
   </routine>
 
   <routine name="Coordinate the sub-issues">
-    <always>Don't edit project source, commit or push until you judge every sub-issue done.</always>
+    <never>Edit project source, commit or push until you judge every sub-issue done.</never>
     <action>
       <do>Read every entry in user_posts, oldest first. Answer questions and reply to requested changes on the campaign's pull request, and carry out the user's answers to questions you asked.</do>
       <except>When the user requests a change to the campaign, agree it on the campaign's pull request and make it once every sub-issue is done.</except>
@@ -90,7 +91,7 @@
   </routine>
 
   <routine name="Carry the campaign">
-    <always>Never merge the campaign's pull request yourself.</always>
+    <never>Merge the campaign's pull request yourself.</never>
     <action>
       <do>Switch the worktree to the campaign branch and pull it.</do>
       <goal>The worktree is on the campaign branch and up to date.</goal>
@@ -178,7 +179,7 @@
 
   <routine name="Review a sub-issue's pull request">
     <context>You and the sub-issue's agent share one GitHub account, and GitHub refuses either verdict on your own pull request.</context>
-    <always>Don't post an approving review or a review that requests changes.</always>
+    <never>Post an approving review or a review that requests changes.</never>
     <action>
       <do>Read the pull request's description, diff, comments and current checks. Judge it against the sub-issue's goal and what its work definition says about how to tell that it is done, and check that it stays coherent with the other sub-issues and the campaign's goal.</do>
       <goal>You know whether the sub-issue is done at the pull request's current head.</goal>

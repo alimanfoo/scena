@@ -20,9 +20,10 @@ prompt = element prompt {
 
 # Scoped content. It may begin any element that holds elements, and applies
 # within that element.
-scoped = context | always
+scoped = context | always | never
 context = element context { prose }
 always = element always { prose }
+never = element never { prose }
 
 # Structures. Each holds actions or other structures.
 body = (action | choose | loop)+
@@ -57,8 +58,11 @@ effect = ((do, goal?) | goal), example*, except*
 
 when = element when { prose }
 # A do gives an instruction, or names a routine to follow, with optional
-# specifics for the call.
-do = element do { prose | (attribute routine { prose }, text) }
+# specifics for the call. A routine in another program file is named by its
+# file, in from.
+do = element do {
+  prose | (attribute routine { prose }, attribute from { prose }?, text)
+}
 goal = element goal { prose }
 example = element example { prose }
 except = element except { prose }

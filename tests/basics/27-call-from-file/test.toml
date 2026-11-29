@@ -1,0 +1,16 @@
+purpose = "A do with from calls a routine in another file, then continues after the call."
+covers = ["4.2 from"]
+
+[setup.files]
+"lib.scena" = '''
+<prompt name="library">
+  <routine name="Middle">
+    <action>
+      <do>Append the line B to log.txt.</do>
+    </action>
+  </routine>
+</prompt>
+'''
+
+[expect.files]
+"log.txt" = ["A", "B", "C"]

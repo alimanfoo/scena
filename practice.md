@@ -24,6 +24,22 @@ stating the outcome helps the agent check or adapt its method.
 **Put the reason for an instruction after it, in the same `do`.** A reason
 helps the agent apply the instruction in cases the text doesn't name.
 
+## Constraints
+
+**Say what to do with `always` where you can, and keep `never` for what must
+not happen in any situation.** Where a `never` rules something out, say what to
+do instead, because a prohibition alone leaves the agent to guess the
+alternative.
+
+**When a `never` forbids a tool call, such as pushing to the default branch,
+consider enforcing it with a hook as well.** A hook fires deterministically,
+where a constraint in the prompt depends on the agent's attention.
+
+## Routines
+
+**Put routines that only some runs need in another file, and call them with
+`from`.** Their text then costs nothing until a call reaches them.
+
 ## Choices
 
 **Give a `choose` an otherwise when doing nothing isn't acceptable.** A `choose`

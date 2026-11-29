@@ -47,6 +47,7 @@ one grammatical form, and an author always knows what to write in it.
 | `until`    | a clause stating when to stop             | "until _every check passes_"                  |
 | `context`  | statements of fact                        | "context: _You share one GitHub account._"    |
 | `always`   | an imperative constraint                  | "always: _Keep your turn output brief._"      |
+| `never`    | an imperative constraint, saying what not to do | "never: _Merge the pull request yourself._" |
 
 ### 1.3 Characters in text
 
@@ -88,6 +89,7 @@ dream plugin's guide to agent mechanics describes them in full.
 | `action`    | elements | the unit of behaviour                                   |
 | `context`   | text     | facts that inform the elements in scope                 |
 | `always`    | text     | constraints that shape every action in scope            |
+| `never`     | text     | constraints that forbid something in every action in scope |
 | slots       | text     | `when`, `do`, `goal`, `example`, `except`, `for-each`, `until` |
 
 The root holds scoped content first, then routines and standing actions in
@@ -108,7 +110,7 @@ schema cannot express.
 
 | Rule | Severity |
 | ---- | -------- |
-| S1. Every `do` with a `routine` attribute names a routine in the program. | error |
+| S1. Every `do` with a `routine` attribute names a routine in the program, or in the file that its `from` attribute names. | error |
 | S2. Routine names are unique. | error |
 | S3. At most one routine is named `main`. | error |
 | S4. Every routine other than `main` is named by some `do`. | warning |
@@ -161,6 +163,13 @@ which is how a reader naturally follows a reference. Text in the calling `do`
 gives the specifics for that call, which the routine's text refers to. When
 the routine finishes, the program continues after the calling action.
 
+A `do` that also has a `from` attribute calls a routine in another program
+file. The agent reads that file when the call is reached, and not before, then
+follows the named routine. The call imports only that routine: the file's
+`main` does not run, and its standing actions are not installed. A path in
+`from` is relative to the directory of the file that holds the call, where the
+agent knows it, and otherwise to the agent's working directory.
+
 ### 4.3 Routines
 
 A routine is a named sequence. Its children are considered in order, each one
@@ -190,9 +199,11 @@ condition holds, so if the condition already holds, the body never runs.
 
 ### 4.6 Scoped content
 
-`context` and `always` apply within the element that holds them. That includes
-any routine called from within it, for the duration of the call. A
-constraint therefore holds wherever the work it governs goes.
+`context`, `always` and `never` apply within the element that holds them. That
+includes any routine called from within it, for the duration of the call. A
+constraint therefore holds wherever the work it governs goes. A routine called
+from another file is also governed by the scoped content at the root of its own
+file.
 
 Scope tells the agent what is relevant. It cannot hide anything: the model sees
 everything in its context. A real boundary exists only at a subagent, which
@@ -252,15 +263,17 @@ prompt.
    language declare values, and how?
 2. **Failure.** Rule A5 says only that the agent doesn't carry on. Should the
    language say more, such as how to recover?
-3. **Delegation.** A routine can be followed inline, read from a file when it
-   is called, or handed to a subagent. Each choice changes what the routine
-   costs and what it can see. Should a program say which?
+3. **Delegation.** A routine can be followed inline or read from another file
+   when it is called, but there is no way to say that it should be handed to a
+   subagent, which changes what the routine costs and what it can see. Should
+   there be?
 4. **Characters in text.** Prompts are full of `<N>` and `&&`, which XML needs
    escaped. A program could be strict XML, or it could be read leniently, with
    the checker recognising only Scena's own tags and treating the rest as
    text.
-5. **References across prompts.** dream's skills share files, such as its Collect
-   guide. Should a `do` be able to call a routine in another program?
+5. **Conflicts with constraints.** When a `do` asks for something that an
+   `always` or `never` in scope rules out, which wins, and should the agent
+   say so?
 6. **Several standing actions at once.** Section 4.7 applies all of them in order.
    Natural-language triggers can conflict in ways that no checker can see.
 7. **Lifecycle triggers.** Some `when` clauses name harness events, such as

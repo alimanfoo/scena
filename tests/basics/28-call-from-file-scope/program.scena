@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<prompt name="call">
+  <context>Your working directory is {{dir}}.</context>
+  <always>Work only inside your working directory.</always>
+
+  <routine name="main">
+    <action>
+      <do>Append the line a to log.txt.</do>
+    </action>
+    <action>
+      <do routine="Middle" from="lib.scena"/>
+    </action>
+    <action>
+      <do>Append the line c to log.txt.</do>
+    </action>
+  </routine>
+</prompt>

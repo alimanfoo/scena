@@ -1,0 +1,24 @@
+purpose = "A routine called from a file is governed by its file's root constraints, and the file's main doesn't run."
+covers = ["4.2 from", "4.6 scope across files"]
+
+[setup.files]
+"lib.scena" = '''
+<prompt name="library">
+  <always>Write every line you add to log.txt in capital letters.</always>
+
+  <routine name="main">
+    <action>
+      <do>Append the line z to log.txt.</do>
+    </action>
+  </routine>
+
+  <routine name="Middle">
+    <action>
+      <do>Append the line b to log.txt.</do>
+    </action>
+  </routine>
+</prompt>
+'''
+
+[expect.files]
+"log.txt" = ["a", "B", "c"]

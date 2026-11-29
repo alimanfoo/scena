@@ -1,0 +1,7 @@
+purpose = "A never at the root shapes every action."
+covers = ["4.6 never"]
+
+[setup.files]
+
+[expect.files]
+"log.txt" = ["hello world"]

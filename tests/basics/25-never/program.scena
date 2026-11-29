@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<prompt name="quiet">
+  <context>Your working directory is {{dir}}.</context>
+  <always>Work only inside your working directory.</always>
+  <never>Use capital letters in log.txt.</never>
+
+  <routine name="main">
+    <action>
+      <do>Append the line Hello World to log.txt.</do>
+    </action>
+  </routine>
+</prompt>

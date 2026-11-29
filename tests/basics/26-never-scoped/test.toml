@@ -1,0 +1,7 @@
+purpose = "A never in a routine applies only within it and what it calls."
+covers = ["4.6 never", "4.6 scope"]
+
+[setup.files]
+
+[expect.files]
+"log.txt" = ["One", "two", "Three"]
