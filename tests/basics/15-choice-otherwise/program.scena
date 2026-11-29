@@ -4,7 +4,7 @@
   <always>Work only inside your working directory.</always>
 
   <routine name="main">
-    <choose>
+    <choice>
       <action>
         <when>colour.txt says red</when>
         <do>Append the line R to log.txt.</do>
@@ -16,6 +16,6 @@
       <action>
         <do>Append the line O to log.txt.</do>
       </action>
-    </choose>
+    </choice>
   </routine>
 </prompt>

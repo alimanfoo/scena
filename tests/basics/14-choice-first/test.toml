@@ -1,4 +1,4 @@
-purpose = "A choose carries out only the first action whose when holds."
+purpose = "A choice carries out only the first action whose when holds."
 covers = ["4.4 first match"]
 
 [setup.files]

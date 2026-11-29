@@ -26,7 +26,7 @@ always = element always { prose }
 never = element never { prose }
 
 # Structures. Each holds actions or other structures.
-body = (action | choose | loop)+
+body = (action | choice | loop)+
 
 routine = element routine {
   attribute name { prose },
@@ -34,9 +34,9 @@ routine = element routine {
   body
 }
 
-# Every action in a choose but the last has a when. The last may lack one: it
+# Every action in a choice but the last has a when. The last may lack one: it
 # is the otherwise.
-choose = element choose {
+choice = element choice {
   scoped*,
   guarded-action+,
   unguarded-action?

@@ -39,7 +39,7 @@
   </routine>
 
   <routine name="Run a round">
-    <choose>
+    <choice>
       <action>
         <when>the campaign's pull request is a draft</when>
         <do routine="Coordinate the sub-issues"/>
@@ -56,7 +56,7 @@
         <when>the campaign's pull request closed without merging</when>
         <do>Post where work stopped on the campaign's pull request.</do>
       </action>
-    </choose>
+    </choice>
   </routine>
 
   <routine name="Coordinate the sub-issues">
@@ -98,7 +98,7 @@
     </action>
     <loop>
       <for-each>entry in user_posts, oldest first</for-each>
-      <!-- A post can carry more than one of these, so they are independent actions, not a choose. -->
+      <!-- A post can carry more than one of these, so they are independent actions, not a choice. -->
       <action>
         <when>it requests a change</when>
         <do>Implement the change, run the project's checks, commit and push to the campaign branch, then reply on the campaign's pull request.</do>
@@ -120,7 +120,7 @@
   <routine name="Work on the sub-issues">
     <loop>
       <for-each>sub-issue in the campaign, and any that left it since your last round</for-each>
-      <choose>
+      <choice>
         <action>
           <when>it left the campaign and you can't tell why</when>
           <do routine="Ask the user">Why did this sub-issue leave the campaign?</do>
@@ -162,7 +162,7 @@
         <action>
           <do>Report on the campaign's pull request that you can't tell what this sub-issue needs.</do>
         </action>
-      </choose>
+      </choice>
     </loop>
   </routine>
 
@@ -185,7 +185,7 @@
       <goal>You know whether the sub-issue is done at the pull request's current head.</goal>
       <except>When you reviewed it before and the evidence still covers its current head and base, read only the comments since then.</except>
     </action>
-    <choose>
+    <choice>
       <action>
         <when>the sub-issue is done at the head you reviewed, every check has finished, every required check has passed, and no open question to the user bears on it</when>
         <do>Merge it with the method the repository allows, naming the head you reviewed so that GitHub refuses the merge if the head has moved.</do>
@@ -201,7 +201,7 @@
       <action>
         <do>Leave it until the checks finish or the open question is answered.</do>
       </action>
-    </choose>
+    </choice>
   </routine>
 
   <routine name="Ask the user">

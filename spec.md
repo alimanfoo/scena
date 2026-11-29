@@ -86,7 +86,7 @@ dream plugin's guide to agent mechanics describes them in full.
 | ----------- | -------- | ------------------------------------------------------- |
 | `prompt`    | elements | the root, and a subagent's prompt                       |
 | `routine`   | elements | a named sequence; `main` is the entry point             |
-| `choose`    | elements | selection: the first action that applies                |
+| `choice`    | elements | selection: the first action that applies                |
 | `loop`      | elements | iteration, by a `for-each` or an `until` slot           |
 | `action`    | elements | the unit of behaviour                                   |
 | `subagent`  | elements | a method that hands the action to a fresh agent, with a `prompt` of its own |
@@ -103,7 +103,7 @@ action's slots come in the order `when`, `do` or `subagent`, `goal`, `example`,
 attribute. The schema also requires that:
 
 - every standing action has a `when`;
-- in a `choose`, every action but the last has a `when`, and the last may lack
+- in a `choice`, every action but the last has a `when`, and the last may lack
   one, as the otherwise;
 - every element that holds text holds some, other than white space, except a
   `do` that names a routine, whose text is optional;
@@ -121,7 +121,7 @@ schema cannot express.
 | S2. Routine names are unique within a prompt. | error |
 | S3. A prompt has at most one routine named `main`. | error |
 | S4. Every routine other than `main` is named by some `do` in its prompt. | warning |
-| S5. A `choose` whose last action has a `when` has no otherwise, so it does nothing when no action applies. | warning |
+| S5. A `choice` whose last action has a `when` has no otherwise, so it does nothing when no action applies. | warning |
 | S6. A routine that can reach itself through calls may not terminate. | warning |
 | S7. Every `prompt` with a `from` attribute names a file whose root is a valid prompt. | error |
 
@@ -191,12 +191,12 @@ routine runs only when a `do` calls it.
 
 ### 4.4 Choice
 
-A `choose` carries out the first of its actions whose `when` holds. A final
+A `choice` carries out the first of its actions whose `when` holds. A final
 action without a `when` is the otherwise. When no action is selected, the
-`choose` does nothing, and the routine continues after it.
+`choice` does nothing, and the routine continues after it.
 
 Actions with `when` placed directly in a sequence are independent: each one
-that applies is carried out. A `choose` is for alternatives, of which exactly
+that applies is carried out. A `choice` is for alternatives, of which exactly
 one applies.
 
 ### 4.5 Iteration
@@ -284,7 +284,7 @@ caller when it doesn't.
 | Goal-only actions, safe to re-run | make: up-to-date checks; Kubernetes: level-triggered reconciliation |
 | Calls | Algol 60: the copy rule |
 | `main` | C and Python: the entry point |
-| `routine`, `choose`, `loop` | Böhm and Jacopini: sequence, selection and iteration |
+| `routine`, `choice`, `loop` | Böhm and Jacopini: sequence, selection and iteration |
 | Standing actions | event-condition-action rules; BDI agent languages |
 | Subagents | Hoare's CSP and the actor model: processes that share nothing and communicate by messages |
 | The machine | the dream plugin's guide to agent mechanics |
@@ -293,7 +293,7 @@ caller when it doesn't.
 
 1. **Dispatch on declared values.** A `when` that tests declared values, such as
    `<when sub-issue="open" assignment="idle"/>`, would let a checker prove that a
-   `choose` covers every case and that no action overlaps another. Should the
+   `choice` covers every case and that no action overlaps another. Should the
    language declare values, and how?
 2. **Failure.** Rule A5 says only that the agent doesn't carry on. Should the
    language say more, such as how to recover?

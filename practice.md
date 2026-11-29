@@ -51,7 +51,7 @@ reaches it.
 
 ## Choices
 
-**Give a `choose` an otherwise when doing nothing isn't acceptable.** A `choose`
+**Give a `choice` an otherwise when doing nothing isn't acceptable.** A `choice`
 with no matching action does nothing. To stop when the situation is not one the
 program covers, make the otherwise an action that stops and reports.
 

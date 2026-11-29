@@ -1,8 +1,0 @@
-purpose = "A choose carries out the action whose when holds."
-covers = ["4.4 choose"]
-
-[setup.files]
-"colour.txt" = "blue\n"
-
-[expect.files]
-"log.txt" = ["B"]

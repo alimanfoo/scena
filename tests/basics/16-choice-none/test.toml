@@ -1,4 +1,4 @@
-purpose = "When no action in a choose applies, the choose does nothing and the routine continues."
+purpose = "When no action in a choice applies, the choice does nothing and the routine continues."
 covers = ["4.4 no match"]
 
 [setup.files]
