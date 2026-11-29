@@ -14,13 +14,13 @@ start = prompt
 # handlers. A handler is a when at the root.
 prompt = element prompt {
   attribute name { prose }?,
-  scoped*,
+  scoped,
   (routine | when)*
 }
 
 # Scoped content. It may begin any element that holds elements, and applies
-# within that element.
-scoped = context | always | never
+# within that element. Facts come first, then what to do, then what not to do.
+scoped = context*, always*, never*
 context = element context { prose }
 always = element always { prose }
 never = element never { prose }
@@ -28,24 +28,29 @@ never = element never { prose }
 # Structures. Each holds actions or other structures.
 body = (action | call | when | choice | loop)+
 
+# A routine's parameters come first: they are what every call must supply.
 routine = element routine {
   attribute name { prose },
-  scoped*,
+  parameter*,
+  scoped,
   body
 }
+parameter = element parameter { attribute name { prose }, prose }
 
-# A call runs a routine. A routine in another program file is named by its
-# file, in from. Scoped content in the call applies to the routine for the
-# duration of the call.
+# A call runs a routine, giving a value for each of its parameters in a with.
+# A routine in another program file is named by its file, in from. Scoped
+# content in the call applies to the routine for the duration of the call.
 call = element call {
   attribute routine { prose },
   attribute from { prose }?,
-  scoped*
+  with*,
+  scoped
 }
+with = element with { attribute name { prose }, prose }
 
 # A guard: its body runs when its condition holds.
 when = element when {
-  scoped*,
+  scoped,
   condition,
   body
 }
@@ -53,17 +58,17 @@ condition = element condition { prose }
 
 # A choice runs the first when whose condition holds, or else its otherwise.
 choice = element choice {
-  scoped*,
+  scoped,
   when+,
   otherwise?
 }
 otherwise = element otherwise {
-  scoped*,
+  scoped,
   body
 }
 
 loop = element loop {
-  scoped*,
+  scoped,
   (for-each | until),
   body
 }
@@ -73,7 +78,7 @@ until = element until { prose }
 # The action: the unit of behaviour. It says what to do, never whether: the
 # structures around it decide that. It has a method, a goal or both.
 action = element action {
-  scoped*,
+  scoped,
   (((do | subagent), goal?) | goal),
   example*,
   except*

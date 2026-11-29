@@ -9,8 +9,8 @@
 
   <always>Leave opening pull requests to dreamcatcher and the merge of the campaign's pull request to the user.</always>
   <always>End your turn when you need to wait for news.</always>
-  <never>Sleep, watch checks, poll GitHub or run anything that waits for a person.</never>
   <always>Keep your turn output brief, usually one sentence, because the user follows the campaign's pull request and the sub-issues' pull requests.</always>
+  <never>Sleep, watch checks, poll GitHub or run anything that waits for a person.</never>
 
   <routine name="main">
     <call routine="Read the campaign"/>
@@ -128,7 +128,7 @@
         <when>
           <condition>it left the campaign and you can't tell why</condition>
           <call routine="Ask the user">
-            <context>The question is why this sub-issue left the campaign.</context>
+            <with name="question">Why did this sub-issue leave the campaign?</with>
           </call>
         </when>
         <when>
@@ -140,7 +140,7 @@
         <when>
           <condition>it closed without a merge and you can't tell why</condition>
           <call routine="Ask the user">
-            <context>The question is why this sub-issue closed without a merge.</context>
+            <with name="question">Why did this sub-issue close without a merge?</with>
           </call>
         </when>
         <when>
@@ -163,7 +163,7 @@
         <when>
           <condition>its assignment has ended</condition>
           <call routine="Ask the user">
-            <context>The question is what should happen next with this sub-issue.</context>
+            <with name="question">What should happen next with this sub-issue?</with>
           </call>
           <action>
             <do>Leave the sub-issue as it is until the user answers.</do>
@@ -235,6 +235,7 @@
   </routine>
 
   <routine name="Ask the user">
+    <parameter name="question">the question to ask the user</parameter>
     <when>
       <condition>you haven't already asked this question and gone unanswered</condition>
       <action>

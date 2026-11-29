@@ -44,8 +44,9 @@ where a constraint in the prompt depends on the agent's attention.
 call that routine wherever it's needed. A routine is the only part of a program
 that has a name.
 
-**Give a call its specifics as `context` in the `call`,** and write the routine
-to refer to them, as in "the question" or "the text".
+**Give a routine a parameter for each thing that varies between calls,** and
+refer to it in the routine's text by its name, as in "the question". A checker
+can then confirm that every call supplies what the routine needs.
 
 **Put routines that only some runs need in another file, and call them with
 `from`.** Their text then costs nothing until a call reaches them.

@@ -47,6 +47,8 @@ one grammatical form, and an author always knows what to write in it.
 | `except`    | a sentence beginning "When …"             | "except: _When the head has moved, …_"        |
 | `for-each`  | a noun phrase naming the items            | "for each _sub-issue in the campaign_"        |
 | `until`     | a clause stating when to stop             | "until _every check passes_"                  |
+| `parameter` | a noun phrase describing the value        | "parameter question: _the question to ask the user_" |
+| `with`      | the value, as prose                       | "with question: _Why did it close?_"          |
 | `context`   | statements of fact                        | "context: _You share one GitHub account._"    |
 | `always`    | an imperative constraint                  | "always: _Keep your turn output brief._"      |
 | `never`     | an imperative constraint, saying what not to do | "never: _Merge the pull request yourself._" |
@@ -86,7 +88,7 @@ dream plugin's guide to agent mechanics describes them in full.
 | ----------- | -------- | ------------------------------------------------------- |
 | `prompt`    | elements | the root, and a subagent's prompt                       |
 | `routine`   | elements | a named sequence; `main` is the entry point             |
-| `call`      | elements | runs a routine, with any scoped content for the call    |
+| `call`      | elements | runs a routine, with a value for each of its parameters |
 | `when`      | elements | a guard: its body runs when its `condition` holds; at the root, a handler |
 | `choice`    | elements | selection: the first `when` that holds, or else the `otherwise` |
 | `otherwise` | elements | the body a `choice` runs when no `when` in it holds     |
@@ -96,14 +98,19 @@ dream plugin's guide to agent mechanics describes them in full.
 | `context`   | text     | facts that inform the elements in scope                 |
 | `always`    | text     | constraints that shape every action in scope            |
 | `never`     | text     | constraints that forbid something in every action in scope |
+| `parameter` | text     | a value that every call of the routine supplies         |
+| `with`      | text     | the value a call gives for one parameter                |
 | slots       | text     | `condition`, `for-each`, `until`, `do`, `goal`, `example`, `except` |
 
 A body is a sequence of one or more actions, calls, `when` elements, choices
 and loops. The root holds scoped content first, then routines and handlers in
-any order. Any element that holds elements may begin with scoped content. After
-that, a `when` holds its `condition` and a body, as a `loop` holds its
-`for-each` or `until` and a body. A `choice` holds one or more `when` elements,
-then at most one `otherwise`. A `call` holds only scoped content, and may be
+any order. Any element that holds elements may begin with scoped content: its
+`context` elements, then its `always` elements, then its `never` elements. A
+routine's `parameter` elements come before its scoped content, and a call's
+`with` elements before its own. After the scoped content, a `when` holds its
+`condition` and a body, as a `loop` holds its `for-each` or `until` and a body.
+A `choice` holds one or more `when` elements, then at most one `otherwise`. A
+`call` holds nothing but its `with` elements and scoped content, and may be
 empty. An action's slots come in the order `do` or `subagent`, `goal`,
 `example`, `except`, and an action has a method, a `goal` or both. A `subagent`
 holds a `prompt`, which is either written out or empty and names a file in its
@@ -122,11 +129,13 @@ schema cannot express.
 | ---- | -------- |
 | S1. Every `call` names a routine in the same prompt, or in the file that its `from` attribute names. | error |
 | S2. Routine names are unique within a prompt. | error |
-| S3. A prompt has at most one routine named `main`. | error |
+| S3. A prompt has at most one routine named `main`, and `main` has no parameters. | error |
 | S4. Every routine other than `main` is named by some `call` in its prompt. | warning |
 | S5. A `choice` without an `otherwise` does nothing when no `when` in it holds. | warning |
 | S6. A routine that can reach itself through calls may not terminate. | warning |
 | S7. Every `prompt` with a `from` attribute names a file whose root is a valid prompt. | error |
+| S8. Every `call` has one `with` for each parameter of the routine it names, and no other. | error |
+| S9. Parameter names are unique within a routine. | error |
 
 ## 4. Meaning
 
@@ -180,16 +189,30 @@ call is the routine's body, put in place of the call. That is Algol 60's copy
 rule, which is how a reader naturally follows a reference. When the routine
 finishes, the program continues after the call.
 
-Scoped content in a `call` applies within the routine for the duration of the
-call, as section 4.7 describes. The specifics of a call are therefore given as
-`context`, which the routine's text refers to, and constraints on one call as
-`always` or `never`:
+A routine's `parameter` elements name the values that every call supplies, and
+describe each one. The routine's text refers to a parameter by its name, as in
+"the question". A call gives each value in a `with` of the same name, and
+within that call the name means that value:
 
 ```xml
+<routine name="Ask the user">
+  <parameter name="question">the question to ask the user</parameter>
+  <action>
+    <do>Ask the question on the campaign's pull request.</do>
+  </action>
+</routine>
+
 <call routine="Ask the user">
-  <context>The question is why the sub-issue closed without a merge.</context>
+  <with name="question">Why did the sub-issue close without a merge?</with>
 </call>
 ```
+
+A value is prose, which the agent reads in the calling context, so it may
+describe a value rather than state it, as in "the sub-issue this pass is for".
+
+Scoped content in a `call` applies within the routine for the duration of the
+call, as section 4.7 describes. A constraint on one call is therefore an
+`always` or `never` in that call.
 
 A call that also has a `from` attribute runs a routine in another program
 file. The agent reads that file when the call is reached, and not before, then
@@ -333,7 +356,10 @@ caller when it doesn't.
    its own form?
 9. **Subagents in a loop.** A subagent's prompt is fixed text, so a subagent
    launched by an action in a `for-each` cannot be told which item it is for.
-   Should a prompt be able to mark a part that the caller fills in?
+   A prompt could declare parameters as a routine does, and a `subagent` could
+   supply them with `with`. A value would then have to be resolved before it
+   crosses, as "pull request 42" rather than "the one this pass is for",
+   because the subagent can't see the caller's context. Should it?
 10. **Handlers for one phase.** A handler stands for as long as its text is in
     the context. To limit one to a phase of the work, such as a review, its
     condition must name the phase. Is that enough, or should a `when` in a
@@ -341,3 +367,10 @@ caller when it doesn't.
 11. **Goals for calls.** A `call` has no `goal`. Should a call, or a routine, be
     able to state a goal that the agent checks afterwards, as rule A4 does for
     an action?
+12. **Constraints at a subagent.** Section 4.11 lets nothing cross into a
+    subagent, so a `never` in the caller's scope doesn't bind work it hands
+    over, and the subagent's prompt must repeat any constraint that should
+    hold there. Agents sometimes pass their `always` elements on unasked,
+    treating constraints as following the work, as section 4.7 has them do
+    within one agent. Should `always` and `never` cross, while `context` stays
+    behind?

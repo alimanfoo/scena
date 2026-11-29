@@ -1,5 +1,5 @@
-purpose = "Context in a call gives the specifics for that call."
-covers = ["4.3 specifics"]
+purpose = "A call gives a value for its routine's parameter, which the routine's text uses for that call."
+covers = ["4.3 parameters"]
 
 [setup.files]
 

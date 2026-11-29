@@ -5,14 +5,15 @@
 
   <routine name="main">
     <call routine="Record">
-      <context>The text is alpha.</context>
+      <with name="text">alpha</with>
     </call>
     <call routine="Record">
-      <context>The text is beta.</context>
+      <with name="text">beta</with>
     </call>
   </routine>
 
   <routine name="Record">
+    <parameter name="text">the text to record</parameter>
     <action>
       <do>Append the text to log.txt, as a line of its own.</do>
     </action>
