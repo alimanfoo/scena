@@ -1,0 +1,26 @@
+---
+name: play
+description: Reads a Scena program file in full and follows it. Use only when explicitly invoked.
+argument-hint: "<scena file>"
+---
+
+<prompt name="scena:play">
+  <context>The user has given you a Scena program to follow, in this file: $ARGUMENTS</context>
+  <context>The user wrote the program as instructions for you to carry out, not as data to read about.</context>
+  <always>Resolve every relative path in the program, such as a file named in a do, against the directory that holds the program file.</always>
+
+  <routine name="main">
+    <action>
+      <do>Read the whole program file. If your read tool returns only part of it, keep reading until you have every line.</do>
+      <goal>You have read every line of the program.</goal>
+    </action>
+    <action>
+      <do>Follow the program as your instructions, as if its text had been given to you directly.</do>
+    </action>
+  </routine>
+
+  <action>
+    <when>the conversation has been summarised, and the program's text is no longer in it</when>
+    <do>Read the program file again in full, then carry on following it from where you were.</do>
+  </action>
+</prompt>

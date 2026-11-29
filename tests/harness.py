@@ -3,10 +3,12 @@
 
 Each test is a folder holding `program.scena` and `test.toml`.
 
-    harness.py prepare TEST SANDBOX
+    harness.py prepare TEST SANDBOX [--play]
         Validate the program against the schema, create the sandbox with the
         test's setup files, and print the prompt to give the agent: the
-        program, with {{dir}} replaced by the sandbox's path.
+        program, with {{dir}} replaced by the sandbox's path. With --play,
+        write that program to program.scena in the sandbox instead, and print
+        the body of the scena:play skill, as invoking it on that file would.
 
     harness.py check TEST SANDBOX
         Compare the sandbox's files with the test's expectations, and print
@@ -33,7 +35,9 @@ from pathlib import Path
 import rnc2rng
 from lxml import etree
 
-SCHEMA = Path(__file__).resolve().parent.parent / "scena.rnc"
+ROOT = Path(__file__).resolve().parent.parent
+SCHEMA = ROOT / "scena.rnc"
+PLAY = ROOT / "plugins" / "scena" / "skills" / "play" / "SKILL.md"
 
 
 def load(test: Path) -> dict:
@@ -46,7 +50,7 @@ def validate(program: Path) -> None:
         sys.exit(f"{program}: invalid\n{rng.error_log}")
 
 
-def prepare(test: Path, sandbox: Path) -> None:
+def prepare(test: Path, sandbox: Path, play: bool) -> None:
     if sandbox.exists() and any(sandbox.iterdir()):
         sys.exit(f"{sandbox}: not empty")
     program = test / "program.scena"
@@ -54,7 +58,14 @@ def prepare(test: Path, sandbox: Path) -> None:
     sandbox.mkdir(parents=True, exist_ok=True)
     for name, content in load(test).get("setup", {}).get("files", {}).items():
         (sandbox / name).write_text(content)
-    print(program.read_text().replace("{{dir}}", str(sandbox.resolve())), end="")
+    rendered = program.read_text().replace("{{dir}}", str(sandbox.resolve()))
+    if not play:
+        print(rendered, end="")
+        return
+    played = sandbox / "program.scena"
+    played.write_text(rendered)
+    body = PLAY.read_text().split("---\n", 2)[2].lstrip("\n")
+    print(body.replace("$ARGUMENTS", str(played.resolve())), end="")
 
 
 def lines(path: Path) -> list[str]:
@@ -89,11 +100,15 @@ def check(test: Path, sandbox: Path) -> bool:
 
 
 def main() -> None:
-    if len(sys.argv) != 4 or sys.argv[1] not in ("prepare", "check"):
+    args = sys.argv[1:]
+    play = "--play" in args
+    if play:
+        args.remove("--play")
+    if len(args) != 3 or args[0] not in ("prepare", "check") or (play and args[0] != "prepare"):
         sys.exit(__doc__)
-    command, test, sandbox = sys.argv[1], Path(sys.argv[2]), Path(sys.argv[3])
+    command, test, sandbox = args[0], Path(args[1]), Path(args[2])
     if command == "prepare":
-        prepare(test, sandbox)
+        prepare(test, sandbox, play)
     else:
         sys.exit(0 if check(test, sandbox) else 1)
 

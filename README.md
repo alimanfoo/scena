@@ -27,8 +27,22 @@ agent runs.
 - [`spec.md`](spec.md): the language and its semantics.
 - [`practice.md`](practice.md): suggested practice for writing programs.
 - [`scena.rnc`](scena.rnc): the schema, in RELAX NG compact syntax.
+- [`plugins/scena/`](plugins/scena/): the plugin with the `play` skill.
 - [`examples/`](examples/): two prompts from the
   [dream](https://github.com/alimanfoo/dream) plugin, adapted to Scena.
+
+## Playing a program
+
+The `scena` plugin's `play` skill has an agent read a program file in full and
+follow it. In Claude Code:
+
+```
+/plugin install scena --marketplace alimanfoo/scena
+/scena:play path/to/program.scena
+```
+
+The skill is itself a Scena program, in
+[`plugins/scena/skills/play/SKILL.md`](plugins/scena/skills/play/SKILL.md).
 
 ## Validating a program
 

@@ -1,0 +1,8 @@
+{
+  "name": "scena",
+  "description": "Plays Scena programs: prompts with a checkable structure, written in XML.",
+  "version": "0.1.0",
+  "author": {
+    "name": "Alistair Miles"
+  }
+}
