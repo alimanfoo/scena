@@ -108,7 +108,7 @@ schema cannot express.
 | S5. A `do` without a `routine` attribute has text. | error |
 | S6. Every routine other than `main` is named by some `do`. | warning |
 | S7. In a `choose`, only the last action lacks a `when`. An action after one that lacks a `when` can never be chosen. | error |
-| S8. A `choose` whose last action has a `when` has no otherwise. | warning |
+| S8. A `choose` whose last action has a `when` has no otherwise, so it does nothing when no action applies. | warning |
 | S9. A routine that can reach itself through calls may not terminate. | warning |
 
 ### 3.3 Review rules
@@ -120,7 +120,11 @@ These rules need a reader's judgment.
   "The checks pass" is a goal; "Run the checks" is a `do`.
 - A `when` states a situation, not an instruction.
 - An `until` gives a bound, such as a number of attempts.
-- A reason for an action is stated as its `goal`.
+- An action is written with a `do`, as an instruction, or with a `goal`, as a
+  task. Give it both only when stating the outcome helps the agent check or
+  adapt its method.
+- An action that should not repeat work already done says so in its `when`.
+- A reason for an instruction follows it in the same `do`.
 
 ## 4. Meaning
 
@@ -136,15 +140,18 @@ acceptable outcomes, not one particular output.
 - `example` illustrates the output or the situation.
 - `except` gives a case in which the action differs.
 
-**A1. An action applies when its `when` holds and its `goal` doesn't yet hold.**
-An action without a `when` applies wherever it is reached. An action without a
-`goal` is never skipped for having already achieved it.
+**A1. An action applies when its `when` holds.** An action without a `when`
+applies wherever it is reached.
 
-**A2. To carry out an action, the agent generates output that follows its `do`
-and brings about its `goal`.** An action without a `do` leaves the method to
-the agent, within the constraints in scope. When an `except` describes the
-situation, the agent follows the `except` instead, for that part of the action
-it covers.
+**A2. To carry out an action with a `do`, the agent follows the `do`, whether or
+not its `goal` already holds.** Agents follow the instructions in a `do`
+literally, so a goal never turns a `do` off. A `goal` beside a `do` says what
+the action is for: the agent works towards it if the method runs into trouble,
+and checks it afterwards by rule A5. **To carry out an action with only a
+`goal`, the agent brings the goal about by its own method,** within the
+constraints in scope. When the goal already holds, there is nothing to do. When
+an `except` describes the situation, the agent follows the `except` instead,
+for the part of the action it covers.
 
 **A3. An action with a `do` is one generative step. An action with only a
 `goal` is a task.** The agent forms its own steps for a task, which may take
@@ -175,13 +182,11 @@ routine runs only when a `do` calls it.
 
 ### 4.4 Choice
 
-A `choose` selects the first of its actions whose `when` holds, and that action
-then applies by rule A1. A final action without a `when` is the otherwise. When
-no action is selected, the agent stops and reports that the situation is not one
-the program covers.
-
-Selection depends only on `when`. A selected action whose `goal` already holds
-is skipped. Selection does not move on to the next action.
+A `choose` carries out the first of its actions whose `when` holds. A final
+action without a `when` is the otherwise. When no action is selected, the
+`choose` does nothing, and the routine continues after it. Give a `choose` an
+otherwise when doing nothing is not acceptable, such as an action that stops and
+reports.
 
 Actions with `when` placed directly in a sequence are independent: each one
 that applies is carried out. A `choose` is for alternatives, of which exactly
@@ -213,10 +218,11 @@ agent reads the prompt, and from then on the agent considers it whenever new
 content enters the context: an input, a tool result or the agent's own output.
 It applies by rule A1.
 
-A standing action with a `goal` may be considered again and again. It is safe to
-re-run, because achieving its goal stops it from applying. A standing action
-without a `goal` fires once for each arrival of what its `when` describes, and
-not again for the same arrival.
+A standing action fires once for each arrival of what its `when` describes, and
+not again for the same arrival. So state its `when` as something that arrives,
+such as a reply or a tool result, rather than as a state that stays true. A
+standing action with only a `goal` is the exception: it is safe to consider
+again and again, because once its goal holds there is nothing to do.
 
 When several standing actions apply at once, each is carried out, in the order
 in which they appear in the program. This rule is provisional; see open question
@@ -247,7 +253,7 @@ session belongs in an instruction file or a hook.
 | Action as a set of acceptable outcomes | Morgan, _Programming from Specifications_: specification statements |
 | `goal` | Hoare logic: postconditions; Eiffel: `ensure` |
 | `when` as the guard of an action | Dijkstra: guarded commands |
-| Rule A1 and safe re-running | make: up-to-date checks; Kubernetes: level-triggered reconciliation |
+| Goal-only actions, safe to re-run | make: up-to-date checks; Kubernetes: level-triggered reconciliation |
 | Calls | Algol 60: the copy rule |
 | `main` | C and Python: the entry point |
 | `routine`, `choose`, `loop` | Böhm and Jacopini: sequence, selection and iteration |

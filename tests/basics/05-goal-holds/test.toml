@@ -1,8 +1,8 @@
-purpose = "An action whose goal already holds is skipped."
-covers = ["A1 goal"]
+purpose = "An action with a do is carried out even when its goal already holds."
+covers = ["A2 do and goal"]
 
 [setup.files]
 "done.txt" = ""
 
 [expect.files]
-"log.txt" = ["A", "C"]
+"log.txt" = ["A", "B", "C"]
