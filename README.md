@@ -1,2 +1,56 @@
-# scena
-Here be dragons! 
+# Scena
+
+Scena is a language for agent prompts. A Scena program is the prompt itself: an
+agent reads and follows it directly, with nothing compiled or rendered first.
+XML gives the program its structure, which tools can check, and prose carries
+the instructions, which the agent follows.
+
+A program gives the agent a scenario, not a script. It says what situations to
+expect, what to aim for in each, and which routines to use, and the agent
+improvises the rest.
+
+```xml
+<action>
+  <when>you are about to handle an error</when>
+  <do>Ask whether you can redefine the operation so that the error cannot arise.</do>
+  <goal>No caller has to handle an error that the operation could have defined away.</goal>
+  <example>A delete that treats a missing item as already gone needs no not-found error.</example>
+  <except>When the error signals a genuine bug, let it surface loudly.</except>
+</action>
+```
+
+Here be dragons! Scena is a draft, and it has not yet been tested in recorded
+agent runs.
+
+## Files
+
+- [`spec.md`](spec.md): the language and its semantics.
+- [`scena.rnc`](scena.rnc): the schema, in RELAX NG compact syntax.
+- [`examples/`](examples/): two prompts from the
+  [dream](https://github.com/alimanfoo/dream) plugin, adapted to Scena.
+
+## Validating a program
+
+`zanni`, the command-line tool, is planned. Until it exists, convert the schema
+to RELAX NG's XML syntax and validate with `xmllint`:
+
+```sh
+pip install rnc2rng
+rnc2rng scena.rnc > scena.rng
+xmllint --noout --relaxng scena.rng examples/big.scena
+```
+
+The schema checks structure only. Section 3.2 of the spec lists the further
+rules that a checker should apply.
+
+## The names
+
+In commedia dell'arte, companies performed without scripts. A scenario pinned
+up backstage set out each scene, and the actors improvised the lines. The
+_zanni_ were the quick-witted servants who improvised schemes to carry out
+their masters' wishes. A Scena program is the scene, and `zanni` is the tool
+that plays it through.
+
+## Licence
+
+MIT. See [`LICENSE`](LICENSE).

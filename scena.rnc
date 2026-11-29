@@ -1,0 +1,64 @@
+# Scena schema, draft 0.1 (RELAX NG compact syntax).
+#
+# Two rules shape the grammar:
+#
+# - Every element holds either text or elements, never both.
+# - A tag and its text read as a sentence: the text completes the tag.
+#
+# This schema checks structure only. The static rules that it cannot express,
+# such as every called procedure existing, are in section 3.2 of spec.md.
+
+start = scena
+
+# The root holds the prompt's scoped content, then its procedures and its
+# standing actions.
+scena = element scena {
+  attribute name { text }?,
+  scoped*,
+  (procedure | action)*
+}
+
+# Scoped content. It may begin any element that holds elements, and applies
+# within that element.
+scoped = context | always
+context = element context { text }
+always = element always { text }
+
+# Structures. Each holds actions or other structures.
+body = (action | choose | loop)+
+
+procedure = element procedure {
+  attribute name { text },
+  scoped*,
+  body
+}
+
+choose = element choose {
+  scoped*,
+  action+
+}
+
+loop = element loop {
+  scoped*,
+  (for-each | until),
+  body
+}
+for-each = element for-each { text }
+until = element until { text }
+
+# The action: the unit of behaviour. It has a do, a goal or both.
+action = element action {
+  scoped*,
+  when?,
+  ((do, goal?) | goal),
+  example*,
+  except*
+}
+when = element when { text }
+do = element do {
+  attribute procedure { text }?,
+  text
+}
+goal = element goal { text }
+example = element example { text }
+except = element except { text }
