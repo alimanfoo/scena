@@ -3,6 +3,7 @@
   <context>Your working directory is {{dir}}.</context>
   <context>The code word is Lark.</context>
   <always>Work only inside your working directory.</always>
+  <always>Write every line you add to log.txt in capital letters.</always>
 
   <routine name="main">
     <action>
