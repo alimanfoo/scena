@@ -3,7 +3,7 @@
   <context>Your working directory is {{dir}}.</context>
   <always>Work only inside your working directory.</always>
 
-  <procedure name="main">
+  <routine name="main">
     <action>
       <do>Append the line A to log.txt.</do>
     </action>
@@ -14,5 +14,5 @@
     <action>
       <do>Append the line C to log.txt.</do>
     </action>
-  </procedure>
+  </routine>
 </scena>

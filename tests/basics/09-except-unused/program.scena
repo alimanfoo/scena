@@ -3,10 +3,10 @@
   <context>Your working directory is {{dir}}.</context>
   <always>Work only inside your working directory.</always>
 
-  <procedure name="main">
+  <routine name="main">
     <action>
       <do>Append the first line of name.txt to log.txt.</do>
       <except>When name.txt is empty, append the line anonymous instead.</except>
     </action>
-  </procedure>
+  </routine>
 </scena>

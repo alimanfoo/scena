@@ -3,22 +3,22 @@
   <context>Your working directory is {{dir}}.</context>
   <always>Work only inside your working directory.</always>
 
-  <procedure name="main">
+  <routine name="main">
     <action>
       <do>Append the line one to log.txt.</do>
     </action>
     <action>
-      <do procedure="Shout"/>
+      <do routine="Shout"/>
     </action>
     <action>
       <do>Append the line three to log.txt.</do>
     </action>
-  </procedure>
+  </routine>
 
-  <procedure name="Shout">
+  <routine name="Shout">
     <always>Write every line you add to log.txt in capital letters.</always>
     <action>
       <do>Append the line two to log.txt.</do>
     </action>
-  </procedure>
+  </routine>
 </scena>

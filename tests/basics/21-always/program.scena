@@ -4,9 +4,9 @@
   <always>Work only inside your working directory.</always>
   <always>Write every line you add to log.txt in capital letters.</always>
 
-  <procedure name="main">
+  <routine name="main">
     <action>
       <do>Append the line hello to log.txt.</do>
     </action>
-  </procedure>
+  </routine>
 </scena>

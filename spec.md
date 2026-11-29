@@ -81,7 +81,7 @@ dream plugin's guide to agent mechanics describes them in full.
 | Element     | Holds    | Role                                                    |
 | ----------- | -------- | ------------------------------------------------------- |
 | `scena`     | elements | the root                                                |
-| `procedure` | elements | a named sequence; `main` is the entry point             |
+| `routine`   | elements | a named sequence; `main` is the entry point             |
 | `choose`    | elements | selection: the first action that applies                |
 | `loop`      | elements | iteration, by a `for-each` or an `until` slot           |
 | `action`    | elements | the unit of behaviour                                   |
@@ -89,7 +89,7 @@ dream plugin's guide to agent mechanics describes them in full.
 | `always`    | text     | constraints that shape every action in scope            |
 | slots       | text     | `when`, `do`, `goal`, `example`, `except`, `for-each`, `until` |
 
-The root holds scoped content first, then procedures and standing actions in
+The root holds scoped content first, then routines and standing actions in
 any order. Any element that holds elements may begin with scoped content. An
 action's slots come in the order `when`, `do`, `goal`, `example`, `except`, and
 an action has a `do`, a `goal` or both.
@@ -101,15 +101,15 @@ schema cannot express.
 
 | Rule | Severity |
 | ---- | -------- |
-| S1. Every `do` with a `procedure` attribute names a procedure in the program. | error |
-| S2. Procedure names are unique. | error |
-| S3. At most one procedure is named `main`. | error |
+| S1. Every `do` with a `routine` attribute names a routine in the program. | error |
+| S2. Routine names are unique. | error |
+| S3. At most one routine is named `main`. | error |
 | S4. Every standing action has a `when`. | error |
-| S5. A `do` without a `procedure` attribute has text. | error |
-| S6. Every procedure other than `main` is named by some `do`. | warning |
+| S5. A `do` without a `routine` attribute has text. | error |
+| S6. Every routine other than `main` is named by some `do`. | warning |
 | S7. In a `choose`, only the last action lacks a `when`. An action after one that lacks a `when` can never be chosen. | error |
 | S8. A `choose` whose last action has a `when` has no otherwise. | warning |
-| S9. A procedure that can reach itself through calls may not terminate. | warning |
+| S9. A routine that can reach itself through calls may not terminate. | warning |
 
 ### 3.3 Review rules
 
@@ -131,7 +131,7 @@ out by generating tool calls, turn output or both. An action means a set of
 acceptable outcomes, not one particular output.
 
 - `when` is the situation in which the action applies.
-- `do` is the method: what to do, or a procedure to follow.
+- `do` is the method: what to do, or a routine to follow.
 - `goal` is the state that the action achieves.
 - `example` illustrates the output or the situation.
 - `except` gives a case in which the action differs.
@@ -159,19 +159,19 @@ carry on as if it did.** The agent stops and reports what happened, unless an
 
 ### 4.2 Calls
 
-A `do` with a `procedure` attribute calls that procedure. The meaning of a call
-is the procedure's body, put in place of the call. That is Algol 60's copy rule,
+A `do` with a `routine` attribute calls that routine. The meaning of a call
+is the routine's body, put in place of the call. That is Algol 60's copy rule,
 which is how a reader naturally follows a reference. Text in the calling `do`
-gives the specifics for that call, which the procedure's text refers to. When
-the procedure finishes, the program continues after the calling action.
+gives the specifics for that call, which the routine's text refers to. When
+the routine finishes, the program continues after the calling action.
 
-### 4.3 Procedures
+### 4.3 Routines
 
-A procedure is a named sequence. Its children are considered in order, each one
+A routine is a named sequence. Its children are considered in order, each one
 once, when the sequence reaches it.
 
-The procedure named `main` runs when the agent reads the prompt. Every other
-procedure runs only when a `do` calls it.
+The routine named `main` runs when the agent reads the prompt. Every other
+routine runs only when a `do` calls it.
 
 ### 4.4 Choice
 
@@ -199,7 +199,7 @@ condition holds, so if the condition already holds, the body never runs.
 ### 4.6 Scoped content
 
 `context` and `always` apply within the element that holds them. That includes
-any procedure called from within it, for the duration of the call. A
+any routine called from within it, for the duration of the call. A
 constraint therefore holds wherever the work it governs goes.
 
 Scope tells the agent what is relevant. It cannot hide anything: the model sees
@@ -237,7 +237,7 @@ applies.
 
 Scoped content and standing actions last as long as their text stays in the
 context. Because a harness may keep only the start of an invoked prompt after
-compaction, place them before long procedures. Content meant to last a whole
+compaction, place them before long routines. Content meant to last a whole
 session belongs in an instruction file or a hook.
 
 ## 5. Lineage
@@ -250,7 +250,7 @@ session belongs in an instruction file or a hook.
 | Rule A1 and safe re-running | make: up-to-date checks; Kubernetes: level-triggered reconciliation |
 | Calls | Algol 60: the copy rule |
 | `main` | C and Python: the entry point |
-| `procedure`, `choose`, `loop` | Böhm and Jacopini: sequence, selection and iteration |
+| `routine`, `choose`, `loop` | Böhm and Jacopini: sequence, selection and iteration |
 | Standing actions | event-condition-action rules; BDI agent languages |
 | The machine | the dream plugin's guide to agent mechanics |
 
@@ -262,15 +262,15 @@ session belongs in an instruction file or a hook.
    language declare values, and how?
 2. **Failure.** Rule A5 says only that the agent doesn't carry on. Should the
    language say more, such as how to recover?
-3. **Delegation.** A procedure can be followed inline, read from a file when it
-   is called, or handed to a subagent. Each choice changes what the procedure
+3. **Delegation.** A routine can be followed inline, read from a file when it
+   is called, or handed to a subagent. Each choice changes what the routine
    costs and what it can see. Should a program say which?
 4. **Characters in text.** Prompts are full of `<N>` and `&&`, which XML needs
    escaped. A program could be strict XML, or it could be read leniently, with
    the checker recognising only Scena's own tags and treating the rest as
    text.
 5. **References across prompts.** dream's skills share files, such as its Collect
-   guide. Should a `do` be able to call a procedure in another program?
+   guide. Should a `do` be able to call a routine in another program?
 6. **Several standing actions at once.** Section 4.7 applies all of them in order.
    Natural-language triggers can conflict in ways that no checker can see.
 7. **Lifecycle triggers.** Some `when` clauses name harness events, such as

@@ -3,9 +3,9 @@
   <context>Your working directory is {{dir}}.</context>
   <always>Work only inside your working directory.</always>
 
-  <procedure name="main">
+  <routine name="main">
     <action>
       <goal>The file count.txt holds the number of lines in data.txt, and nothing else.</goal>
     </action>
-  </procedure>
+  </routine>
 </scena>

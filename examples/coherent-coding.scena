@@ -10,11 +10,11 @@
 
   <always>Coherence and maintenance of the codebase are your responsibility. Leave no maintenance work or technical debt for future sessions to address.</always>
 
-  <procedure name="main">
+  <routine name="main">
     <action>
       <do>Confirm in one line that the guide is loaded. Don't summarise it or restate its rules.</do>
     </action>
-  </procedure>
+  </routine>
 
   <action>
     <when>you are about to add new code to existing code</when>

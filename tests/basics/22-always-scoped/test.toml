@@ -1,4 +1,4 @@
-purpose = "A constraint in a procedure applies only within it and what it calls."
+purpose = "A constraint in a routine applies only within it and what it calls."
 covers = ["4.6 scope"]
 
 [setup.files]

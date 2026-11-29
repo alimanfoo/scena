@@ -6,16 +6,16 @@
 # - A tag and its text read as a sentence: the text completes the tag.
 #
 # This schema checks structure only. The static rules that it cannot express,
-# such as every called procedure existing, are in section 3.2 of spec.md.
+# such as every called routine existing, are in section 3.2 of spec.md.
 
 start = scena
 
-# The root holds the prompt's scoped content, then its procedures and its
+# The root holds the prompt's scoped content, then its routines and its
 # standing actions.
 scena = element scena {
   attribute name { text }?,
   scoped*,
-  (procedure | action)*
+  (routine | action)*
 }
 
 # Scoped content. It may begin any element that holds elements, and applies
@@ -27,7 +27,7 @@ always = element always { text }
 # Structures. Each holds actions or other structures.
 body = (action | choose | loop)+
 
-procedure = element procedure {
+routine = element routine {
   attribute name { text },
   scoped*,
   body
@@ -56,7 +56,7 @@ action = element action {
 }
 when = element when { text }
 do = element do {
-  attribute procedure { text }?,
+  attribute routine { text }?,
   text
 }
 goal = element goal { text }

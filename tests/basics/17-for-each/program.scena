@@ -3,12 +3,12 @@
   <context>Your working directory is {{dir}}.</context>
   <always>Work only inside your working directory.</always>
 
-  <procedure name="main">
+  <routine name="main">
     <loop>
       <for-each>line of items.txt</for-each>
       <action>
         <do>Append the line item: followed by the line's text to log.txt.</do>
       </action>
     </loop>
-  </procedure>
+  </routine>
 </scena>
