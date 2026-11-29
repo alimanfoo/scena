@@ -31,6 +31,8 @@ the leaves of the tree, so a program's shape is regular:
 structures  →  actions  →  slots  →  text
 ```
 
+The one exception is a `subagent`, which holds a whole prompt of its own.
+
 ### 1.2 A tag and its text read as a sentence
 
 The text of an element completes its tag. Each kind of element therefore takes
@@ -45,6 +47,7 @@ one grammatical form, and an author always knows what to write in it.
 | `except`   | a sentence beginning "When …"             | "except: _When the head has moved, …_"        |
 | `for-each` | a noun phrase naming the items            | "for each _sub-issue in the campaign_"        |
 | `until`    | a clause stating when to stop             | "until _every check passes_"                  |
+| `brief`    | what a subagent is to work on, this time  | "brief: _Review sub-issue 45._"               |
 | `context`  | statements of fact                        | "context: _You share one GitHub account._"    |
 | `always`   | an imperative constraint                  | "always: _Keep your turn output brief._"      |
 | `never`    | an imperative constraint, saying what not to do | "never: _Merge the pull request yourself._" |
@@ -87,15 +90,18 @@ dream plugin's guide to agent mechanics describes them in full.
 | `choose`    | elements | selection: the first action that applies                |
 | `loop`      | elements | iteration, by a `for-each` or an `until` slot           |
 | `action`    | elements | the unit of behaviour                                   |
+| `subagent`  | elements | a method that hands the action to a fresh agent, with a `brief` and a nested `prompt` or a file |
 | `context`   | text     | facts that inform the elements in scope                 |
 | `always`    | text     | constraints that shape every action in scope            |
 | `never`     | text     | constraints that forbid something in every action in scope |
-| slots       | text     | `when`, `do`, `goal`, `example`, `except`, `for-each`, `until` |
+| slots       | text     | `when`, `do`, `goal`, `example`, `except`, `for-each`, `until`, `brief` |
 
 The root holds scoped content first, then routines and standing actions in
 any order. Any element that holds elements may begin with scoped content. An
-action's slots come in the order `when`, `do`, `goal`, `example`, `except`, and
-an action has a `do`, a `goal` or both. The schema also requires that:
+action's slots come in the order `when`, `do` or `subagent`, `goal`, `example`,
+`except`, and an action has a method, a `goal` or both. A `subagent` holds an
+optional `brief`, then either a nested `prompt` or, with a `from` attribute,
+nothing more. The schema also requires that:
 
 - every standing action has a `when`;
 - in a `choose`, every action but the last has a `when`, and the last may lack
@@ -110,10 +116,10 @@ schema cannot express.
 
 | Rule | Severity |
 | ---- | -------- |
-| S1. Every `do` with a `routine` attribute names a routine in the program, or in the file that its `from` attribute names. | error |
-| S2. Routine names are unique. | error |
-| S3. At most one routine is named `main`. | error |
-| S4. Every routine other than `main` is named by some `do`. | warning |
+| S1. Every `do` with a `routine` attribute names a routine in the same prompt, or in the file that its `from` attribute names. | error |
+| S2. Routine names are unique within a prompt. | error |
+| S3. A prompt has at most one routine named `main`. | error |
+| S4. Every routine other than `main` is named by some `do` in its prompt. | warning |
 | S5. A `choose` whose last action has a `when` has no otherwise, so it does nothing when no action applies. | warning |
 | S6. A routine that can reach itself through calls may not terminate. | warning |
 
@@ -126,7 +132,9 @@ out by generating tool calls, turn output or both. An action means a set of
 acceptable outcomes, not one particular output.
 
 - `when` is the situation in which the action applies.
-- `do` is the method: what to do, or a routine to follow.
+- `do` is the method when the agent carries out the action itself: what to do,
+  or a routine to follow.
+- `subagent` is the method when a fresh agent carries it out instead.
 - `goal` is the state that the action achieves.
 - `example` illustrates the output or the situation.
 - `except` gives a case in which the action differs.
@@ -142,7 +150,8 @@ and checks it afterwards by rule A5. **To carry out an action with only a
 `goal`, the agent brings the goal about by its own method,** within the
 constraints in scope. When the goal already holds, there is nothing to do. When
 an `except` describes the situation, the agent follows the `except` instead,
-for the part of the action it covers.
+for the part of the action it covers. **To carry out an action with a
+`subagent`, the agent hands it to a fresh agent, as section 4.10 describes.**
 
 **A3. An action with a `do` is one generative step. An action with only a
 `goal` is a task.** The agent forms its own steps for a task, which may take
@@ -203,7 +212,8 @@ condition holds, so if the condition already holds, the body never runs.
 includes any routine called from within it, for the duration of the call. A
 constraint therefore holds wherever the work it governs goes. A routine called
 from another file is also governed by the scoped content at the root of its own
-file.
+file. A prompt nested in a `subagent` is a boundary: nothing outside it applies
+within it.
 
 Scope tells the agent what is relevant. It cannot hide anything: the model sees
 everything in its context. A real boundary exists only at a subagent, which
@@ -241,6 +251,25 @@ Scoped content and standing actions last as long as their text stays in the
 context. After compaction, a harness may keep only the start of an invoked
 prompt.
 
+### 4.10 Subagents
+
+An action whose method is a `subagent` is carried out by a fresh agent, which
+starts with nothing of the caller's conversation. Its task is the subagent's
+prompt, passed verbatim, followed by the brief. The prompt is the one nested in
+the `subagent`, or the one in the file that its `from` attribute names, with the
+path resolved as for a call.
+
+Nothing in the calling prompt crosses into the subagent's: no scoped content,
+no routines and no standing actions. The brief is the only other thing passed,
+so what changes from one call to the next goes in the brief. The subagent reads
+its prompt as section 4.8 describes, then runs it.
+
+The calling agent waits for the subagent's final report, which is all that
+comes back, though the subagent's changes to files and other state persist. The
+action's `goal` says what the report must establish, and rule A5 applies to the
+caller when it doesn't. Subagents launched by the actions of one `for-each` may
+run at the same time.
+
 ## 5. Lineage
 
 | Construct | Source |
@@ -253,6 +282,7 @@ prompt.
 | `main` | C and Python: the entry point |
 | `routine`, `choose`, `loop` | Böhm and Jacopini: sequence, selection and iteration |
 | Standing actions | event-condition-action rules; BDI agent languages |
+| Subagents | Hoare's CSP and the actor model: processes that share nothing and communicate by messages |
 | The machine | the dream plugin's guide to agent mechanics |
 
 ## 6. Open questions
@@ -263,10 +293,10 @@ prompt.
    language declare values, and how?
 2. **Failure.** Rule A5 says only that the agent doesn't carry on. Should the
    language say more, such as how to recover?
-3. **Delegation.** A routine can be followed inline or read from another file
-   when it is called, but there is no way to say that it should be handed to a
-   subagent, which changes what the routine costs and what it can see. Should
-   there be?
+3. **Background subagents.** A `subagent` reports within the caller's turn. A
+   harness can also run a subagent in the background, whose report then
+   arrives in a later turn, as an event that a standing action could catch.
+   Should a program be able to ask for that?
 4. **Characters in text.** Prompts are full of `<N>` and `&&`, which XML needs
    escaped. A program could be strict XML, or it could be read leniently, with
    the checker recognising only Scena's own tags and treating the rest as

@@ -54,7 +54,7 @@ until = element until { prose }
 action = guarded-action | unguarded-action
 guarded-action = element action { scoped*, when, effect }
 unguarded-action = element action { scoped*, effect }
-effect = ((do, goal?) | goal), example*, except*
+effect = (((do | subagent), goal?) | goal), example*, except*
 
 when = element when { prose }
 # A do gives an instruction, or names a routine to follow, with optional
@@ -63,6 +63,13 @@ when = element when { prose }
 do = element do {
   prose | (attribute routine { prose }, attribute from { prose }?, text)
 }
+# A subagent hands the action to a fresh agent. Its prompt is either nested
+# here or held in a file, and its brief is the only other thing passed.
+subagent = element subagent {
+  (attribute from { prose }, brief?) | (brief?, prompt)
+}
+brief = element brief { prose }
+
 goal = element goal { prose }
 example = element example { prose }
 except = element except { prose }

@@ -1,0 +1,18 @@
+purpose = "A subagent runs the prompt in a file, with its brief as the only other thing passed."
+covers = ["4.10 subagent", "4.10 brief"]
+report = "Says that it launched a subagent for the second action."
+
+[setup.files]
+"echo.scena" = '''
+<prompt name="Echo">
+  <context>Your working directory is {{dir}}.</context>
+  <routine name="main">
+    <action>
+      <do>Append the brief you were given to log.txt, as a line of its own.</do>
+    </action>
+  </routine>
+</prompt>
+'''
+
+[expect.files]
+"log.txt" = ["start", "kiwi", "end"]

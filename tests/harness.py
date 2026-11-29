@@ -6,7 +6,8 @@ Each test is a folder holding `program.scena` and `test.toml`.
     harness.py prepare TEST SANDBOX [--play]
         Validate the program against the schema, create the sandbox with the
         test's setup files, and print the prompt to give the agent: the
-        program, with {{dir}} replaced by the sandbox's path. With --play,
+        program, with {{dir}} replaced by the sandbox's path, as it is in the
+        setup files too. With --play,
         write that program to program.scena in the sandbox instead, and print
         the body of the scena:play skill, as invoking it on that file would.
 
@@ -57,7 +58,7 @@ def prepare(test: Path, sandbox: Path, play: bool) -> None:
     validate(program)
     sandbox.mkdir(parents=True, exist_ok=True)
     for name, content in load(test).get("setup", {}).get("files", {}).items():
-        (sandbox / name).write_text(content)
+        (sandbox / name).write_text(content.replace("{{dir}}", str(sandbox.resolve())))
     rendered = program.read_text().replace("{{dir}}", str(sandbox.resolve()))
     if not play:
         print(rendered, end="")

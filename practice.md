@@ -40,6 +40,14 @@ where a constraint in the prompt depends on the agent's attention.
 **Put routines that only some runs need in another file, and call them with
 `from`.** Their text then costs nothing until a call reaches them.
 
+## Subagents
+
+**Say in a subagent's prompt what its final report should contain,** because
+that report is all the calling agent receives.
+
+**Put what stays the same in the subagent's prompt, and what changes from call
+to call in its brief.** A prompt shared by every call can then be checked once.
+
 ## Choices
 
 **Give a `choose` an otherwise when doing nothing isn't acceptable.** A `choose`
