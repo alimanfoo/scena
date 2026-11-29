@@ -5,37 +5,40 @@
 # - Every element holds either text or elements, never both.
 # - A tag and its text read as a sentence: the text completes the tag.
 #
-# This schema checks structure only. The static rules that it cannot express,
-# such as every called routine existing, are in section 3.2 of spec.md.
+# The schema checks structure. The static rules that it cannot express, such
+# as every called routine existing, are in section 3.2 of spec.md.
 
 start = prompt
 
 # The root holds the prompt's scoped content, then its routines and its
-# standing actions.
+# standing actions. A standing action has a when, which says when it fires.
 prompt = element prompt {
-  attribute name { text }?,
+  attribute name { prose }?,
   scoped*,
-  (routine | action)*
+  (routine | guarded-action)*
 }
 
 # Scoped content. It may begin any element that holds elements, and applies
 # within that element.
 scoped = context | always
-context = element context { text }
-always = element always { text }
+context = element context { prose }
+always = element always { prose }
 
 # Structures. Each holds actions or other structures.
 body = (action | choose | loop)+
 
 routine = element routine {
-  attribute name { text },
+  attribute name { prose },
   scoped*,
   body
 }
 
+# Every action in a choose but the last has a when. The last may lack one: it
+# is the otherwise.
 choose = element choose {
   scoped*,
-  action+
+  guarded-action+,
+  unguarded-action?
 }
 
 loop = element loop {
@@ -43,22 +46,22 @@ loop = element loop {
   (for-each | until),
   body
 }
-for-each = element for-each { text }
-until = element until { text }
+for-each = element for-each { prose }
+until = element until { prose }
 
 # The action: the unit of behaviour. It has a do, a goal or both.
-action = element action {
-  scoped*,
-  when?,
-  ((do, goal?) | goal),
-  example*,
-  except*
-}
-when = element when { text }
-do = element do {
-  attribute routine { text }?,
-  text
-}
-goal = element goal { text }
-example = element example { text }
-except = element except { text }
+action = guarded-action | unguarded-action
+guarded-action = element action { scoped*, when, effect }
+unguarded-action = element action { scoped*, effect }
+effect = ((do, goal?) | goal), example*, except*
+
+when = element when { prose }
+# A do gives an instruction, or names a routine to follow, with optional
+# specifics for the call.
+do = element do { prose | (attribute routine { prose }, text) }
+goal = element goal { prose }
+example = element example { prose }
+except = element except { prose }
+
+# Text that holds at least one character other than white space.
+prose = xsd:string { pattern = "[\s\S]*\S[\s\S]*" }

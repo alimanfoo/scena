@@ -93,7 +93,13 @@ dream plugin's guide to agent mechanics describes them in full.
 The root holds scoped content first, then routines and standing actions in
 any order. Any element that holds elements may begin with scoped content. An
 action's slots come in the order `when`, `do`, `goal`, `example`, `except`, and
-an action has a `do`, a `goal` or both.
+an action has a `do`, a `goal` or both. The schema also requires that:
+
+- every standing action has a `when`;
+- in a `choose`, every action but the last has a `when`, and the last may lack
+  one, as the otherwise;
+- every element that holds text holds some, other than white space, except a
+  `do` that names a routine, whose text is optional.
 
 ### 3.2 Static rules
 
@@ -105,12 +111,9 @@ schema cannot express.
 | S1. Every `do` with a `routine` attribute names a routine in the program. | error |
 | S2. Routine names are unique. | error |
 | S3. At most one routine is named `main`. | error |
-| S4. Every standing action has a `when`. | error |
-| S5. A `do` without a `routine` attribute has text. | error |
-| S6. Every routine other than `main` is named by some `do`. | warning |
-| S7. In a `choose`, only the last action lacks a `when`. An action after one that lacks a `when` can never be chosen. | error |
-| S8. A `choose` whose last action has a `when` has no otherwise, so it does nothing when no action applies. | warning |
-| S9. A routine that can reach itself through calls may not terminate. | warning |
+| S4. Every routine other than `main` is named by some `do`. | warning |
+| S5. A `choose` whose last action has a `when` has no otherwise, so it does nothing when no action applies. | warning |
+| S6. A routine that can reach itself through calls may not terminate. | warning |
 
 ## 4. Meaning
 
