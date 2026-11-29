@@ -60,6 +60,10 @@ that report is all the calling agent receives.
 and every fact and constraint it needs, because nothing from the calling prompt
 reaches it.
 
+**Give a subagent's prompt a parameter for each thing that varies between
+launches,** such as the item that a loop's pass is for. Its values are the one
+part of the calling context that crosses.
+
 ## Choices
 
 **Give a `choice` an `otherwise` when doing nothing isn't acceptable.** A

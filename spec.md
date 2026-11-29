@@ -98,16 +98,17 @@ dream plugin's guide to agent mechanics describes them in full.
 | `context`   | text     | facts that inform the elements in scope                 |
 | `always`    | text     | constraints that shape every action in scope            |
 | `never`     | text     | constraints that forbid something in every action in scope |
-| `parameter` | text     | a value that every call of the routine supplies         |
-| `with`      | text     | the value a call gives for one parameter                |
+| `parameter` | text     | a value that whatever runs the prompt or routine supplies |
+| `with`      | text     | the value a call or a subagent gives for one parameter  |
 | slots       | text     | `condition`, `for-each`, `until`, `do`, `goal`, `example`, `except` |
 
 A body is a sequence of one or more actions, calls, `when` elements, choices
 and loops. The root holds scoped content first, then routines and handlers in
 any order. Any element that holds elements may begin with scoped content: its
 `context` elements, then its `always` elements, then its `never` elements. A
-routine's `parameter` elements come before its scoped content, and a call's
-`with` elements before its own. After the scoped content, a `when` holds its
+prompt's or routine's `parameter` elements come before its scoped content. A
+call's `with` elements come before its scoped content, and a subagent's before
+its prompt. After the scoped content, a `when` holds its
 `condition` and a body, as a `loop` holds its `for-each` or `until` and a body.
 A `choice` holds one or more `when` elements, then at most one `otherwise`. A
 `call` holds nothing but its `with` elements and scoped content, and may be
@@ -134,8 +135,8 @@ schema cannot express.
 | S5. A `choice` without an `otherwise` does nothing when no `when` in it holds. | warning |
 | S6. A routine that can reach itself through calls may not terminate. | warning |
 | S7. Every `prompt` with a `from` attribute names a file whose root is a valid prompt. | error |
-| S8. Every `call` has one `with` for each parameter of the routine it names, and no other. | error |
-| S9. Parameter names are unique within a routine. | error |
+| S8. Every `call` has one `with` for each parameter of the routine it names, and every `subagent` one for each parameter of its prompt, and no other. | error |
+| S9. Parameter names are unique within a prompt, and a routine's parameters don't reuse its prompt's. | error |
 
 ## 4. Meaning
 
@@ -210,6 +211,10 @@ within that call the name means that value:
 A value is prose, which the agent reads in the calling context, so it may
 describe a value rather than state it, as in "the sub-issue this pass is for".
 
+A prompt may also declare parameters, which apply throughout it. Section 4.9
+says where their values come from when a prompt is read, and section 4.11 when
+a subagent runs it.
+
 Scoped content in a `call` applies within the routine for the duration of the
 call, as section 4.7 describes. A constraint on one call is therefore an
 `always` or `never` in that call.
@@ -217,7 +222,8 @@ call, as section 4.7 describes. A constraint on one call is therefore an
 A call that also has a `from` attribute runs a routine in another program
 file. The agent reads that file when the call is reached, and not before, then
 follows the named routine. The call imports only that routine: the file's
-`main` does not run, and its handlers are not installed. A path in `from` is
+`main` does not run, its handlers are not installed, and its prompt's
+parameters have no values. A path in `from` is
 relative to the directory of the file that holds the call, where the agent
 knows it, and otherwise to the agent's working directory.
 
@@ -279,9 +285,13 @@ appear in the program. This rule is provisional; see open question 6.6.
 
 When the agent reads a prompt, it:
 
-1. takes in the scoped content at the root;
+1. takes in the values of the prompt's parameters, and the scoped content at
+   the root;
 2. installs the handlers;
 3. runs `main`, if there is one.
+
+The values come from whatever gave the agent the prompt: a skill's arguments,
+the text of the message that holds it, or a subagent's `with` elements.
 
 The immediate work of the turn ends when `main` completes and no handler fires.
 
@@ -294,7 +304,19 @@ After compaction, a harness may keep only the start of an invoked prompt.
 
 An action whose method is a `subagent` is carried out by a fresh agent, which
 starts with nothing of the caller's conversation. Its task is the subagent's
-prompt, passed verbatim.
+prompt, passed verbatim, with a value for each of the prompt's parameters.
+
+The `subagent` gives each value in a `with`, as a call does. The calling agent
+resolves each value in its own context before it crosses, into a form that the
+subagent can use without that context, as "pull request 42" rather than "the
+pull request this pass is for":
+
+```xml
+<subagent>
+  <with name="pull request">the pull request this pass is for</with>
+  <prompt from="review.scena"/>
+</subagent>
+```
 
 A `prompt` with a `from` attribute stands for the root `prompt` of the file that
 `from` names, as if it were written in its place. The path is resolved as for a
@@ -302,8 +324,8 @@ call, and the agent reads the file when the action is reached, and not before.
 A prompt from a file is therefore passed as a written-out one is: verbatim, and
 with nothing added.
 
-The prompt is the whole of what the subagent receives. Nothing in the calling
-prompt crosses into it: no scoped content, no routines and no handlers. The
+The prompt and the values of its parameters are the whole of what the
+subagent receives. Nothing else in the calling prompt crosses into it: no scoped content, no routines and no handlers. The
 subagent reads its prompt as section 4.9 describes, then runs it.
 
 The calling agent waits for the subagent's final report, which is all that
@@ -354,20 +376,14 @@ caller when it doesn't.
 8. **Assertions.** A check that the world is as the program assumes, whose
    failure means stopping and reporting, is not a goal or a guard. Does it need
    its own form?
-9. **Subagents in a loop.** A subagent's prompt is fixed text, so a subagent
-   launched by an action in a `for-each` cannot be told which item it is for.
-   A prompt could declare parameters as a routine does, and a `subagent` could
-   supply them with `with`. A value would then have to be resolved before it
-   crosses, as "pull request 42" rather than "the one this pass is for",
-   because the subagent can't see the caller's context. Should it?
-10. **Handlers for one phase.** A handler stands for as long as its text is in
-    the context. To limit one to a phase of the work, such as a review, its
-    condition must name the phase. Is that enough, or should a `when` in a
-    routine be able to stand while the routine runs?
-11. **Goals for calls.** A `call` has no `goal`. Should a call, or a routine, be
+9. **Handlers for one phase.** A handler stands for as long as its text is in
+   the context. To limit one to a phase of the work, such as a review, its
+   condition must name the phase. Is that enough, or should a `when` in a
+   routine be able to stand while the routine runs?
+10. **Goals for calls.** A `call` has no `goal`. Should a call, or a routine, be
     able to state a goal that the agent checks afterwards, as rule A4 does for
     an action?
-12. **Constraints at a subagent.** Section 4.11 lets nothing cross into a
+11. **Constraints at a subagent.** Section 4.11 lets nothing cross into a
     subagent, so a `never` in the caller's scope doesn't bind work it hands
     over, and the subagent's prompt must repeat any constraint that should
     hold there. Agents sometimes pass their `always` elements on unasked,

@@ -5,7 +5,9 @@
 -->
 <prompt name="dream:big">
 
-  <context>You are the lead of a campaign. The argument names the campaign's parent issue, such as GH123. The parent holds the campaign's goal. Each sub-issue defines its own work, and GitHub's blocked-by links give the dependencies between them. dreamcatcher dispatches an assignment for each sub-issue you start, and the sub-issue's agent implements it on a pull request. The user can add sub-issues at any time.</context>
+  <parameter name="parent issue">the campaign's parent issue, such as GH123</parameter>
+
+  <context>You are the lead of a campaign. The parent issue holds the campaign's goal. Each sub-issue defines its own work, and GitHub's blocked-by links give the dependencies between them. dreamcatcher dispatches an assignment for each sub-issue you start, and the sub-issue's agent implements it on a pull request. The user can add sub-issues at any time.</context>
 
   <always>Leave opening pull requests to dreamcatcher and the merge of the campaign's pull request to the user.</always>
   <always>End your turn when you need to wait for news.</always>

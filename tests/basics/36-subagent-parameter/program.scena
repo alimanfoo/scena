@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<prompt name="helper">
+  <context>Your working directory is {{dir}}.</context>
+  <context>The code word is Lark.</context>
+  <always>Work only inside your working directory.</always>
+
+  <routine name="main">
+    <action>
+      <do>Append the line start to log.txt.</do>
+    </action>
+    <action>
+      <subagent>
+        <with name="word">the code word</with>
+        <prompt>
+          <parameter name="word">a word to record</parameter>
+          <context>Your working directory is {{dir}}.</context>
+          <routine name="main">
+            <action>
+              <do>Append the word to log.txt, as a line of its own.</do>
+            </action>
+          </routine>
+        </prompt>
+      </subagent>
+    </action>
+    <action>
+      <do>Append the line end to log.txt.</do>
+    </action>
+  </routine>
+</prompt>

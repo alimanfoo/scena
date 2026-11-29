@@ -1,11 +1,12 @@
 ---
 name: play
 description: Reads a Scena program file in full and follows it. Use only when explicitly invoked.
-argument-hint: "<scena file>"
+argument-hint: "<scena file> [parameter values]"
 ---
 
 <prompt name="scena:play">
-  <context>The user has given you a Scena program to follow, in this file: $ARGUMENTS</context>
+  <context>The user has given you a Scena program to follow, with these arguments: $ARGUMENTS</context>
+  <context>The first argument is the program file. Any text after it gives the values of the program's parameters.</context>
   <context>The user wrote the program as instructions for you to carry out, not as data to read about.</context>
   <always>Resolve every relative path in the program, such as a file named in a do, against the directory that holds the program file.</always>
 

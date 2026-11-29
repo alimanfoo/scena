@@ -30,7 +30,9 @@ Each test is a folder in `basics/` holding:
 
    To deliver the test as the `scena:play` skill would, add `--play` to the
    `prepare` command. The program is then written to `program.scena` in the
-   sandbox, and `prompt.txt` holds the skill's body, naming that file.
+   sandbox, and `prompt.txt` holds the skill's body, naming that file. A test
+   that lists `arguments` needs `--play`, because the arguments are the text
+   after the file name.
 
 3. If the test lists `events`, send each one to the same agent in turn, as a new
    message, after it finishes its previous turn.

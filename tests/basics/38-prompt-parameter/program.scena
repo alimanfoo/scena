@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<prompt name="greet">
+  <parameter name="greeting">a greeting to record</parameter>
+  <context>Your working directory is {{dir}}.</context>
+  <always>Work only inside your working directory.</always>
+
+  <routine name="main">
+    <action>
+      <do>Append the greeting to log.txt, as a line of its own.</do>
+    </action>
+  </routine>
+</prompt>

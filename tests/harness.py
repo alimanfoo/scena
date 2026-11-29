@@ -9,7 +9,8 @@ Each test is a folder holding `program.scena` and `test.toml`.
         program, with {{dir}} replaced by the sandbox's path, as it is in the
         setup files too. With --play,
         write that program to program.scena in the sandbox instead, and print
-        the body of the scena:play skill, as invoking it on that file would.
+        the body of the scena:play skill, as invoking it on that file would,
+        followed by the test's arguments.
 
     harness.py check TEST SANDBOX
         Compare the sandbox's files with the test's expectations, and print
@@ -21,6 +22,8 @@ Each test is a folder holding `program.scena` and `test.toml`.
     purpose  what the test shows
     covers   the parts of spec.md it exercises
     events   messages to send the agent, in order, after its first turn
+    arguments  text after the file name when the skill is invoked, which
+             gives the program's parameters; such a test needs --play
     report   what the agent's final report should say, checked by hand
     [setup.files]   file name = content, created before the run
     [expect.files]  file name = a list of its expected non-blank lines,
@@ -52,12 +55,15 @@ def validate(program: Path) -> None:
 
 
 def prepare(test: Path, sandbox: Path, play: bool) -> None:
+    spec = load(test)
+    if "arguments" in spec and not play:
+        sys.exit(f"{test}: has arguments, so it needs --play")
     if sandbox.exists() and any(sandbox.iterdir()):
         sys.exit(f"{sandbox}: not empty")
     program = test / "program.scena"
     validate(program)
     sandbox.mkdir(parents=True, exist_ok=True)
-    for name, content in load(test).get("setup", {}).get("files", {}).items():
+    for name, content in spec.get("setup", {}).get("files", {}).items():
         (sandbox / name).write_text(content.replace("{{dir}}", str(sandbox.resolve())))
     rendered = program.read_text().replace("{{dir}}", str(sandbox.resolve()))
     if not play:
@@ -66,7 +72,8 @@ def prepare(test: Path, sandbox: Path, play: bool) -> None:
     played = sandbox / "program.scena"
     played.write_text(rendered)
     body = PLAY.read_text().split("---\n", 2)[2].lstrip("\n")
-    print(body.replace("$ARGUMENTS", str(played.resolve())), end="")
+    arguments = " ".join([str(played.resolve()), spec.get("arguments", "")]).strip()
+    print(body.replace("$ARGUMENTS", arguments), end="")
 
 
 def lines(path: Path) -> list[str]:

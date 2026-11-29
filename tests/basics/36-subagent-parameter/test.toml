@@ -1,0 +1,8 @@
+purpose = "A subagent receives the value of its prompt's parameter, resolved in the caller's context, which is all of that context it receives."
+covers = ["4.11 subagent parameters"]
+report = "Says that it launched a subagent and gave it the word Lark."
+
+[setup.files]
+
+[expect.files]
+"log.txt" = ["start", "Lark", "end"]

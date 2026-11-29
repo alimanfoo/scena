@@ -43,6 +43,9 @@ follow it. In Claude Code:
 /scena:play path/to/program.scena
 ```
 
+Any text after the file name gives the values of the program's parameters, as
+in `/scena:play examples/big.scena GH123`.
+
 The skill is itself a Scena program, in
 [`plugins/scena/skills/play/SKILL.md`](plugins/scena/skills/play/SKILL.md).
 
