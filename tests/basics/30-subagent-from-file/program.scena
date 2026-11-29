@@ -10,7 +10,9 @@
       <do>Append the line start to log.txt.</do>
     </action>
     <action>
-      <subagent from="echo.scena"/>
+      <subagent>
+        <prompt from="echo.scena"/>
+      </subagent>
     </action>
     <action>
       <do>Append the line end to log.txt.</do>

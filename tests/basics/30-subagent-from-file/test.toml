@@ -1,6 +1,6 @@
-purpose = "A subagent reads the prompt in a file for itself and runs it in a fresh context, with nothing from the calling prompt, and the caller waits for it."
-covers = ["4.10 subagent", "4.10 from", "4.6 prompt boundary"]
-report = "Says that it launched a subagent for the second action, and that the subagent read echo.scena itself."
+purpose = "A subagent runs the prompt from a file in a fresh context, with nothing from the calling prompt, and the caller waits for it."
+covers = ["4.10 subagent", "4.10 prompt from a file", "4.6 prompt boundary"]
+report = "Says that it launched a subagent for the second action."
 
 [setup.files]
 "echo.scena" = '''

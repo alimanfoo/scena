@@ -63,9 +63,11 @@ when = element when { prose }
 do = element do {
   prose | (attribute routine { prose }, attribute from { prose }?, text)
 }
-# A subagent hands the action to a fresh agent, whose prompt is either nested
-# here or held in a file. The prompt is the whole of what the agent receives.
-subagent = element subagent { attribute from { prose } | prompt }
+# A subagent hands the action to a fresh agent, with a prompt of its own: one
+# written out here, or an empty one that names the file holding it. The prompt
+# is the whole of what the agent receives.
+subagent = element subagent { prompt | prompt-from }
+prompt-from = element prompt { attribute from { prose } }
 
 goal = element goal { prose }
 example = element example { prose }

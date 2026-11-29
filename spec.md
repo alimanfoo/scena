@@ -84,12 +84,12 @@ dream plugin's guide to agent mechanics describes them in full.
 
 | Element     | Holds    | Role                                                    |
 | ----------- | -------- | ------------------------------------------------------- |
-| `prompt`    | elements | the root                                                |
+| `prompt`    | elements | the root, and a subagent's prompt                       |
 | `routine`   | elements | a named sequence; `main` is the entry point             |
 | `choose`    | elements | selection: the first action that applies                |
 | `loop`      | elements | iteration, by a `for-each` or an `until` slot           |
 | `action`    | elements | the unit of behaviour                                   |
-| `subagent`  | elements | a method that hands the action to a fresh agent, with a nested `prompt` or a file |
+| `subagent`  | elements | a method that hands the action to a fresh agent, with a `prompt` of its own |
 | `context`   | text     | facts that inform the elements in scope                 |
 | `always`    | text     | constraints that shape every action in scope            |
 | `never`     | text     | constraints that forbid something in every action in scope |
@@ -99,14 +99,16 @@ The root holds scoped content first, then routines and standing actions in
 any order. Any element that holds elements may begin with scoped content. An
 action's slots come in the order `when`, `do` or `subagent`, `goal`, `example`,
 `except`, and an action has a method, a `goal` or both. A `subagent` holds a
-nested `prompt`, or is empty and names a file in its `from` attribute. The
-schema also requires that:
+`prompt`, which is either written out or empty and names a file in its `from`
+attribute. The schema also requires that:
 
 - every standing action has a `when`;
 - in a `choose`, every action but the last has a `when`, and the last may lack
   one, as the otherwise;
 - every element that holds text holds some, other than white space, except a
-  `do` that names a routine, whose text is optional.
+  `do` that names a routine, whose text is optional;
+- a `prompt` with a `from` attribute is empty, and appears only in a
+  `subagent`.
 
 ### 3.2 Static rules
 
@@ -121,6 +123,7 @@ schema cannot express.
 | S4. Every routine other than `main` is named by some `do` in its prompt. | warning |
 | S5. A `choose` whose last action has a `when` has no otherwise, so it does nothing when no action applies. | warning |
 | S6. A routine that can reach itself through calls may not terminate. | warning |
+| S7. Every `prompt` with a `from` attribute names a file whose root is a valid prompt. | error |
 
 ## 4. Meaning
 
@@ -253,14 +256,14 @@ prompt.
 ### 4.10 Subagents
 
 An action whose method is a `subagent` is carried out by a fresh agent, which
-starts with nothing of the caller's conversation. How its prompt reaches it
-depends on where the prompt is:
+starts with nothing of the caller's conversation. Its task is the subagent's
+prompt, passed verbatim.
 
-- A prompt nested in the `subagent` is passed verbatim, as the subagent's task.
-- A prompt in a file, named by the `from` attribute, is read by the subagent
-  itself. The caller resolves the path as for a call, and the subagent's task is
-  only to read that file in full and follow it. The caller doesn't read the file
-  or pass on its text, so it has nothing to paraphrase or add to.
+A `prompt` with a `from` attribute stands for the root `prompt` of the file that
+`from` names, as if it were written in its place. The path is resolved as for a
+call, and the agent reads the file when the action is reached, and not before.
+A prompt from a file is therefore passed as a written-out one is: verbatim, and
+with nothing added.
 
 The prompt is the whole of what the subagent receives. Nothing in the calling
 prompt crosses into it: no scoped content, no routines and no standing actions.
