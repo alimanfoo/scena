@@ -47,7 +47,7 @@ one grammatical form, and an author always knows what to write in it.
 | `except`    | a sentence beginning "When …"             | "except: _When the head has moved, …_"        |
 | `for-each`  | a noun phrase naming the items            | "for each _sub-issue in the campaign_"        |
 | `until`     | a clause stating when to stop             | "until _every check passes_"                  |
-| `with`      | the value, as prose                       | "with question: _Why did it close?_"          |
+| `parameter` | in a call or subagent, the value, as prose | "parameter question: _Why did it close?_"    |
 | `context`   | statements of fact                        | "context: _You share one GitHub account._"    |
 | `always`    | an imperative constraint                  | "always: _Keep your turn output brief._"      |
 | `never`     | an imperative constraint, saying what not to do | "never: _Merge the pull request yourself._" |
@@ -97,8 +97,7 @@ dream plugin's guide to agent mechanics describes them in full.
 | `context`   | text     | facts that inform the elements in scope                 |
 | `always`    | text     | constraints that shape every action in scope            |
 | `never`     | text     | constraints that forbid something in every action in scope |
-| `parameter` | nothing  | a named value that whatever runs the prompt or routine supplies |
-| `with`      | text     | the value a call or a subagent gives for one parameter  |
+| `parameter` | nothing or text | in a prompt or routine, empty: a named value that whatever runs it supplies; in a call or subagent, the value given for it |
 | slots       | text     | `condition`, `for-each`, `until`, `do`, `goal`, `example`, `except` |
 
 A body is a sequence of one or more actions, calls, `when` elements, choices
@@ -106,12 +105,12 @@ and loops. The root holds scoped content first, then routines and handlers in
 any order. Any element that holds elements may begin with scoped content: its
 `context` elements, then its `always` elements, then its `never` elements. A
 prompt's or routine's `parameter` elements come before its scoped content. A
-call's `with` elements come before its scoped content, and a subagent's before
-its prompt. After the scoped content, a `when` holds its
-`condition` and a body, as a `loop` holds its `for-each` or `until` and a body.
+call's `parameter` elements, which give values, come before its scoped content,
+and a subagent's before its prompt. After the scoped content, a `when` holds
+its `condition` and a body, as a `loop` holds its `for-each` or `until` and a body.
 A `choice` holds one or more `when` elements, then at most one `otherwise`. A
-`call` holds nothing but its `with` elements and scoped content, and may be
-empty. An action's slots come in the order `do` or `subagent`, `goal`,
+`call` holds nothing but its `parameter` elements and scoped content, and may
+be empty. An action's slots come in the order `do` or `subagent`, `goal`,
 `example`, `except`, and an action has a method, a `goal` or both. A `subagent`
 holds a `prompt`, which is either written out or empty and names a file in its
 `from` attribute. The schema also requires that:
@@ -134,7 +133,7 @@ schema cannot express.
 | S5. A `choice` without an `otherwise` does nothing when no `when` in it holds. | warning |
 | S6. A routine that can reach itself through calls may not terminate. | warning |
 | S7. Every `prompt` with a `from` attribute names a file whose root is a valid prompt. | error |
-| S8. Every `call` has one `with` for each parameter of the routine it names, and every `subagent` one for each parameter of its prompt, and no other. | error |
+| S8. Every `call` gives one value for each parameter of the routine it names, and every `subagent` one for each parameter of its prompt, and no other. | error |
 | S9. Parameter names are unique within a prompt, and a routine's parameters don't reuse its prompt's. | error |
 
 ## 4. Meaning
@@ -192,9 +191,10 @@ finishes, the program continues after the call.
 A routine's `parameter` elements name the values that every call supplies. A
 parameter holds nothing: anything the agent should know about its value is a
 fact, and goes in a `context`. The routine's text refers to a parameter by its
-name, as in
-"the question". A call gives each value in a `with` of the same name, and
-within that call the name means that value:
+name, as in "the question". A call gives each value in a `parameter` of the
+same name, which holds the value, and within that call the name means that
+value. A `parameter` is empty where it is declared, and holds text where a
+value is given:
 
 ```xml
 <routine name="Ask the user">
@@ -205,7 +205,7 @@ within that call the name means that value:
 </routine>
 
 <call routine="Ask the user">
-  <with name="question">Why did the sub-issue close without a merge?</with>
+  <parameter name="question">Why did the sub-issue close without a merge?</parameter>
 </call>
 ```
 
@@ -292,7 +292,7 @@ When the agent reads a prompt, it:
 3. runs `main`, if there is one.
 
 The values come from whatever gave the agent the prompt: a skill's arguments,
-the text of the message that holds it, or a subagent's `with` elements.
+the text of the message that holds it, or a subagent's `parameter` elements.
 
 The immediate work of the turn ends when `main` completes and no handler fires.
 
@@ -307,14 +307,14 @@ An action whose method is a `subagent` is carried out by a fresh agent, which
 starts with nothing of the caller's conversation. Its task is the subagent's
 prompt, passed verbatim, with a value for each of the prompt's parameters.
 
-The `subagent` gives each value in a `with`, as a call does. The calling agent
+The `subagent` gives each value in a `parameter`, as a call does. The calling agent
 resolves each value in its own context before it crosses, into a form that the
 subagent can use without that context, as "pull request 42" rather than "the
 pull request this pass is for":
 
 ```xml
 <subagent>
-  <with name="pull request">the pull request this pass is for</with>
+  <parameter name="pull request">the pull request this pass is for</parameter>
   <prompt from="review.scena"/>
 </subagent>
 ```

@@ -9,7 +9,7 @@
       <for-each>line of colours.txt, in order</for-each>
       <action>
         <subagent>
-          <with name="colour">the colour on this line</with>
+          <parameter name="colour">the colour on this line</parameter>
           <prompt from="paint.scena"/>
         </subagent>
       </action>

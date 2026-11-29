@@ -5,10 +5,10 @@
 
   <routine name="main">
     <call routine="Record">
-      <with name="text">alpha</with>
+      <parameter name="text">alpha</parameter>
     </call>
     <call routine="Record">
-      <with name="text">beta</with>
+      <parameter name="text">beta</parameter>
     </call>
   </routine>
 

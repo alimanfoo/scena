@@ -5,12 +5,12 @@
 
   <routine name="main">
     <call routine="Greet">
-      <with name="greeting">hello</with>
-      <with name="person">the name in name.txt</with>
+      <parameter name="greeting">hello</parameter>
+      <parameter name="person">the name in name.txt</parameter>
     </call>
     <call routine="Greet">
-      <with name="greeting">goodbye</with>
-      <with name="person">Bob</with>
+      <parameter name="greeting">goodbye</parameter>
+      <parameter name="person">Bob</parameter>
     </call>
   </routine>
 

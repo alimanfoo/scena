@@ -39,17 +39,18 @@ routine = element routine {
 # A parameter of a prompt or routine: a named value that whatever runs it
 # supplies. It holds nothing: facts about the value go in a context.
 parameter = element parameter { attribute name { prose }, empty }
+# The same element, filled in a call or subagent: the value it gives.
+value = element parameter { attribute name { prose }, prose }
 
-# A call runs a routine, giving a value for each of its parameters in a with.
-# A routine in another program file is named by its file, in from. Scoped
-# content in the call applies to the routine for the duration of the call.
+# A call runs a routine, giving a value for each of its parameters. A routine
+# in another program file is named by its file, in from. Scoped content in the
+# call applies to the routine for the duration of the call.
 call = element call {
   attribute routine { prose },
   attribute from { prose }?,
-  with*,
+  value*,
   scoped
 }
-with = element with { attribute name { prose }, prose }
 
 # A guard: its body runs when its condition holds.
 when = element when {
@@ -89,9 +90,9 @@ action = element action {
 do = element do { prose }
 # A subagent hands the action to a fresh agent, with a prompt of its own: one
 # written out here, or an empty one that names the file holding it. It gives a
-# value for each of the prompt's parameters in a with. The prompt and those
-# values are the whole of what the agent receives.
-subagent = element subagent { with*, (prompt | prompt-from) }
+# value for each of the prompt's parameters. The prompt and those values are
+# the whole of what the agent receives.
+subagent = element subagent { value*, (prompt | prompt-from) }
 prompt-from = element prompt { attribute from { prose } }
 
 goal = element goal { prose }

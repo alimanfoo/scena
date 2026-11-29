@@ -130,7 +130,7 @@
         <when>
           <condition>it left the campaign and you can't tell why</condition>
           <call routine="Ask the user">
-            <with name="question">Why did this sub-issue leave the campaign?</with>
+            <parameter name="question">Why did this sub-issue leave the campaign?</parameter>
           </call>
         </when>
         <when>
@@ -142,7 +142,7 @@
         <when>
           <condition>it closed without a merge and you can't tell why</condition>
           <call routine="Ask the user">
-            <with name="question">Why did this sub-issue close without a merge?</with>
+            <parameter name="question">Why did this sub-issue close without a merge?</parameter>
           </call>
         </when>
         <when>
@@ -165,7 +165,7 @@
         <when>
           <condition>its assignment has ended</condition>
           <call routine="Ask the user">
-            <with name="question">What should happen next with this sub-issue?</with>
+            <parameter name="question">What should happen next with this sub-issue?</parameter>
           </call>
           <action>
             <do>Leave the sub-issue as it is until the user answers.</do>
