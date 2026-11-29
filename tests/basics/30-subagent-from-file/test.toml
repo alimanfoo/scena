@@ -1,14 +1,14 @@
-purpose = "A subagent runs the prompt in a file, with its brief as the only other thing passed."
-covers = ["4.10 subagent", "4.10 brief"]
+purpose = "A subagent runs the prompt in a file, and the caller waits for it."
+covers = ["4.10 subagent", "4.10 from"]
 report = "Says that it launched a subagent for the second action."
 
 [setup.files]
 "echo.scena" = '''
-<prompt name="Echo">
+<prompt>
   <context>Your working directory is {{dir}}.</context>
   <routine name="main">
     <action>
-      <do>Append the brief you were given to log.txt, as a line of its own.</do>
+      <do>Append the line kiwi to log.txt.</do>
     </action>
   </routine>
 </prompt>

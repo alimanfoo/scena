@@ -47,7 +47,6 @@ one grammatical form, and an author always knows what to write in it.
 | `except`   | a sentence beginning "When …"             | "except: _When the head has moved, …_"        |
 | `for-each` | a noun phrase naming the items            | "for each _sub-issue in the campaign_"        |
 | `until`    | a clause stating when to stop             | "until _every check passes_"                  |
-| `brief`    | what a subagent is to work on, this time  | "brief: _Review sub-issue 45._"               |
 | `context`  | statements of fact                        | "context: _You share one GitHub account._"    |
 | `always`   | an imperative constraint                  | "always: _Keep your turn output brief._"      |
 | `never`    | an imperative constraint, saying what not to do | "never: _Merge the pull request yourself._" |
@@ -90,18 +89,18 @@ dream plugin's guide to agent mechanics describes them in full.
 | `choose`    | elements | selection: the first action that applies                |
 | `loop`      | elements | iteration, by a `for-each` or an `until` slot           |
 | `action`    | elements | the unit of behaviour                                   |
-| `subagent`  | elements | a method that hands the action to a fresh agent, with a `brief` and a nested `prompt` or a file |
+| `subagent`  | elements | a method that hands the action to a fresh agent, with a nested `prompt` or a file |
 | `context`   | text     | facts that inform the elements in scope                 |
 | `always`    | text     | constraints that shape every action in scope            |
 | `never`     | text     | constraints that forbid something in every action in scope |
-| slots       | text     | `when`, `do`, `goal`, `example`, `except`, `for-each`, `until`, `brief` |
+| slots       | text     | `when`, `do`, `goal`, `example`, `except`, `for-each`, `until` |
 
 The root holds scoped content first, then routines and standing actions in
 any order. Any element that holds elements may begin with scoped content. An
 action's slots come in the order `when`, `do` or `subagent`, `goal`, `example`,
-`except`, and an action has a method, a `goal` or both. A `subagent` holds an
-optional `brief`, then either a nested `prompt` or, with a `from` attribute,
-nothing more. The schema also requires that:
+`except`, and an action has a method, a `goal` or both. A `subagent` holds a
+nested `prompt`, or is empty and names a file in its `from` attribute. The
+schema also requires that:
 
 - every standing action has a `when`;
 - in a `choose`, every action but the last has a `when`, and the last may lack
@@ -255,20 +254,17 @@ prompt.
 
 An action whose method is a `subagent` is carried out by a fresh agent, which
 starts with nothing of the caller's conversation. Its task is the subagent's
-prompt, passed verbatim, followed by the brief. The prompt is the one nested in
-the `subagent`, or the one in the file that its `from` attribute names, with the
-path resolved as for a call.
+prompt, passed verbatim: the one nested in the `subagent`, or the one in the
+file that its `from` attribute names, with the path resolved as for a call.
 
-Nothing in the calling prompt crosses into the subagent's: no scoped content,
-no routines and no standing actions. The brief is the only other thing passed,
-so what changes from one call to the next goes in the brief. The subagent reads
-its prompt as section 4.8 describes, then runs it.
+The prompt is the whole of what the subagent receives. Nothing in the calling
+prompt crosses into it: no scoped content, no routines and no standing actions.
+The subagent reads its prompt as section 4.8 describes, then runs it.
 
 The calling agent waits for the subagent's final report, which is all that
 comes back, though the subagent's changes to files and other state persist. The
 action's `goal` says what the report must establish, and rule A5 applies to the
-caller when it doesn't. Subagents launched by the actions of one `for-each` may
-run at the same time.
+caller when it doesn't.
 
 ## 5. Lineage
 
@@ -297,6 +293,9 @@ run at the same time.
    harness can also run a subagent in the background, whose report then
    arrives in a later turn, as an event that a standing action could catch.
    Should a program be able to ask for that?
+9. **Subagents in a loop.** A subagent's prompt is fixed text, so a subagent
+   launched by an action in a `for-each` cannot be told which item it is for.
+   Should a prompt be able to mark a part that the caller fills in?
 4. **Characters in text.** Prompts are full of `<N>` and `&&`, which XML needs
    escaped. A program could be strict XML, or it could be read leniently, with
    the checker recognising only Scena's own tags and treating the rest as

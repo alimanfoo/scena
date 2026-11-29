@@ -8,9 +8,7 @@
       <do>Append the line start to log.txt.</do>
     </action>
     <action>
-      <subagent from="echo.scena">
-        <brief>kiwi</brief>
-      </subagent>
+      <subagent from="echo.scena"/>
     </action>
     <action>
       <do>Append the line end to log.txt.</do>

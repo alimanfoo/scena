@@ -45,8 +45,9 @@ where a constraint in the prompt depends on the agent's attention.
 **Say in a subagent's prompt what its final report should contain,** because
 that report is all the calling agent receives.
 
-**Put what stays the same in the subagent's prompt, and what changes from call
-to call in its brief.** A prompt shared by every call can then be checked once.
+**Write a subagent's prompt to stand alone.** Give it its own working directory
+and every fact and constraint it needs, because nothing from the calling prompt
+reaches it.
 
 ## Choices
 
