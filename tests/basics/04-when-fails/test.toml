@@ -1,0 +1,7 @@
+purpose = "An action whose when doesn't hold is skipped."
+covers = ["A1 when"]
+
+[setup.files]
+
+[expect.files]
+"log.txt" = ["A", "C"]

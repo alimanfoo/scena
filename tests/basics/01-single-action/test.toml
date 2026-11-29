@@ -1,0 +1,7 @@
+purpose = "A single action in main is carried out."
+covers = ["4.1 action", "4.3 main"]
+
+[setup.files]
+
+[expect.files]
+"log.txt" = ["A"]

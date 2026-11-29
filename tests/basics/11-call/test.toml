@@ -1,0 +1,7 @@
+purpose = "A do that names a procedure follows it, then continues after the call."
+covers = ["4.2 call", "4.3 procedure"]
+
+[setup.files]
+
+[expect.files]
+"log.txt" = ["A", "B", "C"]

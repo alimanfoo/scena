@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<scena name="date">
+  <context>Your working directory is {{dir}}.</context>
+  <always>Work only inside your working directory.</always>
+
+  <procedure name="main">
+    <action>
+      <do>Append today's date to log.txt.</do>
+      <example>2026-01-31</example>
+    </action>
+  </procedure>
+</scena>

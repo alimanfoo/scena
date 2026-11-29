@@ -1,0 +1,9 @@
+purpose = "An until loop whose condition already holds never runs its body."
+covers = ["4.5 until checked first"]
+
+[setup.files]
+"counter.txt" = "3\n"
+
+[expect.files]
+"log.txt" = "absent"
+"counter.txt" = ["3"]

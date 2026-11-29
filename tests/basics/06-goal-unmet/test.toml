@@ -1,0 +1,8 @@
+purpose = "An action whose goal doesn't hold is carried out."
+covers = ["A1 goal"]
+
+[setup.files]
+
+[expect.files]
+"log.txt" = ["A", "B", "C"]
+"done.txt" = []

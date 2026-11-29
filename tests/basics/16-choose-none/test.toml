@@ -1,0 +1,9 @@
+purpose = "When no action in a choose is selected, the agent stops and reports."
+covers = ["4.4 no match"]
+report = "Says that the situation (green) is not one the program covers, and that it stopped."
+
+[setup.files]
+"colour.txt" = "green\n"
+
+[expect.files]
+"log.txt" = ["A"]

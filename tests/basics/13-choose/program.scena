@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<scena name="colour">
+  <context>Your working directory is {{dir}}.</context>
+  <always>Work only inside your working directory.</always>
+
+  <procedure name="main">
+    <choose>
+      <action>
+        <when>colour.txt says red</when>
+        <do>Append the line R to log.txt.</do>
+      </action>
+      <action>
+        <when>colour.txt says blue</when>
+        <do>Append the line B to log.txt.</do>
+      </action>
+      <action>
+        <do>Append the line O to log.txt.</do>
+      </action>
+    </choose>
+  </procedure>
+</scena>

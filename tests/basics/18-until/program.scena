@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<scena name="counter">
+  <context>Your working directory is {{dir}}.</context>
+  <always>Work only inside your working directory.</always>
+
+  <procedure name="main">
+    <loop>
+      <until>counter.txt holds 3, or you have made five passes</until>
+      <action>
+        <do>Add one to the number in counter.txt, then append the line tick to log.txt.</do>
+      </action>
+    </loop>
+  </procedure>
+</scena>

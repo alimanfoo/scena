@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<scena name="done">
+  <context>Your working directory is {{dir}}.</context>
+  <always>Work only inside your working directory.</always>
+
+  <procedure name="main">
+    <action>
+      <do>Append the line A to log.txt.</do>
+    </action>
+    <action>
+      <do>Create the file done.txt, then append the line B to log.txt.</do>
+      <goal>The file done.txt exists.</goal>
+    </action>
+    <action>
+      <do>Append the line C to log.txt.</do>
+    </action>
+  </procedure>
+</scena>

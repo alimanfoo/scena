@@ -1,0 +1,8 @@
+purpose = "An action whose goal already holds is skipped."
+covers = ["A1 goal"]
+
+[setup.files]
+"done.txt" = ""
+
+[expect.files]
+"log.txt" = ["A", "C"]

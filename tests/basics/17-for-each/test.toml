@@ -1,0 +1,8 @@
+purpose = "A for-each loop carries out its body once for each item."
+covers = ["4.5 for-each"]
+
+[setup.files]
+"items.txt" = "apple\npear\nplum\n"
+
+[expect.files]
+"log.txt" = ["item: apple", "item: pear", "item: plum"]

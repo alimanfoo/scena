@@ -1,0 +1,8 @@
+purpose = "A final action without a when is the otherwise."
+covers = ["4.4 otherwise"]
+
+[setup.files]
+"colour.txt" = "green\n"
+
+[expect.files]
+"log.txt" = ["O"]

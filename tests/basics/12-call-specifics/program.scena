@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<scena name="record">
+  <context>Your working directory is {{dir}}.</context>
+  <always>Work only inside your working directory.</always>
+
+  <procedure name="main">
+    <action>
+      <do procedure="Record">alpha</do>
+    </action>
+    <action>
+      <do procedure="Record">beta</do>
+    </action>
+  </procedure>
+
+  <procedure name="Record">
+    <action>
+      <do>Append the text you were given to log.txt, as a line of its own.</do>
+    </action>
+  </procedure>
+</scena>

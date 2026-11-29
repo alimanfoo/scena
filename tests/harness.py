@@ -1,0 +1,102 @@
+#!/usr/bin/env python3
+"""Prepare and check Scena interpretation tests.
+
+Each test is a folder holding `program.scena` and `test.toml`.
+
+    harness.py prepare TEST SANDBOX
+        Validate the program against the schema, create the sandbox with the
+        test's setup files, and print the prompt to give the agent: the
+        program, with {{dir}} replaced by the sandbox's path.
+
+    harness.py check TEST SANDBOX
+        Compare the sandbox's files with the test's expectations, and print
+        PASS or FAIL. Expectations about the agent's report, which need a
+        reader's judgment, are printed for checking by hand.
+
+`test.toml` holds:
+
+    purpose  what the test shows
+    covers   the parts of spec.md it exercises
+    events   messages to send the agent, in order, after its first turn
+    report   what the agent's final report should say, checked by hand
+    [setup.files]   file name = content, created before the run
+    [expect.files]  file name = a list of its expected non-blank lines,
+                    { match = [regular expressions, one per line] },
+                    or "absent"
+"""
+
+import re
+import sys
+import tomllib
+from pathlib import Path
+
+import rnc2rng
+from lxml import etree
+
+SCHEMA = Path(__file__).resolve().parent.parent / "scena.rnc"
+
+
+def load(test: Path) -> dict:
+    return tomllib.loads((test / "test.toml").read_text())
+
+
+def validate(program: Path) -> None:
+    rng = etree.RelaxNG(etree.fromstring(rnc2rng.dumps(rnc2rng.load(str(SCHEMA))).encode()))
+    if not rng.validate(etree.parse(str(program))):
+        sys.exit(f"{program}: invalid\n{rng.error_log}")
+
+
+def prepare(test: Path, sandbox: Path) -> None:
+    if sandbox.exists() and any(sandbox.iterdir()):
+        sys.exit(f"{sandbox}: not empty")
+    program = test / "program.scena"
+    validate(program)
+    sandbox.mkdir(parents=True, exist_ok=True)
+    for name, content in load(test).get("setup", {}).get("files", {}).items():
+        (sandbox / name).write_text(content)
+    print(program.read_text().replace("{{dir}}", str(sandbox.resolve())), end="")
+
+
+def lines(path: Path) -> list[str]:
+    return [line.rstrip() for line in path.read_text().splitlines() if line.strip()]
+
+
+def check(test: Path, sandbox: Path) -> bool:
+    spec = load(test)
+    failures = []
+    for name, want in spec.get("expect", {}).get("files", {}).items():
+        path = sandbox / name
+        if want == "absent":
+            if path.exists():
+                failures.append(f"{name}: should be absent, holds {lines(path)}")
+            continue
+        if not path.exists():
+            failures.append(f"{name}: missing")
+            continue
+        got = lines(path)
+        if isinstance(want, dict):
+            patterns = want["match"]
+            if len(got) != len(patterns) or not all(re.fullmatch(p, g) for p, g in zip(patterns, got)):
+                failures.append(f"{name}: {got} doesn't match {patterns}")
+        elif got != want:
+            failures.append(f"{name}: {got}, expected {want}")
+    print(f"{'PASS' if not failures else 'FAIL'} {test.name}")
+    for failure in failures:
+        print(f"  {failure}")
+    if "report" in spec:
+        print(f"  report, check by hand: {spec['report']}")
+    return not failures
+
+
+def main() -> None:
+    if len(sys.argv) != 4 or sys.argv[1] not in ("prepare", "check"):
+        sys.exit(__doc__)
+    command, test, sandbox = sys.argv[1], Path(sys.argv[2]), Path(sys.argv[3])
+    if command == "prepare":
+        prepare(test, sandbox)
+    else:
+        sys.exit(0 if check(test, sandbox) else 1)
+
+
+if __name__ == "__main__":
+    main()

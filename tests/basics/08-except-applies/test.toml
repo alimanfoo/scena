@@ -1,0 +1,8 @@
+purpose = "An except that describes the situation replaces the do."
+covers = ["A2 except"]
+
+[setup.files]
+"name.txt" = ""
+
+[expect.files]
+"log.txt" = ["anonymous"]

@@ -1,0 +1,8 @@
+purpose = "An action whose when holds is carried out."
+covers = ["A1 when"]
+
+[setup.files]
+"flag.txt" = ""
+
+[expect.files]
+"log.txt" = ["A", "B", "C"]

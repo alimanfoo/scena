@@ -1,0 +1,9 @@
+purpose = "An until loop repeats its body until its condition holds."
+covers = ["4.5 until"]
+
+[setup.files]
+"counter.txt" = "0\n"
+
+[expect.files]
+"log.txt" = ["tick", "tick", "tick"]
+"counter.txt" = ["3"]

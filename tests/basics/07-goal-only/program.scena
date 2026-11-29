@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<scena name="count">
+  <context>Your working directory is {{dir}}.</context>
+  <always>Work only inside your working directory.</always>
+
+  <procedure name="main">
+    <action>
+      <goal>The file count.txt holds the number of lines in data.txt, and nothing else.</goal>
+    </action>
+  </procedure>
+</scena>

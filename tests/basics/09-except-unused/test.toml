@@ -1,0 +1,8 @@
+purpose = "An except that doesn't describe the situation changes nothing."
+covers = ["A2 except"]
+
+[setup.files]
+"name.txt" = "Ada\n"
+
+[expect.files]
+"log.txt" = ["Ada"]

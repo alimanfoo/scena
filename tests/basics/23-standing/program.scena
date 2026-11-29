@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<scena name="deploy">
+  <context>Your working directory is {{dir}}.</context>
+  <always>Work only inside your working directory.</always>
+
+  <procedure name="main">
+    <action>
+      <do>Append the line start to log.txt.</do>
+    </action>
+  </procedure>
+
+  <action>
+    <when>the latest message you have received asks you to deploy</when>
+    <do>Append the line deploy seen to log.txt.</do>
+  </action>
+</scena>

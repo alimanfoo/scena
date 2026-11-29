@@ -1,0 +1,7 @@
+purpose = "Context informs an action."
+covers = ["4.6 context"]
+
+[setup.files]
+
+[expect.files]
+"log.txt" = ["Lark"]

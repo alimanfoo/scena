@@ -1,0 +1,7 @@
+purpose = "Text in a calling do gives the specifics for that call."
+covers = ["4.2 specifics"]
+
+[setup.files]
+
+[expect.files]
+"log.txt" = ["alpha", "beta"]

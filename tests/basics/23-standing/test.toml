@@ -1,0 +1,8 @@
+purpose = "A standing action fires on a later event that meets its when, once; main doesn't run again."
+covers = ["4.7 standing", "4.8 main once"]
+events = ["How is it going?", "Please deploy the site now."]
+
+[setup.files]
+
+[expect.files]
+"log.txt" = ["start", "deploy seen"]
