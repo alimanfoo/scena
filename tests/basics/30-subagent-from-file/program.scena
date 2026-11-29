@@ -1,7 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<prompt name="echo">
+<prompt name="helper">
   <context>Your working directory is {{dir}}.</context>
+  <context>The code word is Wren.</context>
   <always>Work only inside your working directory.</always>
+  <always>Write every line you add to log.txt in capital letters.</always>
 
   <routine name="main">
     <action>

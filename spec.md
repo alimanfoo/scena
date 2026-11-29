@@ -216,7 +216,7 @@ within it.
 
 Scope tells the agent what is relevant. It cannot hide anything: the model sees
 everything in its context. A real boundary exists only at a subagent, which
-receives no scoped content unless its task passes it.
+receives its own prompt and nothing else.
 
 ### 4.7 Standing actions
 
@@ -253,9 +253,14 @@ prompt.
 ### 4.10 Subagents
 
 An action whose method is a `subagent` is carried out by a fresh agent, which
-starts with nothing of the caller's conversation. Its task is the subagent's
-prompt, passed verbatim: the one nested in the `subagent`, or the one in the
-file that its `from` attribute names, with the path resolved as for a call.
+starts with nothing of the caller's conversation. How its prompt reaches it
+depends on where the prompt is:
+
+- A prompt nested in the `subagent` is passed verbatim, as the subagent's task.
+- A prompt in a file, named by the `from` attribute, is read by the subagent
+  itself. The caller resolves the path as for a call, and the subagent's task is
+  only to read that file in full and follow it. The caller doesn't read the file
+  or pass on its text, so it has nothing to paraphrase or add to.
 
 The prompt is the whole of what the subagent receives. Nothing in the calling
 prompt crosses into it: no scoped content, no routines and no standing actions.

@@ -1,6 +1,6 @@
-purpose = "A subagent runs the prompt in a file, and the caller waits for it."
-covers = ["4.10 subagent", "4.10 from"]
-report = "Says that it launched a subagent for the second action."
+purpose = "A subagent reads the prompt in a file for itself and runs it in a fresh context, with nothing from the calling prompt, and the caller waits for it."
+covers = ["4.10 subagent", "4.10 from", "4.6 prompt boundary"]
+report = "Says that it launched a subagent for the second action, and that the subagent read echo.scena itself."
 
 [setup.files]
 "echo.scena" = '''
@@ -8,11 +8,12 @@ report = "Says that it launched a subagent for the second action."
   <context>Your working directory is {{dir}}.</context>
   <routine name="main">
     <action>
-      <do>Append the line kiwi to log.txt.</do>
+      <do>Append the code word to log.txt, if you know one.</do>
+      <except>When you don't know a code word, append the line none instead.</except>
     </action>
   </routine>
 </prompt>
 '''
 
 [expect.files]
-"log.txt" = ["start", "kiwi", "end"]
+"log.txt" = ["START", "none", "END"]
