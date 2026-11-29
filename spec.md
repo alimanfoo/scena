@@ -16,8 +16,9 @@ The language has three aims:
 
 This document defines the language. The schema, `scena.rnc`, is the
 authority on syntax. `zanni`, the command-line tool, will check programs against
-the schema and the static rules in section 3.2. The examples in `examples/` show
-the language applied to two prompts from the dream plugin.
+the schema and the static rules in section 3.2. `practice.md` suggests how to
+write programs that work well. The examples in `examples/` show the language
+applied to two prompts from the dream plugin.
 
 ## 1. Reading a program
 
@@ -111,21 +112,6 @@ schema cannot express.
 | S8. A `choose` whose last action has a `when` has no otherwise, so it does nothing when no action applies. | warning |
 | S9. A routine that can reach itself through calls may not terminate. | warning |
 
-### 3.3 Review rules
-
-These rules need a reader's judgment.
-
-- `context` holds facts, not instructions.
-- A `goal` states a state of the world that could be observed, not an activity.
-  "The checks pass" is a goal; "Run the checks" is a `do`.
-- A `when` states a situation, not an instruction.
-- An `until` gives a bound, such as a number of attempts.
-- An action is written with a `do`, as an instruction, or with a `goal`, as a
-  task. Give it both only when stating the outcome helps the agent check or
-  adapt its method.
-- An action that should not repeat work already done says so in its `when`.
-- A reason for an instruction follows it in the same `do`.
-
 ## 4. Meaning
 
 ### 4.1 Actions
@@ -184,9 +170,7 @@ routine runs only when a `do` calls it.
 
 A `choose` carries out the first of its actions whose `when` holds. A final
 action without a `when` is the otherwise. When no action is selected, the
-`choose` does nothing, and the routine continues after it. Give a `choose` an
-otherwise when doing nothing is not acceptable, such as an action that stops and
-reports.
+`choose` does nothing, and the routine continues after it.
 
 Actions with `when` placed directly in a sequence are independent: each one
 that applies is carried out. A `choose` is for alternatives, of which exactly
@@ -219,10 +203,8 @@ content enters the context: an input, a tool result or the agent's own output.
 It applies by rule A1.
 
 A standing action fires once for each arrival of what its `when` describes, and
-not again for the same arrival. So state its `when` as something that arrives,
-such as a reply or a tool result, rather than as a state that stays true. A
-standing action with only a `goal` is the exception: it is safe to consider
-again and again, because once its goal holds there is nothing to do.
+not again for the same arrival. A standing action with only a `goal` may be
+considered again and again, and once its goal holds there is nothing to do.
 
 When several standing actions apply at once, each is carried out, in the order
 in which they appear in the program. This rule is provisional; see open question
@@ -239,12 +221,11 @@ When the agent reads a prompt, it:
 The immediate work of the turn ends when `main` completes and no standing action
 applies.
 
-### 4.9 Lifetime and placement
+### 4.9 Lifetime
 
 Scoped content and standing actions last as long as their text stays in the
-context. Because a harness may keep only the start of an invoked prompt after
-compaction, place them before long routines. Content meant to last a whole
-session belongs in an instruction file or a hook.
+context. After compaction, a harness may keep only the start of an invoked
+prompt.
 
 ## 5. Lineage
 

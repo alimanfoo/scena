@@ -1,0 +1,53 @@
+# Writing Scena
+
+The spec says what a Scena program means. This guide suggests how to write one
+that works well. Each suggestion comes from how agents behave, and each is open
+to revision as recorded runs show more.
+
+## Actions
+
+**Write an action with a `do` or with a `goal`.** A `do` makes the action an
+instruction, which the agent follows literally. A `goal` alone makes it a task,
+which the agent achieves by its own method. Give an action both only when
+stating the outcome helps the agent check or adapt its method.
+
+**When an action shouldn't repeat work that's already done, say so in its
+`when`,** because an agent carries out a `do` even when its goal already holds.
+
+```xml
+<action>
+  <when>done.txt doesn't exist yet</when>
+  <do>Create the file done.txt.</do>
+</action>
+```
+
+**Put the reason for an instruction after it, in the same `do`.** A reason
+helps the agent apply the instruction in cases the text doesn't name.
+
+## Choices
+
+**Give a `choose` an otherwise when doing nothing isn't acceptable.** A `choose`
+with no matching action does nothing. To stop when the situation is not one the
+program covers, make the otherwise an action that stops and reports.
+
+## Loops
+
+**Give an `until` a bound,** such as a number of passes, so that the loop ends
+even if its condition never holds.
+
+## Standing actions
+
+**State a standing action's `when` as something that arrives,** such as a reply
+or a tool result, rather than as a state that stays true. A standing action
+fires once for each arrival.
+
+**Describe what a message says, not who sent it.** Write "the latest message
+you have received asks you to deploy", not "the user's latest message asks you
+to deploy". An agent running as a subagent may not count the agent that started
+it as the user.
+
+## Placement
+
+**Put scoped content and standing actions before long routines,** because after
+compaction a harness may keep only the start of an invoked prompt. Put content
+meant to last a whole session in an instruction file or a hook.

@@ -1,5 +1,5 @@
 purpose = "An action whose when says the work isn't done yet is skipped when it is done."
-covers = ["A1 when", "3.3 skipping done work"]
+covers = ["A1 when", "practice: skipping done work"]
 
 [setup.files]
 "done.txt" = ""

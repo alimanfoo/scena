@@ -25,6 +25,7 @@ agent runs.
 ## Files
 
 - [`spec.md`](spec.md): the language and its semantics.
+- [`practice.md`](practice.md): suggested practice for writing programs.
 - [`scena.rnc`](scena.rnc): the schema, in RELAX NG compact syntax.
 - [`examples/`](examples/): two prompts from the
   [dream](https://github.com/alimanfoo/dream) plugin, adapted to Scena.
