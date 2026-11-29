@@ -47,7 +47,6 @@ one grammatical form, and an author always knows what to write in it.
 | `except`    | a sentence beginning "When …"             | "except: _When the head has moved, …_"        |
 | `for-each`  | a noun phrase naming the items            | "for each _sub-issue in the campaign_"        |
 | `until`     | a clause stating when to stop             | "until _every check passes_"                  |
-| `parameter` | a noun phrase describing the value        | "parameter question: _the question to ask the user_" |
 | `with`      | the value, as prose                       | "with question: _Why did it close?_"          |
 | `context`   | statements of fact                        | "context: _You share one GitHub account._"    |
 | `always`    | an imperative constraint                  | "always: _Keep your turn output brief._"      |
@@ -98,7 +97,7 @@ dream plugin's guide to agent mechanics describes them in full.
 | `context`   | text     | facts that inform the elements in scope                 |
 | `always`    | text     | constraints that shape every action in scope            |
 | `never`     | text     | constraints that forbid something in every action in scope |
-| `parameter` | text     | a value that whatever runs the prompt or routine supplies |
+| `parameter` | nothing  | a named value that whatever runs the prompt or routine supplies |
 | `with`      | text     | the value a call or a subagent gives for one parameter  |
 | slots       | text     | `condition`, `for-each`, `until`, `do`, `goal`, `example`, `except` |
 
@@ -190,14 +189,16 @@ call is the routine's body, put in place of the call. That is Algol 60's copy
 rule, which is how a reader naturally follows a reference. When the routine
 finishes, the program continues after the call.
 
-A routine's `parameter` elements name the values that every call supplies, and
-describe each one. The routine's text refers to a parameter by its name, as in
+A routine's `parameter` elements name the values that every call supplies. A
+parameter holds nothing: anything the agent should know about its value is a
+fact, and goes in a `context`. The routine's text refers to a parameter by its
+name, as in
 "the question". A call gives each value in a `with` of the same name, and
 within that call the name means that value:
 
 ```xml
 <routine name="Ask the user">
-  <parameter name="question">the question to ask the user</parameter>
+  <parameter name="question"/>
   <action>
     <do>Ask the question on the campaign's pull request.</do>
   </action>

@@ -13,7 +13,7 @@
       <subagent>
         <with name="word">the code word</with>
         <prompt>
-          <parameter name="word">a word to record</parameter>
+          <parameter name="word"/>
           <context>Your working directory is {{dir}}.</context>
           <routine name="main">
             <action>

@@ -36,8 +36,9 @@ routine = element routine {
   scoped,
   body
 }
-# A parameter of a prompt or routine: a value that whatever runs it supplies.
-parameter = element parameter { attribute name { prose }, prose }
+# A parameter of a prompt or routine: a named value that whatever runs it
+# supplies. It holds nothing: facts about the value go in a context.
+parameter = element parameter { attribute name { prose }, empty }
 
 # A call runs a routine, giving a value for each of its parameters in a with.
 # A routine in another program file is named by its file, in from. Scoped

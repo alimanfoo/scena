@@ -9,7 +9,7 @@ blue
 """
 "paint.scena" = '''
 <prompt>
-  <parameter name="colour">a colour</parameter>
+  <parameter name="colour"/>
   <context>Your working directory is {{dir}}.</context>
   <routine name="main">
     <action>

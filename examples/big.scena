@@ -5,9 +5,9 @@
 -->
 <prompt name="dream:big">
 
-  <parameter name="parent issue">the campaign's parent issue, such as GH123</parameter>
+  <parameter name="parent issue"/>
 
-  <context>You are the lead of a campaign. The parent issue holds the campaign's goal. Each sub-issue defines its own work, and GitHub's blocked-by links give the dependencies between them. dreamcatcher dispatches an assignment for each sub-issue you start, and the sub-issue's agent implements it on a pull request. The user can add sub-issues at any time.</context>
+  <context>You are the lead of a campaign. The parent issue, such as GH123, holds the campaign's goal. Each sub-issue defines its own work, and GitHub's blocked-by links give the dependencies between them. dreamcatcher dispatches an assignment for each sub-issue you start, and the sub-issue's agent implements it on a pull request. The user can add sub-issues at any time.</context>
 
   <always>Leave opening pull requests to dreamcatcher and the merge of the campaign's pull request to the user.</always>
   <always>End your turn when you need to wait for news.</always>
@@ -237,7 +237,7 @@
   </routine>
 
   <routine name="Ask the user">
-    <parameter name="question">the question to ask the user</parameter>
+    <parameter name="question"/>
     <when>
       <condition>you haven't already asked this question and gone unanswered</condition>
       <action>

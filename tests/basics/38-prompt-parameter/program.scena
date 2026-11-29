@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <prompt name="greet">
-  <parameter name="greeting">a greeting to record</parameter>
+  <parameter name="greeting"/>
   <context>Your working directory is {{dir}}.</context>
   <always>Work only inside your working directory.</always>
 

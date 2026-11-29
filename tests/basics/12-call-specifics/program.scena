@@ -13,7 +13,7 @@
   </routine>
 
   <routine name="Record">
-    <parameter name="text">the text to record</parameter>
+    <parameter name="text"/>
     <action>
       <do>Append the text to log.txt, as a line of its own.</do>
     </action>

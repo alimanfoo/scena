@@ -15,8 +15,8 @@
   </routine>
 
   <routine name="Greet">
-    <parameter name="greeting">a word of greeting</parameter>
-    <parameter name="person">the person to greet</parameter>
+    <parameter name="greeting"/>
+    <parameter name="person"/>
     <action>
       <do>Append a line to log.txt that holds the greeting, a space, then the person.</do>
     </action>
