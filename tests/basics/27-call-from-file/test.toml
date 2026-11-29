@@ -2,7 +2,7 @@ purpose = "A do with from calls a routine in another file, then continues after 
 covers = ["4.3 from"]
 
 [setup.files]
-"lib.scena" = '''
+"lib.scena.xml" = '''
 <prompt name="library">
   <routine name="Middle">
     <action>

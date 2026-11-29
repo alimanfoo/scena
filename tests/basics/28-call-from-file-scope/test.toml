@@ -2,7 +2,7 @@ purpose = "A routine called from a file is governed by its file's root constrain
 covers = ["4.3 from", "4.7 scope across files"]
 
 [setup.files]
-"lib.scena" = '''
+"lib.scena.xml" = '''
 <prompt name="library">
   <always>Write every line you add to log.txt in capital letters.</always>
 

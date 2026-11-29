@@ -7,7 +7,7 @@
     <action>
       <do>Append the line a to log.txt.</do>
     </action>
-    <call routine="Middle" from="lib.scena"/>
+    <call routine="Middle" from="lib.scena.xml"/>
     <action>
       <do>Append the line c to log.txt.</do>
     </action>

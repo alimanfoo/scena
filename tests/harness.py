@@ -1,14 +1,14 @@
 #!/usr/bin/env python3
 """Prepare and check Scena interpretation tests.
 
-Each test is a folder holding `program.scena` and `test.toml`.
+Each test is a folder holding `program.scena.xml` and `test.toml`.
 
     harness.py prepare TEST SANDBOX [--play]
         Validate the program against the schema, create the sandbox with the
         test's setup files, and print the prompt to give the agent: the
         program, with {{dir}} replaced by the sandbox's path, as it is in the
         setup files too. With --play,
-        write that program to program.scena in the sandbox instead, and print
+        write that program to program.scena.xml in the sandbox instead, and print
         the body of the scena:play skill, as invoking it on that file would,
         followed by the test's arguments.
 
@@ -60,7 +60,7 @@ def prepare(test: Path, sandbox: Path, play: bool) -> None:
         sys.exit(f"{test}: has arguments, so it needs --play")
     if sandbox.exists() and any(sandbox.iterdir()):
         sys.exit(f"{sandbox}: not empty")
-    program = test / "program.scena"
+    program = test / "program.scena.xml"
     validate(program)
     sandbox.mkdir(parents=True, exist_ok=True)
     for name, content in spec.get("setup", {}).get("files", {}).items():
@@ -69,7 +69,7 @@ def prepare(test: Path, sandbox: Path, play: bool) -> None:
     if not play:
         print(rendered, end="")
         return
-    played = sandbox / "program.scena"
+    played = sandbox / "program.scena.xml"
     played.write_text(rendered)
     body = PLAY.read_text().split("---\n", 2)[2].lstrip("\n")
     arguments = " ".join([str(played.resolve()), spec.get("arguments", "")]).strip()

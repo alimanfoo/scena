@@ -10,7 +10,7 @@
       <action>
         <subagent>
           <parameter name="colour">the colour on this line</parameter>
-          <prompt from="paint.scena"/>
+          <prompt from="paint.scena.xml"/>
         </subagent>
       </action>
     </loop>

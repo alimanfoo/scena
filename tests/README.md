@@ -9,7 +9,7 @@ checked mechanically.
 
 Each test is a folder in `basics/` holding:
 
-- `program.scena`: the program. `{{dir}}` stands for the sandbox directory.
+- `program.scena.xml`: the program. `{{dir}}` stands for the sandbox directory.
 - `test.toml`: what the test shows, the parts of the spec it covers, the files
   to create before the run, any later messages to send, and the expected files.
   The format is described in [`harness.py`](harness.py).
@@ -29,7 +29,7 @@ Each test is a folder in `basics/` holding:
    other instructions. For a Claude Code subagent, pass the text as its prompt.
 
    To deliver the test as the `scena:play` skill would, add `--play` to the
-   `prepare` command. The program is then written to `program.scena` in the
+   `prepare` command. The program is then written to `program.scena.xml` in the
    sandbox, and `prompt.txt` holds the skill's body, naming that file. A test
    that lists `arguments` needs `--play`, because the arguments are the text
    after the file name.

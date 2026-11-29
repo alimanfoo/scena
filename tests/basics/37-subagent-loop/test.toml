@@ -7,7 +7,7 @@ report = "Says that it launched a subagent for each colour."
 red
 blue
 """
-"paint.scena" = '''
+"paint.scena.xml" = '''
 <prompt>
   <parameter name="colour"/>
   <context>Your working directory is {{dir}}.</context>

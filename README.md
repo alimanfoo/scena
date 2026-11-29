@@ -40,11 +40,11 @@ follow it. In Claude Code:
 
 ```
 /plugin install scena --marketplace alimanfoo/scena
-/scena:play path/to/program.scena
+/scena:play path/to/program.scena.xml
 ```
 
 Any text after the file name gives the values of the program's parameters, as
-in `/scena:play examples/big.scena GH123`.
+in `/scena:play examples/big.scena.xml GH123`.
 
 The skill is itself a Scena program, in
 [`plugins/scena/skills/play/SKILL.md`](plugins/scena/skills/play/SKILL.md).
@@ -57,7 +57,7 @@ to RELAX NG's XML syntax and validate with `xmllint`:
 ```sh
 pip install rnc2rng
 rnc2rng scena.rnc > scena.rng
-xmllint --noout --relaxng scena.rng examples/big.scena
+xmllint --noout --relaxng scena.rng examples/big.scena.xml
 ```
 
 The schema checks structure only. Section 3.2 of the spec lists the further

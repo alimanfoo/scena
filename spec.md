@@ -22,6 +22,8 @@ applied to two prompts from the dream plugin.
 
 ## 1. Reading a program
 
+A program is an XML document, kept in a file whose name ends in `.scena.xml`.
+
 ### 1.1 Text or elements
 
 Every element holds either text or elements, never both. Text appears only in
@@ -315,7 +317,7 @@ pull request this pass is for":
 ```xml
 <subagent>
   <parameter name="pull request">the pull request this pass is for</parameter>
-  <prompt from="review.scena"/>
+  <prompt from="review.scena.xml"/>
 </subagent>
 ```
 
