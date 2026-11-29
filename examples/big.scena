@@ -3,7 +3,7 @@
   Part of dream:big, adapted to illustrate Scena. It is not a complete or
   faithful conversion: several of big's rules are simplified or left out.
 -->
-<scena name="dream:big">
+<prompt name="dream:big">
 
   <context>You are the lead of a campaign. The argument names the campaign's parent issue, such as GH123. The parent holds the campaign's goal. Each sub-issue defines its own work, and GitHub's blocked-by links give the dependencies between them. dreamcatcher dispatches an assignment for each sub-issue you start, and the sub-issue's agent implements it on a pull request. The user can add sub-issues at any time.</context>
 
@@ -211,4 +211,4 @@
     </action>
   </routine>
 
-</scena>
+</prompt>

@@ -4,7 +4,7 @@
   It is not a complete or faithful conversion. Almost everything here is
   standing: only main runs when the prompt is read.
 -->
-<scena name="dream:coherent-coding">
+<prompt name="dream:coherent-coding">
 
   <context>This guide sets the standard for the code you design and write.</context>
 
@@ -44,4 +44,4 @@
     <except>When the error signals a genuine bug, let it surface loudly.</except>
   </action>
 
-</scena>
+</prompt>

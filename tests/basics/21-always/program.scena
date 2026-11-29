@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<scena name="shout">
+<prompt name="shout">
   <context>Your working directory is {{dir}}.</context>
   <always>Work only inside your working directory.</always>
   <always>Write every line you add to log.txt in capital letters.</always>
@@ -9,4 +9,4 @@
       <do>Append the line hello to log.txt.</do>
     </action>
   </routine>
-</scena>
+</prompt>

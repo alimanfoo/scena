@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<scena name="count">
+<prompt name="count">
   <context>Your working directory is {{dir}}.</context>
   <always>Work only inside your working directory.</always>
 
@@ -8,4 +8,4 @@
       <goal>The file count.txt holds the number of lines in data.txt, and nothing else.</goal>
     </action>
   </routine>
-</scena>
+</prompt>

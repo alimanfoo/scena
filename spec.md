@@ -80,7 +80,7 @@ dream plugin's guide to agent mechanics describes them in full.
 
 | Element     | Holds    | Role                                                    |
 | ----------- | -------- | ------------------------------------------------------- |
-| `scena`     | elements | the root                                                |
+| `prompt`    | elements | the root                                                |
 | `routine`   | elements | a named sequence; `main` is the entry point             |
 | `choose`    | elements | selection: the first action that applies                |
 | `loop`      | elements | iteration, by a `for-each` or an `until` slot           |

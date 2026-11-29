@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<scena name="deploy">
+<prompt name="deploy">
   <context>Your working directory is {{dir}}.</context>
   <always>Work only inside your working directory.</always>
 
@@ -13,4 +13,4 @@
     <when>the latest message you have received asks you to deploy</when>
     <do>Append the line deploy seen to log.txt.</do>
   </action>
-</scena>
+</prompt>

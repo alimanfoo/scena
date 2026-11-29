@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<scena name="flag">
+<prompt name="flag">
   <context>Your working directory is {{dir}}.</context>
   <always>Work only inside your working directory.</always>
 
@@ -15,4 +15,4 @@
       <do>Append the line C to log.txt.</do>
     </action>
   </routine>
-</scena>
+</prompt>

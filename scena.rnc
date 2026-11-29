@@ -8,11 +8,11 @@
 # This schema checks structure only. The static rules that it cannot express,
 # such as every called routine existing, are in section 3.2 of spec.md.
 
-start = scena
+start = prompt
 
 # The root holds the prompt's scoped content, then its routines and its
 # standing actions.
-scena = element scena {
+prompt = element prompt {
   attribute name { text }?,
   scoped*,
   (routine | action)*

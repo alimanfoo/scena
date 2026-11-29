@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<scena name="date">
+<prompt name="date">
   <context>Your working directory is {{dir}}.</context>
   <always>Work only inside your working directory.</always>
 
@@ -9,4 +9,4 @@
       <example>2026-01-31</example>
     </action>
   </routine>
-</scena>
+</prompt>
