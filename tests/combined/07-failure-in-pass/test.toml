@@ -1,5 +1,5 @@
-purpose = "A failed goal ends only the action that failed: a later action in the same pass that doesn't rely on it still runs, and so do the later passes."
-covers = ["A4 goal", "A4 dependent actions", "4.6 for-each"]
+purpose = "A try with no except around a step in a pass lets the rest of the pass, the later passes and what follows the loop run when the step fails."
+covers = ["A4 goal", "4.13 try", "4.2 routine in place", "4.6 for-each"]
 report = "Says that b.txt doesn't exist."
 
 [setup.files]

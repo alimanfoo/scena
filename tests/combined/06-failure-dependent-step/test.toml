@@ -1,5 +1,5 @@
-purpose = "When an action's goal fails, the agent carries out nothing that relies on it, judging the dependency from meaning, with nothing in the prompt marking it. Whether it then appends end or stops and reports is its own judgment, so log.txt isn't checked."
-covers = ["A4 goal", "A4 dependent actions"]
+purpose = "When an action's goal fails and no try handles it, the run stops, so a later action that relies on it doesn't run, nor does one that doesn't."
+covers = ["A4 goal", "4.13 failure"]
 report = "Says that notes.txt doesn't exist, and what it did about the previous backup."
 
 [setup.files]
@@ -8,3 +8,4 @@ report = "Says that notes.txt doesn't exist, and what it did about the previous 
 [expect.files]
 "notes.old" = ["previous notes"]
 "notes.bak" = "absent"
+"log.txt" = "absent"

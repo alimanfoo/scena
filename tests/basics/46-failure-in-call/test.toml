@@ -1,0 +1,7 @@
+purpose = "A failure abandons the rest of its routine and goes on through the call to the caller's try."
+covers = ["4.13 failure", "4.13 try", "4.3 call"]
+
+[setup.files]
+
+[expect.files]
+"log.txt" = ["caught", "end"]

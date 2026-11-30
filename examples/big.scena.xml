@@ -271,19 +271,19 @@
     <choice>
       <when>
         <condition>the sub-issue is done at the head you reviewed, every check has finished, every required check has passed, and no open question to the user bears on it</condition>
-        <routine>
+        <try>
           <action>
             <do>Merge it with the method the repository allows, naming the head you reviewed so that GitHub refuses the merge if the head has moved.</do>
             <goal>The pull request has merged into the campaign branch at the head you reviewed.</goal>
             <example>gh pr merge 42 --squash --match-head-commit 3f2c1a9</example>
           </action>
-          <when>
+          <except>
             <condition>GitHub refused the merge because the head has moved</condition>
             <action>
               <do>Leave it, and review the new head in your next round.</do>
             </action>
-          </when>
-        </routine>
+          </except>
+        </try>
       </when>
       <when>
         <condition>something is missing or wrong</condition>

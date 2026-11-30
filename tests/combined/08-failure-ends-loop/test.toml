@@ -1,0 +1,13 @@
+purpose = "A failure in a pass abandons the rest of the loop, later passes included, up to a try around the loop, whose except runs before the agent carries on."
+covers = ["4.13 failure", "4.13 try", "4.6 for-each"]
+
+[setup.files]
+"names.txt" = "a\nb\nc\n"
+"a.txt" = "alpha\n"
+"c.txt" = "gamma\n"
+
+[expect.files]
+"log.txt" = ["copied a", "gave up", "end"]
+"a.bak" = ["alpha"]
+"b.bak" = "absent"
+"c.bak" = "absent"

@@ -1,0 +1,8 @@
+purpose = "A try with no except handles a failure by carrying on after the try."
+covers = ["4.13 try"]
+
+[setup.files]
+
+[expect.files]
+"log.txt" = ["end"]
+"name.bak" = "absent"

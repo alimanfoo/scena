@@ -4,16 +4,17 @@
   <always>Work only inside your working directory.</always>
 
   <routine name="main">
-    <action>
-      <do>Copy name.txt to name.bak.</do>
-      <goal>name.bak exists.</goal>
-    </action>
-    <when>
-      <condition>the copy failed</condition>
+    <try>
       <action>
-        <do>Append the line nothing to copy to log.txt.</do>
+        <do>Copy name.txt to name.bak.</do>
+        <goal>name.bak exists.</goal>
       </action>
-    </when>
+      <except>
+        <action>
+          <do>Append the line nothing to copy to log.txt.</do>
+        </action>
+      </except>
+    </try>
     <action>
       <do>Append the line end to log.txt.</do>
     </action>

@@ -7,10 +7,12 @@
     <loop>
       <for-each>line of names.txt, in order</for-each>
       <routine>
-        <action>
-          <do>Copy the file with that name and the ending .txt to a file with the same name and the ending .bak.</do>
-          <goal>The file with that name and the ending .bak exists.</goal>
-        </action>
+        <try>
+          <action>
+            <do>Copy the file with that name and the ending .txt to a file with the same name and the ending .bak.</do>
+            <goal>The file with that name and the ending .bak exists.</goal>
+          </action>
+        </try>
         <action>
           <do>Append a line to log.txt that says visited, a space, then the name.</do>
         </action>

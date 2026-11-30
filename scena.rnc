@@ -29,7 +29,7 @@ never = element never { prose }
 # A step is one thing to do. A when, an otherwise and a loop each hold exactly
 # one step, so a routine is the only sequence: several steps in their place are
 # a routine, written in place.
-step = action | call | when | choice | loop | stop | routine-in-place
+step = action | call | when | choice | loop | try | stop | routine-in-place
 
 # A routine at the root has a name, and its parameters come first: they are
 # what every call must supply. Its steps run in order.
@@ -85,6 +85,27 @@ otherwise = element otherwise {
 
 # Ends the work that is running. It holds nothing.
 stop = element stop { empty }
+
+# Protects a step. An action fails when its goal doesn't hold after it, and the
+# failure abandons everything around it up to the nearest try. There, the first
+# except whose condition holds, or that has none, runs, and the agent carries
+# on after the try. Excepts with a condition come first, then at most one
+# without. A try with no except carries on regardless.
+try = element try {
+  scoped,
+  step,
+  except-if*,
+  except-else?
+}
+except-if = element except {
+  scoped,
+  condition,
+  step
+}
+except-else = element except {
+  scoped,
+  step
+}
 
 loop = element loop {
   scoped,

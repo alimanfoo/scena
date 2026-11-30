@@ -1,5 +1,5 @@
-purpose = "A when after an action, whose condition is the action's failure, does nothing when the action succeeds."
-covers = ["A4 goal", "4.4 when"]
+purpose = "When a try's step succeeds, its except doesn't run."
+covers = ["A4 goal", "4.13 try"]
 
 [setup.files]
 "name.txt" = "Ada\n"

@@ -95,6 +95,8 @@ dream plugin's guide to agent mechanics describes them in full.
 | `loop`      | elements | iteration, by a `for-each` or an `until` slot           |
 | `action`    | elements | the unit of behaviour                                   |
 | `subagent`  | elements | a method that hands the action to a fresh agent, with a `prompt` of its own |
+| `try`       | elements | protects a step: when it fails, the first `except` that applies runs |
+| `except`    | elements | the step a `try` runs when its step fails and the `except`'s optional `condition` holds |
 | `stop`      | nothing  | ends the work that is running                           |
 | `context`   | text     | facts that inform the elements in scope                 |
 | `always`    | text     | constraints that shape every action in scope            |
@@ -102,8 +104,8 @@ dream plugin's guide to agent mechanics describes them in full.
 | `parameter` | nothing or text | in a prompt or routine, empty: a named value that whatever runs it supplies; in a call or subagent, the value given for it |
 | slots       | text     | `condition`, `for-each`, `until`, `do`, `goal`, `example` |
 
-A step is an action, a call, a `when`, a `choice`, a `loop`, a `stop` or a
-routine written in place. A `when`, an `otherwise` and a `loop` each hold
+A step is an action, a call, a `when`, a `choice`, a `loop`, a `try`, a `stop`
+or a routine written in place. A `when`, an `otherwise` and a `loop` each hold
 exactly one step, so the routine is the only sequence: where a guard, a branch
 or a pass of a loop needs several steps, it holds a routine. A routine at the
 root has a name, may declare parameters and holds one or more steps. A routine
@@ -117,6 +119,9 @@ and a subagent's before its prompt. After the scoped content, a `when` holds
 its `condition` and its step, as a `loop` holds its `for-each` or `until` and its
 step.
 A `choice` holds one or more `when` elements, then at most one `otherwise`. A
+`try` holds the step it protects, then any `except` elements: those with a
+`condition` first, then at most one without. An `except` holds an optional
+`condition` and one step. A
 `call` holds nothing but its `parameter` elements and scoped content, and may
 be empty. An action's slots come in the order `do` or `subagent`, `goal`,
 `example`, and an action has a method, a `goal` or both. A `subagent`
@@ -144,6 +149,7 @@ schema cannot express.
 | S8. Every `call` gives one value for each parameter of the routine it names, and every `subagent` one for each parameter of its prompt, and no other. | error |
 | S9. Parameter names are unique within a prompt, and a routine's parameters don't reuse its prompt's. | error |
 | S10. Nothing follows a `stop` in its routine, since it would never run. | warning |
+| S11. A `try` protects a step that holds an action with a `goal`, directly or through a call, since only a goal can fail. | warning |
 
 ## 4. Meaning
 
@@ -177,32 +183,12 @@ several turns.
 **A3. An action runs at most once each time it is reached.** Repetition is
 written as a `loop`.
 
-**A4. When an action's `goal` doesn't hold after the action, the agent doesn't
-carry on as if it did.** It reports the failure and carries out nothing that
-relies on the goal. It carries on with the work that doesn't, unless it judges
-that what remains isn't worth doing without the goal, and then it stops and
-reports. The agent judges what relies on a goal from the meaning of the prompt.
-Since the agent carries on, a `when` straight after the action can catch the
-failure, and a `stop` there ends the run. Here, in a routine, the `when` holds
-a routine of its own, to report and then stop:
-
-```xml
-<action>
-  <do>Run the project's checks.</do>
-  <goal>Every check passes.</goal>
-</action>
-<when>
-  <condition>a check failed</condition>
-  <routine>
-    <action>
-      <do>Report which check failed.</do>
-    </action>
-    <stop/>
-  </routine>
-</when>
-```
-
-This rule is provisional; see open question 6.2.
+**A4. When an action's `goal` doesn't hold after the action, the action has
+failed, and the agent carries on no further.** It abandons the rest of the
+routine that holds the action, and of everything around it, up to the nearest
+`try`, as section 4.13 describes. With no `try` to catch it, the run stops and
+the agent reports the failure. An action with no `goal` doesn't fail in this
+sense, since nothing says what success is.
 
 ### 4.2 Routines
 
@@ -413,7 +399,52 @@ in a routine.
 
 A `stop` doesn't remove the prompt's handlers, which stay installed and fire on
 later arrivals. In a subagent, a `stop` ends the subagent's run, and its final
-report goes back to the caller as usual.
+report goes back to the caller as usual. A `stop` is not a failure, so a `try`
+doesn't catch it.
+
+### 4.13 Failure
+
+An action fails when its `goal` doesn't hold after it, by rule A4. The failure
+abandons the rest of the routine that holds the action. It goes on outward in
+the same way: through any `when`, `choice`, loop and routine around it, and
+through the routine that called it, abandoning the rest of each, including any
+later passes of a loop, until it reaches a `try`.
+
+A `try` protects its step. When a failure reaches it, the agent considers the
+`try`'s `except` elements in order, and runs the step of the first whose
+`condition` holds, or that has no `condition`. The failure is then handled, and
+the agent carries on after the `try`. A `try` with no `except` handles every
+failure by carrying on. A `try` whose `except` elements all have a `condition`,
+none of which holds, passes the failure on outward. So does a failure in an
+`except`'s own step.
+
+```xml
+<try>
+  <action>
+    <do>Copy notes.txt to notes.bak.</do>
+    <goal>notes.bak exists.</goal>
+  </action>
+  <except>
+    <condition>notes.txt doesn't exist</condition>
+    <action>
+      <do>Report that there are no notes to back up.</do>
+    </action>
+  </except>
+  <except>
+    <action>
+      <do>Report why the copy failed.</do>
+    </action>
+  </except>
+</try>
+```
+
+When a failure reaches `main` or a handler with no `try` to handle it, the run
+stops, as at a `stop`, and the agent reports the failure. The handlers stay
+installed.
+
+In a subagent, an unhandled failure ends the subagent's run, and its report says
+so. In the caller, the `subagent` action fails when the report doesn't
+establish its `goal`.
 
 ## 5. Lineage
 
@@ -423,6 +454,7 @@ report goes back to the caller as usual.
 | `goal` | Hoare logic: postconditions; Eiffel: `ensure` |
 | `when` as a guard | Dijkstra: guarded commands |
 | `stop` | C and Python: `exit` |
+| `try` and `except` | Python: `try` and `except`; Eiffel: `rescue` |
 | `choice`, `when` and `otherwise` | XSLT: `xsl:choose`, `xsl:when` and `xsl:otherwise` |
 | Goal-only actions, safe to re-run | make: up-to-date checks; Kubernetes: level-triggered reconciliation |
 | Calls | Algol 60: the copy rule |
@@ -438,8 +470,9 @@ report goes back to the caller as usual.
    as `<condition sub-issue="open" assignment="idle"/>`, would let a checker
    prove that a `choice` covers every case and that no `when` in it overlaps
    another. Should the language declare values, and how?
-2. **Failure.** Rule A4 leaves the agent to judge what relies on a failed
-   goal. Should a prompt be able to mark dependencies, or say how to recover?
+2. **Passing a failure on.** An `except` handles a failure, so the agent
+   carries on after its `try`. Should an `except` be able to act and then pass
+   the failure on outward, as Python's `raise` does in an `except` clause?
 3. **Background subagents.** A `subagent` reports within the caller's turn. A
    harness can also run a subagent in the background, whose report then
    arrives in a later turn, as an event that a handler could catch. Should a

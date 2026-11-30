@@ -1,5 +1,5 @@
-purpose = "A when after an action, whose condition is the action's failure, runs in the pass where the action fails, and the loop carries on."
-covers = ["A4 goal", "4.4 when", "4.6 for-each"]
+purpose = "A try in each pass of a loop handles the failure in the pass where it happens, and the loop carries on."
+covers = ["A4 goal", "4.13 try", "4.13 except condition", "4.6 for-each"]
 
 [setup.files]
 "names.txt" = "a\nb\nc\n"

@@ -27,25 +27,28 @@ already holds.
 **Put the reason for an instruction after it, in the same `do`.** A reason
 helps the agent apply the instruction in cases the text doesn't name.
 
-**When a failure should end the run, catch it with a `when` that stops.** An
-agent whose goal fails skips what relies on it and carries on with the rest,
-judging the dependency for itself. Where nothing more should happen, say so
-straight after the action.
+**Give an action a `goal` when its failure matters.** Only a goal can fail,
+and a failure stops the run unless a `try` handles it, so nothing runs on top
+of a failure unless the prompt says so.
+
+**To recover from a failure, or to carry on regardless, wrap the step in a
+`try`.** Give an `except` a `condition` for each failure you can name, and end
+with one without, for the rest. A `try` with no `except` carries on whatever
+happens.
 
 ```xml
-<action>
-  <do>Run the project's checks.</do>
-  <goal>Every check passes.</goal>
-</action>
-<when>
-  <condition>a check failed</condition>
-  <routine>
+<try>
+  <action>
+    <do>Copy notes.txt to notes.bak.</do>
+    <goal>notes.bak exists.</goal>
+  </action>
+  <except>
+    <condition>notes.txt doesn't exist</condition>
     <action>
-      <do>Report which check failed.</do>
+      <do>Report that there are no notes to back up.</do>
     </action>
-    <stop/>
-  </routine>
-</when>
+  </except>
+</try>
 ```
 
 ## Constraints
