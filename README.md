@@ -46,8 +46,10 @@ follow it. In Claude Code:
 Any text after the file name gives the values of the program's parameters, as
 in `/scena:play examples/big.scena.xml GH123`.
 
-The skill is itself a Scena program, in
-[`plugins/scena/skills/play/SKILL.md`](plugins/scena/skills/play/SKILL.md).
+The skill is plain prose, in
+[`plugins/scena/skills/play/SKILL.md`](plugins/scena/skills/play/SKILL.md). It
+says what to do with a program, and gives the few rules for reading one that
+agents don't follow unprompted.
 
 ## Validating a program
 
