@@ -1,11 +1,11 @@
 # Scena
 
-Scena is a language for agent prompts. A Scena program is the prompt itself: an
-agent reads and follows it directly, with nothing compiled or rendered first.
-XML gives the program its structure, which tools can check, and prose carries
-the instructions, which the agent follows.
+Scena is a language for agent prompts. An agent reads and follows a Scena
+prompt directly, with nothing compiled or rendered first. XML gives the prompt
+its structure, which tools can check, and prose carries the instructions,
+which the agent follows.
 
-A program gives the agent a scenario, not a script. It says what situations to
+A prompt gives the agent a scenario, not a script. It says what situations to
 expect, what to aim for in each, and which routines to use, and the agent
 improvises the rest.
 
@@ -27,31 +27,31 @@ which are in [`tests/results/`](tests/results/).
 ## Files
 
 - [`spec.md`](spec.md): the language and its semantics.
-- [`practice.md`](practice.md): suggested practice for writing programs.
+- [`practice.md`](practice.md): suggested practice for writing prompts.
 - [`scena.rnc`](scena.rnc): the schema, in RELAX NG compact syntax.
 - [`plugins/scena/`](plugins/scena/): the plugin with the `play` skill.
 - [`examples/`](examples/): two prompts from the
   [dream](https://github.com/alimanfoo/dream) plugin, adapted to Scena.
 
-## Playing a program
+## Playing a prompt
 
-The `scena` plugin's `play` skill has an agent read a program file in full and
+The `scena` plugin's `play` skill has an agent read a prompt file in full and
 follow it. In Claude Code:
 
 ```
 /plugin install scena --marketplace alimanfoo/scena
-/scena:play path/to/program.scena.xml
+/scena:play path/to/prompt.scena.xml
 ```
 
-Any text after the file name gives the values of the program's parameters, as
+Any text after the file name gives the values of the prompt's parameters, as
 in `/scena:play examples/big.scena.xml GH123`.
 
 The skill is plain prose, in
 [`plugins/scena/skills/play/SKILL.md`](plugins/scena/skills/play/SKILL.md). It
-says what to do with a program, and gives the few rules for reading one that
+says what to do with a prompt, and gives the few rules for reading one that
 agents don't follow unprompted.
 
-## Validating a program
+## Validating a prompt
 
 `zanni`, the command-line tool, is planned. Until it exists, convert the schema
 to RELAX NG's XML syntax and validate with `xmllint`:
@@ -70,7 +70,7 @@ rules that a checker should apply.
 In commedia dell'arte, companies performed without scripts. A scenario pinned
 up backstage set out each scene, and the actors improvised the lines. The
 _zanni_ were the quick-witted servants who improvised schemes to carry out
-their masters' wishes. A Scena program is the scene, and `zanni` is the tool
+their masters' wishes. A Scena prompt is the scene, and `zanni` is the tool
 that plays it through.
 
 ## Licence

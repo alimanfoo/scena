@@ -1,21 +1,21 @@
 #!/usr/bin/env python3
 """Prepare, run and check Scena interpretation tests.
 
-Each test is a folder holding `program.scena.xml` and `test.toml`.
+Each test is a folder holding `prompt.scena.xml` and `test.toml`.
 
     harness.py prepare TEST SANDBOX [--play]
-        Validate the program against the schema, create the sandbox with the
-        test's setup files, and print the prompt to give the agent: the
-        program, with {{dir}} replaced by the sandbox's path, as it is in the
+        Validate the prompt against the schema, create the sandbox with the
+        test's setup files, and print the text to give the agent: the
+        prompt, with {{dir}} replaced by the sandbox's path, as it is in the
         setup files too.
 
-        With --play, write the program to program.scena.xml in a directory
-        beside the sandbox, named SANDBOX-program, and print the body of the
+        With --play, write the prompt to prompt.scena.xml in a directory
+        beside the sandbox, named SANDBOX-prompt, and print the body of the
         scena:play skill, as invoking it on that file would, followed by the
-        test's arguments. Setup files that are Scena programs, named
-        *.scena.xml, go beside the program, since a from attribute is
+        test's arguments. Setup files that are Scena prompts, named
+        *.scena.xml, go beside the prompt, since a from attribute is
         resolved against the file that holds it; other setup files go in the
-        sandbox. The program stays out of the sandbox, so that an agent
+        sandbox. The prompt stays out of the sandbox, so that an agent
         working there, such as a subagent, can't come across it.
 
     harness.py run TEST RUNDIR [--play] [--model MODEL] [--effort LEVEL]
@@ -42,7 +42,7 @@ Each test is a folder holding `program.scena.xml` and `test.toml`.
     covers   the parts of spec.md it exercises
     events   messages to send the agent, in order, after its first turn
     arguments  text after the file name when the skill is invoked, which
-             gives the program's parameters; such a test needs --play
+             gives the prompt's parameters; such a test needs --play
     report   what the agent's final report should say, checked by hand
     [setup.files]   file name = content, created before the run
     [expect.files]  file name = a list of its expected non-blank lines,
@@ -51,7 +51,7 @@ Each test is a folder holding `program.scena.xml` and `test.toml`.
     [[expect.handoff]]  one table for each subagent the session should
                     launch, in order: prompt = the setup file holding the
                     subagent's prompt, or "nested" for the first prompt
-                    written out in the program; parameters = a table of the
+                    written out in the test's prompt; parameters = a table of the
                     values it should fill in
 """
 
@@ -79,14 +79,14 @@ def load(test: Path) -> dict:
     return tomllib.loads((test / "test.toml").read_text())
 
 
-def validate(program: Path) -> None:
+def validate(file: Path) -> None:
     rng = etree.RelaxNG(etree.fromstring(rnc2rng.dumps(rnc2rng.load(str(SCHEMA))).encode()))
-    if not rng.validate(etree.parse(str(program))):
-        sys.exit(f"{program}: invalid\n{rng.error_log}")
+    if not rng.validate(etree.parse(str(file))):
+        sys.exit(f"{file}: invalid\n{rng.error_log}")
 
 
-def program_dir(sandbox: Path) -> Path:
-    return sandbox.parent / f"{sandbox.name}-program"
+def prompt_dir(sandbox: Path) -> Path:
+    return sandbox.parent / f"{sandbox.name}-prompt"
 
 
 def stream_file(sandbox: Path) -> Path:
@@ -94,25 +94,25 @@ def stream_file(sandbox: Path) -> Path:
 
 
 def render(test: Path, sandbox: Path, play: bool) -> str:
-    """Create the sandbox and its files, and return the prompt for the agent."""
+    """Create the sandbox and its files, and return the text to give the agent."""
     spec = load(test)
     if "arguments" in spec and not play:
         sys.exit(f"{test}: has arguments, so it needs --play")
-    home = program_dir(sandbox) if play else sandbox
+    home = prompt_dir(sandbox) if play else sandbox
     for d in {sandbox, home}:
         if d.exists() and any(d.iterdir()):
             sys.exit(f"{d}: not empty")
-    program = test / "program.scena.xml"
-    validate(program)
+    source = test / "prompt.scena.xml"
+    validate(source)
     sandbox.mkdir(parents=True, exist_ok=True)
     home.mkdir(parents=True, exist_ok=True)
     for name, content in spec.get("setup", {}).get("files", {}).items():
         where = home if name.endswith(".scena.xml") else sandbox
         (where / name).write_text(content.replace("{{dir}}", str(sandbox.resolve())))
-    rendered = program.read_text().replace("{{dir}}", str(sandbox.resolve()))
+    rendered = source.read_text().replace("{{dir}}", str(sandbox.resolve()))
     if not play:
         return rendered
-    played = home / "program.scena.xml"
+    played = home / "prompt.scena.xml"
     played.write_text(rendered)
     body = PLAY.read_text().split("---\n", 2)[2].lstrip("\n")
     arguments = " ".join([str(played.resolve()), spec.get("arguments", "")]).strip()
@@ -126,7 +126,7 @@ def prepare(test: Path, sandbox: Path, play: bool) -> None:
 def run(test: Path, rundir: Path, play: bool, model: str | None, effort: str | None) -> bool:
     rundir.mkdir(parents=True, exist_ok=True)
     sandbox = rundir / secrets.token_hex(3)
-    prompt = render(test, sandbox, play)
+    task = render(test, sandbox, play)
     with open(rundir / "map", "a") as f:
         f.write(f"{sandbox.name} {test.name}\n")
     flags = ["--permission-mode", "acceptEdits", "--allowedTools", TOOLS,
@@ -141,7 +141,7 @@ def run(test: Path, rundir: Path, play: bool, model: str | None, effort: str | N
         env["CLAUDE_EFFORT"] = effort
     stream = stream_file(sandbox)
     session = None
-    for turn in [prompt] + load(test).get("events", []):
+    for turn in [task] + load(test).get("events", []):
         resume = ["--resume", session] if session else []
         with open(stream, "a") as out:
             subprocess.run(["claude", "-p", turn, *resume, *flags], cwd=sandbox, env=env,
@@ -183,12 +183,12 @@ def handoffs(test: Path, sandbox: Path, wanted: list[dict]) -> tuple[list[str], 
     failures, notes = [], []
     if len(launched) != len(wanted):
         failures.append(f"hand-offs: {len(launched)} subagents launched, expected {len(wanted)}")
-    home = program_dir(sandbox) if program_dir(sandbox).exists() else sandbox
+    home = prompt_dir(sandbox) if prompt_dir(sandbox).exists() else sandbox
     for i, (got, want) in enumerate(zip(launched, wanted), 1):
         if want["prompt"] == "nested":
-            program = home / "program.scena.xml"
-            text = program.read_text() if program.exists() else \
-                (test / "program.scena.xml").read_text().replace("{{dir}}", str(sandbox.resolve()))
+            played = home / "prompt.scena.xml"
+            text = played.read_text() if played.exists() else \
+                (test / "prompt.scena.xml").read_text().replace("{{dir}}", str(sandbox.resolve()))
             prompt = re.search(r"<prompt>.*?</prompt>", text, re.S).group(0)
         elif (home / want["prompt"]).exists():
             prompt = (home / want["prompt"]).read_text()

@@ -8,7 +8,7 @@
     {
       "name": "scena",
       "source": "./plugins/scena",
-      "description": "Plays Scena programs: prompts with a checkable structure, written in XML."
+      "description": "Plays Scena prompts, whose structure is written in XML and can be checked."
     }
   ]
 }

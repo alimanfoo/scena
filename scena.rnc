@@ -43,7 +43,7 @@ parameter = element parameter { attribute name { prose }, empty }
 value = element parameter { attribute name { prose }, prose }
 
 # A call runs a routine, giving a value for each of its parameters. A routine
-# in another program file is named by its file, in from. Scoped content in the
+# in another file is named by its file, in from. Scoped content in the
 # call applies to the routine for the duration of the call.
 call = element call {
   attribute routine { prose },

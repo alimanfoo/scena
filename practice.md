@@ -1,6 +1,6 @@
 # Writing Scena
 
-The spec says what a Scena program means. This guide suggests how to write one
+The spec says what a Scena prompt means. This guide suggests how to write one
 that works well. Each suggestion comes from how agents behave, and each is open
 to revision as recorded runs show more.
 
@@ -41,7 +41,7 @@ where a constraint in the prompt depends on the agent's attention.
 ## Routines
 
 **To use an action in more than one place, give it a routine of its own,** and
-call that routine wherever it's needed. A routine is the only part of a program
+call that routine wherever it's needed. A routine is the only part of a prompt
 that has a name.
 
 **Give a routine a parameter for each thing that varies between calls,** and
@@ -68,7 +68,7 @@ part of the calling context that crosses.
 
 **Give a `choice` an `otherwise` when doing nothing isn't acceptable.** A
 `choice` in which no `when` holds, and that has no `otherwise`, does nothing. To
-stop when the situation is not one the program covers, make the `otherwise`
+stop when the situation is not one the prompt covers, make the `otherwise`
 stop and report.
 
 ## Loops

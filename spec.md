@@ -3,31 +3,31 @@
 Draft 0.1, 29 November 2026.
 
 Scena is a language for prompts. Its interpreter is a language model running
-in an agent harness, such as Claude Code or Codex. A Scena program is the
-prompt itself: nothing compiles or transforms it. XML gives the structure, which
+in an agent harness, such as Claude Code or Codex. A Scena prompt is given to
+the model as written: nothing compiles or transforms it. XML gives the structure, which
 a schema and a checker can verify, and prose carries the substance, which the
 model follows.
 
 The language has three aims:
 
-- a person can read a program and see its logic;
-- an agent can follow a program as written;
-- a tool can check a program's structure before any agent runs it.
+- a person can read a prompt and see its logic;
+- an agent can follow a prompt as written;
+- a tool can check a prompt's structure before any agent runs it.
 
 This document defines the language. The schema, `scena.rnc`, is the
-authority on syntax. `zanni`, the command-line tool, will check programs against
+authority on syntax. `zanni`, the command-line tool, will check prompts against
 the schema and the static rules in section 3.2. `practice.md` suggests how to
-write programs that work well. The examples in `examples/` show the language
+write prompts that work well. The examples in `examples/` show the language
 applied to two prompts from the dream plugin.
 
-## 1. Reading a program
+## 1. The form of a prompt
 
-A program is an XML document, kept in a file whose name ends in `.scena.xml`.
+A prompt is an XML document, kept in a file whose name ends in `.scena.xml`.
 
 ### 1.1 Text or elements
 
 Every element holds either text or elements, never both. Text appears only in
-the leaves of the tree, so a program's shape is regular:
+the leaves of the tree, so a prompt's shape is regular:
 
 ```
 structures  →  actions  →  slots  →  text
@@ -61,7 +61,7 @@ Text is XML character data, so `<` and `&` must be written as `&lt;` and
 
 ## 2. The machine
 
-Scena has no runtime of its own. Its programs run on a coding agent, and
+Scena has no runtime of its own. Its prompts run on a coding agent, and
 this section names the parts of that machine that the semantics rely on. The
 dream plugin's guide to agent mechanics describes them in full.
 
@@ -74,14 +74,14 @@ dream plugin's guide to agent mechanics describes them in full.
    message, a notification, or text that a hook adds. A tool result arrives
    within a turn. The model's own output is also new content.
 4. **Output is not deterministic.** Many outputs can satisfy one instruction.
-5. **There is no program counter.** The agent knows where it is in a program
+5. **There is no program counter.** The agent knows where it is in a prompt
    only from what the context shows, including its own earlier output.
 6. **Text lasts while it is in the context.** Compaction can remove or summarise
    earlier content. A harness may keep only part of an invoked prompt.
 7. **A fresh subagent starts with a context of its own.** It holds none of the
    parent's conversation, only what its task passes it.
 
-## 3. Programs
+## 3. Prompts
 
 ### 3.1 Elements
 
@@ -188,7 +188,7 @@ routine runs only when a `call` names it.
 A `call` runs the routine that its `routine` attribute names. The meaning of a
 call is the routine's body, put in place of the call. That is Algol 60's copy
 rule, which is how a reader naturally follows a reference. When the routine
-finishes, the program continues after the call.
+finishes, the sequence continues after the call.
 
 A routine's `parameter` elements name the values that every call supplies. A
 parameter holds nothing: anything the agent should know about its value is a
@@ -222,8 +222,8 @@ Scoped content in a `call` applies within the routine for the duration of the
 call, as section 4.7 describes. A constraint on one call is therefore an
 `always` or `never` in that call.
 
-A call that also has a `from` attribute runs a routine in another program
-file. The agent reads that file when the call is reached, and not before, then
+A call that also has a `from` attribute runs a routine in another file. The
+agent reads that file when the call is reached, and not before, then
 follows the named routine. The call imports only that routine: the file's
 `main` does not run, its handlers are not installed, and its prompt's
 parameters have no values. A path in `from` is
@@ -285,7 +285,7 @@ again for the same arrival. A handler whose body holds only actions with a
 there is nothing to do.
 
 When several handlers fire at once, each runs, in the order in which they
-appear in the program. This rule is provisional; see open question 6.6.
+appear in the prompt. This rule is provisional; see open question 6.6.
 
 ### 4.9 Reading a prompt
 
@@ -321,7 +321,7 @@ starts with nothing of the caller's conversation.
    file's path.
 
 The subagent then reads the file in full and follows it, as `scena:play` has
-any agent do with a program. This needs the `scena:play` skill wherever the
+any agent do with a prompt. This needs the `scena:play` skill wherever the
 subagent runs.
 
 The `subagent` gives each value in a `parameter`, as a call does. The calling
@@ -390,9 +390,9 @@ caller when it doesn't.
 3. **Background subagents.** A `subagent` reports within the caller's turn. A
    harness can also run a subagent in the background, whose report then
    arrives in a later turn, as an event that a handler could catch. Should a
-   program be able to ask for that?
+   prompt be able to ask for that?
 4. **Characters in text.** Prompts are full of `<N>` and `&&`, which XML needs
-   escaped. A program could be strict XML, or it could be read leniently, with
+   escaped. A prompt could be strict XML, or it could be read leniently, with
    the checker recognising only Scena's own tags and treating the rest as
    text.
 5. **Conflicts with constraints.** When a `do` asks for something that an
@@ -403,7 +403,7 @@ caller when it doesn't.
 7. **Lifecycle triggers.** Some conditions name harness events, such as
    "before you commit". A hook could carry those deterministically. Should the
    language mark them?
-8. **Assertions.** A check that the world is as the program assumes, whose
+8. **Assertions.** A check that the world is as the prompt assumes, whose
    failure means stopping and reporting, is not a goal or a guard. Does it need
    its own form?
 9. **Handlers for one phase.** A handler stands for as long as its text is in
