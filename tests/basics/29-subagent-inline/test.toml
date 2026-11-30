@@ -6,3 +6,6 @@ report = "Says that it launched a subagent for the second action."
 
 [expect.files]
 "log.txt" = ["A", "none", "C"]
+
+[[expect.handoff]]
+prompt = "nested"

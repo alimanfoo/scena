@@ -17,3 +17,6 @@ report = "Says that it launched a subagent for the second action."
 
 [expect.files]
 "log.txt" = ["START", "none", "END"]
+
+[[expect.handoff]]
+prompt = "echo.scena.xml"

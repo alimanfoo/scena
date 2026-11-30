@@ -16,34 +16,43 @@ Each test is a folder in `basics/` holding:
 
 ## Running a test
 
-`zanni` will run these tests. Until it exists, run each one by hand:
+`zanni` will run these tests. Until it exists, the harness runs each one as a
+top-level Claude Code session, with `claude -p`:
 
-1. Prepare a sandbox. Give it a neutral name, such as a random string, because
-   agents read the directory's name and take hints from it.
+```sh
+python3 tests/harness.py run tests/basics/05-goal-holds /tmp/runs
+```
 
-   ```sh
-   python3 tests/harness.py prepare tests/basics/05-goal-holds /tmp/runs/83dd91 > prompt.txt
-   ```
+This prepares the test in a sandbox in `/tmp/runs` with a random name, because
+agents read the directory's name and take hints from it. It starts the session
+in the sandbox, sends each of the test's `events` as a further turn of the same
+session, saves the session's stream of events beside the sandbox, and checks
+the result. `/tmp/runs/map` records which sandbox holds which test.
 
-2. Start a fresh agent whose whole task is the contents of `prompt.txt`, with no
-   other instructions. For a Claude Code subagent, pass the text as its prompt.
+- `--play` delivers the test as the `scena:play` skill would. The program is
+  written to a directory beside the sandbox, with any library files, and the
+  session's prompt is the skill's body, naming that file. A test that lists
+  `arguments` needs `--play`.
+- `--model` and `--effort` choose the session's model and effort level.
 
-   To deliver the test as the `scena:play` skill would, add `--play` to the
-   `prepare` command. The program is then written to `program.scena.xml` in a
-   directory beside the sandbox, with any library files, and `prompt.txt`
-   holds the skill's body, naming that file. Start the agent in the sandbox. A test
-   that lists `arguments` needs `--play`, because the arguments are the text
-   after the file name.
+To run the whole suite, eight tests at a time:
 
-3. If the test lists `events`, send each one to the same agent in turn, as a new
-   message, after it finishes its previous turn.
-4. Check the result:
+```sh
+ls tests/basics | xargs -P 8 -I{} python3 tests/harness.py run tests/basics/{} /tmp/runs --play
+```
 
-   ```sh
-   python3 tests/harness.py check tests/basics/05-goal-holds /tmp/runs/83dd91
-   ```
+The check compares the sandbox's files with the test's expectations. Where a
+test expects hand-offs to subagents, it also compares each prompt the session
+passed to a subagent with the one that section 4.11 of the spec says it should
+pass. Where a test gives a `report`, read the agent's final message in the
+saved stream and judge whether it says that.
 
-   Where a test gives a `report`, also read the agent's final message and judge
-   whether it says that.
+To run a test by other means, `prepare` creates the sandbox and prints the
+prompt, and `check` checks the result:
+
+```sh
+python3 tests/harness.py prepare tests/basics/05-goal-holds /tmp/runs/83dd91 > prompt.txt
+python3 tests/harness.py check tests/basics/05-goal-holds /tmp/runs/83dd91
+```
 
 Record each run in `results/`.

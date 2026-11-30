@@ -48,7 +48,8 @@ caller then ran `tr a-z A-Z` over the whole of `log.txt`, saying that the
 program requires every line added to `log.txt` to be in capitals. So the
 boundary held as the work crossed, and the caller treated the result as its
 own output. Nothing in the program asks for that action: the caller made it up
-to satisfy an `always`. In test 37, the caller noticed that its subagents'
+to satisfy an `always`. A second played run of test 36 on the same model, made
+while testing the harness's `run` command, did the same. In test 37, the caller noticed that its subagents'
 lines were in lowercase and left them.
 
 **The permission check blocked a few commands.** In tests 27 and 28 the agent's

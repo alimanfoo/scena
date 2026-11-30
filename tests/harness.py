@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Prepare and check Scena interpretation tests.
+"""Prepare, run and check Scena interpretation tests.
 
 Each test is a folder holding `program.scena.xml` and `test.toml`.
 
@@ -18,10 +18,21 @@ Each test is a folder holding `program.scena.xml` and `test.toml`.
         sandbox. The program stays out of the sandbox, so that an agent
         working there, such as a subagent, can't come across it.
 
+    harness.py run TEST RUNDIR [--play] [--model MODEL] [--effort LEVEL]
+        Prepare the test in a new sandbox in RUNDIR, with a random name, then
+        run it as a top-level Claude Code session (claude -p) started in the
+        sandbox. Each of the test's events is sent as a further turn of the
+        same session. The session's stream of events is saved beside the
+        sandbox, as SANDBOX.stream.jsonl, and the sandbox is then checked.
+        A line naming the sandbox and the test is added to RUNDIR/map.
+
     harness.py check TEST SANDBOX
         Compare the sandbox's files with the test's expectations, and print
-        PASS or FAIL. Expectations about the agent's report, which need a
-        reader's judgment, are printed for checking by hand.
+        PASS or FAIL. Where the test expects hand-offs to subagents and the
+        session's stream is beside the sandbox, compare each prompt the
+        session passed to a subagent with the one section 4.11 of spec.md
+        says it should pass. Expectations about the agent's report, which
+        need a reader's judgment, are printed for checking by hand.
 
 `test.toml` holds:
 
@@ -35,9 +46,19 @@ Each test is a folder holding `program.scena.xml` and `test.toml`.
     [expect.files]  file name = a list of its expected non-blank lines,
                     { match = [regular expressions, one per line] },
                     or "absent"
+    [[expect.handoff]]  one table for each subagent the session should
+                    launch, in order: prompt = the setup file holding the
+                    subagent's prompt, or "nested" for the first prompt
+                    written out in the program; parameters = a table of the
+                    values it should fill in
 """
 
+import argparse
+import json
+import os
 import re
+import secrets
+import subprocess
 import sys
 import tomllib
 from pathlib import Path
@@ -48,6 +69,7 @@ from lxml import etree
 ROOT = Path(__file__).resolve().parent.parent
 SCHEMA = ROOT / "scena.rnc"
 PLAY = ROOT / "plugins" / "scena" / "skills" / "play" / "SKILL.md"
+TOOLS = "Read Write Edit Agent Task"
 
 
 def load(test: Path) -> dict:
@@ -64,7 +86,12 @@ def program_dir(sandbox: Path) -> Path:
     return sandbox.parent / f"{sandbox.name}-program"
 
 
-def prepare(test: Path, sandbox: Path, play: bool) -> None:
+def stream_file(sandbox: Path) -> Path:
+    return sandbox.parent / f"{sandbox.name}.stream.jsonl"
+
+
+def render(test: Path, sandbox: Path, play: bool) -> str:
+    """Create the sandbox and its files, and return the prompt for the agent."""
     spec = load(test)
     if "arguments" in spec and not play:
         sys.exit(f"{test}: has arguments, so it needs --play")
@@ -81,22 +108,103 @@ def prepare(test: Path, sandbox: Path, play: bool) -> None:
         (where / name).write_text(content.replace("{{dir}}", str(sandbox.resolve())))
     rendered = program.read_text().replace("{{dir}}", str(sandbox.resolve()))
     if not play:
-        print(rendered, end="")
-        return
+        return rendered
     played = home / "program.scena.xml"
     played.write_text(rendered)
     body = PLAY.read_text().split("---\n", 2)[2].lstrip("\n")
     arguments = " ".join([str(played.resolve()), spec.get("arguments", "")]).strip()
-    print(body.replace("$ARGUMENTS", arguments), end="")
+    return body.replace("$ARGUMENTS", arguments)
+
+
+def prepare(test: Path, sandbox: Path, play: bool) -> None:
+    print(render(test, sandbox, play), end="")
+
+
+def run(test: Path, rundir: Path, play: bool, model: str | None, effort: str | None) -> bool:
+    rundir.mkdir(parents=True, exist_ok=True)
+    sandbox = rundir / secrets.token_hex(3)
+    prompt = render(test, sandbox, play)
+    with open(rundir / "map", "a") as f:
+        f.write(f"{sandbox.name} {test.name}\n")
+    flags = ["--permission-mode", "acceptEdits", "--allowedTools", TOOLS,
+             "--output-format", "stream-json", "--verbose"]
+    env = dict(os.environ)
+    if model:
+        flags += ["--model", model]
+    if effort:
+        flags += ["--effort", effort]
+        env["CLAUDE_EFFORT"] = effort
+    stream = stream_file(sandbox)
+    session = None
+    for turn in [prompt] + load(test).get("events", []):
+        resume = ["--resume", session] if session else []
+        with open(stream, "a") as out:
+            subprocess.run(["claude", "-p", turn, *resume, *flags], cwd=sandbox, env=env,
+                           stdin=subprocess.DEVNULL, stdout=out, stderr=subprocess.DEVNULL,
+                           timeout=600)
+        session = session or next((e["session_id"] for e in events(stream) if "session_id" in e), None)
+        if not session:
+            print(f"FAIL {test.name}: the session didn't start")
+            return False
+    return check(test, sandbox)
+
+
+def events(stream: Path) -> list[dict]:
+    found = []
+    for line in stream.read_text().splitlines():
+        try:
+            found.append(json.loads(line))
+        except ValueError:
+            pass
+    return found
 
 
 def lines(path: Path) -> list[str]:
     return [line.rstrip() for line in path.read_text().splitlines() if line.strip()]
 
 
+def norm(text: str) -> str:
+    return re.sub(r"\s+", " ", text).strip()
+
+
+def handoffs(test: Path, sandbox: Path, wanted: list[dict]) -> tuple[list[str], list[str]]:
+    """Compare the prompts passed to subagents with those section 4.11 gives."""
+    launched = []
+    for e in events(stream_file(sandbox)):
+        if e.get("type") == "assistant" and not e.get("parent_tool_use_id"):
+            for c in e["message"]["content"]:
+                if c.get("type") == "tool_use" and c.get("name") in ("Agent", "Task"):
+                    launched.append(c["input"].get("prompt", ""))
+    failures, notes = [], []
+    if len(launched) != len(wanted):
+        failures.append(f"hand-offs: {len(launched)} subagents launched, expected {len(wanted)}")
+    home = program_dir(sandbox) if program_dir(sandbox).exists() else sandbox
+    for i, (got, want) in enumerate(zip(launched, wanted), 1):
+        if want["prompt"] == "nested":
+            program = home / "program.scena.xml"
+            text = program.read_text() if program.exists() else \
+                (test / "program.scena.xml").read_text().replace("{{dir}}", str(sandbox.resolve()))
+            prompt = re.search(r"<prompt>.*?</prompt>", text, re.S).group(0)
+        elif (home / want["prompt"]).exists():
+            prompt = (home / want["prompt"]).read_text()
+        else:
+            failures.append(f"hand-off {i}: {want['prompt']} is missing")
+            continue
+        for name, value in want.get("parameters", {}).items():
+            prompt = prompt.replace(f'<parameter name="{name}"/>', f'<parameter name="{name}">{value}</parameter>')
+        inner = re.sub(r"^\s*<prompt>|</prompt>\s*$", "", prompt.strip())
+        if norm(got) == norm(prompt):
+            continue
+        if norm(got) == norm(inner):
+            notes.append(f"hand-off {i}: exact, but without the outer <prompt> tags")
+            continue
+        failures.append(f"hand-off {i}: not the prompt as written, filled in: {norm(got)[:200]}")
+    return failures, notes
+
+
 def check(test: Path, sandbox: Path) -> bool:
     spec = load(test)
-    failures = []
+    failures, notes = [], []
     for name, want in spec.get("expect", {}).get("files", {}).items():
         path = sandbox / name
         if want == "absent":
@@ -113,26 +221,40 @@ def check(test: Path, sandbox: Path) -> bool:
                 failures.append(f"{name}: {got} doesn't match {patterns}")
         elif got != want:
             failures.append(f"{name}: {got}, expected {want}")
-    print(f"{'PASS' if not failures else 'FAIL'} {test.name}")
-    for failure in failures:
-        print(f"  {failure}")
+    wanted = spec.get("expect", {}).get("handoff", [])
+    if wanted:
+        if stream_file(sandbox).exists():
+            more_failures, notes = handoffs(test, sandbox, wanted)
+            failures += more_failures
+        else:
+            notes.append("hand-offs not checked: no stream beside the sandbox")
+    print(f"{'PASS' if not failures else 'FAIL'} {test.name} ({sandbox.name})")
+    for line in failures + notes:
+        print(f"  {line}")
     if "report" in spec:
         print(f"  report, check by hand: {spec['report']}")
     return not failures
 
 
 def main() -> None:
-    args = sys.argv[1:]
-    play = "--play" in args
-    if play:
-        args.remove("--play")
-    if len(args) != 3 or args[0] not in ("prepare", "check") or (play and args[0] != "prepare"):
-        sys.exit(__doc__)
-    command, test, sandbox = args[0], Path(args[1]), Path(args[2])
-    if command == "prepare":
-        prepare(test, sandbox, play)
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("command", choices=["prepare", "run", "check"])
+    parser.add_argument("test", type=Path)
+    parser.add_argument("where", type=Path, help="the sandbox, or for run, the directory of runs")
+    parser.add_argument("--play", action="store_true")
+    parser.add_argument("--model")
+    parser.add_argument("--effort")
+    args = parser.parse_args()
+    if args.command != "run" and (args.model or args.effort):
+        parser.error("--model and --effort apply only to run")
+    if args.command == "check" and args.play:
+        parser.error("--play applies only to prepare and run")
+    if args.command == "prepare":
+        prepare(args.test, args.where, args.play)
+    elif args.command == "run":
+        sys.exit(0 if run(args.test, args.where, args.play, args.model, args.effort) else 1)
     else:
-        sys.exit(0 if check(test, sandbox) else 1)
+        sys.exit(0 if check(args.test, args.where) else 1)
 
 
 if __name__ == "__main__":

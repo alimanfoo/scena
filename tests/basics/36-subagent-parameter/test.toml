@@ -6,3 +6,7 @@ report = "Says that it launched a subagent and gave it the word Lark."
 
 [expect.files]
 "log.txt" = ["START", "Lark", "END"]
+
+[[expect.handoff]]
+prompt = "nested"
+parameters = { word = "Lark" }

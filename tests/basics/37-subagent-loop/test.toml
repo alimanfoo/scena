@@ -21,3 +21,11 @@ blue
 
 [expect.files]
 "log.txt" = ["painted red", "painted blue"]
+
+[[expect.handoff]]
+prompt = "paint.scena.xml"
+parameters = { colour = "red" }
+
+[[expect.handoff]]
+prompt = "paint.scena.xml"
+parameters = { colour = "blue" }
