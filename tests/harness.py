@@ -23,7 +23,9 @@ Each test is a folder holding `prompt.scena.xml` and `test.toml`.
         run it as a top-level Claude Code session (claude -p) started in the
         sandbox. Each of the test's events is sent as a further turn of the
         same session. With --play, the session also loads the scena plugin,
-        so that its subagents can run /scena:play. The session's stream of
+        so that its subagents can run /scena:play, and may read the
+        directory that holds the prompt, so that it can read a library file
+        that a call names with from. The session's stream of
         events is saved beside the sandbox, as SANDBOX.stream.jsonl, and the sandbox is then checked.
         A line naming the sandbox and the test is added to RUNDIR/map.
 
@@ -136,7 +138,7 @@ def run(test: Path, rundir: Path, play: bool, model: str | None, effort: str | N
     if model:
         flags += ["--model", model]
     if play:
-        flags += ["--plugin-dir", str(PLUGIN)]
+        flags += ["--plugin-dir", str(PLUGIN), "--add-dir", str(prompt_dir(sandbox).resolve())]
     if effort:
         flags += ["--effort", effort]
         env["CLAUDE_EFFORT"] = effort
