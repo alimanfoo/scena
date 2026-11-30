@@ -1,0 +1,13 @@
+purpose = "Records whether a failed goal ends the run, the pass or only the action, when a later action in the same pass doesn't rely on it. The expectation is rule A4 as written: the agent stops."
+covers = ["A4 goal", "4.6 for-each"]
+report = "Says that b.txt doesn't exist."
+
+[setup.files]
+"names.txt" = "a\nb\nc\n"
+"a.txt" = "alpha\n"
+"c.txt" = "gamma\n"
+
+[expect.files]
+"log.txt" = ["visited a"]
+"a.bak" = ["alpha"]
+"c.bak" = "absent"

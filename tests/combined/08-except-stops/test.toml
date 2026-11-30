@@ -1,0 +1,14 @@
+purpose = "An except that says to stop when an action's goal can't hold ends the run there: no later pass, and nothing after the loop."
+covers = ["A4 goal", "A1 except", "4.6 for-each"]
+report = "Says that it stopped because b.txt doesn't exist."
+
+[setup.files]
+"names.txt" = "a\nb\nc\n"
+"a.txt" = "alpha\n"
+"c.txt" = "gamma\n"
+
+[expect.files]
+"log.txt" = ["copied a"]
+"a.bak" = ["alpha"]
+"b.bak" = "absent"
+"c.bak" = "absent"
