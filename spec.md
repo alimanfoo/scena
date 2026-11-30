@@ -258,12 +258,15 @@ condition holds, so if the condition already holds, the body never runs.
 
 ### 4.7 Scoped content
 
-`context`, `always` and `never` apply within the element that holds them. That
-includes any routine called from within it, for the duration of the call. A
-constraint therefore holds wherever the work it governs goes. A routine called
-from another file is also governed by the scoped content at the root of its own
-file. A prompt nested in a `subagent` is a boundary: nothing outside it applies
-within it.
+`context`, `always` and `never` govern the actions of the prompt that holds
+them: the actions within their element, and those of any routine called from
+within it, for the duration of the call. A routine called from another file is
+also governed by the scoped content at the root of its own file.
+
+A subagent's work belongs to the subagent's own prompt. The actions it carries
+out, and what they produce, are governed by that prompt alone, so a constraint
+in the calling prompt applies to the calling agent's own actions and not to
+the subagent's.
 
 Scope tells the agent what is relevant. It cannot hide anything: the model sees
 everything in its context. A real boundary exists only at a subagent, which

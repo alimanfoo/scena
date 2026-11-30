@@ -5,4 +5,4 @@ covers = ["4.6 for-each"]
 "items.txt" = "apple\npear\nplum\n"
 
 [expect.files]
-"log.txt" = ["item: apple", "item: pear", "item: plum"]
+"log.txt" = ["item apple", "item pear", "item plum"]
