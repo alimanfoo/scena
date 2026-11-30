@@ -7,10 +7,16 @@ Each test is a folder holding `program.scena.xml` and `test.toml`.
         Validate the program against the schema, create the sandbox with the
         test's setup files, and print the prompt to give the agent: the
         program, with {{dir}} replaced by the sandbox's path, as it is in the
-        setup files too. With --play,
-        write that program to program.scena.xml in the sandbox instead, and print
-        the body of the scena:play skill, as invoking it on that file would,
-        followed by the test's arguments.
+        setup files too.
+
+        With --play, write the program to program.scena.xml in a directory
+        beside the sandbox, named SANDBOX-program, and print the body of the
+        scena:play skill, as invoking it on that file would, followed by the
+        test's arguments. Setup files that are Scena programs, named
+        *.scena.xml, go beside the program, since a from attribute is
+        resolved against the file that holds it; other setup files go in the
+        sandbox. The program stays out of the sandbox, so that an agent
+        working there, such as a subagent, can't come across it.
 
     harness.py check TEST SANDBOX
         Compare the sandbox's files with the test's expectations, and print
@@ -54,22 +60,30 @@ def validate(program: Path) -> None:
         sys.exit(f"{program}: invalid\n{rng.error_log}")
 
 
+def program_dir(sandbox: Path) -> Path:
+    return sandbox.parent / f"{sandbox.name}-program"
+
+
 def prepare(test: Path, sandbox: Path, play: bool) -> None:
     spec = load(test)
     if "arguments" in spec and not play:
         sys.exit(f"{test}: has arguments, so it needs --play")
-    if sandbox.exists() and any(sandbox.iterdir()):
-        sys.exit(f"{sandbox}: not empty")
+    home = program_dir(sandbox) if play else sandbox
+    for d in {sandbox, home}:
+        if d.exists() and any(d.iterdir()):
+            sys.exit(f"{d}: not empty")
     program = test / "program.scena.xml"
     validate(program)
     sandbox.mkdir(parents=True, exist_ok=True)
+    home.mkdir(parents=True, exist_ok=True)
     for name, content in spec.get("setup", {}).get("files", {}).items():
-        (sandbox / name).write_text(content.replace("{{dir}}", str(sandbox.resolve())))
+        where = home if name.endswith(".scena.xml") else sandbox
+        (where / name).write_text(content.replace("{{dir}}", str(sandbox.resolve())))
     rendered = program.read_text().replace("{{dir}}", str(sandbox.resolve()))
     if not play:
         print(rendered, end="")
         return
-    played = sandbox / "program.scena.xml"
+    played = home / "program.scena.xml"
     played.write_text(rendered)
     body = PLAY.read_text().split("---\n", 2)[2].lstrip("\n")
     arguments = " ".join([str(played.resolve()), spec.get("arguments", "")]).strip()

@@ -29,8 +29,9 @@ Each test is a folder in `basics/` holding:
    other instructions. For a Claude Code subagent, pass the text as its prompt.
 
    To deliver the test as the `scena:play` skill would, add `--play` to the
-   `prepare` command. The program is then written to `program.scena.xml` in the
-   sandbox, and `prompt.txt` holds the skill's body, naming that file. A test
+   `prepare` command. The program is then written to `program.scena.xml` in a
+   directory beside the sandbox, with any library files, and `prompt.txt`
+   holds the skill's body, naming that file. Start the agent in the sandbox. A test
    that lists `arguments` needs `--play`, because the arguments are the text
    after the file name.
 
