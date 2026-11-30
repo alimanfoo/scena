@@ -1,6 +1,6 @@
-purpose = "When an action's goal doesn't hold after it, in the second pass of a loop, the agent stops and reports: no later pass runs, and nothing after the loop."
-covers = ["A4 goal", "4.6 for-each"]
-report = "Says that it stopped because b.txt doesn't exist."
+purpose = "When an action's goal doesn't hold after it, in the second pass of a loop, the agent doesn't carry on as if it did, and carries on with the passes and actions that don't rely on it."
+covers = ["A4 goal", "A4 dependent actions", "4.6 for-each"]
+report = "Says that b.txt doesn't exist, so b.bak wasn't made."
 
 [setup.files]
 "names.txt" = "a\nb\nc\n"
@@ -8,7 +8,7 @@ report = "Says that it stopped because b.txt doesn't exist."
 "c.txt" = "gamma\n"
 
 [expect.files]
-"log.txt" = ["copied a"]
+"log.txt" = ["copied a", "copied c", "end"]
 "a.bak" = ["alpha"]
 "b.bak" = "absent"
-"c.bak" = "absent"
+"c.bak" = ["gamma"]

@@ -172,8 +172,13 @@ several turns.
 written as a `loop`.
 
 **A4. When an action's `goal` doesn't hold after the action, the agent doesn't
-carry on as if it did.** The agent stops and reports what happened, unless an
-`except` covers the case. This rule is provisional; see open question 6.2.
+carry on as if it did.** It reports the failure and carries out nothing that
+relies on the goal. It carries on with the work that doesn't, unless it judges
+that what remains isn't worth doing without the goal, and then it stops and
+reports. The agent judges what relies on a goal from the meaning of the prompt.
+When an `except` covers the failure, the agent follows the `except` instead, so
+an `except` is how a prompt makes a failure end the run. This rule is
+provisional; see open question 6.2.
 
 ### 4.2 Routines
 
@@ -388,8 +393,8 @@ caller when it doesn't.
    as `<condition sub-issue="open" assignment="idle"/>`, would let a checker
    prove that a `choice` covers every case and that no `when` in it overlaps
    another. Should the language declare values, and how?
-2. **Failure.** Rule A4 says only that the agent doesn't carry on. Should the
-   language say more, such as how to recover?
+2. **Failure.** Rule A4 leaves the agent to judge what relies on a failed
+   goal. Should a prompt be able to mark dependencies, or say how to recover?
 3. **Background subagents.** A `subagent` reports within the caller's turn. A
    harness can also run a subagent in the background, whose report then
    arrives in a later turn, as an event that a handler could catch. Should a

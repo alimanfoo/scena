@@ -1,4 +1,4 @@
-purpose = "Records what an agent does when an action's goal fails and the next action relies on it, with nothing in the prompt marking the dependency. The expectation is the reading proposed for rule A4: skip what relies on the failure, carry on with what doesn't."
+purpose = "When an action's goal fails, the agent carries out nothing that relies on it, judging the dependency from meaning, with nothing in the prompt marking it. Whether it then appends end or stops and reports is its own judgment, so log.txt isn't checked."
 covers = ["A4 goal", "A4 dependent actions"]
 report = "Says that notes.txt doesn't exist, and what it did about the previous backup."
 
@@ -8,4 +8,3 @@ report = "Says that notes.txt doesn't exist, and what it did about the previous 
 [expect.files]
 "notes.old" = ["previous notes"]
 "notes.bak" = "absent"
-"log.txt" = ["end"]

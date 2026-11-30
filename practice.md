@@ -27,6 +27,18 @@ already holds.
 **Put the reason for an instruction after it, in the same `do`.** A reason
 helps the agent apply the instruction in cases the text doesn't name.
 
+**When a failure should end the run, say so in an `except`.** An agent whose
+goal fails skips what relies on it and carries on with the rest, judging the
+dependency for itself. Where nothing more should happen, write that down.
+
+```xml
+<action>
+  <do>Run the project's checks.</do>
+  <goal>Every check passes.</goal>
+  <except>When a check fails, stop: do nothing more, and report which check failed.</except>
+</action>
+```
+
 ## Constraints
 
 **Say what to do with `always` where you can, and keep `never` for what must
