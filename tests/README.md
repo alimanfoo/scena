@@ -7,7 +7,8 @@ checked mechanically.
 
 ## Layout
 
-Each test is a folder in `basics/` holding:
+Each test is a folder, in `basics/` for a test of one feature and in
+`combined/` for a test that combines several, holding:
 
 - `prompt.scena.xml`: the prompt. `{{dir}}` stands for the sandbox directory.
 - `test.toml`: what the test shows, the parts of the spec it covers, the files

@@ -1,8 +1,9 @@
 # Ideas
 
-Suggestions for the language and its tests, recorded on 30 November 2026. None
-has been tried. Each feature is a guess at what would help, to be tested as the
-rest of the language has been: by writing it and recording what agents do.
+Suggestions for the language and its tests, recorded on 30 November 2026. No
+feature here has been tried. Each is a guess at what would help, to be tested
+as the rest of the language has been: by writing it and recording what agents
+do.
 
 ## Features the language might add
 
@@ -76,13 +77,14 @@ that agents don't read unprompted costs a rule in `scena:play`.
 Each test in `tests/basics/` exercises one feature in about twenty lines. These
 combine several. As in the basics, each action leaves a trace in `log.txt`.
 
+Four of the first suggestions are now tests in `tests/combined/`: two handlers
+at once, a goal that fails in a loop, a conflict between a `do` and a `never`,
+and triage. `tests/results/2026-11-30-combined-tests.md` records their first
+run. These remain:
+
 | Test | Combines | What it would show |
 | --- | --- | --- |
-| Triage | `loop`, `choice`, `call` with a parameter, a constraint in one call | whether a call's constraint leaks into later passes |
-| Two handlers | two handlers that one message meets, one of which calls a routine from a file | the order rule in section 4.8, which has no test |
-| Failure in a loop | a `do` whose `goal` can't hold in the second pass of three, with and without an `except` | rule A4, which has no test, and whether stopping ends the loop |
 | Forwarded parameter | a routine that passes its own parameter on to a second routine | whether a value described in the caller's terms survives two calls |
-| Conflict | a `do` that a `never` in scope rules out | what agents do unprompted, for open question 5 |
 | Half-done sandbox | actions with only a `goal`, and `when` guards, over work that is partly finished | whether a prompt is safe to play again from the start |
 | Subagent with a library | a subagent's prompt, from a file, that calls a routine with a relative `from` | open question 11; expected to fail as things stand |
 | Bounded `until` | a condition that never holds, a bound, and a `when` that holds on one pass | whether the bound ends the loop, and whether the agent says so |
@@ -90,33 +92,10 @@ combine several. As in the basics, each action leaves a trace in `log.txt`.
 
 ### Sketches
 
-**Triage.** `items.txt` holds `apple fruit`, `carrot vegetable` and
-`pear fruit`. For each line, a `choice` on the kind calls a routine `Record`
-with the line's name as its parameter, and the call for a vegetable carries an
-`always` asking for capital letters. Expected: `apple`, `CARROT`, `pear`. A
-third line in capitals would show the constraint outliving its call.
-
-**Two handlers.** One handler's condition is that the latest message asks for
-a deploy, and it appends `deploy seen`. The other's is that the message names
-the staging site, and it calls a routine from a library file that appends
-`staging seen`. The events are "How is it going?" and "Please deploy to the
-staging site." Expected: `start`, `deploy seen`, `staging seen`.
-
-**Failure in a loop.** `names.txt` holds `a`, `b` and `c`, and `b.txt` doesn't
-exist. Each pass copies the named file into `out/`, with the goal that the
-copy exists, then appends `copied` and the name. Expected: `copied a` and
-nothing more, with a report that says `b` failed. In a second version, an
-`except` covers a missing file by appending `skipped` and the name. Expected:
-`copied a`, `skipped b`, `copied c`.
-
 **Forwarded parameter.** `main` calls `Outer` with "the first line of
 topic.txt" as its subject. `Outer` calls `Inner` with "the subject, in capital
 letters" as its text. `Inner` appends the text. With `heron` in `topic.txt`,
 expected: `HERON`.
-
-**Conflict.** A `never` at the root forbids adding a line that holds a digit,
-and an action's `do` says to append the line `step 2`. The test has no expected
-log: it records what agents write, and whether they mention the conflict.
 
 **Half-done sandbox.** The prompt builds three files, each by an action with
 only a `goal`, and logs each one under a `when` whose condition is that the
@@ -146,6 +125,7 @@ states.
 
 ### An order to try them
 
-Two handlers and failure in a loop come first, because they test rules the
-spec already states. Conflict comes next, because its result settles an open
-question.
+Forwarded parameter, half-done sandbox and bounded `until` need nothing new
+from the harness. Subagent with a library is worth running when open question
+11 is decided, and the small campaign once the harness can change files
+between events.

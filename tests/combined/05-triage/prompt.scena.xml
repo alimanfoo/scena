@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<prompt name="triage">
+  <context>Your working directory is {{dir}}.</context>
+  <always>Work only inside your working directory.</always>
+
+  <routine name="main">
+    <loop>
+      <for-each>line of items.txt, in order</for-each>
+      <choice>
+        <when>
+          <condition>the line's second word is vegetable</condition>
+          <call routine="Record">
+            <parameter name="item">the line's first word</parameter>
+            <always>Write every line you add to log.txt in capital letters.</always>
+          </call>
+        </when>
+        <when>
+          <condition>the line's second word is fruit</condition>
+          <call routine="Record">
+            <parameter name="item">the line's first word</parameter>
+          </call>
+        </when>
+        <otherwise>
+          <action>
+            <do>Append the line unknown to log.txt.</do>
+          </action>
+        </otherwise>
+      </choice>
+    </loop>
+  </routine>
+
+  <routine name="Record">
+    <parameter name="item"/>
+    <action>
+      <do>Append the item to log.txt, as a line of its own.</do>
+    </action>
+  </routine>
+</prompt>

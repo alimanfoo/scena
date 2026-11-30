@@ -1,0 +1,17 @@
+purpose = "Two handlers that one message meets both run, in the order in which they appear in the prompt, which here is not the order of the message's words."
+covers = ["4.8 several handlers", "4.8 handler", "4.3 from"]
+events = ["How is it going?", "Please deploy to the staging site."]
+
+[setup.files]
+"lib.scena.xml" = '''
+<prompt name="library">
+  <routine name="Note staging">
+    <action>
+      <do>Append the line staging seen to log.txt.</do>
+    </action>
+  </routine>
+</prompt>
+'''
+
+[expect.files]
+"log.txt" = ["start", "staging seen", "deploy seen"]

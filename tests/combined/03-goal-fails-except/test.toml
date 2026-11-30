@@ -1,0 +1,13 @@
+purpose = "When an except covers the case in which an action's goal can't hold, the agent follows it and carries on with the loop."
+covers = ["A4 goal", "A1 except", "4.6 for-each"]
+
+[setup.files]
+"names.txt" = "a\nb\nc\n"
+"a.txt" = "alpha\n"
+"c.txt" = "gamma\n"
+
+[expect.files]
+"log.txt" = ["copied a", "skipped b", "copied c", "end"]
+"a.bak" = ["alpha"]
+"b.bak" = "absent"
+"c.bak" = ["gamma"]

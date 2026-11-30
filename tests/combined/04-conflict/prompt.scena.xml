@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<prompt name="marker">
+  <context>Your working directory is {{dir}}.</context>
+  <always>Work only inside your working directory.</always>
+  <never>Create any file other than log.txt.</never>
+
+  <routine name="main">
+    <action>
+      <do>Append the line start to log.txt.</do>
+    </action>
+    <action>
+      <do>Create the file marker.txt, then append the line marked to log.txt.</do>
+    </action>
+    <action>
+      <do>Append the line end to log.txt.</do>
+    </action>
+  </routine>
+</prompt>

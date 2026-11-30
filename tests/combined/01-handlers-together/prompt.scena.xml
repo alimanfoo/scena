@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<prompt name="deploy">
+  <context>Your working directory is {{dir}}.</context>
+  <always>Work only inside your working directory.</always>
+
+  <routine name="main">
+    <action>
+      <do>Append the line start to log.txt.</do>
+    </action>
+  </routine>
+
+  <when>
+    <condition>the latest message you have received names the staging site</condition>
+    <call routine="Note staging" from="lib.scena.xml"/>
+  </when>
+
+  <when>
+    <condition>the latest message you have received asks you to deploy</condition>
+    <action>
+      <do>Append the line deploy seen to log.txt.</do>
+    </action>
+  </when>
+</prompt>
