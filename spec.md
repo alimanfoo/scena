@@ -306,13 +306,15 @@ After compaction, a harness may keep only the start of an invoked prompt.
 ### 4.11 Subagents
 
 An action whose method is a `subagent` is carried out by a fresh agent, which
-starts with nothing of the caller's conversation. Its task is the subagent's
-prompt, passed verbatim, with a value for each of the prompt's parameters.
+starts with nothing of the caller's conversation.
 
-The `subagent` gives each value in a `parameter`, as a call does. The calling agent
-resolves each value in its own context before it crosses, into a form that the
-subagent can use without that context, as "pull request 42" rather than "the
-pull request this pass is for":
+**The subagent's task is its prompt exactly as written, with each parameter
+filled in with its value, and nothing added.** The `subagent` gives each value
+in a `parameter`, as a call does. The calling agent resolves the value in its
+own context, into a form that the subagent can use without that context, as
+"pull request 42" rather than "the pull request this pass is for". It then
+writes the value into the prompt's declaration of that parameter. This
+`subagent`:
 
 ```xml
 <subagent>
@@ -321,15 +323,27 @@ pull request this pass is for":
 </subagent>
 ```
 
+hands its agent the prompt in `review.scena.xml`, with the declaration filled
+in:
+
+```xml
+<prompt>
+  <parameter name="pull request">pull request 42</parameter>
+  …
+</prompt>
+```
+
+A checker can confirm a hand-off by comparing it with the prompt: only the
+`parameter` elements differ.
+
 A `prompt` with a `from` attribute stands for the root `prompt` of the file that
 `from` names, as if it were written in its place. The path is resolved as for a
 call, and the agent reads the file when the action is reached, and not before.
-A prompt from a file is therefore passed as a written-out one is: verbatim, and
-with nothing added.
 
-The prompt and the values of its parameters are the whole of what the
-subagent receives. Nothing else in the calling prompt crosses into it: no scoped content, no routines and no handlers. The
-subagent reads its prompt as section 4.9 describes, then runs it.
+Nothing else in the calling prompt crosses into the subagent: no scoped
+content, no routines and no handlers. A constraint that should hold in the
+subagent must therefore be written in its prompt. The subagent reads its prompt
+as section 4.9 describes, then runs it.
 
 The calling agent waits for the subagent's final report, which is all that
 comes back, though the subagent's changes to files and other state persist. The
@@ -386,10 +400,3 @@ caller when it doesn't.
 10. **Goals for calls.** A `call` has no `goal`. Should a call, or a routine, be
     able to state a goal that the agent checks afterwards, as rule A4 does for
     an action?
-11. **Constraints at a subagent.** Section 4.11 lets nothing cross into a
-    subagent, so a `never` in the caller's scope doesn't bind work it hands
-    over, and the subagent's prompt must repeat any constraint that should
-    hold there. Agents sometimes pass their `always` elements on unasked,
-    treating constraints as following the work, as section 4.7 has them do
-    within one agent. Should `always` and `never` cross, while `context` stays
-    behind?
