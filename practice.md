@@ -7,7 +7,7 @@ to revision as recorded runs show more.
 ## Actions
 
 **Write an action with a `do` or with a `goal`.** A `do` makes the action an
-instruction, which the agent follows literally. A `goal` alone makes it a task,
+order, which the agent follows literally. A `goal` alone makes it a task,
 which the agent achieves by its own method. Give an action both only when
 stating the outcome helps the agent check or adapt its method.
 
@@ -31,8 +31,8 @@ helps the agent apply the instruction in cases the text doesn't name.
 and a failure stops the run unless a `try` handles it, so nothing runs on top
 of a failure unless the prompt says so.
 
-**To recover from a failure, or to carry on regardless, wrap the step in a
-`try`.** Give an `except` a `condition` for each failure you can name, and end
+**To recover from a failure, or to carry on regardless, wrap the instruction in
+a `try`.** Give an `except` a `condition` for each failure you can name, and end
 with one without, for the rest. A `try` with no `except` carries on whatever
 happens.
 
@@ -64,14 +64,14 @@ where a constraint in the prompt depends on the agent's attention.
 
 ## Routines
 
-**Write steps needed in one place as a routine in place.** A guard, a branch
-or a loop's pass that needs several steps holds a routine without a name, which
-runs where it stands.
+**Write instructions needed in one place as a routine in place.** A guard, a
+branch or a loop's pass that needs several instructions holds a routine without
+a name, which runs where it stands.
 
-**To use steps in more than one place, give them a routine at the root,** and
-call it wherever it's needed. A routine at the root is the only part of a
-prompt that has a name, so it is also the way to name steps that are worth
-naming.
+**To use instructions in more than one place, give them a routine at the root,**
+and call it wherever it's needed. A routine at the root is the only part of a
+prompt that has a name, so it is also the way to name instructions that are
+worth naming.
 
 **Give a routine a parameter for each thing that varies between calls,** and
 refer to it in the routine's text by its name, as in "the question". A checker

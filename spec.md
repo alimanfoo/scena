@@ -2,11 +2,11 @@
 
 Draft 0.1, 29 November 2026.
 
-Scena is a language for prompts. Its interpreter is a language model running
-in an agent harness, such as Claude Code or Codex. A Scena prompt is given to
-the model as written: nothing compiles or transforms it. XML gives the structure, which
-a schema and a checker can verify, and prose carries the substance, which the
-model follows.
+Scena is a language for prompts. Its interpreter is a language model running in
+an agent harness, such as Claude Code or Codex. A Scena prompt is given to the
+model as written: nothing compiles or transforms it. XML gives the structure,
+which a schema and a checker can verify, and prose carries the substance, which
+the model follows.
 
 The language has three aims:
 
@@ -87,16 +87,16 @@ dream plugin's guide to agent mechanics describes them in full.
 | Element     | Holds    | Role                                                    |
 | ----------- | -------- | ------------------------------------------------------- |
 | `prompt`    | elements | the root, and a subagent's prompt                       |
-| `routine`   | elements | a sequence of steps, and the only one: at the root, named, and run by a `call`, or as `main`; in place of a step, unnamed, and run where it stands |
+| `routine`   | elements | a sequence of instructions, and the only one: at the root, named, and run by a `call`, or as `main`; in place of an instruction, unnamed, and run where it stands |
 | `call`      | elements | runs a routine, with a value for each of its parameters |
-| `when`      | elements | a guard: its step runs when its `condition` holds; at the root, a handler |
+| `when`      | elements | a guard: its instruction runs when its `condition` holds; at the root, a handler |
 | `choice`    | elements | selection: the first `when` that holds, or else the `otherwise` |
-| `otherwise` | elements | the step a `choice` runs when no `when` in it holds     |
+| `otherwise` | elements | the instruction a `choice` runs when no `when` in it holds     |
 | `loop`      | elements | iteration, by a `for-each` or an `until` slot           |
 | `action`    | elements | the unit of behaviour                                   |
 | `subagent`  | elements | a method that hands the action to a fresh agent, with a `prompt` of its own |
-| `try`       | elements | protects a step: when it fails, the first `except` that applies runs |
-| `except`    | elements | the step a `try` runs when its step fails and the `except`'s optional `condition` holds |
+| `try`       | elements | protects an instruction: when it fails, the first `except` that applies runs |
+| `except`    | elements | the instruction a `try` runs when its instruction fails and the `except`'s optional `condition` holds |
 | `stop`      | nothing  | ends the work that is running                           |
 | `context`   | text     | facts that inform the elements in scope                 |
 | `always`    | text     | constraints that shape every action in scope            |
@@ -104,29 +104,32 @@ dream plugin's guide to agent mechanics describes them in full.
 | `parameter` | nothing or text | in a prompt or routine, empty: a named value that whatever runs it supplies; in a call or subagent, the value given for it |
 | slots       | text     | `condition`, `for-each`, `until`, `do`, `goal`, `example` |
 
-A step is an action, a call, a `when`, a `choice`, a `loop`, a `try`, a `stop`
-or a routine written in place. A `when`, an `otherwise` and a `loop` each hold
-exactly one step, so the routine is the only sequence: where a guard, a branch
-or a pass of a loop needs several steps, it holds a routine. A routine at the
-root has a name, may declare parameters and holds one or more steps. A routine
-in place of a step has no name and no parameters, since nothing can call it,
-and holds two or more steps. The root holds scoped content first, then routines
-and handlers in any order. Any element that holds elements may begin with scoped content: its
-`context` elements, then its `always` elements, then its `never` elements. A
-prompt's or routine's `parameter` elements come before its scoped content. A
-call's `parameter` elements, which give values, come before its scoped content,
-and a subagent's before its prompt. After the scoped content, a `when` holds
-its `condition` and its step, as a `loop` holds its `for-each` or `until` and its
-step.
-A `choice` holds one or more `when` elements, then at most one `otherwise`. A
-`try` holds the step it protects, then any `except` elements: those with a
-`condition` first, then at most one without. An `except` holds an optional
-`condition` and one step. A
-`call` holds nothing but its `parameter` elements and scoped content, and may
-be empty. An action's slots come in the order `do` or `subagent`, `goal`,
-`example`, and an action has a method, a `goal` or both. A `subagent`
-holds a `prompt`, which is either written out or empty and names a file in its
-`from` attribute. The schema also requires that:
+An instruction is an action, a call, a `when`, a `choice`, a `loop`, a `try`, a
+`stop` or a routine written in place. An `otherwise` and an `except` are clauses
+of the instruction that holds them, as a `when` is inside a `choice`. A named
+routine and a `when` at the root are declarations: they run when called, or when
+their condition arrives, not in order. A `when`, an `otherwise` and a `loop`
+each hold exactly one instruction, so the routine is the only sequence: where a
+guard, a branch or a pass of a loop needs several instructions, it holds a
+routine. A routine at the root has a name, may declare parameters and holds one
+or more instructions. A routine in place of an instruction has no name and no
+parameters, since nothing can call it, and holds two or more instructions. The
+root holds scoped content first, then routines and handlers in any order. Any
+element that holds elements may begin with scoped content: its `context`
+elements, then its `always` elements, then its `never` elements. A prompt's or
+routine's `parameter` elements come before its scoped content. A call's
+`parameter` elements, which give values, come before its scoped content, and a
+subagent's before its prompt. After the scoped content, a `when` holds its
+`condition` and its instruction, as a `loop` holds its `for-each` or `until` and
+its instruction. A `choice` holds one or more `when` elements, then at most one
+`otherwise`. A `try` holds the instruction it protects, then any `except`
+elements: those with a `condition` first, then at most one without. An `except`
+holds an optional `condition` and one instruction. A `call` holds nothing but
+its `parameter` elements and scoped content, and may be empty. An action's slots
+come in the order `do` or `subagent`, `goal`, `example`, and an action has a
+method, a `goal` or both. A `subagent` holds a `prompt`, which is either written
+out or empty and names a file in its `from` attribute. The schema also requires
+that:
 
 - every element that holds text holds some, other than white space;
 - a `prompt` with a `from` attribute is empty, and appears only in a
@@ -149,7 +152,7 @@ schema cannot express.
 | S8. Every `call` gives one value for each parameter of the routine it names, and every `subagent` one for each parameter of its prompt, and no other. | error |
 | S9. Parameter names are unique within a prompt, and a routine's parameters don't reuse its prompt's. | error |
 | S10. Nothing follows a `stop` in its routine, since it would never run. | warning |
-| S11. A `try` protects a step that holds an action with a `goal`, directly or through a call, since only a goal can fail. | warning |
+| S11. A `try` protects an instruction that holds an action with a `goal`, directly or through a call, since only a goal can fail. | warning |
 
 ## 4. Meaning
 
@@ -173,8 +176,9 @@ literally, so a goal never turns a `do` off. A `goal` beside a `do` says what
 the action is for: the agent works towards it if the method runs into trouble,
 and checks it afterwards by rule A4. **To carry out an action with only a
 `goal`, the agent brings the goal about by its own method,** within the
-constraints in scope. When the goal already holds, there is nothing to do. **To carry out an action
-with a `subagent`, the agent hands it to a fresh agent, as section 4.11 describes.**
+constraints in scope. When the goal already holds, there is nothing to do. **To
+carry out an action with a `subagent`, the agent hands it to a fresh agent, as
+section 4.11 describes.**
 
 **A2. An action with a `do` is one generative step. An action with only a
 `goal` is a task.** The agent forms its own steps for a task, which may take
@@ -192,23 +196,24 @@ sense, since nothing says what success is.
 
 ### 4.2 Routines
 
-A routine is a sequence of steps, and the only sequence in the language. Its
-steps are considered in order, each one once, when the routine reaches it.
+A routine is a sequence of instructions, and the only sequence in the language.
+Its instructions are considered in order, each one once, when the routine
+reaches it.
 
 A routine at the root has a name. The routine named `main` runs when the agent
 reads the prompt. Every other routine at the root runs only when a `call` names
 it.
 
-A routine written in place of a step has no name, and runs where it stands,
-as if a call to it were there. Write a routine in place when its steps are
-needed in one place only, and give it a name at the root when they are needed
-in several, or are worth naming.
+A routine written in place of an instruction has no name, and runs where it
+stands, as if a call to it were there. Write a routine in place when its
+instructions are needed in one place only, and give it a name at the root when
+they are needed in several, or are worth naming.
 
 ### 4.3 Calls
 
 A `call` runs the routine that its `routine` attribute names. The meaning of a
-call is the routine's steps, put in place of the call. That is Algol 60's copy
-rule, which is how a reader naturally follows a reference. When the routine
+call is the routine's instructions, put in place of the call. That is Algol 60's
+copy rule, which is how a reader naturally follows a reference. When the routine
 finishes, the agent continues after the call.
 
 A routine's `parameter` elements name the values that every call supplies. A
@@ -253,10 +258,10 @@ knows it, and otherwise to the agent's working directory.
 
 ### 4.4 Guards
 
-A `when` guards its step with its `condition`. When a `when` is reached, the
-agent checks its condition once. If the condition holds, the agent carries out
-the step. If not, the `when` does nothing, and the agent continues after it.
-A `when` at the root is a handler instead, as section 4.8 describes.
+A `when` guards its instruction with its `condition`. When a `when` is reached,
+the agent checks its condition once. If the condition holds, the agent carries
+out the instruction. If not, the `when` does nothing, and the agent continues
+after it. A `when` at the root is a handler instead, as section 4.8 describes.
 
 `when` elements placed one after another in a routine are independent: each
 one whose condition holds runs. A `choice` is for alternatives, of which
@@ -264,18 +269,18 @@ exactly one runs.
 
 ### 4.5 Choice
 
-A `choice` runs the step of the first of its `when` elements whose condition
-holds. When none holds, it runs its `otherwise`. A `choice` with no `otherwise`
-then does nothing, and the routine continues after it.
+A `choice` runs the instruction of the first of its `when` elements whose
+condition holds. When none holds, it runs its `otherwise`. A `choice` with no
+`otherwise` then does nothing, and the routine continues after it.
 
 ### 4.6 Iteration
 
-A `loop` with a `for-each` carries out its step once for each item that the
-`for-each` names. The agent takes the items in any order, unless the text gives
-one.
+A `loop` with a `for-each` carries out its instruction once for each item that
+the `for-each` names. The agent takes the items in any order, unless the text
+gives one.
 
 A `loop` with an `until` checks its condition before each pass. It ends once the
-condition holds, so if the condition already holds, the step never runs.
+condition holds, so if the condition already holds, the instruction never runs.
 
 ### 4.7 Scoped content
 
@@ -298,12 +303,12 @@ receives its own prompt and nothing else.
 A `when` at the root is a handler. It is installed when the agent reads the
 prompt, and from then on the agent considers it whenever new content enters the
 context: an input, a tool result or the agent's own output. When its condition
-describes what has arrived, the agent carries out its step.
+describes what has arrived, the agent carries out its instruction.
 
 A handler fires once for each arrival of what its condition describes, and not
-again for the same arrival. A handler whose step is made only of actions with a
-`goal` and no method is safe to fire again and again: once the goals hold,
-there is nothing to do.
+again for the same arrival. A handler whose instruction is made only of actions
+with a `goal` and no method is safe to fire again and again: once the goals
+hold, there is nothing to do.
 
 When several handlers fire at once, each runs, in the order in which they
 appear in the prompt. This rule is provisional; see open question 6.6.
@@ -391,8 +396,8 @@ caller when it doesn't.
 
 A `stop` ends the work that is running. Nothing after it runs: not the rest of
 its routine, nor the rest of any routine around it or that called it, nor any
-later pass of a loop around it. When `main` or a handler stops, the immediate work of the turn
-ends.
+later pass of a loop around it. When `main` or a handler stops, the immediate
+work of the turn ends.
 
 A `stop` holds nothing. To say why the work stopped, put an action before it,
 in a routine.
@@ -410,13 +415,13 @@ the same way: through any `when`, `choice`, loop and routine around it, and
 through the routine that called it, abandoning the rest of each, including any
 later passes of a loop, until it reaches a `try`.
 
-A `try` protects its step. When a failure reaches it, the agent considers the
-`try`'s `except` elements in order, and runs the step of the first whose
-`condition` holds, or that has no `condition`. The failure is then handled, and
-the agent carries on after the `try`. A `try` with no `except` handles every
-failure by carrying on. A `try` whose `except` elements all have a `condition`,
-none of which holds, passes the failure on outward. So does a failure in an
-`except`'s own step.
+A `try` protects its instruction. When a failure reaches it, the agent considers
+the `try`'s `except` elements in order, and runs the instruction of the first
+whose `condition` holds, or that has no `condition`. The failure is then
+handled, and the agent carries on after the `try`. A `try` with no `except`
+handles every failure by carrying on. A `try` whose `except` elements all have a
+`condition`, none of which holds, passes the failure on outward. So does a
+failure in an `except`'s own instruction.
 
 ```xml
 <try>

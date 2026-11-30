@@ -26,27 +26,27 @@ context = element context { prose }
 always = element always { prose }
 never = element never { prose }
 
-# A step is one thing to do. A when, an otherwise and a loop each hold exactly
-# one step, so a routine is the only sequence: several steps in their place are
-# a routine, written in place.
-step = action | call | when | choice | loop | try | stop | routine-in-place
+# An instruction is one thing to do. A when, an otherwise and a loop each hold
+# exactly one instruction, so a routine is the only sequence: several
+# instructions in their place are a routine, written in place.
+instruction = action | call | when | choice | loop | try | stop | routine-in-place
 
 # A routine at the root has a name, and its parameters come first: they are
-# what every call must supply. Its steps run in order.
+# what every call must supply. Its instructions run in order.
 routine = element routine {
   attribute name { prose },
   parameter*,
   scoped,
-  step+
+  instruction+
 }
 
-# A routine written in place of a step runs where it stands. Nothing can call
-# it, so it has no name and no parameters, and it holds at least two steps,
-# since one step needs no routine.
+# A routine written in place of an instruction runs where it stands. Nothing
+# can call it, so it has no name and no parameters, and it holds at least two
+# instructions, since one instruction needs no routine.
 routine-in-place = element routine {
   scoped,
-  step,
-  step+
+  instruction,
+  instruction+
 }
 # A parameter of a prompt or routine: a named value that whatever runs it
 # supplies. It holds nothing: facts about the value go in a context.
@@ -64,11 +64,11 @@ call = element call {
   scoped
 }
 
-# A guard: its step runs when its condition holds.
+# A guard: its instruction runs when its condition holds.
 when = element when {
   scoped,
   condition,
-  step
+  instruction
 }
 condition = element condition { prose }
 
@@ -80,37 +80,37 @@ choice = element choice {
 }
 otherwise = element otherwise {
   scoped,
-  step
+  instruction
 }
 
 # Ends the work that is running. It holds nothing.
 stop = element stop { empty }
 
-# Protects a step. An action fails when its goal doesn't hold after it, and the
-# failure abandons everything around it up to the nearest try. There, the first
-# except whose condition holds, or that has none, runs, and the agent carries
-# on after the try. Excepts with a condition come first, then at most one
-# without. A try with no except carries on regardless.
+# Protects an instruction. An action fails when its goal doesn't hold after
+# it, and the failure abandons everything around it up to the nearest try.
+# There, the first except whose condition holds, or that has none, runs, and
+# the agent carries on after the try. Excepts with a condition come first,
+# then at most one without. A try with no except carries on regardless.
 try = element try {
   scoped,
-  step,
+  instruction,
   except-if*,
   except-else?
 }
 except-if = element except {
   scoped,
   condition,
-  step
+  instruction
 }
 except-else = element except {
   scoped,
-  step
+  instruction
 }
 
 loop = element loop {
   scoped,
   (for-each | until),
-  step
+  instruction
 }
 for-each = element for-each { prose }
 until = element until { prose }
