@@ -33,7 +33,8 @@ Each test is a folder holding `prompt.scena.xml` and `test.toml`.
         session's stream is beside the sandbox, check each hand-off as
         section 4.11 of spec.md gives it: the subagent's task is /scena:play
         and a file, and the file holds the subagent's prompt, copied verbatim
-        and filled in. Expectations about the agent's report, which
+        and filled in. An XML declaration at the start of either is ignored,
+        since it doesn't change the document. Expectations about the agent's report, which
         need a reader's judgment, are printed for checking by hand.
 
 `test.toml` holds:
@@ -172,6 +173,11 @@ def norm(text: str) -> str:
     return re.sub(r"\s+", " ", text).strip()
 
 
+def document(text: str) -> str:
+    """A prompt's text, without any XML declaration and with white space normalised."""
+    return norm(re.sub(r"^\s*<\?xml[^>]*\?>", "", text))
+
+
 def handoffs(test: Path, sandbox: Path, wanted: list[dict]) -> tuple[list[str], list[str]]:
     """Compare the prompts passed to subagents with those section 4.11 gives."""
     launched = []
@@ -205,7 +211,7 @@ def handoffs(test: Path, sandbox: Path, wanted: list[dict]) -> tuple[list[str], 
         if not copy.exists():
             failures.append(f"hand-off {i}: {copy} is missing")
             continue
-        if norm(copy.read_text()) != norm(prompt):
+        if document(copy.read_text()) != document(prompt):
             failures.append(f"hand-off {i}: {copy} isn't the prompt copied verbatim and filled in: "
                             f"{norm(copy.read_text())[:200]}")
     return failures, notes
