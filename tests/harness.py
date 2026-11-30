@@ -22,16 +22,18 @@ Each test is a folder holding `program.scena.xml` and `test.toml`.
         Prepare the test in a new sandbox in RUNDIR, with a random name, then
         run it as a top-level Claude Code session (claude -p) started in the
         sandbox. Each of the test's events is sent as a further turn of the
-        same session. The session's stream of events is saved beside the
-        sandbox, as SANDBOX.stream.jsonl, and the sandbox is then checked.
+        same session. With --play, the session also loads the scena plugin,
+        so that its subagents can run /scena:play. The session's stream of
+        events is saved beside the sandbox, as SANDBOX.stream.jsonl, and the sandbox is then checked.
         A line naming the sandbox and the test is added to RUNDIR/map.
 
     harness.py check TEST SANDBOX
         Compare the sandbox's files with the test's expectations, and print
         PASS or FAIL. Where the test expects hand-offs to subagents and the
-        session's stream is beside the sandbox, compare each prompt the
-        session passed to a subagent with the one section 4.11 of spec.md
-        says it should pass. Expectations about the agent's report, which
+        session's stream is beside the sandbox, check each hand-off as
+        section 4.11 of spec.md gives it: the subagent's task is /scena:play
+        and a file, and the file holds the subagent's prompt, copied verbatim
+        and filled in. Expectations about the agent's report, which
         need a reader's judgment, are printed for checking by hand.
 
 `test.toml` holds:
@@ -69,7 +71,8 @@ from lxml import etree
 ROOT = Path(__file__).resolve().parent.parent
 SCHEMA = ROOT / "scena.rnc"
 PLAY = ROOT / "plugins" / "scena" / "skills" / "play" / "SKILL.md"
-TOOLS = "Read Write Edit Agent Task"
+TOOLS = "Read Write Edit Agent Task Skill"
+PLUGIN = ROOT / "plugins" / "scena"
 
 
 def load(test: Path) -> dict:
@@ -131,6 +134,8 @@ def run(test: Path, rundir: Path, play: bool, model: str | None, effort: str | N
     env = dict(os.environ)
     if model:
         flags += ["--model", model]
+    if play:
+        flags += ["--plugin-dir", str(PLUGIN)]
     if effort:
         flags += ["--effort", effort]
         env["CLAUDE_EFFORT"] = effort
@@ -192,13 +197,17 @@ def handoffs(test: Path, sandbox: Path, wanted: list[dict]) -> tuple[list[str], 
             continue
         for name, value in want.get("parameters", {}).items():
             prompt = prompt.replace(f'<parameter name="{name}"/>', f'<parameter name="{name}">{value}</parameter>')
-        inner = re.sub(r"^\s*<prompt>|</prompt>\s*$", "", prompt.strip())
-        if norm(got) == norm(prompt):
+        task = re.fullmatch(r"\s*/scena:play\s+(\S+)\s*", got)
+        if not task:
+            failures.append(f"hand-off {i}: the task isn't /scena:play and a file: {norm(got)[:200]}")
             continue
-        if norm(got) == norm(inner):
-            notes.append(f"hand-off {i}: exact, but without the outer <prompt> tags")
+        copy = Path(task.group(1))
+        if not copy.exists():
+            failures.append(f"hand-off {i}: {copy} is missing")
             continue
-        failures.append(f"hand-off {i}: not the prompt as written, filled in: {norm(got)[:200]}")
+        if norm(copy.read_text()) != norm(prompt):
+            failures.append(f"hand-off {i}: {copy} isn't the prompt copied verbatim and filled in: "
+                            f"{norm(copy.read_text())[:200]}")
     return failures, notes
 
 

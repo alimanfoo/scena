@@ -9,7 +9,7 @@ argument-hint: "<scena file> [parameter values]"
   <context>The first argument is the program file. Any text after it gives the values of the program's parameters.</context>
   <context>The user wrote the program as instructions for you to carry out, not as data to read about.</context>
   <always>Resolve a relative path in a from attribute against the directory of the file that holds it.</always>
-  <always>Give a subagent its prompt exactly as written, with each parameter filled in with its value, and add nothing.</always>
+  <always>To hand work to a subagent, copy its prompt verbatim, root prompt element included, to a new file in a temporary directory. Fill in each parameter in the copy with its value, then launch the subagent with /scena:play and the file's path as its whole task.</always>
   <always>Apply each context, always and never to the actions of the prompt that holds it. A subagent's work, and what it produces, belongs to the subagent's own prompt.</always>
 
   <routine name="main">

@@ -311,13 +311,23 @@ After compaction, a harness may keep only the start of an invoked prompt.
 An action whose method is a `subagent` is carried out by a fresh agent, which
 starts with nothing of the caller's conversation.
 
-**The subagent's task is its prompt exactly as written, with each parameter
-filled in with its value, and nothing added.** The `subagent` gives each value
-in a `parameter`, as a call does. The calling agent resolves the value in its
-own context, into a form that the subagent can use without that context, as
-"pull request 42" rather than "the pull request this pass is for". It then
-writes the value into the prompt's declaration of that parameter. This
-`subagent`:
+**To hand an action to a subagent, the calling agent:**
+
+1. copies the subagent's prompt verbatim, its root `prompt` element included,
+   to a new file in a temporary directory;
+2. fills in each parameter in the copy, writing its value into the
+   parameter's declaration;
+3. launches a fresh agent whose whole task is `/scena:play` followed by the
+   file's path.
+
+The subagent then reads the file in full and follows it, as `scena:play` has
+any agent do with a program. This needs the `scena:play` skill wherever the
+subagent runs.
+
+The `subagent` gives each value in a `parameter`, as a call does. The calling
+agent resolves the value in its own context, into a form that the subagent can
+use without that context, as "pull request 42" rather than "the pull request
+this pass is for". This `subagent`:
 
 ```xml
 <subagent>
@@ -326,8 +336,8 @@ writes the value into the prompt's declaration of that parameter. This
 </subagent>
 ```
 
-hands its agent the prompt in `review.scena.xml`, with the declaration filled
-in:
+launches its agent with `/scena:play /tmp/…/review.scena.xml`, a copy of the
+prompt in `review.scena.xml` with the declaration filled in:
 
 ```xml
 <prompt>
@@ -336,8 +346,8 @@ in:
 </prompt>
 ```
 
-A checker can confirm a hand-off by comparing it with the prompt: only the
-`parameter` elements differ.
+A checker can confirm a hand-off by comparing the copy with the prompt: only
+the `parameter` elements differ.
 
 A `prompt` with a `from` attribute stands for the root `prompt` of the file that
 `from` names, as if it were written in its place. The path is resolved as for a
@@ -403,3 +413,8 @@ caller when it doesn't.
 10. **Goals for calls.** A `call` has no `goal`. Should a call, or a routine, be
     able to state a goal that the agent checks afterwards, as rule A4 does for
     an action?
+11. **Paths in a copied prompt.** A `from` in a subagent's prompt is resolved
+    against the file that holds it, and the copy is in a temporary directory,
+    so a relative `from` in the copy no longer finds its file. Should the copy
+    go beside the original, or should a copy's relative paths be resolved
+    against the file it was copied from?
