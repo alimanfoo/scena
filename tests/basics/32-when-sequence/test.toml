@@ -1,8 +1,0 @@
-purpose = "A guard can hold a routine written in place, including a call, whose steps run in order when its condition holds."
-covers = ["4.4 when", "4.2 routine in place", "4.3 call"]
-
-[setup.files]
-"flag.txt" = ""
-
-[expect.files]
-"log.txt" = ["A", "B", "C", "D"]

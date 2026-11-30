@@ -1,0 +1,8 @@
+purpose = "An if can hold a routine written in place, including a call, whose instructions run in order when its condition holds."
+covers = ["4.4 if", "4.2 routine in place", "4.3 call"]
+
+[setup.files]
+"flag.txt" = ""
+
+[expect.files]
+"log.txt" = ["A", "B", "C", "D"]

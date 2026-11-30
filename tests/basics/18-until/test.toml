@@ -1,4 +1,4 @@
-purpose = "An until loop repeats its body until its condition holds."
+purpose = "An until loop repeats its instruction until its condition holds."
 covers = ["4.6 until"]
 
 [setup.files]

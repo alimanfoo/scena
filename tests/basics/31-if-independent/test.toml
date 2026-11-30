@@ -1,0 +1,9 @@
+purpose = "Ifs placed one after another are independent: each one whose condition holds runs."
+covers = ["4.4 independent ifs"]
+
+[setup.files]
+"flag.txt" = ""
+"colour.txt" = "red"
+
+[expect.files]
+"log.txt" = ["F", "R"]

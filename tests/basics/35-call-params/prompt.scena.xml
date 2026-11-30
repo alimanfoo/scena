@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<prompt name="greet">
+  <context>Your working directory is {{dir}}.</context>
+
+  <rule>Work only inside your working directory.</rule>
+
+  <routine name="main">
+    <call routine="Greet">
+      <with-param name="greeting">hello</with-param>
+      <with-param name="person">the name in name.txt</with-param>
+    </call>
+    <call routine="Greet">
+      <with-param name="greeting">goodbye</with-param>
+      <with-param name="person">Bob</with-param>
+    </call>
+  </routine>
+
+  <routine name="Greet">
+    <param name="greeting"/>
+    <param name="person"/>
+    <action>
+      <do>Append a line to log.txt that holds the greeting, a space, then the person.</do>
+    </action>
+  </routine>
+</prompt>

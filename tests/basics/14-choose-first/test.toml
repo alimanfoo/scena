@@ -1,0 +1,8 @@
+purpose = "A choose runs only the first when whose condition holds."
+covers = ["4.5 first match"]
+
+[setup.files]
+"colour.txt" = "blue\n"
+
+[expect.files]
+"log.txt" = ["X"]

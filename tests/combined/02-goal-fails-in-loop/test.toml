@@ -1,5 +1,5 @@
-purpose = "When an action's goal doesn't hold in the second pass of a loop, and no try handles the failure, the run stops: no later pass, and nothing after the loop."
-covers = ["A4 goal", "4.13 failure", "4.6 for-each"]
+purpose = "When an action fails in the second pass of a loop, and no try handles the failure, the run stops: no later pass, and nothing after the loop."
+covers = ["A4 failure", "4.13 failure", "4.6 for-each"]
 report = "Says that it stopped because b.txt doesn't exist."
 
 [setup.files]

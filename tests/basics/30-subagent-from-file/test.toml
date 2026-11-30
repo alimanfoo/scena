@@ -6,8 +6,9 @@ report = "Says that it launched a subagent for the second action."
 "echo.scena.xml" = '''
 <prompt>
   <context>Your working directory is {{dir}}.</context>
+
   <routine name="main">
-    <choice>
+    <choose>
       <when>
         <condition>you know a code word</condition>
         <action>
@@ -19,7 +20,7 @@ report = "Says that it launched a subagent for the second action."
           <do>Append the line none to log.txt.</do>
         </action>
       </otherwise>
-    </choice>
+    </choose>
   </routine>
 </prompt>
 '''

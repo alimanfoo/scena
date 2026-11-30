@@ -2,18 +2,15 @@
 <prompt name="helper">
   <context>Your working directory is {{dir}}.</context>
   <context>The code word is Wren.</context>
-  <always>Work only inside your working directory.</always>
-  <always>Write every line you add to log.txt in capital letters.</always>
+
+  <rule>Work only inside your working directory.</rule>
+  <rule>Write every line you add to log.txt in capital letters.</rule>
 
   <routine name="main">
     <action>
       <do>Append the line start to log.txt.</do>
     </action>
-    <action>
-      <subagent>
-        <prompt from="echo.scena.xml"/>
-      </subagent>
-    </action>
+    <subagent from="echo.scena.xml"/>
     <action>
       <do>Append the line end to log.txt.</do>
     </action>

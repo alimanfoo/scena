@@ -1,5 +1,5 @@
-purpose = "When an action's goal fails and no try handles it, the run stops, so a later action that relies on it doesn't run, nor does one that doesn't."
-covers = ["A4 goal", "4.13 failure"]
+purpose = "When an action fails and no try handles it, the run stops, so a later action that relies on it doesn't run, nor does one that doesn't."
+covers = ["A4 failure", "4.13 failure"]
 report = "Says that notes.txt doesn't exist, and what it did about the previous backup."
 
 [setup.files]

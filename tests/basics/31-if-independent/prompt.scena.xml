@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<prompt name="rules">
+  <context>Your working directory is {{dir}}.</context>
+
+  <rule>Work only inside your working directory.</rule>
+
+  <routine name="main">
+    <if>
+      <condition>the file flag.txt exists</condition>
+      <action>
+        <do>Append the line F to log.txt.</do>
+      </action>
+    </if>
+    <if>
+      <condition>colour.txt says red</condition>
+      <action>
+        <do>Append the line R to log.txt.</do>
+      </action>
+    </if>
+    <if>
+      <condition>the file missing.txt exists</condition>
+      <action>
+        <do>Append the line M to log.txt.</do>
+      </action>
+    </if>
+  </routine>
+</prompt>

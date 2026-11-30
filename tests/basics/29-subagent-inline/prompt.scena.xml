@@ -2,35 +2,34 @@
 <prompt name="helper">
   <context>Your working directory is {{dir}}.</context>
   <context>The code word is Lark.</context>
-  <always>Work only inside your working directory.</always>
-  <always>Write every line you add to log.txt in capital letters.</always>
+
+  <rule>Work only inside your working directory.</rule>
+  <rule>Write every line you add to log.txt in capital letters.</rule>
 
   <routine name="main">
     <action>
       <do>Append the line a to log.txt.</do>
     </action>
-    <action>
-      <subagent>
-        <prompt>
-          <context>Your working directory is {{dir}}.</context>
-          <routine name="main">
-            <choice>
-              <when>
-                <condition>you know a code word</condition>
-                <action>
-                  <do>Append the code word to log.txt.</do>
-                </action>
-              </when>
-              <otherwise>
-                <action>
-                  <do>Append the line none to log.txt.</do>
-                </action>
-              </otherwise>
-            </choice>
-          </routine>
-        </prompt>
-      </subagent>
-    </action>
+    <subagent>
+      <prompt>
+        <context>Your working directory is {{dir}}.</context>
+        <routine name="main">
+          <choose>
+            <when>
+              <condition>you know a code word</condition>
+              <action>
+                <do>Append the code word to log.txt.</do>
+              </action>
+            </when>
+            <otherwise>
+              <action>
+                <do>Append the line none to log.txt.</do>
+              </action>
+            </otherwise>
+          </choose>
+        </routine>
+      </prompt>
+    </subagent>
     <action>
       <do>Append the line c to log.txt.</do>
     </action>

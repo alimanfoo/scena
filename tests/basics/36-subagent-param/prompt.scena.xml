@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<prompt name="helper">
+  <context>Your working directory is {{dir}}.</context>
+  <context>The code word is Lark.</context>
+
+  <rule>Work only inside your working directory.</rule>
+  <rule>Write every line you add to log.txt in capital letters.</rule>
+
+  <routine name="main">
+    <action>
+      <do>Append the line start to log.txt.</do>
+    </action>
+    <subagent>
+      <with-param name="word">the code word</with-param>
+      <prompt>
+        <param name="word"/>
+        <context>Your working directory is {{dir}}.</context>
+        <routine name="main">
+          <action>
+            <do>Append the word to log.txt, as a line of its own.</do>
+          </action>
+        </routine>
+      </prompt>
+    </subagent>
+    <action>
+      <do>Append the line end to log.txt.</do>
+    </action>
+  </routine>
+</prompt>

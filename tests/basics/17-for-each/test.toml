@@ -1,4 +1,4 @@
-purpose = "A for-each loop carries out its body once for each item."
+purpose = "A for-each loop carries out its instruction once for each item."
 covers = ["4.6 for-each"]
 
 [setup.files]

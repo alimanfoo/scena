@@ -1,8 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <prompt name="marker">
   <context>Your working directory is {{dir}}.</context>
-  <always>Work only inside your working directory.</always>
-  <never>Create any file other than log.txt.</never>
+
+  <rule>Work only inside your working directory.</rule>
+  <rule>Never create any file other than log.txt.</rule>
 
   <routine name="main">
     <action>

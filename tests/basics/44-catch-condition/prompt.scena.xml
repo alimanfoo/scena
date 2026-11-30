@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<prompt name="copy">
+  <context>Your working directory is {{dir}}.</context>
+
+  <rule>Work only inside your working directory.</rule>
+
+  <routine name="main">
+    <try>
+      <action>
+        <do>Copy name.txt to name.bak.</do>
+      </action>
+      <catch>
+        <condition>the disk is full</condition>
+        <action>
+          <do>Append the line disk full to log.txt.</do>
+        </action>
+      </catch>
+      <catch>
+        <condition>name.txt doesn't exist</condition>
+        <action>
+          <do>Append the line no name to log.txt.</do>
+        </action>
+      </catch>
+      <catch>
+        <action>
+          <do>Append the line other failure to log.txt.</do>
+        </action>
+      </catch>
+    </try>
+    <action>
+      <do>Append the line end to log.txt.</do>
+    </action>
+  </routine>
+</prompt>

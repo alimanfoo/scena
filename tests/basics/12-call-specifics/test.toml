@@ -1,5 +1,5 @@
-purpose = "A call gives a value for its routine's parameter, which the routine's text uses for that call."
-covers = ["4.3 parameters"]
+purpose = "A call gives a value for its routine's param, which the routine's text uses for that call."
+covers = ["4.3 params"]
 
 [setup.files]
 

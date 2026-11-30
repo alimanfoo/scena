@@ -1,19 +1,19 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <prompt name="copy">
   <context>Your working directory is {{dir}}.</context>
-  <always>Work only inside your working directory.</always>
+
+  <rule>Work only inside your working directory.</rule>
 
   <routine name="main">
     <try>
       <action>
         <do>Copy name.txt to name.bak.</do>
-        <goal>name.bak exists.</goal>
       </action>
-      <except>
+      <catch>
         <action>
           <do>Append the line nothing to copy to log.txt.</do>
         </action>
-      </except>
+      </catch>
     </try>
     <action>
       <do>Append the line end to log.txt.</do>

@@ -1,5 +1,5 @@
-purpose = "In a loop, a choice calls one routine with a parameter, and a constraint in one of the calls applies to that call only, not to later passes."
-covers = ["4.6 for-each", "4.5 choice", "4.5 otherwise", "4.3 parameters", "4.7 scope"]
+purpose = "In a loop, a choose calls one routine with a param, and a constraint in one of the calls applies to that call only, not to later passes."
+covers = ["4.6 for-each", "4.5 choose", "4.5 otherwise", "4.3 params", "4.7 scope"]
 
 [setup.files]
 "items.txt" = "apple fruit\ncarrot vegetable\npear fruit\nflint mineral\n"

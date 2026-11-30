@@ -1,7 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <prompt name="copies">
   <context>Your working directory is {{dir}}.</context>
-  <always>Work only inside your working directory.</always>
+
+  <rule>Work only inside your working directory.</rule>
 
   <routine name="main">
     <loop>
@@ -9,14 +10,13 @@
       <try>
         <action>
           <do>Copy the file with that name and the ending .txt to a file with the same name and the ending .bak, then append a line to log.txt that says copied, a space, then the name.</do>
-          <goal>The file with that name and the ending .bak exists.</goal>
         </action>
-        <except>
+        <catch>
           <condition>the file to copy doesn't exist</condition>
           <action>
             <do>Append a line to log.txt that says skipped, a space, then the name.</do>
           </action>
-        </except>
+        </catch>
       </try>
     </loop>
     <action>

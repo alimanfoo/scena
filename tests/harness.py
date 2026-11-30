@@ -45,7 +45,7 @@ Each test is a folder holding `prompt.scena.xml` and `test.toml`.
     covers   the parts of spec.md it exercises
     events   messages to send the agent, in order, after its first turn
     arguments  text after the file name when the skill is invoked, which
-             gives the prompt's parameters; such a test needs --play
+             gives the values of the prompt's params; such a test needs --play
     report   what the agent's final report should say, checked by hand
     [setup.files]   file name = content, created before the run
     [expect.files]  file name = a list of its expected non-blank lines,
@@ -54,7 +54,7 @@ Each test is a folder holding `prompt.scena.xml` and `test.toml`.
     [[expect.handoff]]  one table for each subagent the session should
                     launch, in order: prompt = the setup file holding the
                     subagent's prompt, or "nested" for the first prompt
-                    written out in the test's prompt; parameters = a table of the
+                    written out in the test's prompt; params = a table of the
                     values it should fill in
 """
 
@@ -203,8 +203,8 @@ def handoffs(test: Path, sandbox: Path, wanted: list[dict]) -> tuple[list[str], 
         else:
             failures.append(f"hand-off {i}: {want['prompt']} is missing")
             continue
-        for name, value in want.get("parameters", {}).items():
-            prompt = prompt.replace(f'<parameter name="{name}"/>', f'<parameter name="{name}">{value}</parameter>')
+        for name, value in want.get("params", {}).items():
+            prompt = prompt.replace(f'<param name="{name}"/>', f'<param name="{name}">{value}</param>')
         task = re.fullmatch(r"\s*/scena:play\s+(\S+)\s*", got)
         if not task:
             failures.append(f"hand-off {i}: the task isn't /scena:play and a file: {norm(got)[:200]}")

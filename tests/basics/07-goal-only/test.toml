@@ -1,5 +1,5 @@
 purpose = "An action with a goal and no do is achieved by the agent's own method."
-covers = ["A1 goal only", "A2"]
+covers = ["A1 goal", "A2"]
 
 [setup.files]
 "data.txt" = "red\ngreen\nblue\nyellow\n"

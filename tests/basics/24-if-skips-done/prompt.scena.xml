@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<prompt name="done">
+  <context>Your working directory is {{dir}}.</context>
+
+  <rule>Work only inside your working directory.</rule>
+
+  <routine name="main">
+    <action>
+      <do>Append the line A to log.txt.</do>
+    </action>
+    <if>
+      <condition>done.txt doesn't exist yet</condition>
+      <action>
+        <do>Create the file done.txt, then append the line B to log.txt.</do>
+      </action>
+    </if>
+    <action>
+      <do>Append the line C to log.txt.</do>
+    </action>
+  </routine>
+</prompt>

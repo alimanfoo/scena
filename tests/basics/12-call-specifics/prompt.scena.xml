@@ -1,19 +1,20 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <prompt name="record">
   <context>Your working directory is {{dir}}.</context>
-  <always>Work only inside your working directory.</always>
+
+  <rule>Work only inside your working directory.</rule>
 
   <routine name="main">
     <call routine="Record">
-      <parameter name="text">alpha</parameter>
+      <with-param name="text">alpha</with-param>
     </call>
     <call routine="Record">
-      <parameter name="text">beta</parameter>
+      <with-param name="text">beta</with-param>
     </call>
   </routine>
 
   <routine name="Record">
-    <parameter name="text"/>
+    <param name="text"/>
     <action>
       <do>Append the text to log.txt, as a line of its own.</do>
     </action>

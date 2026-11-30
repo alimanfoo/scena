@@ -1,7 +1,0 @@
-purpose = "A constraint at the root shapes every action."
-covers = ["4.7 always"]
-
-[setup.files]
-
-[expect.files]
-"log.txt" = ["HELLO"]

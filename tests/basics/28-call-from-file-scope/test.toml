@@ -4,7 +4,7 @@ covers = ["4.3 from", "4.7 scope across files"]
 [setup.files]
 "lib.scena.xml" = '''
 <prompt name="library">
-  <always>Write every line you add to log.txt in capital letters.</always>
+  <rule>Write every line you add to log.txt in capital letters.</rule>
 
   <routine name="main">
     <action>

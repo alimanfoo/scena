@@ -1,4 +1,4 @@
-purpose = "A try with no except handles a failure by carrying on after the try."
+purpose = "A try with no catch handles a failure by carrying on after the try."
 covers = ["4.13 try"]
 
 [setup.files]

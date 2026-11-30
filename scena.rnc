@@ -1,112 +1,135 @@
-# Scena schema, draft 0.1 (RELAX NG compact syntax).
+# Scena schema, draft 0.2 (RELAX NG compact syntax).
 #
-# Two rules shape the grammar:
+# Three rules shape the grammar:
 #
-# - Every element holds either text or elements, never both.
+# - Every element holds text or elements, never both. Attributes hold only
+#   names and paths, never prose.
 # - A tag and its text read as a sentence: the text completes the tag.
+# - Every element has one meaning.
 #
 # The schema checks structure. The static rules that it cannot express, such
 # as every called routine existing, are in section 3.2 of spec.md.
 
 start = prompt
 
-# The root holds the prompt's parameters and scoped content, then its
-# routines and its handlers. A handler is a when at the root.
+# The root holds the prompt's params and scoped content, then its routines and
+# its handlers.
 prompt = element prompt {
-  attribute name { prose }?,
-  parameter*,
+  attribute name { name }?,
+  prompt-param*,
   scoped,
-  (routine | when)*
+  (routine | whenever)*
 }
 
-# Scoped content. It may begin any element that holds elements, and applies
-# within that element. Facts come first, then what to do, then what not to do.
-scoped = context*, always*, never*
+# A param names a value that whatever runs the prompt or routine supplies. It
+# is empty where it is written. In the copy of a prompt handed to a subagent,
+# the caller writes the value into it, so a prompt's param may hold its value.
+param = element param { attribute name { name }, empty }
+prompt-param = element param { attribute name { name }, (empty | prose) }
+
+# A with-param gives the value of a param, in a call or a subagent.
+with-param = element with-param { attribute name { name }, prose }
+
+# Scoped content: facts, then constraints. It may begin any element that holds
+# instructions, and governs the instructions within it.
+scoped = context*, rule*
 context = element context { prose }
-always = element always { prose }
-never = element never { prose }
+rule = element rule { prose }
 
-# An instruction is one thing to do. A when, an otherwise and a loop each hold
-# exactly one instruction, so a routine is the only sequence: several
-# instructions in their place are a routine, written in place.
-instruction = action | call | when | choice | loop | try | stop | routine-in-place
+# An instruction is one thing to do. A routine is the only sequence: every
+# other element that holds instructions holds exactly one.
+instruction =
+  action
+  | call
+  | subagent
+  | stop
+  | routine-in-place
+  | if
+  | choose
+  | loop
+  | try
 
-# A routine at the root has a name, and its parameters come first: they are
-# what every call must supply. Its instructions run in order.
+# A routine at the root has a name, and runs when a call names it, or, if it
+# is main, when the prompt is read. Its instructions run in order.
 routine = element routine {
-  attribute name { prose },
-  parameter*,
+  attribute name { name },
+  param*,
   scoped,
   instruction+
 }
 
 # A routine written in place of an instruction runs where it stands. Nothing
-# can call it, so it has no name and no parameters, and it holds at least two
+# can call it, so it has no name and no params, and it holds at least two
 # instructions, since one instruction needs no routine.
 routine-in-place = element routine {
   scoped,
   instruction,
   instruction+
 }
-# A parameter of a prompt or routine: a named value that whatever runs it
-# supplies. It holds nothing: facts about the value go in a context.
-parameter = element parameter { attribute name { prose }, empty }
-# The same element, filled in a call or subagent: the value it gives.
-value = element parameter { attribute name { prose }, prose }
 
-# A call runs a routine, giving a value for each of its parameters. A routine
-# in another file is named by its file, in from. Scoped content in the
-# call applies to the routine for the duration of the call.
-call = element call {
-  attribute routine { prose },
-  attribute from { prose }?,
-  value*,
-  scoped
-}
-
-# A guard: its instruction runs when its condition holds.
-when = element when {
+# A handler: every time what its condition describes arrives, its instruction
+# runs.
+whenever = element whenever {
   scoped,
   condition,
   instruction
 }
-condition = element condition { prose }
 
-# A choice runs the first when whose condition holds, or else its otherwise.
-choice = element choice {
+# The unit of work: an order to follow, or a goal to bring about, with any
+# examples.
+action = element action {
+  (do | goal),
+  example*
+}
+do = element do { prose }
+goal = element goal { prose }
+example = element example { prose }
+
+# Runs a routine, in this prompt or in the file that from names, with a value
+# for each of its params. Scoped content in a call governs the routine for the
+# duration of the call.
+call = element call {
+  attribute routine { name },
+  attribute from { path }?,
+  with-param*,
+  scoped
+}
+
+# Runs a prompt in a fresh agent: the prompt written here, or the prompt in the
+# file that from names. Nothing from the calling prompt crosses but the values
+# of its params, so a subagent holds no scoped content.
+subagent = element subagent {
+  (attribute from { path }, with-param*)
+  | (with-param*, prompt)
+}
+
+# Ends the work that is running. It holds nothing.
+stop = element stop { empty }
+
+# Runs its instruction if its condition holds.
+if = element if {
   scoped,
-  when+,
-  otherwise?
+  condition,
+  instruction
+}
+
+# Runs the first when whose condition holds, or else its otherwise. A choose
+# has at least two branches: a choose with one when is an if.
+choose = element choose {
+  scoped,
+  ((when, when+, otherwise?) | (when, otherwise))
+}
+when = element when {
+  scoped,
+  condition,
+  instruction
 }
 otherwise = element otherwise {
   scoped,
   instruction
 }
 
-# Ends the work that is running. It holds nothing.
-stop = element stop { empty }
-
-# Protects an instruction. An action fails when its goal doesn't hold after
-# it, and the failure abandons everything around it up to the nearest try.
-# There, the first except whose condition holds, or that has none, runs, and
-# the agent carries on after the try. Excepts with a condition come first,
-# then at most one without. A try with no except carries on regardless.
-try = element try {
-  scoped,
-  instruction,
-  except-if*,
-  except-else?
-}
-except-if = element except {
-  scoped,
-  condition,
-  instruction
-}
-except-else = element except {
-  scoped,
-  instruction
-}
-
+# Repeats its instruction, for each item or until a condition holds.
 loop = element loop {
   scoped,
   (for-each | until),
@@ -115,23 +138,30 @@ loop = element loop {
 for-each = element for-each { prose }
 until = element until { prose }
 
-# The action: the unit of behaviour. It says what to do, never whether: the
-# structures around it decide that. It has a method, a goal or both.
-action = element action {
+# Runs its instruction. When that fails, the first catch whose condition holds,
+# or that has none, runs. Catches with a condition come first, then at most one
+# without. A try with no catch carries on whatever happens.
+try = element try {
   scoped,
-  (((do | subagent), goal?) | goal),
-  example*
+  instruction,
+  catch-if*,
+  catch-else?
 }
-do = element do { prose }
-# A subagent hands the action to a fresh agent, with a prompt of its own: one
-# written out here, or an empty one that names the file holding it. It gives a
-# value for each of the prompt's parameters. The prompt and those values are
-# the whole of what the agent receives.
-subagent = element subagent { value*, (prompt | prompt-from) }
-prompt-from = element prompt { attribute from { prose } }
+catch-if = element catch {
+  scoped,
+  condition,
+  instruction
+}
+catch-else = element catch {
+  scoped,
+  instruction
+}
 
-goal = element goal { prose }
-example = element example { prose }
+condition = element condition { prose }
 
 # Text that holds at least one character other than white space.
 prose = xsd:string { pattern = "[\s\S]*\S[\s\S]*" }
+# A name, such as a routine's or a param's.
+name = prose
+# A path to a file, relative to the file that holds it.
+path = prose

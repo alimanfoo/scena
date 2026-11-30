@@ -1,4 +1,4 @@
-purpose = "A failure in a pass abandons the rest of the loop, later passes included, up to a try around the loop, whose except runs before the agent carries on."
+purpose = "A failure in a pass abandons the rest of the loop, later passes included, up to a try around the loop, whose catch runs before the agent carries on."
 covers = ["4.13 failure", "4.13 try", "4.6 for-each"]
 
 [setup.files]

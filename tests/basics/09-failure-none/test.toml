@@ -1,5 +1,5 @@
-purpose = "When a try's step succeeds, its except doesn't run."
-covers = ["A4 goal", "4.13 try"]
+purpose = "When a try's instruction succeeds, its catch doesn't run."
+covers = ["A4 failure", "4.13 try"]
 
 [setup.files]
 "name.txt" = "Ada\n"

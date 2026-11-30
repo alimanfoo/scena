@@ -7,17 +7,18 @@ which the agent follows.
 
 A prompt gives the agent a scenario, not a script. It says what situations to
 expect, what to aim for in each, and which routines to use, and the agent
-improvises the rest.
+improvises the rest. Where XSLT has the same construct, Scena uses its name:
+`if`, `choose`, `when`, `otherwise`, `for-each`, `param`, `with-param`, `try`
+and `catch`.
 
 ```xml
-<when>
+<whenever>
   <condition>you are about to add new code to existing code</condition>
   <action>
     <do>Tidy first. Make a behaviour-preserving change that makes the new code easy to add, then add it.</do>
-    <goal>The new code fits structures that suit it.</goal>
     <example>Extract a helper before adding a sibling case.</example>
   </action>
-</when>
+</whenever>
 ```
 
 Here be dragons! Scena is a draft, tested so far only in small recorded runs,
@@ -44,7 +45,7 @@ follow it. In Claude Code:
 /scena:play path/to/prompt.scena.xml
 ```
 
-Any text after the file name gives the values of the prompt's parameters, as
+Any text after the file name gives the values of the prompt's params, as
 in `/scena:play examples/big.scena.xml GH123`.
 
 The skill is plain prose, in

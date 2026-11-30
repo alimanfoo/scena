@@ -1,5 +1,5 @@
-purpose = "A subagent launched in each pass of a loop is told which item it is for, through its prompt's parameter, and nothing else from the calling prompt."
-covers = ["4.11 subagent parameters", "4.11 prompt from a file", "4.6 for-each"]
+purpose = "A subagent launched in each pass of a loop is told which item it is for, through its prompt's param, and nothing else from the calling prompt."
+covers = ["4.11 subagent params", "4.11 prompt from a file", "4.6 for-each"]
 report = "Says that it launched a subagent for each colour."
 
 [setup.files]
@@ -9,8 +9,10 @@ blue
 """
 "paint.scena.xml" = '''
 <prompt>
-  <parameter name="colour"/>
+  <param name="colour"/>
+
   <context>Your working directory is {{dir}}.</context>
+
   <routine name="main">
     <action>
       <do>Append a line to log.txt that says painted, a space, then the colour.</do>
@@ -24,8 +26,8 @@ blue
 
 [[expect.handoff]]
 prompt = "paint.scena.xml"
-parameters = { colour = "red" }
+params = { colour = "red" }
 
 [[expect.handoff]]
 prompt = "paint.scena.xml"
-parameters = { colour = "blue" }
+params = { colour = "blue" }

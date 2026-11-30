@@ -1,5 +1,5 @@
 purpose = "A handler fires on a later event that meets its condition, once; main doesn't run again."
-covers = ["4.8 handler", "4.9 main once"]
+covers = ["4.8 whenever", "4.9 main once"]
 events = ["How is it going?", "Please deploy the site now."]
 
 [setup.files]

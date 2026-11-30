@@ -1,7 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <prompt name="items">
   <context>Your working directory is {{dir}}.</context>
-  <always>Work only inside your working directory.</always>
+
+  <rule>Work only inside your working directory.</rule>
 
   <routine name="main">
     <loop>

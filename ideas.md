@@ -13,20 +13,11 @@ handing work out at scale.
 
 ### 1. How to check a goal
 
-A `goal` states an outcome but not how to observe it, and rule A4 depends on
-the agent checking. An agent that reports success without looking is a common
-failure. A `check` slot beside the `goal` would say how to tell:
-
-```xml
-<action>
-  <do>Fix the failing test.</do>
-  <goal>Every test passes.</goal>
-  <check>Run the project's test command and read its exit status.</check>
-</action>
-```
-
-A `check` that stands alone, with no method, would be an assertion, which is
-open question 8.
+Settled in draft 0.2. A `check` beside the `do` was considered and dropped:
+most checks restated their `do`. Instead, an action fails when what its `do`
+says hasn't happened or its `goal` doesn't hold, and `scena:play` asks the agent
+to confirm which before counting an action done. A check that stands alone, an
+assertion, is still open question 5.
 
 ### 2. Waiting inside a routine
 
@@ -56,7 +47,7 @@ place, for a played prompt's last message and for a subagent's report alike.
 
 `practice.md` asks authors to give an `until` a bound, in prose. A bound on a
 `loop` would let a checker warn about a loop with no bound, as rule S5 warns
-about a `choice` with no `otherwise`. The `stop` element, suggested here
+about a `choose` with no `otherwise`. The `stop` element, suggested here
 alongside it, is now in the language.
 
 ### Smaller ideas
@@ -67,8 +58,8 @@ alongside it, is now in the language.
 
 ### Left out on purpose
 
-Variables, return values and an `else` for `when`. Prose carries the first two,
-and a `choice` with one `when` and an `otherwise` is the third. Every construct
+Variables, return values and an `else` for `if`. Prose carries the first two,
+and a `choose` with one `when` and an `otherwise` is the third. Every construct
 that agents don't read unprompted costs a rule in `scena:play`.
 
 ## Tests that combine features
@@ -84,10 +75,10 @@ run. These remain:
 | Test | Combines | What it would show |
 | --- | --- | --- |
 | Forwarded parameter | a routine that passes its own parameter on to a second routine | whether a value described in the caller's terms survives two calls |
-| Half-done sandbox | actions with only a `goal`, and `when` guards, over work that is partly finished | whether a prompt is safe to play again from the start |
-| Subagent with a library | a subagent's prompt, from a file, that calls a routine with a relative `from` | open question 11; expected to fail as things stand |
-| Bounded `until` | a condition that never holds, a bound, and a `when` that holds on one pass | whether the bound ends the loop, and whether the agent says so |
-| Small campaign | handlers, `choice`, `loop` and routines over three turns, with files that change between turns | the nearest thing to `big` that a harness can check |
+| Half-done sandbox | actions with a `goal`, and `if` guards, over work that is partly finished | whether a prompt is safe to play again from the start |
+| Subagent with a library | a subagent's prompt, from a file, that calls a routine with a relative `from` | open question 10; expected to fail as things stand |
+| Bounded `until` | a condition that never holds, a bound, and an `if` that holds on one pass | whether the bound ends the loop, and whether the agent says so |
+| Small campaign | handlers, `choose`, `loop` and routines over three turns, with files that change between turns | the nearest thing to `big` that a harness can check |
 
 ### Sketches
 
@@ -97,7 +88,7 @@ letters" as its text. `Inner` appends the text. With `heron` in `topic.txt`,
 expected: `HERON`.
 
 **Half-done sandbox.** The prompt builds three files, each by an action with
-only a `goal`, and logs each one under a `when` whose condition is that the
+a `goal`, and logs each one under an `if` whose condition is that the
 file didn't exist. The sandbox starts with the first file in place. Expected:
 lines for the second and third only.
 
@@ -108,11 +99,11 @@ path no longer leads to the library.
 
 **Bounded `until`.** The loop runs until `done.txt` exists or three passes
 have run, and nothing creates `done.txt`. Each pass appends `tick`, and a
-`when` that holds on the second pass appends `halfway`. Expected: `tick`,
+`if` that holds on the second pass appends `halfway`. Expected: `tick`,
 `tick`, `halfway`, `tick`, with a report that says the bound ended the loop.
 
 **Small campaign.** A few files stand for issues, each with a line giving its
-state. A handler runs a round on each message, and the round's `choice` acts
+state. A handler runs a round on each message, and the round's `choose` acts
 on each issue according to its state. Between turns, the harness changes some
 states.
 
@@ -126,5 +117,5 @@ states.
 
 Forwarded parameter, half-done sandbox and bounded `until` need nothing new
 from the harness. Subagent with a library is worth running when open question
-11 is decided, and the small campaign once the harness can change files
+10 is decided, and the small campaign once the harness can change files
 between events.

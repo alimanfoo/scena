@@ -1,8 +1,0 @@
-purpose = "When no when in a choice holds and it has no otherwise, the choice does nothing and the routine continues."
-covers = ["4.5 no match"]
-
-[setup.files]
-"colour.txt" = "green\n"
-
-[expect.files]
-"log.txt" = ["A", "C"]

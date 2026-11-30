@@ -1,8 +1,0 @@
-purpose = "A guarded action whose condition holds is carried out."
-covers = ["4.4 when"]
-
-[setup.files]
-"flag.txt" = ""
-
-[expect.files]
-"log.txt" = ["A", "B", "C"]

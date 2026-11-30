@@ -1,7 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <prompt name="deploy">
   <context>Your working directory is {{dir}}.</context>
-  <always>Work only inside your working directory.</always>
+
+  <rule>Work only inside your working directory.</rule>
 
   <routine name="main">
     <action>
@@ -9,10 +10,10 @@
     </action>
   </routine>
 
-  <when>
+  <whenever>
     <condition>the latest message you have received asks you to deploy</condition>
     <call routine="Deploy"/>
-  </when>
+  </whenever>
 
   <routine name="Deploy">
     <action>

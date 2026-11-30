@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <prompt name="backup">
   <context>Your working directory is {{dir}}.</context>
-  <always>Work only inside your working directory.</always>
+
+  <rule>Work only inside your working directory.</rule>
 
   <routine name="main">
     <action>
       <do>Copy notes.txt to notes.bak, the new backup of the notes.</do>
-      <goal>notes.bak exists and holds the text of notes.txt.</goal>
     </action>
     <action>
       <do>Delete notes.old, the previous backup of the notes, then append the line old backup deleted to log.txt.</do>

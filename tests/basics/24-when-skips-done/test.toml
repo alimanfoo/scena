@@ -1,8 +1,0 @@
-purpose = "A guard whose condition says the work isn't done yet skips the work when it is done."
-covers = ["4.4 when", "practice: skipping done work"]
-
-[setup.files]
-"done.txt" = ""
-
-[expect.files]
-"log.txt" = ["A", "C"]

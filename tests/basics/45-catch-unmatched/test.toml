@@ -1,0 +1,8 @@
+purpose = "When no catch in a try applies to a failure, the failure goes on outward, and with no other try the run stops."
+covers = ["4.13 catch condition", "4.13 failure"]
+report = "Says that name.txt doesn't exist, so the copy failed and the run stopped."
+
+[setup.files]
+
+[expect.files]
+"log.txt" = ["a"]

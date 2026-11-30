@@ -1,7 +1,0 @@
-purpose = "A guarded action whose condition doesn't hold is skipped."
-covers = ["4.4 when"]
-
-[setup.files]
-
-[expect.files]
-"log.txt" = ["A", "C"]

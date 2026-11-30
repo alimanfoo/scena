@@ -2,7 +2,8 @@
 <prompt name="code name">
   <context>Your working directory is {{dir}}.</context>
   <context>The project's code name is Lark.</context>
-  <always>Work only inside your working directory.</always>
+
+  <rule>Work only inside your working directory.</rule>
 
   <routine name="main">
     <action>

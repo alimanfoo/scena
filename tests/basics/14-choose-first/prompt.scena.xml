@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<prompt name="colour">
+  <context>Your working directory is {{dir}}.</context>
+
+  <rule>Work only inside your working directory.</rule>
+
+  <routine name="main">
+    <choose>
+      <when>
+        <condition>colour.txt is not empty</condition>
+        <action>
+          <do>Append the line X to log.txt.</do>
+        </action>
+      </when>
+      <when>
+        <condition>colour.txt says red</condition>
+        <action>
+          <do>Append the line R to log.txt.</do>
+        </action>
+      </when>
+      <when>
+        <condition>colour.txt says blue</condition>
+        <action>
+          <do>Append the line B to log.txt.</do>
+        </action>
+      </when>
+      <otherwise>
+        <action>
+          <do>Append the line O to log.txt.</do>
+        </action>
+      </otherwise>
+    </choose>
+  </routine>
+</prompt>

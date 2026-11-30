@@ -1,7 +1,0 @@
-purpose = "When a try's step fails, the first except whose condition holds runs, and no other."
-covers = ["4.13 except condition"]
-
-[setup.files]
-
-[expect.files]
-"log.txt" = ["no name", "end"]

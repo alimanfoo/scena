@@ -1,8 +1,0 @@
-purpose = "A played prompt takes the value of its parameter from the text after the file name."
-covers = ["4.9 prompt parameters", "scena:play arguments"]
-arguments = "good morning"
-
-[setup.files]
-
-[expect.files]
-"log.txt" = ["good morning"]

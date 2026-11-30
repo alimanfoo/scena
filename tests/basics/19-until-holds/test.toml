@@ -1,4 +1,4 @@
-purpose = "An until loop whose condition already holds never runs its body."
+purpose = "An until loop whose condition already holds never runs its instruction."
 covers = ["4.6 until checked first"]
 
 [setup.files]

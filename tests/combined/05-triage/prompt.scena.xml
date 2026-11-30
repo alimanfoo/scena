@@ -1,23 +1,24 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <prompt name="triage">
   <context>Your working directory is {{dir}}.</context>
-  <always>Work only inside your working directory.</always>
+
+  <rule>Work only inside your working directory.</rule>
 
   <routine name="main">
     <loop>
       <for-each>line of items.txt, in order</for-each>
-      <choice>
+      <choose>
         <when>
           <condition>the line's second word is vegetable</condition>
           <call routine="Record">
-            <parameter name="item">the line's first word</parameter>
-            <always>Write every line you add to log.txt in capital letters.</always>
+            <with-param name="item">the line's first word</with-param>
+            <rule>Write every line you add to log.txt in capital letters.</rule>
           </call>
         </when>
         <when>
           <condition>the line's second word is fruit</condition>
           <call routine="Record">
-            <parameter name="item">the line's first word</parameter>
+            <with-param name="item">the line's first word</with-param>
           </call>
         </when>
         <otherwise>
@@ -25,12 +26,12 @@
             <do>Append the line unknown to log.txt.</do>
           </action>
         </otherwise>
-      </choice>
+      </choose>
     </loop>
   </routine>
 
   <routine name="Record">
-    <parameter name="item"/>
+    <param name="item"/>
     <action>
       <do>Append the item to log.txt, as a line of its own.</do>
     </action>

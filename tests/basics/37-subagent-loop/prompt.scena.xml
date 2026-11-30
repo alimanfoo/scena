@@ -1,18 +1,16 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <prompt name="painter">
   <context>Your working directory is {{dir}}.</context>
-  <always>Work only inside your working directory.</always>
-  <always>Write every line you add to log.txt in capital letters.</always>
+
+  <rule>Work only inside your working directory.</rule>
+  <rule>Write every line you add to log.txt in capital letters.</rule>
 
   <routine name="main">
     <loop>
       <for-each>line of colours.txt, in order</for-each>
-      <action>
-        <subagent>
-          <parameter name="colour">the colour on this line</parameter>
-          <prompt from="paint.scena.xml"/>
-        </subagent>
-      </action>
+      <subagent from="paint.scena.xml">
+        <with-param name="colour">the colour on this line</with-param>
+      </subagent>
     </loop>
   </routine>
 </prompt>

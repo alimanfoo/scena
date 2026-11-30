@@ -1,8 +1,0 @@
-purpose = "A choice runs the when whose condition holds."
-covers = ["4.5 choice"]
-
-[setup.files]
-"colour.txt" = "blue\n"
-
-[expect.files]
-"log.txt" = ["B"]

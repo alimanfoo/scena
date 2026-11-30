@@ -1,0 +1,7 @@
+purpose = "A rule at the root shapes how an action is carried out, where the action leaves room for it."
+covers = ["4.7 rule"]
+
+[setup.files]
+
+[expect.files]
+"log.txt" = { match = ["[^A-Z]*[a-z][^A-Z]*"] }

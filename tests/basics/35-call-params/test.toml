@@ -1,0 +1,8 @@
+purpose = "A call gives a value for each of several params, and a value may describe what to use rather than state it."
+covers = ["4.3 params"]
+
+[setup.files]
+"name.txt" = "Ada"
+
+[expect.files]
+"log.txt" = ["hello Ada", "goodbye Bob"]

@@ -1,0 +1,8 @@
+purpose = "A choose runs its otherwise when no when in it holds."
+covers = ["4.5 otherwise"]
+
+[setup.files]
+"colour.txt" = "green\n"
+
+[expect.files]
+"log.txt" = ["O"]

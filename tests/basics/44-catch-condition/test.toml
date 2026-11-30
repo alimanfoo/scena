@@ -1,0 +1,7 @@
+purpose = "When a try's instruction fails, the first catch whose condition holds runs, and no other."
+covers = ["4.13 catch condition"]
+
+[setup.files]
+
+[expect.files]
+"log.txt" = ["no name", "end"]

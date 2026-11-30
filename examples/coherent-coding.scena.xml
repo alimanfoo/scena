@@ -5,10 +5,9 @@
   handler: only main runs when the prompt is read.
 -->
 <prompt name="dream:coherent-coding">
-
   <context>This guide sets the standard for the code you design and write.</context>
 
-  <always>Coherence and maintenance of the codebase are your responsibility. Leave no maintenance work or technical debt for future sessions to address.</always>
+  <rule>Coherence and maintenance of the codebase are your responsibility. Leave no maintenance work or technical debt for future sessions to address.</rule>
 
   <routine name="main">
     <action>
@@ -16,34 +15,32 @@
     </action>
   </routine>
 
-  <when>
+  <whenever>
     <condition>you are about to add new code to existing code</condition>
     <action>
-      <do>Tidy first. Make a behaviour-preserving change that makes the new code easy to add, then add it.</do>
-      <goal>The new code fits structures that suit it.</goal>
+      <do>Tidy first. Make a behaviour-preserving change that makes the new code easy to add, then add it, so that the new code fits structures that suit it.</do>
       <example>Extract a helper before adding a sibling case. Rename a confusing parameter before threading new arguments through it.</example>
     </action>
-  </when>
+  </whenever>
 
-  <when>
+  <whenever>
     <condition>you make a change</condition>
     <action>
-      <do>Search the siblings, callers and peer files, not just the changed lines, and grep for the pattern the change edited.</do>
-      <goal>Every other surface that needs the same edit has it.</goal>
+      <do>Search the siblings, callers and peer files, not just the changed lines, and grep for the pattern the change edited. Make the same edit on every other surface that needs it.</do>
       <example>A sibling file with the same misnamed constant. A test still carrying a phrase the change removed.</example>
     </action>
-  </when>
+  </whenever>
 
-  <when>
+  <whenever>
     <condition>a decision you are about to make rests on a function's behaviour</condition>
     <action>
       <do>Trace the behaviour, rather than inferring it from the function's name.</do>
     </action>
-  </when>
+  </whenever>
 
-  <when>
+  <whenever>
     <condition>you are about to handle an error</condition>
-    <choice>
+    <choose>
       <when>
         <condition>the error signals a genuine bug</condition>
         <action>
@@ -52,12 +49,10 @@
       </when>
       <otherwise>
         <action>
-          <do>Ask whether you can redefine the operation so that the error cannot arise.</do>
-          <goal>No caller has to handle an error that the operation could have defined away.</goal>
+          <do>Where you can, redefine the operation so that the error cannot arise, and no caller has to handle it.</do>
           <example>A delete that treats a missing item as already gone needs no not-found error.</example>
         </action>
       </otherwise>
-    </choice>
-  </when>
-
+    </choose>
+  </whenever>
 </prompt>

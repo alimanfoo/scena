@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<prompt name="scoped">
+  <context>Your working directory is {{dir}}.</context>
+
+  <rule>Work only inside your working directory.</rule>
+
+  <routine name="main">
+    <action>
+      <do>Append the line one to log.txt.</do>
+    </action>
+    <call routine="Shout"/>
+    <action>
+      <do>Append the line three to log.txt.</do>
+    </action>
+  </routine>
+
+  <routine name="Shout">
+    <rule>Write every line you add to log.txt in capital letters.</rule>
+    <action>
+      <do>Append the line two to log.txt.</do>
+    </action>
+  </routine>
+</prompt>

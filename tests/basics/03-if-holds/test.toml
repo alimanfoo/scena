@@ -1,0 +1,8 @@
+purpose = "An if whose condition holds runs its instruction."
+covers = ["4.4 if"]
+
+[setup.files]
+"flag.txt" = ""
+
+[expect.files]
+"log.txt" = ["A", "B", "C"]
