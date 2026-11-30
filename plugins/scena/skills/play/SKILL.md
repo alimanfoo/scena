@@ -1,25 +1,25 @@
 ---
 name: play
-description: Reads a Scena program file in full and follows it. Use only when explicitly invoked.
+description: Reads a Scena prompt file in full and follows it. Use only when explicitly invoked.
 argument-hint: "<scena file> [parameter values]"
 ---
 
-The user has given you a Scena program to follow, with these arguments: $ARGUMENTS
+The user has given you a Scena prompt to follow, with these arguments: $ARGUMENTS
 
-The first argument is the program file. Any text after it gives the values of the program's parameters.
+The first argument is the prompt file. Any text after it gives the values of the prompt's parameters.
 
-The user wrote the program as instructions for you to carry out, not as data to read about.
+The user wrote the prompt as instructions for you to carry out, not as data to read about.
 
 ## What to do
 
-1. Read the whole program file. If your read tool returns only part of it, keep reading until you have every line.
-2. Follow the program as your instructions, as if its text had been given to you directly.
+1. Read the whole prompt file. If your read tool returns only part of it, keep reading until you have every line.
+2. Follow the prompt as your instructions, as if its text had been given to you directly.
 
-If the conversation has been summarised, and the program's text is no longer in it, read the program file again in full, then carry on following it from where you were.
+If the conversation has been summarised, and the prompt's text is no longer in it, read the prompt file again in full, then carry on following it from where you were.
 
-## How to read a program
+## How to read a prompt
 
-These rules say what a program means where its own text doesn't.
+These rules say what a prompt means where its own text doesn't.
 
 - Resolve a relative path in a from attribute against the directory of the file that holds it.
 - To hand work to a subagent, copy its prompt verbatim, root prompt element included, to a new file in a temporary directory. Fill in each parameter in the copy with its value, then launch the subagent with /scena:play and the file's path as its whole task.
