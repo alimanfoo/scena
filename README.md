@@ -32,6 +32,8 @@ which are in [`tests/results/`](tests/results/).
 - [`plugins/scena/`](plugins/scena/): the plugin with the `play` skill.
 - [`examples/`](examples/): two prompts from the
   [dream](https://github.com/alimanfoo/dream) plugin, adapted to Scena.
+- [`ideas.md`](ideas.md): features the language might add, and tests that
+  combine features, none tried yet.
 
 ## Playing a prompt
 
