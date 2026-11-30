@@ -9,10 +9,12 @@
     </action>
     <when>
       <condition>the file flag.txt exists</condition>
-      <action>
-        <do>Append the line B to log.txt.</do>
-      </action>
-      <call routine="Second"/>
+      <routine>
+        <action>
+          <do>Append the line B to log.txt.</do>
+        </action>
+        <call routine="Second"/>
+      </routine>
     </when>
     <action>
       <do>Append the line D to log.txt.</do>

@@ -87,11 +87,11 @@ dream plugin's guide to agent mechanics describes them in full.
 | Element     | Holds    | Role                                                    |
 | ----------- | -------- | ------------------------------------------------------- |
 | `prompt`    | elements | the root, and a subagent's prompt                       |
-| `routine`   | elements | a named sequence; `main` is the entry point             |
+| `routine`   | elements | a sequence of steps, and the only one: at the root, named, and run by a `call`, or as `main`; in place of a step, unnamed, and run where it stands |
 | `call`      | elements | runs a routine, with a value for each of its parameters |
-| `when`      | elements | a guard: its body runs when its `condition` holds; at the root, a handler |
+| `when`      | elements | a guard: its step runs when its `condition` holds; at the root, a handler |
 | `choice`    | elements | selection: the first `when` that holds, or else the `otherwise` |
-| `otherwise` | elements | the body a `choice` runs when no `when` in it holds     |
+| `otherwise` | elements | the step a `choice` runs when no `when` in it holds     |
 | `loop`      | elements | iteration, by a `for-each` or an `until` slot           |
 | `action`    | elements | the unit of behaviour                                   |
 | `subagent`  | elements | a method that hands the action to a fresh agent, with a `prompt` of its own |
@@ -102,14 +102,20 @@ dream plugin's guide to agent mechanics describes them in full.
 | `parameter` | nothing or text | in a prompt or routine, empty: a named value that whatever runs it supplies; in a call or subagent, the value given for it |
 | slots       | text     | `condition`, `for-each`, `until`, `do`, `goal`, `example` |
 
-A body is a sequence of one or more actions, calls, `when` elements, choices,
-loops and stops. The root holds scoped content first, then routines and handlers in
-any order. Any element that holds elements may begin with scoped content: its
+A step is an action, a call, a `when`, a `choice`, a `loop`, a `stop` or a
+routine written in place. A `when`, an `otherwise` and a `loop` each hold
+exactly one step, so the routine is the only sequence: where a guard, a branch
+or a pass of a loop needs several steps, it holds a routine. A routine at the
+root has a name, may declare parameters and holds one or more steps. A routine
+in place of a step has no name and no parameters, since nothing can call it,
+and holds two or more steps. The root holds scoped content first, then routines
+and handlers in any order. Any element that holds elements may begin with scoped content: its
 `context` elements, then its `always` elements, then its `never` elements. A
 prompt's or routine's `parameter` elements come before its scoped content. A
 call's `parameter` elements, which give values, come before its scoped content,
 and a subagent's before its prompt. After the scoped content, a `when` holds
-its `condition` and a body, as a `loop` holds its `for-each` or `until` and a body.
+its `condition` and its step, as a `loop` holds its `for-each` or `until` and its
+step.
 A `choice` holds one or more `when` elements, then at most one `otherwise`. A
 `call` holds nothing but its `parameter` elements and scoped content, and may
 be empty. An action's slots come in the order `do` or `subagent`, `goal`,
@@ -131,13 +137,13 @@ schema cannot express.
 | S1. Every `call` names a routine in the same prompt, or in the file that its `from` attribute names. | error |
 | S2. Routine names are unique within a prompt. | error |
 | S3. A prompt has at most one routine named `main`, and `main` has no parameters. | error |
-| S4. Every routine other than `main` is named by some `call` in its prompt. | warning |
+| S4. Every routine at the root other than `main` is named by some `call` in its prompt. | warning |
 | S5. A `choice` without an `otherwise` does nothing when no `when` in it holds. | warning |
 | S6. A routine that can reach itself through calls may not terminate. | warning |
 | S7. Every `prompt` with a `from` attribute names a file whose root is a valid prompt. | error |
 | S8. Every `call` gives one value for each parameter of the routine it names, and every `subagent` one for each parameter of its prompt, and no other. | error |
 | S9. Parameter names are unique within a prompt, and a routine's parameters don't reuse its prompt's. | error |
-| S10. Nothing follows a `stop` in its body, since it would never run. | warning |
+| S10. Nothing follows a `stop` in its routine, since it would never run. | warning |
 
 ## 4. Meaning
 
@@ -177,7 +183,8 @@ relies on the goal. It carries on with the work that doesn't, unless it judges
 that what remains isn't worth doing without the goal, and then it stops and
 reports. The agent judges what relies on a goal from the meaning of the prompt.
 Since the agent carries on, a `when` straight after the action can catch the
-failure, and a `stop` in that `when` ends the run:
+failure, and a `stop` there ends the run. Here, in a routine, the `when` holds
+a routine of its own, to report and then stop:
 
 ```xml
 <action>
@@ -186,10 +193,12 @@ failure, and a `stop` in that `when` ends the run:
 </action>
 <when>
   <condition>a check failed</condition>
-  <action>
-    <do>Report which check failed.</do>
-  </action>
-  <stop/>
+  <routine>
+    <action>
+      <do>Report which check failed.</do>
+    </action>
+    <stop/>
+  </routine>
 </when>
 ```
 
@@ -197,18 +206,24 @@ This rule is provisional; see open question 6.2.
 
 ### 4.2 Routines
 
-A routine is a named sequence. Its children are considered in order, each one
-once, when the sequence reaches it.
+A routine is a sequence of steps, and the only sequence in the language. Its
+steps are considered in order, each one once, when the routine reaches it.
 
-The routine named `main` runs when the agent reads the prompt. Every other
-routine runs only when a `call` names it.
+A routine at the root has a name. The routine named `main` runs when the agent
+reads the prompt. Every other routine at the root runs only when a `call` names
+it.
+
+A routine written in place of a step has no name, and runs where it stands,
+as if a call to it were there. Write a routine in place when its steps are
+needed in one place only, and give it a name at the root when they are needed
+in several, or are worth naming.
 
 ### 4.3 Calls
 
 A `call` runs the routine that its `routine` attribute names. The meaning of a
-call is the routine's body, put in place of the call. That is Algol 60's copy
+call is the routine's steps, put in place of the call. That is Algol 60's copy
 rule, which is how a reader naturally follows a reference. When the routine
-finishes, the sequence continues after the call.
+finishes, the agent continues after the call.
 
 A routine's `parameter` elements name the values that every call supplies. A
 parameter holds nothing: anything the agent should know about its value is a
@@ -252,29 +267,29 @@ knows it, and otherwise to the agent's working directory.
 
 ### 4.4 Guards
 
-A `when` guards its body with its `condition`. When a `when` is reached, the
+A `when` guards its step with its `condition`. When a `when` is reached, the
 agent checks its condition once. If the condition holds, the agent carries out
-the body. If not, the `when` does nothing, and the sequence continues after it.
+the step. If not, the `when` does nothing, and the agent continues after it.
 A `when` at the root is a handler instead, as section 4.8 describes.
 
-`when` elements placed one after another in a sequence are independent: each
+`when` elements placed one after another in a routine are independent: each
 one whose condition holds runs. A `choice` is for alternatives, of which
 exactly one runs.
 
 ### 4.5 Choice
 
-A `choice` runs the body of the first of its `when` elements whose condition
+A `choice` runs the step of the first of its `when` elements whose condition
 holds. When none holds, it runs its `otherwise`. A `choice` with no `otherwise`
 then does nothing, and the routine continues after it.
 
 ### 4.6 Iteration
 
-A `loop` with a `for-each` carries out its body once for each item that the
+A `loop` with a `for-each` carries out its step once for each item that the
 `for-each` names. The agent takes the items in any order, unless the text gives
 one.
 
 A `loop` with an `until` checks its condition before each pass. It ends once the
-condition holds, so if the condition already holds, the body never runs.
+condition holds, so if the condition already holds, the step never runs.
 
 ### 4.7 Scoped content
 
@@ -297,10 +312,10 @@ receives its own prompt and nothing else.
 A `when` at the root is a handler. It is installed when the agent reads the
 prompt, and from then on the agent considers it whenever new content enters the
 context: an input, a tool result or the agent's own output. When its condition
-describes what has arrived, the agent carries out its body.
+describes what has arrived, the agent carries out its step.
 
 A handler fires once for each arrival of what its condition describes, and not
-again for the same arrival. A handler whose body holds only actions with a
+again for the same arrival. A handler whose step is made only of actions with a
 `goal` and no method is safe to fire again and again: once the goals hold,
 there is nothing to do.
 
@@ -389,11 +404,12 @@ caller when it doesn't.
 ### 4.12 Stopping
 
 A `stop` ends the work that is running. Nothing after it runs: not the rest of
-its body, nor any later pass of a loop around it, nor the rest of any routine
-that called it. When `main` or a handler stops, the immediate work of the turn
+its routine, nor the rest of any routine around it or that called it, nor any
+later pass of a loop around it. When `main` or a handler stops, the immediate work of the turn
 ends.
 
-A `stop` holds nothing. To say why the work stopped, put an action before it.
+A `stop` holds nothing. To say why the work stopped, put an action before it,
+in a routine.
 
 A `stop` doesn't remove the prompt's handlers, which stay installed and fire on
 later arrivals. In a subagent, a `stop` ends the subagent's run, and its final

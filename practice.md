@@ -39,10 +39,12 @@ straight after the action.
 </action>
 <when>
   <condition>a check failed</condition>
-  <action>
-    <do>Report which check failed.</do>
-  </action>
-  <stop/>
+  <routine>
+    <action>
+      <do>Report which check failed.</do>
+    </action>
+    <stop/>
+  </routine>
 </when>
 ```
 
@@ -59,9 +61,14 @@ where a constraint in the prompt depends on the agent's attention.
 
 ## Routines
 
-**To use an action in more than one place, give it a routine of its own,** and
-call that routine wherever it's needed. A routine is the only part of a prompt
-that has a name.
+**Write steps needed in one place as a routine in place.** A guard, a branch
+or a loop's pass that needs several steps holds a routine without a name, which
+runs where it stands.
+
+**To use steps in more than one place, give them a routine at the root,** and
+call it wherever it's needed. A routine at the root is the only part of a
+prompt that has a name, so it is also the way to name steps that are worth
+naming.
 
 **Give a routine a parameter for each thing that varies between calls,** and
 refer to it in the routine's text by its name, as in "the question". A checker

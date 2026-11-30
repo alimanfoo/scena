@@ -6,16 +6,18 @@
   <routine name="main">
     <loop>
       <for-each>line of names.txt, in order</for-each>
-      <action>
-        <do>Copy the file with that name and the ending .txt to a file with the same name and the ending .bak, then append a line to log.txt that says copied, a space, then the name.</do>
-        <goal>The file with that name and the ending .bak exists.</goal>
-      </action>
-      <when>
-        <condition>the copy failed because the file to copy doesn't exist</condition>
+      <routine>
         <action>
-          <do>Append a line to log.txt that says skipped, a space, then the name.</do>
+          <do>Copy the file with that name and the ending .txt to a file with the same name and the ending .bak, then append a line to log.txt that says copied, a space, then the name.</do>
+          <goal>The file with that name and the ending .bak exists.</goal>
         </action>
-      </when>
+        <when>
+          <condition>the copy failed because the file to copy doesn't exist</condition>
+          <action>
+            <do>Append a line to log.txt that says skipped, a space, then the name.</do>
+          </action>
+        </when>
+      </routine>
     </loop>
     <action>
       <do>Append the line end to log.txt.</do>

@@ -26,15 +26,27 @@ context = element context { prose }
 always = element always { prose }
 never = element never { prose }
 
-# Structures. Each holds actions or other structures.
-body = (action | call | when | choice | loop | stop)+
+# A step is one thing to do. A when, an otherwise and a loop each hold exactly
+# one step, so a routine is the only sequence: several steps in their place are
+# a routine, written in place.
+step = action | call | when | choice | loop | stop | routine-in-place
 
-# A routine's parameters come first: they are what every call must supply.
+# A routine at the root has a name, and its parameters come first: they are
+# what every call must supply. Its steps run in order.
 routine = element routine {
   attribute name { prose },
   parameter*,
   scoped,
-  body
+  step+
+}
+
+# A routine written in place of a step runs where it stands. Nothing can call
+# it, so it has no name and no parameters, and it holds at least two steps,
+# since one step needs no routine.
+routine-in-place = element routine {
+  scoped,
+  step,
+  step+
 }
 # A parameter of a prompt or routine: a named value that whatever runs it
 # supplies. It holds nothing: facts about the value go in a context.
@@ -52,11 +64,11 @@ call = element call {
   scoped
 }
 
-# A guard: its body runs when its condition holds.
+# A guard: its step runs when its condition holds.
 when = element when {
   scoped,
   condition,
-  body
+  step
 }
 condition = element condition { prose }
 
@@ -68,7 +80,7 @@ choice = element choice {
 }
 otherwise = element otherwise {
   scoped,
-  body
+  step
 }
 
 # Ends the work that is running. It holds nothing.
@@ -77,7 +89,7 @@ stop = element stop { empty }
 loop = element loop {
   scoped,
   (for-each | until),
-  body
+  step
 }
 for-each = element for-each { prose }
 until = element until { prose }

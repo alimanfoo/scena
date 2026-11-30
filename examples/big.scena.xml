@@ -65,24 +65,26 @@
     <never>Edit project source, commit or push until you judge every sub-issue done.</never>
     <loop>
       <for-each>entry in user_posts, oldest first</for-each>
-      <when>
-        <condition>it requests a change to the campaign</condition>
-        <action>
-          <do>Agree the change on the campaign's pull request, and make it once every sub-issue is done.</do>
-        </action>
-      </when>
-      <when>
-        <condition>it asks a question</condition>
-        <action>
-          <do>Answer it on the campaign's pull request.</do>
-        </action>
-      </when>
-      <when>
-        <condition>it answers a question you asked</condition>
-        <action>
-          <do>Carry out the answer.</do>
-        </action>
-      </when>
+      <routine>
+        <when>
+          <condition>it requests a change to the campaign</condition>
+          <action>
+            <do>Agree the change on the campaign's pull request, and make it once every sub-issue is done.</do>
+          </action>
+        </when>
+        <when>
+          <condition>it asks a question</condition>
+          <action>
+            <do>Answer it on the campaign's pull request.</do>
+          </action>
+        </when>
+        <when>
+          <condition>it answers a question you asked</condition>
+          <action>
+            <do>Carry out the answer.</do>
+          </action>
+        </when>
+      </routine>
     </loop>
     <call routine="Work on the sub-issues"/>
     <when>
@@ -126,24 +128,26 @@
     <loop>
       <for-each>entry in user_posts, oldest first</for-each>
       <!-- A post can carry more than one of these, so they are independent guards, not a choice. -->
-      <when>
-        <condition>it requests a change</condition>
-        <action>
-          <do>Implement the change, run the project's checks, commit and push to the campaign branch, then reply on the campaign's pull request.</do>
-        </action>
-      </when>
-      <when>
-        <condition>it asks a question</condition>
-        <action>
-          <do>Answer it on the campaign's pull request.</do>
-        </action>
-      </when>
-      <when>
-        <condition>it answers a question you asked</condition>
-        <action>
-          <do>Fold the answer into the work in hand.</do>
-        </action>
-      </when>
+      <routine>
+        <when>
+          <condition>it requests a change</condition>
+          <action>
+            <do>Implement the change, run the project's checks, commit and push to the campaign branch, then reply on the campaign's pull request.</do>
+          </action>
+        </when>
+        <when>
+          <condition>it asks a question</condition>
+          <action>
+            <do>Answer it on the campaign's pull request.</do>
+          </action>
+        </when>
+        <when>
+          <condition>it answers a question you asked</condition>
+          <action>
+            <do>Fold the answer into the work in hand.</do>
+          </action>
+        </when>
+      </routine>
     </loop>
     <call routine="Work on the sub-issues"/>
   </routine>
@@ -182,24 +186,28 @@
         </when>
         <when>
           <condition>its assignment is in fault</condition>
-          <action>
-            <do>Read its pull request and latest comments to find the cause. Report the problem, and any solution you propose, on the campaign's pull request, and say that the assignment needs a retry.</do>
-          </action>
-          <when>
-            <condition>the solution is obvious and the sub-issue's agent can carry it out</condition>
+          <routine>
             <action>
-              <do>Give that agent directions on its pull request.</do>
+              <do>Read its pull request and latest comments to find the cause. Report the problem, and any solution you propose, on the campaign's pull request, and say that the assignment needs a retry.</do>
             </action>
-          </when>
+            <when>
+              <condition>the solution is obvious and the sub-issue's agent can carry it out</condition>
+              <action>
+                <do>Give that agent directions on its pull request.</do>
+              </action>
+            </when>
+          </routine>
         </when>
         <when>
           <condition>its assignment has ended</condition>
-          <call routine="Ask the user">
-            <parameter name="question">What should happen next with this sub-issue?</parameter>
-          </call>
-          <action>
-            <do>Leave the sub-issue as it is until the user answers.</do>
-          </action>
+          <routine>
+            <call routine="Ask the user">
+              <parameter name="question">What should happen next with this sub-issue?</parameter>
+            </call>
+            <action>
+              <do>Leave the sub-issue as it is until the user answers.</do>
+            </action>
+          </routine>
         </when>
         <when>
           <condition>its assignment is not settled</condition>
@@ -263,17 +271,19 @@
     <choice>
       <when>
         <condition>the sub-issue is done at the head you reviewed, every check has finished, every required check has passed, and no open question to the user bears on it</condition>
-        <action>
-          <do>Merge it with the method the repository allows, naming the head you reviewed so that GitHub refuses the merge if the head has moved.</do>
-          <goal>The pull request has merged into the campaign branch at the head you reviewed.</goal>
-          <example>gh pr merge 42 --squash --match-head-commit 3f2c1a9</example>
-        </action>
-        <when>
-          <condition>GitHub refused the merge because the head has moved</condition>
+        <routine>
           <action>
-            <do>Leave it, and review the new head in your next round.</do>
+            <do>Merge it with the method the repository allows, naming the head you reviewed so that GitHub refuses the merge if the head has moved.</do>
+            <goal>The pull request has merged into the campaign branch at the head you reviewed.</goal>
+            <example>gh pr merge 42 --squash --match-head-commit 3f2c1a9</example>
           </action>
-        </when>
+          <when>
+            <condition>GitHub refused the merge because the head has moved</condition>
+            <action>
+              <do>Leave it, and review the new head in your next round.</do>
+            </action>
+          </when>
+        </routine>
       </when>
       <when>
         <condition>something is missing or wrong</condition>
@@ -300,5 +310,4 @@
       </action>
     </when>
   </routine>
-
 </prompt>
