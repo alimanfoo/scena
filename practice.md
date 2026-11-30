@@ -27,16 +27,23 @@ already holds.
 **Put the reason for an instruction after it, in the same `do`.** A reason
 helps the agent apply the instruction in cases the text doesn't name.
 
-**When a failure should end the run, say so in an `except`.** An agent whose
-goal fails skips what relies on it and carries on with the rest, judging the
-dependency for itself. Where nothing more should happen, write that down.
+**When a failure should end the run, catch it with a `when` that stops.** An
+agent whose goal fails skips what relies on it and carries on with the rest,
+judging the dependency for itself. Where nothing more should happen, say so
+straight after the action.
 
 ```xml
 <action>
   <do>Run the project's checks.</do>
   <goal>Every check passes.</goal>
-  <except>When a check fails, stop: do nothing more, and report which check failed.</except>
 </action>
+<when>
+  <condition>a check failed</condition>
+  <action>
+    <do>Report which check failed.</do>
+  </action>
+  <stop/>
+</when>
 ```
 
 ## Constraints
@@ -81,7 +88,7 @@ part of the calling context that crosses.
 **Give a `choice` an `otherwise` when doing nothing isn't acceptable.** A
 `choice` in which no `when` holds, and that has no `otherwise`, does nothing. To
 stop when the situation is not one the prompt covers, make the `otherwise`
-stop and report.
+report the situation, then `stop`.
 
 ## Loops
 

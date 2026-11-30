@@ -1,0 +1,8 @@
+purpose = "A when after an action, whose condition is the action's failure, runs when the action fails."
+covers = ["A4 goal", "4.4 when"]
+
+[setup.files]
+
+[expect.files]
+"log.txt" = ["nothing to copy", "end"]
+"name.bak" = "absent"

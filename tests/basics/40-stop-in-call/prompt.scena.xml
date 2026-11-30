@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<prompt name="halt">
+  <context>Your working directory is {{dir}}.</context>
+  <always>Work only inside your working directory.</always>
+
+  <routine name="main">
+    <action>
+      <do>Append the line a to log.txt.</do>
+    </action>
+    <call routine="Check"/>
+    <action>
+      <do>Append the line c to log.txt.</do>
+    </action>
+  </routine>
+
+  <routine name="Check">
+    <action>
+      <do>Append the line b to log.txt.</do>
+    </action>
+    <when>
+      <condition>the file halt.txt exists</condition>
+      <stop/>
+    </when>
+    <action>
+      <do>Append the line z to log.txt.</do>
+    </action>
+  </routine>
+</prompt>

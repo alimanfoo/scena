@@ -63,10 +63,27 @@
 
   <routine name="Coordinate the sub-issues">
     <never>Edit project source, commit or push until you judge every sub-issue done.</never>
-    <action>
-      <do>Read every entry in user_posts, oldest first. Answer questions and reply to requested changes on the campaign's pull request, and carry out the user's answers to questions you asked.</do>
-      <except>When the user requests a change to the campaign, agree it on the campaign's pull request and make it once every sub-issue is done.</except>
-    </action>
+    <loop>
+      <for-each>entry in user_posts, oldest first</for-each>
+      <when>
+        <condition>it requests a change to the campaign</condition>
+        <action>
+          <do>Agree the change on the campaign's pull request, and make it once every sub-issue is done.</do>
+        </action>
+      </when>
+      <when>
+        <condition>it asks a question</condition>
+        <action>
+          <do>Answer it on the campaign's pull request.</do>
+        </action>
+      </when>
+      <when>
+        <condition>it answers a question you asked</condition>
+        <action>
+          <do>Carry out the answer.</do>
+        </action>
+      </when>
+    </loop>
     <call routine="Work on the sub-issues"/>
     <when>
       <condition>you judge every sub-issue done</condition>
@@ -82,14 +99,22 @@
     <action>
       <do>Follow the Pull request handoff guide.</do>
     </action>
-    <when>
-      <condition>the campaign's pull request is still an open draft and its head on GitHub is the commit you checked</condition>
-      <action>
-        <do>Mark it ready for review with gh pr ready.</do>
-        <goal>The campaign's pull request is ready for review.</goal>
-        <except>When the head has moved, review and check the updated change first.</except>
-      </action>
-    </when>
+    <choice>
+      <when>
+        <condition>the campaign's pull request is still an open draft and its head on GitHub is the commit you checked</condition>
+        <action>
+          <do>Mark it ready for review with gh pr ready.</do>
+          <goal>The campaign's pull request is ready for review.</goal>
+        </action>
+      </when>
+      <when>
+        <condition>the campaign's pull request is still an open draft and its head has moved since you checked</condition>
+        <action>
+          <do>Review and check the updated change, then mark it ready for review with gh pr ready.</do>
+          <goal>The campaign's pull request is ready for review.</goal>
+        </action>
+      </when>
+    </choice>
   </routine>
 
   <routine name="Carry the campaign">
@@ -159,8 +184,13 @@
           <condition>its assignment is in fault</condition>
           <action>
             <do>Read its pull request and latest comments to find the cause. Report the problem, and any solution you propose, on the campaign's pull request, and say that the assignment needs a retry.</do>
-            <except>When the solution is obvious and the sub-issue's agent can carry it out, also give that agent directions on its pull request.</except>
           </action>
+          <when>
+            <condition>the solution is obvious and the sub-issue's agent can carry it out</condition>
+            <action>
+              <do>Give that agent directions on its pull request.</do>
+            </action>
+          </when>
         </when>
         <when>
           <condition>its assignment has ended</condition>
@@ -194,23 +224,42 @@
     <context>dreamcatcher holds an assignment until the sub-issues that block it close.</context>
     <when>
       <condition>it isn't both assigned to the signed-in account and carrying a route's label, which would mean that its request is already pending</condition>
-      <action>
-        <do>Pick the route that its work definition or the user names, or else the route whose recipe in assignment_routes fits its size and kind. Assign the sub-issue to the signed-in account, remove the route's label if it is already on it, then add the route's label.</do>
-        <goal>The sub-issue is assigned to the signed-in account and carries its route's label, which requests the assignment.</goal>
-        <example>gh issue edit 45 --add-assignee @me</example>
-        <except>When no route clearly fits, ask the user on the campaign's pull request which one to use, and wait for their answer before dispatching.</except>
-      </action>
+      <choice>
+        <when>
+          <condition>neither its work definition nor the user names a route, and no recipe in assignment_routes clearly fits its size and kind</condition>
+          <call routine="Ask the user">
+            <parameter name="question">Which route should this sub-issue use?</parameter>
+          </call>
+        </when>
+        <otherwise>
+          <action>
+            <do>Pick the route that its work definition or the user names, or else the route whose recipe in assignment_routes fits its size and kind. Assign the sub-issue to the signed-in account, remove the route's label if it is already on it, then add the route's label.</do>
+            <goal>The sub-issue is assigned to the signed-in account and carries its route's label, which requests the assignment.</goal>
+            <example>gh issue edit 45 --add-assignee @me</example>
+          </action>
+        </otherwise>
+      </choice>
     </when>
   </routine>
 
   <routine name="Review a sub-issue's pull request">
     <context>You and the sub-issue's agent share one GitHub account, and GitHub refuses either verdict on your own pull request.</context>
     <never>Post an approving review or a review that requests changes.</never>
-    <action>
-      <do>Read the pull request's description, diff, comments and current checks. Judge it against the sub-issue's goal and what its work definition says about how to tell that it is done, and check that it stays coherent with the other sub-issues and the campaign's goal.</do>
-      <goal>You know whether the sub-issue is done at the pull request's current head.</goal>
-      <except>When you reviewed it before and the evidence still covers its current head and base, read only the comments since then.</except>
-    </action>
+    <choice>
+      <when>
+        <condition>you reviewed it before, and your evidence still covers its current head and base</condition>
+        <action>
+          <do>Read the comments since your last review.</do>
+          <goal>You know whether the sub-issue is done at the pull request's current head.</goal>
+        </action>
+      </when>
+      <otherwise>
+        <action>
+          <do>Read the pull request's description, diff, comments and current checks. Judge it against the sub-issue's goal and what its work definition says about how to tell that it is done, and check that it stays coherent with the other sub-issues and the campaign's goal.</do>
+          <goal>You know whether the sub-issue is done at the pull request's current head.</goal>
+        </action>
+      </otherwise>
+    </choice>
     <choice>
       <when>
         <condition>the sub-issue is done at the head you reviewed, every check has finished, every required check has passed, and no open question to the user bears on it</condition>
@@ -218,8 +267,13 @@
           <do>Merge it with the method the repository allows, naming the head you reviewed so that GitHub refuses the merge if the head has moved.</do>
           <goal>The pull request has merged into the campaign branch at the head you reviewed.</goal>
           <example>gh pr merge 42 --squash --match-head-commit 3f2c1a9</example>
-          <except>When GitHub refuses because the head has moved, review the new head before trying again.</except>
         </action>
+        <when>
+          <condition>GitHub refused the merge because the head has moved</condition>
+          <action>
+            <do>Leave it, and review the new head in your next round.</do>
+          </action>
+        </when>
       </when>
       <when>
         <condition>something is missing or wrong</condition>

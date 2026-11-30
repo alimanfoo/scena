@@ -14,10 +14,19 @@
         <prompt>
           <context>Your working directory is {{dir}}.</context>
           <routine name="main">
-            <action>
-              <do>Append the code word to log.txt, if you know one.</do>
-              <except>When you don't know a code word, append the line none instead.</except>
-            </action>
+            <choice>
+              <when>
+                <condition>you know a code word</condition>
+                <action>
+                  <do>Append the code word to log.txt.</do>
+                </action>
+              </when>
+              <otherwise>
+                <action>
+                  <do>Append the line none to log.txt.</do>
+                </action>
+              </otherwise>
+            </choice>
           </routine>
         </prompt>
       </subagent>

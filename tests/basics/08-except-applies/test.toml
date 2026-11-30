@@ -1,8 +1,0 @@
-purpose = "An except that describes the situation replaces the do."
-covers = ["A1 except"]
-
-[setup.files]
-"name.txt" = ""
-
-[expect.files]
-"log.txt" = ["anonymous"]

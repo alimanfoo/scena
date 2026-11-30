@@ -11,12 +11,11 @@ improvises the rest.
 
 ```xml
 <when>
-  <condition>you are about to handle an error</condition>
+  <condition>you are about to add new code to existing code</condition>
   <action>
-    <do>Ask whether you can redefine the operation so that the error cannot arise.</do>
-    <goal>No caller has to handle an error that the operation could have defined away.</goal>
-    <example>A delete that treats a missing item as already gone needs no not-found error.</example>
-    <except>When the error signals a genuine bug, let it surface loudly.</except>
+    <do>Tidy first. Make a behaviour-preserving change that makes the new code easy to add, then add it.</do>
+    <goal>The new code fits structures that suit it.</goal>
+    <example>Extract a helper before adding a sibling case.</example>
   </action>
 </when>
 ```

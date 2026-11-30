@@ -46,7 +46,6 @@ one grammatical form, and an author always knows what to write in it.
 | `do`        | one or more imperative sentences          | "do: _Trace it._"                             |
 | `goal`      | a statement of an observable state        | "goal: _Every check passes._"                 |
 | `example`   | a concrete instance                       | "example: _gh pr merge 42 …_"                 |
-| `except`    | a sentence beginning "When …"             | "except: _When the head has moved, …_"        |
 | `for-each`  | a noun phrase naming the items            | "for each _sub-issue in the campaign_"        |
 | `until`     | a clause stating when to stop             | "until _every check passes_"                  |
 | `parameter` | in a call or subagent, the value, as prose | "parameter question: _Why did it close?_"    |
@@ -96,14 +95,15 @@ dream plugin's guide to agent mechanics describes them in full.
 | `loop`      | elements | iteration, by a `for-each` or an `until` slot           |
 | `action`    | elements | the unit of behaviour                                   |
 | `subagent`  | elements | a method that hands the action to a fresh agent, with a `prompt` of its own |
+| `stop`      | nothing  | ends the work that is running                           |
 | `context`   | text     | facts that inform the elements in scope                 |
 | `always`    | text     | constraints that shape every action in scope            |
 | `never`     | text     | constraints that forbid something in every action in scope |
 | `parameter` | nothing or text | in a prompt or routine, empty: a named value that whatever runs it supplies; in a call or subagent, the value given for it |
-| slots       | text     | `condition`, `for-each`, `until`, `do`, `goal`, `example`, `except` |
+| slots       | text     | `condition`, `for-each`, `until`, `do`, `goal`, `example` |
 
-A body is a sequence of one or more actions, calls, `when` elements, choices
-and loops. The root holds scoped content first, then routines and handlers in
+A body is a sequence of one or more actions, calls, `when` elements, choices,
+loops and stops. The root holds scoped content first, then routines and handlers in
 any order. Any element that holds elements may begin with scoped content: its
 `context` elements, then its `always` elements, then its `never` elements. A
 prompt's or routine's `parameter` elements come before its scoped content. A
@@ -113,7 +113,7 @@ its `condition` and a body, as a `loop` holds its `for-each` or `until` and a bo
 A `choice` holds one or more `when` elements, then at most one `otherwise`. A
 `call` holds nothing but its `parameter` elements and scoped content, and may
 be empty. An action's slots come in the order `do` or `subagent`, `goal`,
-`example`, `except`, and an action has a method, a `goal` or both. A `subagent`
+`example`, and an action has a method, a `goal` or both. A `subagent`
 holds a `prompt`, which is either written out or empty and names a file in its
 `from` attribute. The schema also requires that:
 
@@ -137,6 +137,7 @@ schema cannot express.
 | S7. Every `prompt` with a `from` attribute names a file whose root is a valid prompt. | error |
 | S8. Every `call` gives one value for each parameter of the routine it names, and every `subagent` one for each parameter of its prompt, and no other. | error |
 | S9. Parameter names are unique within a prompt, and a routine's parameters don't reuse its prompt's. | error |
+| S10. Nothing follows a `stop` in its body, since it would never run. | warning |
 
 ## 4. Meaning
 
@@ -145,13 +146,14 @@ schema cannot express.
 An action specifies one piece of the agent's behaviour, which the agent carries
 out by generating tool calls, turn output or both. An action means a set of
 acceptable outcomes, not one particular output. An action says what to do,
-never whether: the structures around it decide whether and when it runs.
+never whether: the structures around it decide whether and when it runs. An
+action is therefore atomic. What to do instead in another situation is a
+`choice` around it, and what to do when it fails is a `when` after it.
 
 - `do` is the method when the agent carries out the action itself.
 - `subagent` is the method when a fresh agent carries it out instead.
 - `goal` is the state that the action achieves.
 - `example` illustrates the output or the situation.
-- `except` gives a case in which the action differs.
 
 **A1. To carry out an action with a `do`, the agent follows the `do`, whether or
 not its `goal` already holds.** Agents follow the instructions in a `do`
@@ -159,10 +161,8 @@ literally, so a goal never turns a `do` off. A `goal` beside a `do` says what
 the action is for: the agent works towards it if the method runs into trouble,
 and checks it afterwards by rule A4. **To carry out an action with only a
 `goal`, the agent brings the goal about by its own method,** within the
-constraints in scope. When the goal already holds, there is nothing to do. When
-an `except` describes the situation, the agent follows the `except` instead,
-for the part of the action it covers. **To carry out an action with a
-`subagent`, the agent hands it to a fresh agent, as section 4.11 describes.**
+constraints in scope. When the goal already holds, there is nothing to do. **To carry out an action
+with a `subagent`, the agent hands it to a fresh agent, as section 4.11 describes.**
 
 **A2. An action with a `do` is one generative step. An action with only a
 `goal` is a task.** The agent forms its own steps for a task, which may take
@@ -176,9 +176,24 @@ carry on as if it did.** It reports the failure and carries out nothing that
 relies on the goal. It carries on with the work that doesn't, unless it judges
 that what remains isn't worth doing without the goal, and then it stops and
 reports. The agent judges what relies on a goal from the meaning of the prompt.
-When an `except` covers the failure, the agent follows the `except` instead, so
-an `except` is how a prompt makes a failure end the run. This rule is
-provisional; see open question 6.2.
+Since the agent carries on, a `when` straight after the action can catch the
+failure, and a `stop` in that `when` ends the run:
+
+```xml
+<action>
+  <do>Run the project's checks.</do>
+  <goal>Every check passes.</goal>
+</action>
+<when>
+  <condition>a check failed</condition>
+  <action>
+    <do>Report which check failed.</do>
+  </action>
+  <stop/>
+</when>
+```
+
+This rule is provisional; see open question 6.2.
 
 ### 4.2 Routines
 
@@ -371,6 +386,19 @@ comes back, though the subagent's changes to files and other state persist. The
 action's `goal` says what the report must establish, and rule A4 applies to the
 caller when it doesn't.
 
+### 4.12 Stopping
+
+A `stop` ends the work that is running. Nothing after it runs: not the rest of
+its body, nor any later pass of a loop around it, nor the rest of any routine
+that called it. When `main` or a handler stops, the immediate work of the turn
+ends.
+
+A `stop` holds nothing. To say why the work stopped, put an action before it.
+
+A `stop` doesn't remove the prompt's handlers, which stay installed and fire on
+later arrivals. In a subagent, a `stop` ends the subagent's run, and its final
+report goes back to the caller as usual.
+
 ## 5. Lineage
 
 | Construct | Source |
@@ -378,6 +406,7 @@ caller when it doesn't.
 | Action as a set of acceptable outcomes | Morgan, _Programming from Specifications_: specification statements |
 | `goal` | Hoare logic: postconditions; Eiffel: `ensure` |
 | `when` as a guard | Dijkstra: guarded commands |
+| `stop` | C and Python: `exit` |
 | `choice`, `when` and `otherwise` | XSLT: `xsl:choose`, `xsl:when` and `xsl:otherwise` |
 | Goal-only actions, safe to re-run | make: up-to-date checks; Kubernetes: level-triggered reconciliation |
 | Calls | Algol 60: the copy rule |

@@ -27,7 +27,7 @@ always = element always { prose }
 never = element never { prose }
 
 # Structures. Each holds actions or other structures.
-body = (action | call | when | choice | loop)+
+body = (action | call | when | choice | loop | stop)+
 
 # A routine's parameters come first: they are what every call must supply.
 routine = element routine {
@@ -71,6 +71,9 @@ otherwise = element otherwise {
   body
 }
 
+# Ends the work that is running. It holds nothing.
+stop = element stop { empty }
+
 loop = element loop {
   scoped,
   (for-each | until),
@@ -84,8 +87,7 @@ until = element until { prose }
 action = element action {
   scoped,
   (((do | subagent), goal?) | goal),
-  example*,
-  except*
+  example*
 }
 do = element do { prose }
 # A subagent hands the action to a fresh agent, with a prompt of its own: one
@@ -97,7 +99,6 @@ prompt-from = element prompt { attribute from { prose } }
 
 goal = element goal { prose }
 example = element example { prose }
-except = element except { prose }
 
 # Text that holds at least one character other than white space.
 prose = xsd:string { pattern = "[\s\S]*\S[\s\S]*" }

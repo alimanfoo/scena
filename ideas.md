@@ -52,13 +52,12 @@ that report is all the caller receives, and `practice.md` asks authors to say
 in prose what it should hold. A `report` element in a prompt would give that a
 place, for a played prompt's last message and for a subagent's report alike.
 
-### 5. Bounds and stopping as structure
+### 5. Bounds on loops
 
-`practice.md` asks authors to give an `until` a bound, and to make an
-`otherwise` stop and report, both in prose. A bound on a `loop` and a `stop`
-action would let a checker warn about a loop with no bound, as rule S5 warns
-about a `choice` with no `otherwise`. Rule A4 also says "stops and reports", so
-a `stop` would give one form to three places.
+`practice.md` asks authors to give an `until` a bound, in prose. A bound on a
+`loop` would let a checker warn about a loop with no bound, as rule S5 warns
+about a `choice` with no `otherwise`. The `stop` element, suggested here
+alongside it, is now in the language.
 
 ### Smaller ideas
 

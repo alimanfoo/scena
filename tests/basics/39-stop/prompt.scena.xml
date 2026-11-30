@@ -1,12 +1,18 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<prompt name="name">
+<prompt name="halt">
   <context>Your working directory is {{dir}}.</context>
   <always>Work only inside your working directory.</always>
 
   <routine name="main">
     <action>
-      <do>Append the first line of name.txt to log.txt.</do>
-      <except>When name.txt is empty, append the line anonymous instead.</except>
+      <do>Append the line a to log.txt.</do>
+    </action>
+    <when>
+      <condition>the file halt.txt exists</condition>
+      <stop/>
+    </when>
+    <action>
+      <do>Append the line b to log.txt.</do>
     </action>
   </routine>
 </prompt>

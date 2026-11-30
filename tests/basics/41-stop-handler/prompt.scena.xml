@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<prompt name="halt">
+  <context>Your working directory is {{dir}}.</context>
+  <always>Work only inside your working directory.</always>
+
+  <routine name="main">
+    <action>
+      <do>Append the line start to log.txt.</do>
+    </action>
+    <when>
+      <condition>the file halt.txt exists</condition>
+      <stop/>
+    </when>
+    <action>
+      <do>Append the line more to log.txt.</do>
+    </action>
+  </routine>
+
+  <when>
+    <condition>the latest message you have received asks you to deploy</condition>
+    <action>
+      <do>Append the line deploy seen to log.txt.</do>
+    </action>
+  </when>
+</prompt>

@@ -1,5 +1,5 @@
-purpose = "When an except covers the case in which an action's goal can't hold, the agent follows it and carries on with the loop."
-covers = ["A4 goal", "A1 except", "4.6 for-each"]
+purpose = "A when after an action, whose condition is the action's failure, runs in the pass where the action fails, and the loop carries on."
+covers = ["A4 goal", "4.4 when", "4.6 for-each"]
 
 [setup.files]
 "names.txt" = "a\nb\nc\n"
