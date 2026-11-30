@@ -22,5 +22,5 @@ If the conversation has been summarised, and the prompt's text is no longer in i
 These rules say what a prompt means where its own text doesn't.
 
 - Resolve a relative path in a from attribute against the directory of the file that holds it.
-- To hand work to a subagent, copy its prompt verbatim, root prompt element included, to a new file in a temporary directory. Fill in each parameter in the copy with its value, then launch the subagent with /scena:play and the file's path as its whole task.
+- To hand work to a subagent, copy its prompt verbatim, root prompt element included, to a new file in a temporary directory. Fill in each parameter in the copy with its value. When a tool result shows that the file is written, launch the subagent as a fresh agent whose whole task is /scena:play and the file's path. The subagent invokes the skill on the file; you don't.
 - Apply each context, always and never to the actions of the prompt that holds it. A subagent's work, and what it produces, belongs to the subagent's own prompt.

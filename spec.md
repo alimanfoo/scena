@@ -317,8 +317,11 @@ starts with nothing of the caller's conversation.
    to a new file in a temporary directory;
 2. fills in each parameter in the copy, writing its value into the
    parameter's declaration;
-3. launches a fresh agent whose whole task is `/scena:play` followed by the
-   file's path.
+3. once a tool result shows that the copy is written, launches a fresh agent
+   whose whole task is `/scena:play` followed by the file's path.
+
+The launch waits for that result because a harness may run the tool calls of
+one response together, and a subagent launched beside the write finds no file.
 
 The subagent then reads the file in full and follows it, as `scena:play` has
 any agent do with a prompt. This needs the `scena:play` skill wherever the
