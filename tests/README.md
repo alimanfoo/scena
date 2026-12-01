@@ -34,7 +34,9 @@ the result. `/tmp/runs/map` records which sandbox holds which test.
   written to a directory beside the sandbox, with any library files, and the
   session is given the skill's body, naming that file. A test that lists
   `arguments` needs `--play`.
-- `--model` and `--effort` choose the session's model and effort level.
+- `--model` and `--effort` choose the session's model and effort level. Tests
+  run on `sonnet` at `medium` effort unless otherwise specified, and those are
+  the defaults.
 
 To run the whole suite, eight tests at a time:
 

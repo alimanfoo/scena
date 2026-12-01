@@ -22,18 +22,19 @@ and both the library and the prompt have an `Inner`. Test 50 is new: context
 in an action informs it. The harness now also validates setup files that are
 Scena prompts or libraries.
 
-Each affected test ran once through `scena:play`, with the harness's `run`
-command, on the largest model at its default effort.
+Each affected test ran through `scena:play`, with the harness's `run`
+command: once on the largest model at its default effort, then once on the
+mid-size model at medium effort, which the harness now uses by default.
 
-| Test | Passed |
-| --- | --- |
-| 27-call-from-file | 1 of 1 |
-| 28-call-from-file-scope | 1 of 1 |
-| 34-call-constraint | 1 of 1 |
-| 49-library-calls | 1 of 1 |
-| 50-action-context | 1 of 1 |
-| combined 01-handlers-together | 1 of 1 |
-| combined 05-triage | 1 of 1 |
+| Test | Largest model | Mid-size model |
+| --- | --- | --- |
+| 27-call-from-file | 1 of 1 | 1 of 1 |
+| 28-call-from-file-scope | 1 of 1 | 1 of 1 |
+| 34-call-constraint | 1 of 1 | 1 of 1 |
+| 49-library-calls | 1 of 1 | 1 of 1 |
+| 50-action-context | 1 of 1 | 1 of 1 |
+| combined 01-handlers-together | 1 of 1 | 1 of 1 |
+| combined 05-triage | 1 of 1 | 1 of 1 |
 
 ## Findings
 
@@ -47,6 +48,6 @@ rule in a routine around a call reached the called routine for that call only
 
 ## Limits of this run
 
-- Each test ran once, on one model.
+- Each test ran once on each model.
 - The sessions ran with `claude -p` in this environment, which may load
   settings and hooks that a user's own session would not.

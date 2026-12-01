@@ -29,6 +29,8 @@ Each test is a folder holding `prompt.scena.xml` and `test.toml`.
         that a call names with from. The session's stream of
         events is saved beside the sandbox, as SANDBOX.stream.jsonl, and the sandbox is then checked.
         A line naming the sandbox and the test is added to RUNDIR/map.
+        The session runs on sonnet at medium effort unless --model or
+        --effort says otherwise.
 
     harness.py check TEST SANDBOX
         Compare the sandbox's files with the test's expectations, and print
@@ -289,11 +291,9 @@ def main() -> None:
     parser.add_argument("test", type=Path)
     parser.add_argument("where", type=Path, help="the sandbox, or for run, the directory of runs")
     parser.add_argument("--play", action="store_true")
-    parser.add_argument("--model")
-    parser.add_argument("--effort")
+    parser.add_argument("--model", default="sonnet")
+    parser.add_argument("--effort", default="medium")
     args = parser.parse_args()
-    if args.command != "run" and (args.model or args.effort):
-        parser.error("--model and --effort apply only to run")
     if args.command == "check" and args.play:
         parser.error("--play applies only to prepare and run")
     if args.command == "prepare":
