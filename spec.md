@@ -639,3 +639,8 @@ stays in the context.
    might rather disclose its parts progressively, reading a routine's text
    only when a call reaches it. Should the language offer a way to do that,
    and with what effect on scope and names?
+10. **Output and reporting.** Nothing in a prompt says what the agent should
+    say as it works or when it finishes. A subagent's final report is all its
+    caller receives, and a played prompt's last message is what the user reads,
+    yet both are left to prose and to `practice.md`. Should the language give
+    output and reporting a form of their own? See idea 4 in `ideas.md`.
