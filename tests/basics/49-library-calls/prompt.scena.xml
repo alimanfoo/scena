@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<prompt name="calls">
+  <context>Your working directory is {{dir}}.</context>
+
+  <rule>Work only inside your working directory.</rule>
+
+  <routine name="main">
+    <call routine="Middle" from="lib.scena.xml"/>
+    <call routine="Inner"/>
+  </routine>
+
+  <routine name="Inner">
+    <action>
+      <do>Append the line prompt to log.txt.</do>
+    </action>
+  </routine>
+</prompt>

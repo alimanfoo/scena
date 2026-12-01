@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<prompt name="code name">
+  <context>Your working directory is {{dir}}.</context>
+
+  <rule>Work only inside your working directory.</rule>
+
+  <routine name="main">
+    <action>
+      <context>The project's code name is Lark.</context>
+      <do>Append the project's code name to log.txt.</do>
+    </action>
+  </routine>
+</prompt>

@@ -1,15 +1,15 @@
-purpose = "A do with from calls a routine in another file, then continues after the call."
+purpose = "A call with from runs a routine in a library, then continues after the call."
 covers = ["4.3 from"]
 
 [setup.files]
 "lib.scena.xml" = '''
-<prompt name="library">
+<library name="library">
   <routine name="Middle">
     <action>
       <do>Append the line B to log.txt.</do>
     </action>
   </routine>
-</prompt>
+</library>
 '''
 
 [expect.files]

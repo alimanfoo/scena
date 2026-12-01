@@ -9,10 +9,10 @@
       <items>lines of items.txt, in order</items>
       <choose>
         <when>
+          <rule>Write every line you add to log.txt in capital letters.</rule>
           <condition>the line's second word is vegetable</condition>
           <call routine="Record">
             <with-param name="item">the line's first word</with-param>
-            <rule>Write every line you add to log.txt in capital letters.</rule>
           </call>
         </when>
         <when>

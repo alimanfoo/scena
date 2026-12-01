@@ -5,9 +5,12 @@
   <rule>Work only inside your working directory.</rule>
 
   <routine name="main">
-    <call routine="Note">
-      <rule>Write every line you add to log.txt in capital letters.</rule>
-    </call>
+    <call routine="Note loudly"/>
+    <call routine="Note"/>
+  </routine>
+
+  <routine name="Note loudly">
+    <rule>Write every line you add to log.txt in capital letters.</rule>
     <call routine="Note"/>
   </routine>
 

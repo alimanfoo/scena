@@ -1,23 +1,16 @@
-purpose = "A routine called from a file is governed by its file's root constraints, and the file's main doesn't run."
+purpose = "A rule within a library's routine governs that routine for the duration of the call, and not the calling prompt's own instructions."
 covers = ["4.3 from", "4.7 scope across files"]
 
 [setup.files]
 "lib.scena.xml" = '''
-<prompt name="library">
-  <rule>Write every line you add to log.txt in capital letters.</rule>
-
-  <routine name="main">
-    <action>
-      <do>Append the line z to log.txt.</do>
-    </action>
-  </routine>
-
+<library name="library">
   <routine name="Middle">
+    <rule>Write every line you add to log.txt in capital letters.</rule>
     <action>
       <do>Append the line b to log.txt.</do>
     </action>
   </routine>
-</prompt>
+</library>
 '''
 
 [expect.files]

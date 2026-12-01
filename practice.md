@@ -24,6 +24,17 @@ safe to reach twice, as in a handler that may fire again.
 `do` says hasn't happened. "Merge it at the head you reviewed" fails if GitHub
 refuses; "run the merge command" doesn't.
 
+**Put the facts that shape an action in its `context`, and keep its `do` for
+the order.** A `do` is followed literally, so a fact written into it can be
+taken as part of what to do.
+
+```xml
+<action>
+  <context>dreamcatcher holds an assignment until the sub-issues that block it close.</context>
+  <do>Assign the sub-issue to the signed-in account, then add the route's label.</do>
+</action>
+```
+
 **Put the reason for an order after it, in the same `do`.** A reason helps the
 agent apply the order in cases the text doesn't name.
 
@@ -84,8 +95,16 @@ worth naming.
 refer to it in the routine's text by its name, as in "the question". A checker
 can then confirm that every call supplies what the routine needs.
 
-**Put routines that only some runs need in another file, and call them with
+**To change how a routine works on one call, give it a `param`,** rather than
+putting rules around the call, which govern everything else in the element
+that holds them too.
+
+**Put routines that only some runs need in a library, and call them with
 `from`.** Their text then costs nothing until a call reaches them.
+
+**Write a library's routines to stand alone.** A library holds nothing but
+routines, so give each routine a `param` for each value it needs, and put any
+facts and rules it needs inside it.
 
 ## Subagents
 

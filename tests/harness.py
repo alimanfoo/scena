@@ -4,8 +4,9 @@
 Each test is a folder holding `prompt.scena.xml` and `test.toml`.
 
     harness.py prepare TEST SANDBOX [--play]
-        Validate the prompt against the schema, create the sandbox with the
-        test's setup files, and print the text to give the agent: the
+        Validate the prompt, and any setup files that are Scena prompts or
+        libraries, against the schema, create the sandbox with the test's
+        setup files, and print the text to give the agent: the
         prompt, with {{dir}} replaced by the sandbox's path, as it is in the
         setup files too.
 
@@ -116,6 +117,8 @@ def render(test: Path, sandbox: Path, play: bool) -> str:
     for name, content in spec.get("setup", {}).get("files", {}).items():
         where = home if name.endswith(".scena.xml") else sandbox
         (where / name).write_text(content.replace("{{dir}}", str(sandbox.resolve())))
+        if name.endswith(".scena.xml"):
+            validate(where / name)
     rendered = source.read_text().replace("{{dir}}", str(sandbox.resolve()))
     if not play:
         return rendered

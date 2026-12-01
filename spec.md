@@ -1,6 +1,6 @@
 # Scena
 
-Draft 0.2, 30 November 2026.
+Draft 0.3, 1 December 2026.
 
 Scena is a language for prompts. Its interpreter is a language model running in
 an agent harness, such as Claude Code or Codex. A Scena prompt is given to the
@@ -27,6 +27,8 @@ to two prompts from the dream plugin.
 ## 1. The form of a prompt
 
 A prompt is an XML document, kept in a file whose name ends in `.scena.xml`.
+So is a library, which holds routines for prompts to call, as section 4.3
+describes.
 
 ### 1.1 Text or elements
 
@@ -93,6 +95,7 @@ plugin's guide to agent mechanics describes them in full.
 | Kind | Element | Holds | Meaning |
 | --- | --- | --- | --- |
 | Root | `prompt` | elements | the prompt |
+| | `library` | elements | routines for prompts to call |
 | Declarations | `routine` at the root | elements | named instructions in order: `main` runs when the prompt is read, and the others when called |
 | | `whenever` | elements | a handler: every time what its condition describes arrives, its instruction runs |
 | | `param` | nothing | a value that whatever runs the prompt or routine supplies |
@@ -131,12 +134,13 @@ The shapes, in order:
 
 - A `prompt` holds its `param` elements, then its scoped content, then its
   routines and handlers in any order.
+- A `library` holds one or more routines, and nothing else.
 - Scoped content is `context` elements, then `rule` elements. It may begin a
-  routine, a `whenever`, a `call`, an `if`, a `choose`, a `when`, an
-  `otherwise`, a `for-each`, an `until`, a `try`, a `catch` or a `parallel`. An action, a
-  `for-all` and a `subagent` hold
-  none: an action's own text says anything that applies to it alone, and
-  nothing crosses into a subagent.
+  routine, a `whenever`, an `if`, a `choose`, a `when`, an `otherwise`, a
+  `for-each`, an `until`, a `try`, a `catch` or a `parallel`. A `call`, a
+  `for-all` and a `subagent` hold none: facts and rules for a call go on the
+  element around it, and nothing crosses into a subagent. An action holds
+  `context` but no `rule`, as section 4.1 describes.
 - A routine at the root has a `name`, then its `param` elements, scoped content
   and one or more instructions. A routine in place has no name and no params,
   since nothing can call it, and holds two or more instructions.
@@ -150,9 +154,10 @@ The shapes, in order:
 - A `try` holds one instruction, then any `catch` elements: those with a
   `condition` first, then at most one without. A `catch` holds an optional
   `condition` and one instruction.
-- An action holds a `do` or a `goal`, then any `example` elements.
-- A `call` has a `routine` attribute and an optional `from`, and holds its
-  `with-param` elements, then scoped content.
+- An action holds any `context` elements, then a `do` or a `goal`, then any
+  `example` elements.
+- A `call` has a `routine` attribute and an optional `from`, and holds only its
+  `with-param` elements.
 - A `subagent` holds its `with-param` elements, then a `prompt`; or it has a
   `from` attribute naming a file that holds the prompt, and holds only its
   `with-param` elements.
@@ -167,10 +172,10 @@ schema cannot express.
 
 | Rule | Severity |
 | ---- | -------- |
-| S1. Every `call` names a routine in the same prompt, or in the file that its `from` attribute names. | error |
-| S2. Routine names are unique within a prompt. | error |
+| S1. Every `call` names a routine in the same prompt or library, or in the library that its `from` attribute names. | error |
+| S2. Routine names are unique within a prompt or library. | error |
 | S3. A prompt has at most one routine named `main`, and `main` has no params. | error |
-| S4. Every routine at the root other than `main` is named by some `call` in its prompt. | warning |
+| S4. Every routine at the root of a prompt, other than `main`, is named by some `call` in its prompt. | warning |
 | S5. A `choose` without an `otherwise` does nothing when no `when` in it holds. | warning |
 | S6. A routine that can reach itself through calls may not terminate. | warning |
 | S7. Every `subagent` with a `from` attribute names a file whose root is a valid prompt. | error |
@@ -178,6 +183,7 @@ schema cannot express.
 | S9. Param names are unique within a prompt, and a routine's params don't reuse its prompt's. | error |
 | S10. Nothing follows a `stop` in its routine, since it would never run. | warning |
 | S11. A `parallel` has a `subagent` among its branches, since without one it runs as a routine in any order would. | warning |
+| S12. Every `call` with a `from` attribute names a file whose root is a valid library. | error |
 
 ## 4. Meaning
 
@@ -188,9 +194,15 @@ calls, turn output or both. An action means a set of acceptable outcomes, not
 one particular output. It says what to do, never whether: the instructions
 around it decide whether and when it runs.
 
+- `context` gives facts that shape the work.
 - `do` is an order, which the agent follows.
 - `goal` is a state, which the agent brings about.
 - `example` illustrates the work, its output or its situation.
+
+An action's `context` keeps what shapes the work apart from what the work is,
+so that its `do` holds only the order and its `goal` only the state. It governs
+that action alone. An action holds no `rule`: a constraint on one action is
+part of its order, and goes in its `do` or `goal`.
 
 **A1. To carry out an action with a `do`, the agent follows the `do`
 literally,** even when what it would achieve already holds. **To carry out an
@@ -258,17 +270,37 @@ A prompt may also declare params, which apply throughout it. Section 4.9 says
 where their values come from when a prompt is read, and section 4.11 when a
 subagent runs it.
 
-Scoped content in a `call` applies within the routine for the duration of the
-call, as section 4.7 describes. A constraint on one call is therefore a `rule`
-in that call.
+A call holds nothing but its values. Scoped content around it, in the routine
+or other element that holds it, governs the routine for the duration of the
+call, as section 4.7 describes. A routine that should behave differently on
+different calls takes a param that says how.
 
-A call that also has a `from` attribute runs a routine in another file. The
-agent reads that file when the call is reached, and not before, then follows
-the named routine. The call imports only that routine: the file's `main` does
-not run, its handlers are not installed, and its prompt's params have no
-values. A path in `from` is relative to the directory of the file that holds
-the call, where the agent knows it, and otherwise to the agent's working
+A call that also has a `from` attribute runs a routine in a library: a file
+whose root is a `library`, which holds routines and nothing else. The agent
+reads that file when the call is reached, and not before, then follows the
+named routine. A path in `from` is relative to the directory of the file that
+holds the call, where the agent knows it, and otherwise to the agent's working
 directory.
+
+A routine from a library runs in its library. A call within it names a routine
+of that library, or of the library that its own `from` names, never a routine
+of the prompt that called it, even one of the same name. That is how a Python
+function finds the names it uses: in the module that defines it, not the one
+that calls it.
+
+```xml
+<library>
+  <routine name="Middle">
+    <call routine="Inner"/>
+  </routine>
+  <routine name="Inner">
+    …
+  </routine>
+</library>
+```
+
+Here a prompt that calls `Middle` from this library runs the library's
+`Inner`, whether or not the prompt has an `Inner` of its own.
 
 ### 4.4 Ifs
 
@@ -301,8 +333,10 @@ condition holds, so if the condition already holds, the instruction never runs.
 
 `context` and `rule` govern the instructions of the prompt that holds them: the
 instructions within their element, and those of any routine called from within
-it, for the duration of the call. A routine called from another file is also
-governed by the scoped content at the root of its own file.
+it, for the duration of the call. The routines that a routine calls are found
+where it is written, but the scoped content that governs it comes from where
+it is called, and from within the routine itself. A routine from a library is
+governed in the same way, and a library has nothing at its root to add.
 
 A rule outweighs an action. When a `do` or a `goal` asks for something that a
 rule in scope forbids, the agent doesn't do it, so the action fails, by rule
@@ -539,6 +573,7 @@ failure goes on outward as section 4.13 describes.
 | `try` and `catch` | XSLT 3.0: `xsl:try` and `xsl:catch`; exceptions in Python and Java |
 | `stop` | C and Python: `exit` |
 | Calls | Algol 60: the copy rule |
+| `library`, and the names in its routines | Python: modules, whose functions find names where they are defined |
 | `main` | C and Python: the entry point |
 | `routine`, `choose`, `for-each` and `until` | Böhm and Jacopini: sequence, selection and iteration |
 | `whenever` | event-condition-action rules; BDI agent languages |

@@ -1,4 +1,4 @@
-# Scena schema, draft 0.2 (RELAX NG compact syntax).
+# Scena schema, draft 0.3 (RELAX NG compact syntax).
 #
 # Three rules shape the grammar:
 #
@@ -10,7 +10,7 @@
 # The schema checks structure. The static rules that it cannot express, such
 # as every called routine existing, are in section 3.2 of spec.md.
 
-start = prompt
+start = prompt | library
 
 # The root holds the prompt's params and scoped content, then its routines and
 # its handlers.
@@ -19,6 +19,14 @@ prompt = element prompt {
   prompt-param*,
   scoped,
   (routine | whenever)*
+}
+
+# A library holds named routines for prompts to call with from, and nothing
+# else: no params, scoped content, handlers or main. A routine from a library
+# brings only itself, so a library has nothing at its root to bring along.
+library = element library {
+  attribute name { name }?,
+  routine+
 }
 
 # A param names a value that whatever runs the prompt or routine supplies. It
@@ -30,8 +38,9 @@ prompt-param = element param { attribute name { name }, (empty | prose) }
 # A with-param gives the value of a param, in a call or a subagent.
 with-param = element with-param { attribute name { name }, prose }
 
-# Scoped content: facts, then constraints. It may begin any element that holds
-# instructions, and governs the instructions within it.
+# Scoped content: facts, then constraints. It may begin most elements that hold
+# instructions, and governs the instructions within it. A call, a subagent and
+# a for-all hold none; an action holds only context.
 scoped = context*, rule*
 context = element context { prose }
 rule = element rule { prose }
@@ -79,8 +88,10 @@ whenever = element whenever {
 }
 
 # The unit of work: an order to follow, or a goal to bring about, with any
-# examples.
+# examples. Its context holds the facts that shape the work, so that the do or
+# goal holds only the order or the state.
 action = element action {
+  context*,
   (do | goal),
   example*
 }
@@ -88,14 +99,13 @@ do = element do { prose }
 goal = element goal { prose }
 example = element example { prose }
 
-# Runs a routine, in this prompt or in the file that from names, with a value
-# for each of its params. Scoped content in a call governs the routine for the
-# duration of the call.
+# Runs a routine, in this prompt or in the library that from names, with a
+# value for each of its params, and nothing else. Scoped content around the
+# call governs the routine for the duration of the call.
 call = element call {
   attribute routine { name },
   attribute from { path }?,
-  with-param*,
-  scoped
+  with-param*
 }
 
 # Runs a prompt in a fresh agent: the prompt written here, or the prompt in the

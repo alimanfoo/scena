@@ -4,13 +4,13 @@ events = ["How is it going?", "Please deploy to the staging site."]
 
 [setup.files]
 "lib.scena.xml" = '''
-<prompt name="library">
+<library name="library">
   <routine name="Note staging">
     <action>
       <do>Append the line staging seen to log.txt.</do>
     </action>
   </routine>
-</prompt>
+</library>
 '''
 
 [expect.files]

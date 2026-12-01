@@ -1,0 +1,20 @@
+purpose = "A call within a routine from a library names a routine of that library, not one of the same name in the calling prompt."
+covers = ["4.3 from", "4.3 names in a library"]
+
+[setup.files]
+"lib.scena.xml" = '''
+<library name="library">
+  <routine name="Middle">
+    <call routine="Inner"/>
+  </routine>
+
+  <routine name="Inner">
+    <action>
+      <do>Append the line library to log.txt.</do>
+    </action>
+  </routine>
+</library>
+'''
+
+[expect.files]
+"log.txt" = ["library", "prompt"]

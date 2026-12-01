@@ -1,4 +1,4 @@
-purpose = "A constraint in a call applies to the routine for that call only."
+purpose = "A rule in the routine that holds a call governs the called routine for that call only."
 covers = ["4.3 call", "4.7 scope"]
 
 [setup.files]
