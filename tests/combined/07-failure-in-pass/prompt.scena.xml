@@ -5,8 +5,8 @@
   <rule>Work only inside your working directory.</rule>
 
   <routine name="main">
-    <loop>
-      <for-each>line of names.txt, in order</for-each>
+    <for-each>
+      <items>lines of names.txt, in order</items>
       <routine>
         <try>
           <action>
@@ -17,7 +17,7 @@
           <do>Append a line to log.txt that says visited, a space, then the name.</do>
         </action>
       </routine>
-    </loop>
+    </for-each>
     <action>
       <do>Append the line end to log.txt.</do>
     </action>

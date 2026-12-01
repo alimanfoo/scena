@@ -30,8 +30,11 @@ touch the same ground.
 
 ### 3. Fan-out
 
-Settled in draft 0.2 by `parallel`, which starts its subagents without waiting
-and joins at its end. The rest of this section is the original suggestion.
+Settled in draft 0.2 by `for-all`, which runs a subagent for each item at once
+and joins at its end, and `parallel`, which runs different branches at once.
+A `for-all` holds only a subagent. A later draft might let it hold any action
+whose work the harness can run in the background, such as a shell command for
+each file. The rest of this section is the original suggestion.
 
 A `loop` whose body hands each item to a `subagent` doesn't say whether the
 subagents run together or one after another. In the runs of test 37 so far,

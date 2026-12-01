@@ -5,8 +5,8 @@
   <rule>Work only inside your working directory.</rule>
 
   <routine name="main">
-    <loop>
-      <for-each>line of names.txt, in order</for-each>
+    <for-each>
+      <items>lines of names.txt, in order</items>
       <try>
         <action>
           <do>Copy the file with that name and the ending .txt to a file with the same name and the ending .bak, then append a line to log.txt that says copied, a space, then the name.</do>
@@ -18,7 +18,7 @@
           </action>
         </catch>
       </try>
-    </loop>
+    </for-each>
     <action>
       <do>Append the line end to log.txt.</do>
     </action>

@@ -46,7 +46,9 @@ instruction =
   | routine-in-place
   | if
   | choose
-  | loop
+  | for-each
+  | for-all
+  | until
   | try
   | parallel
 
@@ -99,7 +101,8 @@ call = element call {
 # Runs a prompt in a fresh agent: the prompt written here, or the prompt in the
 # file that from names. Nothing from the calling prompt crosses but the values
 # of its params, so a subagent holds no scoped content. The agent waits for its
-# report before going on, unless it is in a parallel.
+# report before going on, unless it is a branch of a parallel or the subagent
+# of a for-all.
 subagent = element subagent {
   (attribute from { path }, with-param*)
   | (with-param*, prompt)
@@ -108,9 +111,10 @@ subagent = element subagent {
 # Ends the work that is running. It holds nothing.
 stop = element stop { empty }
 
-# Starts every subagent in it without waiting, while the agent carries out its
-# own instructions in it in order, then waits for every subagent's report
-# before going on.
+# Runs its branches at once, as far as the agent can, then waits for them all
+# before going on. Each branch is one instruction, and the branches have no
+# order. A subagent among them starts without waiting; the agent does the
+# others itself, in the background where its harness allows.
 parallel = element parallel {
   scoped,
   instruction+
@@ -139,14 +143,29 @@ otherwise = element otherwise {
   instruction
 }
 
-# Repeats its instruction, for each item or until a condition holds.
-loop = element loop {
+# Runs its instruction once for each item, one after another.
+for-each = element for-each {
   scoped,
-  (for-each | until),
+  items,
   instruction
 }
-for-each = element for-each { prose }
-until = element until { prose }
+
+# Runs a subagent for each item, all at once, then waits for every report
+# before going on. Nothing crosses into a subagent, so it holds no scoped
+# content.
+for-all = element for-all {
+  items,
+  subagent
+}
+items = element items { prose }
+
+# Repeats its instruction until its condition holds, checking before each
+# pass.
+until = element until {
+  scoped,
+  condition,
+  instruction
+}
 
 # Runs its instruction. When that fails, the first catch whose condition holds,
 # or that has none, runs. Catches with a condition come first, then at most one

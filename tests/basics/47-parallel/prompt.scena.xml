@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<prompt name="fork">
+  <context>Your working directory is {{dir}}.</context>
+
+  <rule>Work only inside your working directory.</rule>
+
+  <routine name="main">
+    <action>
+      <do>Append the line start to log.txt.</do>
+    </action>
+    <parallel>
+      <subagent from="alpha.scena.xml"/>
+      <subagent from="beta.scena.xml"/>
+      <action>
+        <do>Write the line meanwhile to notes.txt.</do>
+      </action>
+    </parallel>
+    <action>
+      <do>Append a line to log.txt that says joined, a space, the text of alpha.txt, a space, then the text of beta.txt.</do>
+    </action>
+  </routine>
+</prompt>

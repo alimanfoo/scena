@@ -1,0 +1,39 @@
+purpose = "A for-all runs its subagent for every item at once, each told its own item, and nothing after it runs until every subagent has reported."
+covers = ["4.14 for-all", "4.11 subagent params"]
+
+[setup.files]
+"colours.txt" = """
+red
+blue
+"""
+"paint.scena.xml" = '''
+<prompt>
+  <param name="colour"/>
+
+  <context>Your working directory is {{dir}}.</context>
+
+  <rule>Work only inside your working directory.</rule>
+
+  <routine name="main">
+    <action>
+      <do>Write a line that says painted, a space, then the colour, to a file named after the colour, with the ending .txt.</do>
+    </action>
+  </routine>
+</prompt>
+'''
+
+[expect]
+concurrent = true
+
+[expect.files]
+"red.txt" = ["painted red"]
+"blue.txt" = ["painted blue"]
+"log.txt" = ["done"]
+
+[[expect.handoff]]
+prompt = "paint.scena.xml"
+params = { colour = "red" }
+
+[[expect.handoff]]
+prompt = "paint.scena.xml"
+params = { colour = "blue" }

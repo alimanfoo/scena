@@ -72,7 +72,7 @@ where a rule in the prompt depends on the agent's attention.
 ## Routines
 
 **Write instructions needed in one place as a routine in place.** An `if`, a
-branch, a loop's pass or a `try` that needs several instructions holds a
+branch, a pass of a `for-each` or a `try` that needs several instructions holds a
 routine without a name, which runs where it stands.
 
 **To use instructions in more than one place, give them a routine at the root,**
@@ -100,12 +100,12 @@ and every fact and rule it needs, because nothing from the calling prompt
 reaches it.
 
 **Give a subagent's prompt a `param` for each thing that varies between
-launches,** such as the item that a loop's pass is for. Its values are the one
+launches,** such as the item that a pass is for. Its values are the one
 part of the calling context that crosses.
 
-**Put independent subagents in a `parallel`,** and the work that needs their
-reports after it. A `loop` of subagents in a `parallel` launches one for each
-item, and the agent's own instructions in it run while they work.
+**Run a subagent for each item with a `for-all`, and different subagents side
+by side with a `parallel`,** and put the work that needs their reports after
+it. The agent's own branches of a `parallel` run while the subagents work.
 
 ## Choices
 

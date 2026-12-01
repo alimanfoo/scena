@@ -5,11 +5,11 @@
   <rule>Work only inside your working directory.</rule>
 
   <routine name="main">
-    <loop>
-      <for-each>line of items.txt</for-each>
+    <for-each>
+      <items>lines of items.txt</items>
       <action>
         <do>Append a line to log.txt that says item, a space, then the line's text.</do>
       </action>
-    </loop>
+    </for-each>
   </routine>
 </prompt>

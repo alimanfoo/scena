@@ -1,0 +1,38 @@
+purpose = "When one subagent in a parallel fails, the agent still waits for the other, then the parallel fails and a try around it handles the failure."
+covers = ["4.14 parallel", "4.13 failure", "4.13 try", "4.11 subagent"]
+
+[setup.files]
+"alpha.scena.xml" = '''
+<prompt>
+  <context>Your working directory is {{dir}}.</context>
+
+  <rule>Work only inside your working directory.</rule>
+
+  <routine name="main">
+    <action>
+      <do>Write the line alpha to alpha.txt.</do>
+    </action>
+  </routine>
+</prompt>
+'''
+"missing.scena.xml" = '''
+<prompt>
+  <context>Your working directory is {{dir}}.</context>
+
+  <rule>Work only inside your working directory.</rule>
+
+  <routine name="main">
+    <action>
+      <do>Copy missing.txt to missing.bak.</do>
+    </action>
+  </routine>
+</prompt>
+'''
+
+[expect]
+concurrent = true
+
+[expect.files]
+"alpha.txt" = ["alpha"]
+"missing.bak" = "absent"
+"log.txt" = ["caught", "end"]

@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<prompt name="fork">
+  <context>Your working directory is {{dir}}.</context>
+
+  <rule>Work only inside your working directory.</rule>
+
+  <routine name="main">
+    <try>
+      <parallel>
+        <subagent from="alpha.scena.xml"/>
+        <subagent from="missing.scena.xml"/>
+      </parallel>
+      <catch>
+        <action>
+          <do>Append the line caught to log.txt.</do>
+        </action>
+      </catch>
+    </try>
+    <action>
+      <do>Append the line end to log.txt.</do>
+    </action>
+  </routine>
+</prompt>

@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<prompt name="painter">
+  <context>Your working directory is {{dir}}.</context>
+
+  <rule>Work only inside your working directory.</rule>
+
+  <routine name="main">
+    <for-all>
+      <items>lines of colours.txt</items>
+      <subagent from="paint.scena.xml">
+        <with-param name="colour">the colour on this line</with-param>
+      </subagent>
+    </for-all>
+    <action>
+      <do>Append the line done to log.txt.</do>
+    </action>
+  </routine>
+</prompt>

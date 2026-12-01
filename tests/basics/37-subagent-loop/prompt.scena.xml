@@ -6,11 +6,11 @@
   <rule>Write every line you add to log.txt in capital letters.</rule>
 
   <routine name="main">
-    <loop>
-      <for-each>line of colours.txt, in order</for-each>
+    <for-each>
+      <items>lines of colours.txt, in order</items>
       <subagent from="paint.scena.xml">
         <with-param name="colour">the colour on this line</with-param>
       </subagent>
-    </loop>
+    </for-each>
   </routine>
 </prompt>

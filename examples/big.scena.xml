@@ -60,8 +60,8 @@
 
   <routine name="Coordinate the sub-issues">
     <rule>Never edit project source, commit or push until you judge every sub-issue done.</rule>
-    <loop>
-      <for-each>entry in user_posts, oldest first</for-each>
+    <for-each>
+      <items>entries in user_posts, oldest first</items>
       <routine>
         <if>
           <condition>it requests a change to the campaign</condition>
@@ -82,7 +82,7 @@
           </action>
         </if>
       </routine>
-    </loop>
+    </for-each>
     <call routine="Work on the sub-issues"/>
     <if>
       <condition>you judge every sub-issue done</condition>
@@ -119,9 +119,9 @@
     <action>
       <goal>The worktree is on the campaign branch and up to date.</goal>
     </action>
-    <loop>
-      <for-each>entry in user_posts, oldest first</for-each>
-      <!-- A post can carry more than one of these, so they are independent guards, not a choice. -->
+    <for-each>
+      <items>entries in user_posts, oldest first</items>
+      <!-- A post can carry more than one of these, so they are independent ifs, not a choose. -->
       <routine>
         <if>
           <condition>it requests a change</condition>
@@ -142,13 +142,13 @@
           </action>
         </if>
       </routine>
-    </loop>
+    </for-each>
     <call routine="Work on the sub-issues"/>
   </routine>
 
   <routine name="Work on the sub-issues">
-    <loop>
-      <for-each>sub-issue in the campaign, and any that left it since your last round</for-each>
+    <for-each>
+      <items>sub-issues in the campaign, and any that have left it since your last round</items>
       <choose>
         <when>
           <condition>it left the campaign and you can't tell why</condition>
@@ -219,7 +219,7 @@
           </action>
         </otherwise>
       </choose>
-    </loop>
+    </for-each>
   </routine>
 
   <routine name="Start a sub-issue">

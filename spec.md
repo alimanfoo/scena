@@ -50,12 +50,11 @@ one grammatical form, and an author always knows what to write in it.
 
 | Element      | Write                                   | Reads as                                   |
 | ------------ | --------------------------------------- | ------------------------------------------ |
-| `condition`  | a clause stating a situation            | "if _the head has moved_"                  |
+| `condition`  | a clause stating a situation            | "if _the head has moved_", "until _every check passes_" |
 | `do`         | one or more imperative sentences        | "do: _Trace it._"                          |
 | `goal`       | a statement of an observable state      | "goal: _Every check passes._"              |
 | `example`    | a concrete instance                     | "example: _gh pr merge 42 …_"              |
-| `for-each`   | a noun phrase naming the items          | "for each _sub-issue in the campaign_"     |
-| `until`      | a clause stating when to stop           | "until _every check passes_"               |
+| `items`      | a noun phrase naming the items          | "items: _sub-issues in the campaign_"      |
 | `with-param` | the value, as prose                     | "with question: _Why did it close?_"       |
 | `context`    | statements of fact                      | "context: _You share one GitHub account._" |
 | `rule`       | an imperative constraint                | "rule: _Never merge the pull request yourself._" |
@@ -106,23 +105,27 @@ plugin's guide to agent mechanics describes them in full.
 | | `routine` in place | elements | runs its instructions in order, here |
 | | `if` | elements | runs its instruction if its condition holds |
 | | `choose` | elements | runs the first branch whose condition holds |
-| | `loop` | elements | repeats its instruction |
+| | `for-each` | elements | runs its instruction for each item, one after another |
+| | `for-all` | elements | runs a subagent for each item, all at once, then waits for them all |
+| | `until` | elements | repeats its instruction until its condition holds |
 | | `try` | elements | runs its instruction, and handles its failure |
-| | `parallel` | elements | runs its subagents alongside each other and the agent's own work, then waits for them all |
+| | `parallel` | elements | runs its branches at once, as far as the agent can, then waits for them all |
 | Clauses | `when` | elements | a branch of a `choose` |
 | | `otherwise` | elements | the branch of a `choose` when no `when` holds |
 | | `catch` | elements | handles a failure in a `try` |
-| Slots | `condition`, `for-each`, `until`, `do`, `goal`, `example`, `with-param` | text | |
+| Slots | `condition`, `items`, `do`, `goal`, `example`, `with-param` | text | |
 
 An instruction is an action, a `call`, a `subagent`, a `stop`, a routine
-written in place, an `if`, a `choose`, a `loop`, a `try` or a `parallel`. A clause belongs to
+written in place, an `if`, a `choose`, a `for-each`, a `for-all`, an `until`, a
+`try` or a `parallel`. A clause belongs to
 the instruction that holds it. A declaration is not run in order: a named
 routine runs when called, and a handler when its condition arrives.
 
 The routine is the only sequence. Every other element that holds instructions
-holds exactly one, so where an `if`, a branch, a pass of a loop or a `try`
-needs several, it holds a routine written in place. A `parallel` is the
-exception: it holds one or more instructions, which are not a sequence.
+holds exactly one, so where an `if`, a branch, a pass of a `for-each` or a
+`try` needs several, it holds a routine written in place. A `parallel` holds
+one or more instructions, its branches, but they have no order, so they are
+not a sequence.
 
 The shapes, in order:
 
@@ -130,7 +133,8 @@ The shapes, in order:
   routines and handlers in any order.
 - Scoped content is `context` elements, then `rule` elements. It may begin a
   routine, a `whenever`, a `call`, an `if`, a `choose`, a `when`, an
-  `otherwise`, a `loop`, a `try`, a `catch` or a `parallel`. An action and a `subagent` hold
+  `otherwise`, a `for-each`, an `until`, a `try`, a `catch` or a `parallel`. An action, a
+  `for-all` and a `subagent` hold
   none: an action's own text says anything that applies to it alone, and
   nothing crosses into a subagent.
 - A routine at the root has a `name`, then its `param` elements, scoped content
@@ -140,7 +144,8 @@ The shapes, in order:
   `otherwise` holds one instruction.
 - A `choose` holds `when` elements, then at most one `otherwise`, with at least
   two branches in all: a `choose` with one `when` is an `if`.
-- A `loop` holds a `for-each` or an `until`, then one instruction.
+- A `for-each` holds `items`, then one instruction. A `for-all` holds `items`,
+  then one `subagent`. An `until` holds a `condition`, then one instruction.
 - A `parallel` holds one or more instructions.
 - A `try` holds one instruction, then any `catch` elements: those with a
   `condition` first, then at most one without. A `catch` holds an optional
@@ -172,7 +177,7 @@ schema cannot express.
 | S8. Every `call` gives one `with-param` for each `param` of the routine it names, and every `subagent` one for each `param` of its prompt, and no other. | error |
 | S9. Param names are unique within a prompt, and a routine's params don't reuse its prompt's. | error |
 | S10. Nothing follows a `stop` in its routine, since it would never run. | warning |
-| S11. A `parallel` holds a `subagent`, directly or within its instructions, since without one it runs as a routine would. | warning |
+| S11. A `parallel` has a `subagent` among its branches, since without one it runs as a routine in any order would. | warning |
 
 ## 4. Meaning
 
@@ -198,7 +203,7 @@ a task.** The agent forms its own steps for a task, which may take several
 turns.
 
 **A3. An action runs at most once each time it is reached.** Repetition is
-written as a `loop`.
+written as a `for-each`, a `for-all` or an `until`.
 
 **A4. An action fails when what its `do` says hasn't happened, or when its
 `goal` doesn't hold after it.** The agent confirms which before it counts the
@@ -284,11 +289,12 @@ condition holds. When none holds, it runs its `otherwise`. A `choose` with no
 
 ### 4.6 Iteration
 
-A `loop` with a `for-each` carries out its instruction once for each item that
-the `for-each` names. The agent takes the items in any order, unless the text
-gives one.
+A `for-each` carries out its instruction once for each item that its `items`
+names, one after another. The agent takes the items in any order, unless the
+text gives one. A `for-all` does the same with a subagent, all at once, as
+section 4.14 describes.
 
-A `loop` with an `until` checks its condition before each pass. It ends once the
+An `until` checks its condition before each pass. It ends once the
 condition holds, so if the condition already holds, the instruction never runs.
 
 ### 4.7 Scoped content
@@ -400,7 +406,8 @@ must therefore be written in its prompt. The subagent reads its prompt as
 section 4.9 describes, then runs it.
 
 The calling agent waits for the subagent's final report before going on,
-unless the `subagent` is in a `parallel`, as section 4.14 describes. The report
+unless the `subagent` is a branch of a `parallel` or is run by a `for-all`, as
+section 4.14 describes. The report
 is all that comes back, though the subagent's changes to files and other state
 persist. A `subagent` is synchronous in meaning, however the harness runs it.
 Where the harness can launch the subagent in the foreground, the agent does so.
@@ -414,7 +421,7 @@ report says so, and the `subagent` fails in the caller.
 
 A `stop` ends the work that is running. Nothing after it runs: not the rest of
 its routine, nor the rest of any routine around it or that called it, nor any
-later pass of a loop around it. When `main` or a handler stops, the immediate
+later pass of a `for-each` or `until` around it. When `main` or a handler stops, the immediate
 work of the turn ends.
 
 A `stop` holds nothing. To say why the work stopped, put an action before it,
@@ -428,11 +435,12 @@ doesn't catch it.
 ### 4.13 Failure
 
 An action fails by rule A4, a `subagent` as section 4.11 describes, and a
-`parallel` as section 4.14 describes.
+`parallel` or a `for-all` as section 4.14 describes.
 The failure abandons the rest of the routine that holds the failed instruction.
-It goes on outward in the same way: through any `if`, `choose`, loop and
+It goes on outward in the same way: through any `if`, `choose`, `for-each`,
+`until`, `parallel` and
 routine around it, and through the routine that called it, abandoning the rest
-of each, including any later passes of a loop, until it reaches a `try`.
+of each, including any later passes, until it reaches a `try`.
 
 A `try` protects its instruction. When a failure reaches it, the agent considers
 the `try`'s `catch` elements in order, and runs the instruction of the first
@@ -467,32 +475,56 @@ installed.
 
 ### 4.14 Parallel
 
-A `parallel` starts every subagent in it without waiting for its report: each
-one it reaches directly, and each in a loop, a routine or a call within it. The
-agent carries out its own instructions in the `parallel`, in order, while the
-subagents work. When it has done all of its own, it waits for every subagent's
-report, as section 4.11 describes, and only then goes on past the `parallel`.
+A `parallel` runs its branches at once, as far as the agent can, and waits for
+them all before going on. Each instruction it holds is a branch, and the
+branches have no order. A branch that is a `subagent` starts without waiting
+for its report. The agent does the other branches itself, one at a time, in any
+order, while the subagents work. Where its harness can run a branch's work in
+the background, such as a long shell command, the agent may start it there and
+go on to the next. When it has started or done every branch, the agent waits
+for every subagent's report, and for any work in the background, as section
+4.11 describes, and only then goes on past the `parallel`.
 
 ```xml
 <parallel>
-  <loop>
-    <for-each>pull request in the campaign</for-each>
-    <subagent from="review.scena.xml">
-      <with-param name="pull request">this pull request</with-param>
-    </subagent>
-  </loop>
+  <subagent from="review.scena.xml">
+    <with-param name="pull request">pull request 42</with-param>
+  </subagent>
+  <subagent from="test.scena.xml">
+    <with-param name="pull request">pull request 42</with-param>
+  </subagent>
   <action>
     <do>Draft the release notes for the campaign.</do>
   </action>
 </parallel>
 ```
 
-Nothing in a `parallel` can use the report of a subagent in it, which arrives
-only at the end. Instructions that need a report go after the `parallel`.
+Only a `parallel`'s own branches run at once. A subagent within a branch, in a
+routine, an `if` or a call, is part of that branch's work, and the agent waits
+for it as usual. Instructions that must run in order go in a routine, as one
+branch. Nothing in a `parallel` can use the report of a subagent in it, which
+arrives only at the end, so instructions that need a report go after the
+`parallel`.
 
-When anything in a `parallel` fails, the agent still waits for every subagent to
-report, then the `parallel` fails, and the failure goes on outward as section
-4.13 describes.
+A `for-all` runs its subagent once for each item that its `items` names, all at
+once, then waits for every report before going on, wherever it stands. It is
+the `for-each` of subagents that run at once:
+
+```xml
+<for-all>
+  <items>pull requests in the campaign</items>
+  <subagent from="review.scena.xml">
+    <with-param name="pull request">this pull request</with-param>
+  </subagent>
+</for-all>
+```
+
+A `for-all` in a `parallel` is one branch, which the agent does itself, so its
+subagents don't overlap with the `parallel`'s other branches.
+
+When anything in a `parallel` or a `for-all` fails, the agent still waits for
+every subagent to report, then the `parallel` or `for-all` fails, and the
+failure goes on outward as section 4.13 describes.
 
 ## 5. Lineage
 
@@ -508,10 +540,11 @@ report, then the `parallel` fails, and the failure goes on outward as section
 | `stop` | C and Python: `exit` |
 | Calls | Algol 60: the copy rule |
 | `main` | C and Python: the entry point |
-| `routine`, `choose`, `loop` | Böhm and Jacopini: sequence, selection and iteration |
+| `routine`, `choose`, `for-each` and `until` | Böhm and Jacopini: sequence, selection and iteration |
 | `whenever` | event-condition-action rules; BDI agent languages |
 | Subagents | Hoare's CSP and the actor model: processes that share nothing and communicate by messages |
 | `parallel` | fork and join; BPEL: `flow` |
+| `for-all` | Chapel and Fortran: `forall`, the parallel loop |
 | The machine | the dream plugin's guide to agent mechanics |
 
 ## 6. Open questions
@@ -526,7 +559,10 @@ report, then the `parallel` fails, and the failure goes on outward as section
 3. **Fire and forget.** A `parallel` waits for its subagents before the agent
    goes on. Should a prompt be able to launch a subagent and carry on past it,
    catching its report later with a `whenever`? It would break the rule that a
-   prompt reads in order, and no prompt has needed it yet.
+   prompt reads in order, and no prompt has needed it yet. A harness's
+   monitors, which watch something and deliver events until stopped, raise
+   the same question: they are a source of arrivals for `whenever`, not work
+   to wait for.
 4. **Characters in text.** Prompts are full of `<N>` and `&&`, which XML needs
    escaped. A prompt could be strict XML, or it could be read leniently, with
    the checker recognising only Scena's own tags and treating the rest as

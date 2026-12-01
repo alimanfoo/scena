@@ -5,8 +5,8 @@
   <rule>Work only inside your working directory.</rule>
 
   <routine name="main">
-    <loop>
-      <for-each>line of items.txt, in order</for-each>
+    <for-each>
+      <items>lines of items.txt, in order</items>
       <choose>
         <when>
           <condition>the line's second word is vegetable</condition>
@@ -27,7 +27,7 @@
           </action>
         </otherwise>
       </choose>
-    </loop>
+    </for-each>
   </routine>
 
   <routine name="Record">
