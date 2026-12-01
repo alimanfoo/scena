@@ -60,8 +60,18 @@ one grammatical form, and an author always knows what to write in it.
 
 ### 1.3 Characters in text
 
-Text is XML character data, so `<` and `&` must be written as `&lt;` and
-`&amp;`. See open question 6.4.
+Text is XML character data. Text that holds `<` or `&`, as a command or a
+placeholder often does, is written in a CDATA section that wraps the element's
+whole text:
+
+```xml
+<example><![CDATA[make test 2>&1 | grep <FAILED> && echo done]]></example>
+```
+
+The agent reads what is inside as plain text, exactly as written. The one
+sequence a CDATA section can't hold is `]]>`. XML's escapes, such as `&lt;` and
+`&amp;`, are also valid, but CDATA is the way to write such text, since it
+keeps the text as a reader will see it.
 
 ## 2. The machine
 
@@ -337,7 +347,7 @@ with a `goal` is safe to fire again and again: once the goals hold, there is
 nothing to do.
 
 When several handlers fire at once, each runs, in the order in which they
-appear in the prompt. This rule is provisional; see open question 6.6.
+appear in the prompt. This rule is provisional; see open question 6.5.
 
 ### 4.9 Reading a prompt
 
@@ -609,27 +619,23 @@ stays in the context.
    monitors, which watch something and deliver events until stopped, raise
    the same question: they are a source of arrivals for `whenever`, not work
    to wait for.
-4. **Characters in text.** Prompts are full of `<N>` and `&&`, which XML needs
-   escaped. A prompt could be strict XML, or it could be read leniently, with
-   the checker recognising only Scena's own tags and treating the rest as
-   text.
-5. **Assertions.** A check that the world is as the prompt assumes, whose
+4. **Assertions.** A check that the world is as the prompt assumes, whose
    failure is a failure like any other, is not a `do`, a `goal` or a
    `condition`. Does it need its own form?
-6. **Several handlers at once.** Section 4.8 runs all of them in order.
+5. **Several handlers at once.** Section 4.8 runs all of them in order.
    Natural-language conditions can conflict in ways that no checker can see.
-7. **Lifecycle triggers.** Some conditions name harness events, such as
+6. **Lifecycle triggers.** Some conditions name harness events, such as
    "before you commit". A hook could carry those deterministically. Should the
    language mark them?
-8. **Handlers for one phase.** A handler stands for as long as its text is in
+7. **Handlers for one phase.** A handler stands for as long as its text is in
    the context. To limit one to a phase of the work, such as a review, its
    condition must name the phase. Is that enough, or should a `whenever` in a
    routine be able to stand while the routine runs?
-9. **Goals for calls.** A `call` has no `goal`. Should a call, or a routine, be
+8. **Goals for calls.** A `call` has no `goal`. Should a call, or a routine, be
    able to state a goal that the agent confirms afterwards, as it does for an
    action?
-10. **Reading on demand.** An `include` is read with the prompt that holds it,
-    so everything it brings is in the context from the start. A large prompt
-    might rather disclose its parts progressively, reading a routine's text
-    only when a call reaches it. Should the language offer a way to do that,
-    and with what effect on scope and names?
+9. **Reading on demand.** An `include` is read with the prompt that holds it,
+   so everything it brings is in the context from the start. A large prompt
+   might rather disclose its parts progressively, reading a routine's text
+   only when a call reaches it. Should the language offer a way to do that,
+   and with what effect on scope and names?

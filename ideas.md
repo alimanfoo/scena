@@ -17,7 +17,7 @@ Settled in draft 0.2. A `check` beside the `do` was considered and dropped:
 most checks restated their `do`. Instead, an action fails when what its `do`
 says hasn't happened or its `goal` doesn't hold, and `scena:play` asks the agent
 to confirm which before counting an action done. A check that stands alone, an
-assertion, is still open question 5.
+assertion, is still open question 4.
 
 ### 2. Waiting inside a routine
 

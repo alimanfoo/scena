@@ -45,6 +45,13 @@ a backup except by copying its original" closes that route.
 **Use `example` for anything concrete,** such as a command or a sample of
 output, and keep the `do` or `goal` itself general.
 
+**Wrap an element's whole text in CDATA when it holds `<` or `&`,** as a
+command or a placeholder often does, rather than escaping each character.
+
+```xml
+<example><![CDATA[gh pr list --json number && echo <N> found]]></example>
+```
+
 ## Failure
 
 **Let a failure stop the run unless you have something better to do.** An

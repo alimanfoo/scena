@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<prompt name="symbols">
+  <context>Your working directory is {{dir}}.</context>
+
+  <rule>Work only inside your working directory.</rule>
+
+  <routine name="main">
+    <action>
+      <do><![CDATA[Append the line a < b && c to log.txt.]]></do>
+    </action>
+    <action>
+      <do>Append a line to log.txt in the form of the example, counting up to 3.</do>
+      <example><![CDATA[<1> & <2>]]></example>
+    </action>
+  </routine>
+</prompt>
