@@ -51,6 +51,10 @@ Each test is a folder holding `prompt.scena.xml` and `test.toml`.
     [expect.files]  file name = a list of its expected non-blank lines,
                     { match = [regular expressions, one per line] },
                     or "absent"
+    [expect] concurrent = true if at least two of the session's subagents
+                    should run at once, false if none should; checked from
+                    the stream, where each subagent's start and end are
+                    recorded
     [[expect.handoff]]  one table for each subagent the session should
                     launch, in order: prompt = the setup file holding the
                     subagent's prompt, or "nested" for the first prompt
@@ -219,6 +223,23 @@ def handoffs(test: Path, sandbox: Path, wanted: list[dict]) -> tuple[list[str], 
     return failures, notes
 
 
+def overlapped(sandbox: Path) -> bool:
+    """Whether any two of the session's own subagents ran at once."""
+    launched, start, end = set(), {}, {}
+    for i, e in enumerate(events(stream_file(sandbox))):
+        if e.get("type") == "assistant" and not e.get("parent_tool_use_id"):
+            for c in e["message"]["content"]:
+                if c.get("type") == "tool_use" and c.get("name") in ("Agent", "Task"):
+                    launched.add(c["id"])
+        elif e.get("type") == "system" and e.get("tool_use_id") in launched:
+            if e.get("subtype") == "task_started":
+                start.setdefault(e["tool_use_id"], i)
+            elif e.get("subtype") == "task_notification":
+                end.setdefault(e["tool_use_id"], i)
+    spans = [(start[k], end.get(k, float("inf"))) for k in start]
+    return any(a0 < b1 and b0 < a1 for n, (a0, a1) in enumerate(spans) for b0, b1 in spans[n + 1:])
+
+
 def check(test: Path, sandbox: Path) -> bool:
     spec = load(test)
     failures, notes = [], []
@@ -238,11 +259,17 @@ def check(test: Path, sandbox: Path) -> bool:
                 failures.append(f"{name}: {got} doesn't match {patterns}")
         elif got != want:
             failures.append(f"{name}: {got}, expected {want}")
+    if "concurrent" in spec.get("expect", {}):
+        if not stream_file(sandbox).exists():
+            notes.append("concurrency not checked: no stream beside the sandbox")
+        elif overlapped(sandbox) != spec["expect"]["concurrent"]:
+            failures.append("subagents ran at once" if overlapped(sandbox) else "no two subagents ran at once")
     wanted = spec.get("expect", {}).get("handoff", [])
     if wanted:
         if stream_file(sandbox).exists():
-            more_failures, notes = handoffs(test, sandbox, wanted)
+            more_failures, more_notes = handoffs(test, sandbox, wanted)
             failures += more_failures
+            notes += more_notes
         else:
             notes.append("hand-offs not checked: no stream beside the sandbox")
     print(f"{'PASS' if not failures else 'FAIL'} {test.name} ({sandbox.name})")
