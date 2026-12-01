@@ -1,0 +1,18 @@
+purpose = "A handler of an included prompt is installed with the prompt that includes it, and fires on a later event."
+covers = ["4.15 include", "4.8 whenever"]
+events = ["How is it going?", "Please deploy the site now."]
+
+[setup.files]
+"shared.scena.xml" = '''
+<prompt name="shared">
+  <whenever>
+    <condition>the latest message you have received asks you to deploy</condition>
+    <action>
+      <do>Append the line deploy seen to log.txt.</do>
+    </action>
+  </whenever>
+</prompt>
+'''
+
+[expect.files]
+"log.txt" = ["start", "deploy seen"]

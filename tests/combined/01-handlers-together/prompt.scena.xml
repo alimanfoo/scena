@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <prompt name="deploy">
+  <include from="lib.scena.xml"/>
+
   <context>Your working directory is {{dir}}.</context>
 
   <rule>Work only inside your working directory.</rule>
@@ -12,7 +14,7 @@
 
   <whenever>
     <condition>the latest message you have received names the staging site</condition>
-    <call routine="Note staging" from="lib.scena.xml"/>
+    <call routine="Note staging"/>
   </whenever>
 
   <whenever>

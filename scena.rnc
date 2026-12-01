@@ -10,24 +10,22 @@
 # The schema checks structure. The static rules that it cannot express, such
 # as every called routine existing, are in section 3.2 of spec.md.
 
-start = prompt | library
+start = prompt
 
-# The root holds the prompt's params and scoped content, then its routines and
-# its handlers.
+# The root holds the prompt's params, its includes and its scoped content, then
+# its routines and its handlers.
 prompt = element prompt {
   attribute name { name }?,
   prompt-param*,
+  inclusion*,
   scoped,
   (routine | whenever)*
 }
 
-# A library holds named routines for prompts to call with from, and nothing
-# else: no params, scoped content, handlers or main. A routine from a library
-# brings only itself, so a library has nothing at its root to bring along.
-library = element library {
-  attribute name { name }?,
-  routine+
-}
+# Stands for the root content of the prompt in the file that from names: its
+# context, rules, routines and handlers, written in its place. That prompt has
+# no main and no params.
+inclusion = element include { attribute from { path } }
 
 # A param names a value that whatever runs the prompt or routine supplies. It
 # is empty where it is written. In the copy of a prompt handed to a subagent,
@@ -99,12 +97,11 @@ do = element do { prose }
 goal = element goal { prose }
 example = element example { prose }
 
-# Runs a routine, in this prompt or in the library that from names, with a
-# value for each of its params, and nothing else. Scoped content around the
-# call governs the routine for the duration of the call.
+# Runs a routine of this prompt, or of a prompt it includes, with a value for
+# each of its params, and nothing else. Scoped content around the call governs
+# the routine for the duration of the call.
 call = element call {
   attribute routine { name },
-  attribute from { path }?,
   with-param*
 }
 

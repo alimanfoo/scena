@@ -100,12 +100,11 @@ that every call supplies what the routine needs.
 putting rules around the call, which govern everything else in the element
 that holds them too.
 
-**Put routines that only some runs need in a library, and call them with
-`from`.** Their text then costs nothing until a call reaches them.
-
-**Write a library's routines to stand alone.** A library holds nothing but
-routines, so give each routine a `param` for each value it needs, and put any
-facts and rules it needs inside it.
+**Put what several prompts share in a prompt of its own, and include it.**
+Facts about a project, rules for working in it, routines for acting on it and
+handlers for its events can all go in one file with no `main` and no params,
+which each prompt that needs them, a subagent's included, names in an
+`include`.
 
 ## Playing a prompt
 

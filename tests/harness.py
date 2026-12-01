@@ -4,8 +4,8 @@
 Each test is a folder holding `prompt.scena.xml` and `test.toml`.
 
     harness.py prepare TEST SANDBOX [--play]
-        Validate the prompt, and any setup files that are Scena prompts or
-        libraries, against the schema, create the sandbox with the test's
+        Validate the prompt, and any setup files that are Scena prompts,
+        against the schema, create the sandbox with the test's
         setup files, and print the text to give the agent: the
         prompt, with {{dir}} replaced by the sandbox's path, as it is in the
         setup files too.
@@ -25,8 +25,8 @@ Each test is a folder holding `prompt.scena.xml` and `test.toml`.
         sandbox. Each of the test's events is sent as a further turn of the
         same session. With --play, the session also loads the scena plugin,
         so that its subagents can run /scena:play, and may read the
-        directory that holds the prompt, so that it can read a library file
-        that a call names with from. The session's stream of
+        directory that holds the prompt, so that it can read a file that an
+        include names with from. The session's stream of
         events is saved beside the sandbox, as SANDBOX.stream.jsonl, and the sandbox is then checked.
         A line naming the sandbox and the test is added to RUNDIR/map.
         The session runs on sonnet at medium effort unless --model or

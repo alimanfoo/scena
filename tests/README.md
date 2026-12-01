@@ -31,7 +31,7 @@ session, saves the session's stream of events beside the sandbox, and checks
 the result. `/tmp/runs/map` records which sandbox holds which test.
 
 - `--play` delivers the test as the `scena:play` skill would. The prompt is
-  written to a directory beside the sandbox, with any library files, and the
+  written to a directory beside the sandbox, with any files it includes, and the
   session is given the skill's body, naming that file. A test that lists
   `arguments` needs `--play`.
 - `--model` and `--effort` choose the session's model and effort level. Tests

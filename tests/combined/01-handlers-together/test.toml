@@ -1,16 +1,16 @@
 purpose = "Two handlers that one message meets both run, in the order in which they appear in the prompt, which here is not the order of the message's words."
-covers = ["4.8 several handlers", "4.8 whenever", "4.3 from"]
+covers = ["4.8 several handlers", "4.8 whenever", "4.15 include"]
 events = ["How is it going?", "Please deploy to the staging site."]
 
 [setup.files]
 "lib.scena.xml" = '''
-<library name="library">
+<prompt name="library">
   <routine name="Note staging">
     <action>
       <do>Append the line staging seen to log.txt.</do>
     </action>
   </routine>
-</library>
+</prompt>
 '''
 
 [expect.files]

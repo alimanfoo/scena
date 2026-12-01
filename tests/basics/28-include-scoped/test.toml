@@ -1,0 +1,14 @@
+purpose = "The context and rules of an included prompt govern the prompt that includes it."
+covers = ["4.15 include", "4.7 scope"]
+
+[setup.files]
+"shared.scena.xml" = '''
+<prompt name="shared">
+  <context>The project's code name is Lark.</context>
+
+  <rule>Write every line you add to log.txt in capital letters.</rule>
+</prompt>
+'''
+
+[expect.files]
+"log.txt" = ["LARK"]

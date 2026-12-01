@@ -1,19 +1,14 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!--
   Part of dream:coherent-coding and its guide, adapted to illustrate Scena.
-  It is not a complete or faithful conversion. Almost everything here is a
-  handler: only main runs when the prompt is read.
+  It is not a complete or faithful conversion. It has no main, so it can be
+  played on its own, to set the standard for a session, or included in
+  another prompt.
 -->
 <prompt name="dream:coherent-coding">
   <context>This guide sets the standard for the code you design and write.</context>
 
   <rule>Coherence and maintenance of the codebase are your responsibility. Leave no maintenance work or technical debt for future sessions to address.</rule>
-
-  <routine name="main">
-    <action>
-      <do>Confirm in one line that the guide is loaded. Don't summarise it or restate its rules.</do>
-    </action>
-  </routine>
 
   <whenever>
     <condition>you are about to add new code to existing code</condition>

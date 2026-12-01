@@ -1,16 +1,14 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<prompt name="call">
+<prompt name="deploy">
+  <include from="shared.scena.xml"/>
+
   <context>Your working directory is {{dir}}.</context>
 
   <rule>Work only inside your working directory.</rule>
 
   <routine name="main">
     <action>
-      <do>Append the line A to log.txt.</do>
-    </action>
-    <call routine="Middle" from="lib.scena.xml"/>
-    <action>
-      <do>Append the line C to log.txt.</do>
+      <do>Append the line start to log.txt.</do>
     </action>
   </routine>
 </prompt>

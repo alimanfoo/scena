@@ -27,8 +27,7 @@ to two prompts from the dream plugin.
 ## 1. The form of a prompt
 
 A prompt is an XML document, kept in a file whose name ends in `.scena.xml`.
-So is a library, which holds routines for prompts to call, as section 4.3
-describes.
+A prompt can include the declarations of another, as section 4.15 describes.
 
 ### 1.1 Text or elements
 
@@ -95,8 +94,8 @@ plugin's guide to agent mechanics describes them in full.
 | Kind | Element | Holds | Meaning |
 | --- | --- | --- | --- |
 | Root | `prompt` | elements | the prompt |
-| | `library` | elements | routines for prompts to call |
-| Declarations | `routine` at the root | elements | named instructions in order: `main` runs when the prompt is read, and the others when called |
+| Declarations | `include` | nothing | the context, rules, routines and handlers of another prompt, written in its place |
+| | `routine` at the root | elements | named instructions in order: `main` runs when the prompt is read, and the others when called |
 | | `whenever` | elements | a handler: every time what its condition describes arrives, its instruction runs |
 | | `param` | nothing | a value that whatever runs the prompt or routine supplies |
 | Scoped content | `context` | text | facts for the instructions in scope |
@@ -132,9 +131,9 @@ not a sequence.
 
 The shapes, in order:
 
-- A `prompt` holds its `param` elements, then its scoped content, then its
-  routines and handlers in any order.
-- A `library` holds one or more routines, and nothing else.
+- A `prompt` holds its `param` elements, then its `include` elements, then its
+  scoped content, then its routines and handlers in any order.
+- An `include` has a `from` attribute naming a file, and holds nothing.
 - Scoped content is `context` elements, then `rule` elements. It may begin a
   routine, a `whenever`, an `if`, a `choose`, a `when`, an `otherwise`, a
   `for-each`, an `until`, a `try`, a `catch` or a `parallel`. A `call`, a
@@ -156,8 +155,7 @@ The shapes, in order:
   `condition` and one instruction.
 - An action holds any `context` elements, then a `do` or a `goal`, then any
   `example` elements.
-- A `call` has a `routine` attribute and an optional `from`, and holds only its
-  `with-param` elements.
+- A `call` has a `routine` attribute, and holds only its `with-param` elements.
 - A `subagent` holds its `with-param` elements, then a `prompt`; or it has a
   `from` attribute naming a file that holds the prompt, and holds only its
   `with-param` elements.
@@ -174,10 +172,10 @@ schema cannot express.
 
 | Rule | Severity |
 | ---- | -------- |
-| S1. Every `call` names a routine in the same prompt or library, or in the library that its `from` attribute names. | error |
-| S2. Routine names are unique within a prompt or library. | error |
+| S1. Every `call` names a routine in its prompt, counting the routines of the prompts it includes. | error |
+| S2. Routine names are unique within a prompt, counting the routines of the prompts it includes. | error |
 | S3. A prompt has at most one routine named `main`, and `main` has no params. | error |
-| S4. Every routine at the root of a prompt, other than `main`, is named by some `call` in its prompt. | warning |
+| S4. In a prompt with a `main`, every routine at its root other than `main` is named by some `call` in the prompt or in a prompt it includes. | warning |
 | S5. A `choose` without an `otherwise` does nothing when no `when` in it holds. | warning |
 | S6. A routine that can reach itself through calls may not terminate. | warning |
 | S7. Every `subagent` with a `from` attribute names a file whose root is a valid prompt. | error |
@@ -185,7 +183,7 @@ schema cannot express.
 | S9. Param names are unique within a prompt, and a routine's params don't reuse its prompt's. | error |
 | S10. Nothing follows a `stop` in its routine, since it would never run. | warning |
 | S11. A `parallel` has a `subagent` among its branches, since without one it runs as a routine in any order would. | warning |
-| S12. Every `call` with a `from` attribute names a file whose root is a valid library. | error |
+| S12. Every `include` names a file whose root is a valid prompt with no `main` and no params, and no prompt includes itself, directly or through others. | error |
 
 ## 4. Meaning
 
@@ -280,32 +278,8 @@ or other element that holds it, governs the routine for the duration of the
 call, as section 4.7 describes. A routine that should behave differently on
 different calls takes a param that says how.
 
-A call that also has a `from` attribute runs a routine in a library: a file
-whose root is a `library`, which holds routines and nothing else. The agent
-reads that file when the call is reached, and not before, then follows the
-named routine. A path in `from` is relative to the directory of the file that
-holds the call, where the agent knows it, and otherwise to the agent's working
-directory.
-
-A routine from a library runs in its library. A call within it names a routine
-of that library, or of the library that its own `from` names, never a routine
-of the prompt that called it, even one of the same name. That is how a Python
-function finds the names it uses: in the module that defines it, not the one
-that calls it.
-
-```xml
-<library>
-  <routine name="Middle">
-    <call routine="Inner"/>
-  </routine>
-  <routine name="Inner">
-    …
-  </routine>
-</library>
-```
-
-Here a prompt that calls `Middle` from this library runs the library's
-`Inner`, whether or not the prompt has an `Inner` of its own.
+A call names a routine of its prompt, which counts the routines of any prompt
+it includes, as section 4.15 describes.
 
 ### 4.4 Ifs
 
@@ -338,10 +312,8 @@ condition holds, so if the condition already holds, the instruction never runs.
 
 `context` and `rule` govern the instructions of the prompt that holds them: the
 instructions within their element, and those of any routine called from within
-it, for the duration of the call. The routines that a routine calls are found
-where it is written, but the scoped content that governs it comes from where
-it is called, and from within the routine itself. A routine from a library is
-governed in the same way, and a library has nothing at its root to add.
+it, for the duration of the call. Scoped content that a prompt includes is at
+its root, and governs it as its own does.
 
 A rule outweighs an action. When a `do` or a `goal` asks for something that a
 rule in scope forbids, the agent doesn't do it, so the action fails, by rule
@@ -375,8 +347,8 @@ appear in the prompt. This rule is provisional; see open question 6.6.
 
 When the agent reads a prompt, it:
 
-1. takes in the values of the prompt's params, and the scoped content at the
-   root, and asks for any value it lacks;
+1. reads every prompt it includes, then takes in the values of the prompt's
+   params and the scoped content at the root, and asks for any value it lacks;
 2. installs the handlers;
 3. runs `main`, if there is one.
 
@@ -448,8 +420,8 @@ launches its agent with `/scena:play /tmp/…/review.scena.xml`, a copy of
 A checker can confirm a hand-off by comparing the copy with the prompt: only
 the `param` elements differ.
 
-A path in `from` is resolved as for a call, and the agent reads the file when
-the `subagent` is reached, and not before.
+A path in `from` is resolved as for an include, and the agent reads the file
+when the `subagent` is reached, and not before.
 
 Nothing else in the calling prompt crosses into the subagent: no scoped
 content, no routines and no handlers. A rule that should hold in the subagent
@@ -577,6 +549,44 @@ When anything in a `parallel` or a `for-all` fails, the agent still waits for
 every subagent to report, then the `parallel` or `for-all` fails, and the
 failure goes on outward as section 4.13 describes.
 
+### 4.15 Includes
+
+An `include` at a prompt's root stands for the root content of the prompt in
+the file that its `from` names: its context, rules, routines and handlers,
+written in place of the `include`. That is a copy rule for declarations, as a
+call is for instructions. The included prompt has no `main` and no params, and
+may itself include others.
+
+```xml
+<prompt name="review">
+  <param name="pull-request"/>
+
+  <include from="project.scena.xml"/>
+  <include from="coherent-coding.scena.xml"/>
+
+  <rule>Leave the merge to the user.</rule>
+
+  <routine name="main">
+    …
+  </routine>
+</prompt>
+```
+
+Here the facts and rules of both files govern the whole of `review`, their
+routines can be called by name as if written in it, and their handlers are
+installed with its own, the included ones first, in the order of the
+`include` elements. A routine name that two of these prompts share is an
+error, by rule S2.
+
+The agent reads each included file when it reads the prompt, before it runs
+`main`, since the handlers must be installed and the rules in force from the
+start. A path in `from` is relative to the directory of the file that holds
+it, where the agent knows it, and otherwise to the agent's working directory.
+
+A prompt with no `main` can also be played on its own. Its rules and context
+then govern the agent's work, and its handlers stand, for as long as its text
+stays in the context.
+
 ## 5. Lineage
 
 | Construct | Source |
@@ -590,7 +600,7 @@ failure goes on outward as section 4.13 describes.
 | `try` and `catch` | XSLT 3.0: `xsl:try` and `xsl:catch`; exceptions in Python and Java |
 | `stop` | C and Python: `exit` |
 | Calls | Algol 60: the copy rule |
-| `library`, and the names in its routines | Python: modules, whose functions find names where they are defined |
+| `include` | XSLT: `xsl:include` |
 | `main` | C and Python: the entry point |
 | `--name value` | GNU long options |
 | `routine`, `choose`, `for-each` and `until` | Böhm and Jacopini: sequence, selection and iteration |
@@ -635,8 +645,13 @@ failure goes on outward as section 4.13 describes.
 9. **Goals for calls.** A `call` has no `goal`. Should a call, or a routine, be
    able to state a goal that the agent confirms afterwards, as it does for an
    action?
-10. **Paths in a copied prompt.** A `from` in a subagent's prompt is resolved
-    against the file that holds it, and the copy is in a temporary directory,
-    so a relative `from` in the copy no longer finds its file. Should the copy
-    go beside the original, or should a copy's relative paths be resolved
-    against the file it was copied from?
+10. **Paths in a copied prompt.** A `from` in a subagent's prompt, on an
+    `include` or a `subagent`, is resolved against the file that holds it, and
+    the copy is in a temporary directory, so a relative `from` in the copy no
+    longer finds its file. Should the copy go beside the original, or should a
+    copy's relative paths be resolved against the file it was copied from?
+11. **Reading on demand.** An `include` is read with the prompt that holds it,
+    so everything it brings is in the context from the start. A large prompt
+    might rather disclose its parts progressively, reading a routine's text
+    only when a call reaches it. Should the language offer a way to do that,
+    and with what effect on scope and names?
