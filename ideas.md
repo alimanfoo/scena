@@ -30,6 +30,9 @@ touch the same ground.
 
 ### 3. Fan-out
 
+Settled in draft 0.2 by `parallel`, which starts its subagents without waiting
+and joins at its end. The rest of this section is the original suggestion.
+
 A `loop` whose body hands each item to a `subagent` doesn't say whether the
 subagents run together or one after another. In the runs of test 37 so far,
 callers launched them one after another. Running reviewers or researchers

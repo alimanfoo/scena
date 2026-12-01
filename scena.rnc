@@ -48,6 +48,7 @@ instruction =
   | choose
   | loop
   | try
+  | parallel
 
 # A routine at the root has a name, and runs when a call names it, or, if it
 # is main, when the prompt is read. Its instructions run in order.
@@ -97,7 +98,8 @@ call = element call {
 
 # Runs a prompt in a fresh agent: the prompt written here, or the prompt in the
 # file that from names. Nothing from the calling prompt crosses but the values
-# of its params, so a subagent holds no scoped content.
+# of its params, so a subagent holds no scoped content. The agent waits for its
+# report before going on, unless it is in a parallel.
 subagent = element subagent {
   (attribute from { path }, with-param*)
   | (with-param*, prompt)
@@ -105,6 +107,14 @@ subagent = element subagent {
 
 # Ends the work that is running. It holds nothing.
 stop = element stop { empty }
+
+# Starts every subagent in it without waiting, while the agent carries out its
+# own instructions in it in order, then waits for every subagent's report
+# before going on.
+parallel = element parallel {
+  scoped,
+  instruction+
+}
 
 # Runs its instruction if its condition holds.
 if = element if {

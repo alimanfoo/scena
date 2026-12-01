@@ -103,6 +103,10 @@ reaches it.
 launches,** such as the item that a loop's pass is for. Its values are the one
 part of the calling context that crosses.
 
+**Put independent subagents in a `parallel`,** and the work that needs their
+reports after it. A `loop` of subagents in a `parallel` launches one for each
+item, and the agent's own instructions in it run while they work.
+
 ## Choices
 
 **Give a `choose` an `otherwise` when doing nothing isn't acceptable.** A

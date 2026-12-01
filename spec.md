@@ -108,19 +108,21 @@ plugin's guide to agent mechanics describes them in full.
 | | `choose` | elements | runs the first branch whose condition holds |
 | | `loop` | elements | repeats its instruction |
 | | `try` | elements | runs its instruction, and handles its failure |
+| | `parallel` | elements | runs its subagents alongside each other and the agent's own work, then waits for them all |
 | Clauses | `when` | elements | a branch of a `choose` |
 | | `otherwise` | elements | the branch of a `choose` when no `when` holds |
 | | `catch` | elements | handles a failure in a `try` |
 | Slots | `condition`, `for-each`, `until`, `do`, `goal`, `example`, `with-param` | text | |
 
 An instruction is an action, a `call`, a `subagent`, a `stop`, a routine
-written in place, an `if`, a `choose`, a `loop` or a `try`. A clause belongs to
+written in place, an `if`, a `choose`, a `loop`, a `try` or a `parallel`. A clause belongs to
 the instruction that holds it. A declaration is not run in order: a named
 routine runs when called, and a handler when its condition arrives.
 
 The routine is the only sequence. Every other element that holds instructions
 holds exactly one, so where an `if`, a branch, a pass of a loop or a `try`
-needs several, it holds a routine written in place.
+needs several, it holds a routine written in place. A `parallel` is the
+exception: it holds one or more instructions, which are not a sequence.
 
 The shapes, in order:
 
@@ -128,7 +130,7 @@ The shapes, in order:
   routines and handlers in any order.
 - Scoped content is `context` elements, then `rule` elements. It may begin a
   routine, a `whenever`, a `call`, an `if`, a `choose`, a `when`, an
-  `otherwise`, a `loop`, a `try` or a `catch`. An action and a `subagent` hold
+  `otherwise`, a `loop`, a `try`, a `catch` or a `parallel`. An action and a `subagent` hold
   none: an action's own text says anything that applies to it alone, and
   nothing crosses into a subagent.
 - A routine at the root has a `name`, then its `param` elements, scoped content
@@ -139,6 +141,7 @@ The shapes, in order:
 - A `choose` holds `when` elements, then at most one `otherwise`, with at least
   two branches in all: a `choose` with one `when` is an `if`.
 - A `loop` holds a `for-each` or an `until`, then one instruction.
+- A `parallel` holds one or more instructions.
 - A `try` holds one instruction, then any `catch` elements: those with a
   `condition` first, then at most one without. A `catch` holds an optional
   `condition` and one instruction.
@@ -169,6 +172,7 @@ schema cannot express.
 | S8. Every `call` gives one `with-param` for each `param` of the routine it names, and every `subagent` one for each `param` of its prompt, and no other. | error |
 | S9. Param names are unique within a prompt, and a routine's params don't reuse its prompt's. | error |
 | S10. Nothing follows a `stop` in its routine, since it would never run. | warning |
+| S11. A `parallel` holds a `subagent`, directly or within its instructions, since without one it runs as a routine would. | warning |
 
 ## 4. Meaning
 
@@ -395,8 +399,14 @@ content, no routines and no handlers. A rule that should hold in the subagent
 must therefore be written in its prompt. The subagent reads its prompt as
 section 4.9 describes, then runs it.
 
-The calling agent waits for the subagent's final report, which is all that
-comes back, though the subagent's changes to files and other state persist.
+The calling agent waits for the subagent's final report before going on,
+unless the `subagent` is in a `parallel`, as section 4.14 describes. The report
+is all that comes back, though the subagent's changes to files and other state
+persist. A `subagent` is synchronous in meaning, however the harness runs it.
+Where the harness can launch the subagent in the foreground, the agent does so.
+Where it runs subagents in the background, the agent ends its turn, and carries
+on after the `subagent` when the report arrives, as a new event. The agent never
+sleeps, polls or watches for a report.
 When the subagent's run ends with a failure that its prompt didn't handle, its
 report says so, and the `subagent` fails in the caller.
 
@@ -417,7 +427,8 @@ doesn't catch it.
 
 ### 4.13 Failure
 
-An action fails by rule A4, and a `subagent` fails as section 4.11 describes.
+An action fails by rule A4, a `subagent` as section 4.11 describes, and a
+`parallel` as section 4.14 describes.
 The failure abandons the rest of the routine that holds the failed instruction.
 It goes on outward in the same way: through any `if`, `choose`, loop and
 routine around it, and through the routine that called it, abandoning the rest
@@ -454,6 +465,35 @@ When a failure reaches `main` or a handler with no `try` to handle it, the run
 stops, as at a `stop`, and the agent reports the failure. The handlers stay
 installed.
 
+### 4.14 Parallel
+
+A `parallel` starts every subagent in it without waiting for its report: each
+one it reaches directly, and each in a loop, a routine or a call within it. The
+agent carries out its own instructions in the `parallel`, in order, while the
+subagents work. When it has done all of its own, it waits for every subagent's
+report, as section 4.11 describes, and only then goes on past the `parallel`.
+
+```xml
+<parallel>
+  <loop>
+    <for-each>pull request in the campaign</for-each>
+    <subagent from="review.scena.xml">
+      <with-param name="pull request">this pull request</with-param>
+    </subagent>
+  </loop>
+  <action>
+    <do>Draft the release notes for the campaign.</do>
+  </action>
+</parallel>
+```
+
+Nothing in a `parallel` can use the report of a subagent in it, which arrives
+only at the end. Instructions that need a report go after the `parallel`.
+
+When anything in a `parallel` fails, the agent still waits for every subagent to
+report, then the `parallel` fails, and the failure goes on outward as section
+4.13 describes.
+
 ## 5. Lineage
 
 | Construct | Source |
@@ -471,6 +511,7 @@ installed.
 | `routine`, `choose`, `loop` | Böhm and Jacopini: sequence, selection and iteration |
 | `whenever` | event-condition-action rules; BDI agent languages |
 | Subagents | Hoare's CSP and the actor model: processes that share nothing and communicate by messages |
+| `parallel` | fork and join; BPEL: `flow` |
 | The machine | the dream plugin's guide to agent mechanics |
 
 ## 6. Open questions
@@ -482,10 +523,10 @@ installed.
 2. **Passing a failure on.** A `catch` handles a failure, so the agent carries
    on after its `try`. Should a `catch` be able to act and then pass the failure
    on outward, as Python's `raise` does in an `except` clause?
-3. **Background subagents.** A `subagent` reports within the caller's turn. A
-   harness can also run a subagent in the background, whose report then
-   arrives in a later turn, as an event that a handler could catch. Should a
-   prompt be able to ask for that?
+3. **Fire and forget.** A `parallel` waits for its subagents before the agent
+   goes on. Should a prompt be able to launch a subagent and carry on past it,
+   catching its report later with a `whenever`? It would break the rule that a
+   prompt reads in order, and no prompt has needed it yet.
 4. **Characters in text.** Prompts are full of `<N>` and `&&`, which XML needs
    escaped. A prompt could be strict XML, or it could be read leniently, with
    the checker recognising only Scena's own tags and treating the rest as
