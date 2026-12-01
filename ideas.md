@@ -17,7 +17,7 @@ Settled in draft 0.2. A `check` beside the `do` was considered and dropped:
 most checks restated their `do`. Instead, an action fails when what its `do`
 says hasn't happened or its `goal` doesn't hold, and `scena:play` asks the agent
 to confirm which before counting an action done. A check that stands alone, an
-assertion, is still open question 4.
+assertion, is still open question 3.
 
 ### 2. Waiting inside a routine
 
@@ -71,6 +71,13 @@ alongside it, is now in the language as `end`.
 Variables, return values and an `else` for `if`. Prose carries the first two,
 and a `choose` with one `when` and an `otherwise` is the third. Every construct
 that agents don't read unprompted costs a rule in `scena:play`.
+
+Conditions that test declared values, such as `sub-issue="open"`, which would
+let a checker prove that a `choose` covers every case. They would put the
+prompt's own names into attributes, where only Scena's belong; a `choose`
+already settles overlap by order and gaps by `otherwise`; and the agent would
+still have to judge which state the world is in. Reconsider only if a prompt
+goes wrong for want of them.
 
 ## Tests that combine features
 

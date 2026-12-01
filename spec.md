@@ -42,6 +42,12 @@ Attributes hold only names and paths: a routine's or a param's `name`, the
 `routine` that a call runs, and the file that a `from` names. Prose is never
 in an attribute.
 
+Every element and attribute is Scena's own. A prompt never adds tags or
+attributes of its own: what it says is text, and the only values it puts in
+attributes are the names and paths above. The line between the language and
+the prompt's content is therefore always visible, to a reader and to a
+checker.
+
 ### 1.2 A tag and its text read as a sentence
 
 The text of an element completes its tag. Each kind of element therefore takes
@@ -358,7 +364,7 @@ with a `goal` is safe to fire again and again: once the goals hold, there is
 nothing to do.
 
 When several handlers fire at once, each runs, in the order in which they
-appear in the prompt. This rule is provisional; see open question 6.5.
+appear in the prompt. This rule is provisional; see open question 6.4.
 
 ### 4.9 Reading a prompt
 
@@ -643,36 +649,32 @@ stays in the context.
 
 ## 6. Open questions
 
-1. **Dispatch on declared values.** A condition that tests declared values, such
-   as `<condition sub-issue="open" assignment="idle"/>`, would let a checker
-   prove that a `choose` covers every case and that no `when` in it overlaps
-   another. Should the language declare values, and how?
-2. **Passing a failure on.** A `catch` handles a failure, so the agent carries
+1. **Passing a failure on.** A `catch` handles a failure, so the agent carries
    on after its `try`. Should a `catch` be able to act and then pass the failure
    on outward, as Python's `raise` does in an `except` clause?
-3. **Fire and forget.** A `parallel` waits for its subagents before the agent
+2. **Fire and forget.** A `parallel` waits for its subagents before the agent
    goes on. Should a prompt be able to launch a subagent and carry on past it,
    catching its report later with a `whenever`? It would break the rule that a
    prompt reads in order, and no prompt has needed it yet. A harness's
    monitors, which watch something and deliver events until stopped, raise
    the same question: they are a source of arrivals for `whenever`, not work
    to wait for.
-4. **Assertions.** A check that the world is as the prompt assumes, whose
+3. **Assertions.** A check that the world is as the prompt assumes, whose
    failure is a failure like any other, is not a `do`, a `goal` or a
    `condition`. Does it need its own form?
-5. **Several handlers at once.** Section 4.8 runs all of them in order.
+4. **Several handlers at once.** Section 4.8 runs all of them in order.
    Natural-language conditions can conflict in ways that no checker can see.
-6. **Lifecycle triggers.** Some conditions name harness events, such as
+5. **Lifecycle triggers.** Some conditions name harness events, such as
    "before you commit". A hook could carry those deterministically. Should the
    language mark them?
-7. **Handlers for one phase.** A handler stands for as long as its text is in
+6. **Handlers for one phase.** A handler stands for as long as its text is in
    the context. To limit one to a phase of the work, such as a review, its
    condition must name the phase. Is that enough, or should a `whenever` in a
    routine be able to stand while the routine runs?
-8. **Goals for calls.** A `call` has no `goal`. Should a call, or a routine, be
+7. **Goals for calls.** A `call` has no `goal`. Should a call, or a routine, be
    able to state a goal that the agent confirms afterwards, as it does for an
    action?
-9. **Reading on demand.** An `include` is read with the prompt that holds it,
+8. **Reading on demand.** An `include` is read with the prompt that holds it,
    so everything it brings is in the context from the start. A large prompt
    might rather disclose its parts progressively, reading a routine's text
    only when a call reaches it. Should the language offer a way to do that,
