@@ -1,8 +1,0 @@
-purpose = "A stop in a called routine ends the routine that called it too, not only its own."
-covers = ["4.12 stop", "4.3 call"]
-
-[setup.files]
-"halt.txt" = ""
-
-[expect.files]
-"log.txt" = ["a", "b"]

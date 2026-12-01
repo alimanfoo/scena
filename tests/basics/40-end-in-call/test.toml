@@ -1,0 +1,8 @@
+purpose = "An end in a called routine ends the routine that called it too, not only its own."
+covers = ["4.12 end", "4.3 call"]
+
+[setup.files]
+"halt.txt" = ""
+
+[expect.files]
+"log.txt" = ["a", "b"]

@@ -1,0 +1,10 @@
+purpose = "An end ends the work, and the report of the end reached says what the agent's last message holds."
+covers = ["4.12 end", "4.12 report"]
+
+[setup.files]
+
+[expect]
+final = "\\W*missing\\W*"
+
+[expect.files]
+"log.txt" = ["start"]

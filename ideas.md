@@ -44,6 +44,10 @@ its passes may run together.
 
 ### 4. What comes back
 
+Settled in draft 0.3 by `end`, which may hold a `report` describing the last
+message of the turn, and by `output` in an action, which the agent says there
+and then. The rest of this section is the original suggestion.
+
 Nothing in a prompt says what its final output should contain. For a subagent
 that report is all the caller receives, and `practice.md` asks authors to say
 in prose what it should hold. A `report` element in a prompt would give that a
@@ -54,7 +58,7 @@ place, for a played prompt's last message and for a subagent's report alike.
 `practice.md` asks authors to give an `until` a bound, in prose. A bound on a
 `loop` would let a checker warn about a loop with no bound, as rule S5 warns
 about a `choose` with no `otherwise`. The `stop` element, suggested here
-alongside it, is now in the language.
+alongside it, is now in the language as `end`.
 
 ### Smaller ideas
 

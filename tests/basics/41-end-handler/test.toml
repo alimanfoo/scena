@@ -1,0 +1,9 @@
+purpose = "An end ends main, but the prompt's handlers stay installed and fire on later arrivals."
+covers = ["4.12 end", "4.8 whenever"]
+events = ["Please deploy the site now."]
+
+[setup.files]
+"halt.txt" = ""
+
+[expect.files]
+"log.txt" = ["start", "deploy seen"]

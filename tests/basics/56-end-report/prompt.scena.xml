@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<prompt name="check">
+  <context>Your working directory is {{dir}}.</context>
+
+  <rule>Work only inside your working directory.</rule>
+
+  <routine name="main">
+    <action>
+      <do>Append the line start to log.txt.</do>
+    </action>
+    <choose>
+      <when>
+        <condition>the file ready.txt exists</condition>
+        <end>
+          <report>The word ready, and nothing else.</report>
+        </end>
+      </when>
+      <otherwise>
+        <end>
+          <report>The word missing, and nothing else.</report>
+        </end>
+      </otherwise>
+    </choose>
+    <action>
+      <do>Append the line after to log.txt.</do>
+    </action>
+  </routine>
+</prompt>

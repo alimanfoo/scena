@@ -1,19 +1,15 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<prompt name="halt">
+<prompt name="say">
   <context>Your working directory is {{dir}}.</context>
 
   <rule>Work only inside your working directory.</rule>
 
   <routine name="main">
     <action>
-      <do>Append the line a to log.txt.</do>
+      <output>The word heron, on a line of its own.</output>
     </action>
-    <if>
-      <condition>the file halt.txt exists</condition>
-      <stop/>
-    </if>
     <action>
-      <do>Append the line b to log.txt.</do>
+      <do>Append the line done to log.txt.</do>
     </action>
   </routine>
 </prompt>

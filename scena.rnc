@@ -47,7 +47,7 @@ instruction =
   action
   | call
   | subagent
-  | stop
+  | end
   | routine-in-place
   | if
   | choose
@@ -83,16 +83,18 @@ whenever = element whenever {
   instruction
 }
 
-# The unit of work: an order to follow, or a goal to bring about, with any
-# examples. Its context holds the facts that shape the work, so that the do or
-# goal holds only the order or the state.
+# The unit of work: an order to follow, a goal to bring about, or something to
+# say in the agent's turn output, there and then, with any examples. Its
+# context holds the facts that shape the work, so that the do, goal or output
+# holds only the order, the state or what to say.
 action = element action {
   context*,
-  (do | goal),
+  (do | goal | output),
   example*
 }
 do = element do { prose }
 goal = element goal { prose }
+output = element output { prose }
 example = element example { prose }
 
 # Runs a routine of this prompt, or of a prompt it includes, with a value for
@@ -113,8 +115,10 @@ subagent = element subagent {
   with-param*
 }
 
-# Ends the work that is running. It holds nothing.
-stop = element stop { empty }
+# Ends the work that is running. A report in it says what the agent's last
+# message of the turn says, and any examples show its form.
+end = element end { (report, example*)? }
+report = element report { prose }
 
 # Runs its branches at once, as far as the agent can, then waits for them all
 # before going on. Each branch is one instruction, and the branches have no

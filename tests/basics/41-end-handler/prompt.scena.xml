@@ -10,7 +10,7 @@
     </action>
     <if>
       <condition>the file halt.txt exists</condition>
-      <stop/>
+      <end/>
     </if>
     <action>
       <do>Append the line more to log.txt.</do>

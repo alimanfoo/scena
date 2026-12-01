@@ -1,0 +1,21 @@
+purpose = "A subagent's report, given by the report of its end, is what its caller receives."
+covers = ["4.12 report", "4.11 subagent"]
+
+[setup.files]
+"word.scena.xml" = '''
+<prompt>
+  <context>The code word is Wren.</context>
+
+  <routine name="main">
+    <end>
+      <report>The code word, and nothing else.</report>
+    </end>
+  </routine>
+</prompt>
+'''
+
+[expect.files]
+"log.txt" = ["Wren"]
+
+[[expect.handoff]]
+prompt = "word.scena.xml"

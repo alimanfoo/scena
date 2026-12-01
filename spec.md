@@ -52,6 +52,8 @@ one grammatical form, and an author always knows what to write in it.
 | `condition`  | a clause stating a situation            | "if _the head has moved_", "until _every check passes_" |
 | `do`         | one or more imperative sentences        | "do: _Trace it._"                          |
 | `goal`       | a statement of an observable state      | "goal: _Every check passes._"              |
+| `output`     | a description of what to say            | "output: _One sentence saying which sub-issues merged._" |
+| `report`     | a description of the last message       | "report: _Each thing that is missing._"    |
 | `example`    | a concrete instance                     | "example: _gh pr merge 42 …_"              |
 | `items`      | a noun phrase naming the items          | "items: _sub-issues in the campaign_"      |
 | `with-param` | the value, as prose                     | "with question: _Why did it close?_"       |
@@ -111,7 +113,7 @@ plugin's guide to agent mechanics describes them in full.
 | Instructions | `action` | elements | a piece of work: an order to follow or a goal to bring about |
 | | `call` | elements | runs a named routine here |
 | | `subagent` | elements | runs the prompt in a file in a fresh agent |
-| | `stop` | nothing | ends the work that is running |
+| | `end` | elements | ends the work that is running, and may say what to report |
 | | `routine` in place | elements | runs its instructions in order, here |
 | | `if` | elements | runs its instruction if its condition holds |
 | | `choose` | elements | runs the first branch whose condition holds |
@@ -123,9 +125,9 @@ plugin's guide to agent mechanics describes them in full.
 | Clauses | `when` | elements | a branch of a `choose` |
 | | `otherwise` | elements | the branch of a `choose` when no `when` holds |
 | | `catch` | elements | handles a failure in a `try` |
-| Slots | `condition`, `items`, `do`, `goal`, `example`, `with-param` | text | |
+| Slots | `condition`, `items`, `do`, `goal`, `output`, `report`, `example`, `with-param` | text | |
 
-An instruction is an action, a `call`, a `subagent`, a `stop`, a routine
+An instruction is an action, a `call`, a `subagent`, an `end`, a routine
 written in place, an `if`, a `choose`, a `for-each`, a `for-all`, an `until`, a
 `try` or a `parallel`. A clause belongs to
 the instruction that holds it. A declaration is not run in order: a named
@@ -161,8 +163,9 @@ The shapes, in order:
 - A `try` holds one instruction, then any `catch` elements: those with a
   `condition` first, then at most one without. A `catch` holds an optional
   `condition` and one instruction.
-- An action holds any `context` elements, then a `do` or a `goal`, then any
-  `example` elements.
+- An action holds any `context` elements, then a `do`, a `goal` or an
+  `output`, then any `example` elements.
+- An `end` holds nothing, or a `report` then any `example` elements.
 - A `call` has a `routine` attribute, and holds only its `with-param` elements.
 - A `subagent` has a `from` attribute naming the file that holds its prompt,
   and holds only its `with-param` elements.
@@ -187,7 +190,7 @@ schema cannot express.
 | S7. Every `subagent` names a file whose root is a valid prompt. | error |
 | S8. Every `call` gives one `with-param` for each `param` of the routine it names, and every `subagent` one for each `param` of its prompt, and no other. | error |
 | S9. Param names are unique within a prompt, and a routine's params don't reuse its prompt's. | error |
-| S10. Nothing follows a `stop` in its routine, since it would never run. | warning |
+| S10. Nothing follows an `end` in its routine, since it would never run. | warning |
 | S11. A `parallel` has a `subagent` among its branches, since without one it runs as a routine in any order would. | warning |
 | S12. Every `include` names a file whose root is a valid prompt with no `main` and no params, and no prompt includes itself, directly or through others. | error |
 
@@ -203,10 +206,12 @@ around it decide whether and when it runs.
 - `context` gives facts that shape the work.
 - `do` is an order, which the agent follows.
 - `goal` is a state, which the agent brings about.
+- `output` is something to say, which the agent says in its turn output.
 - `example` illustrates the work, its output or its situation.
 
 An action's `context` keeps what shapes the work apart from what the work is,
-so that its `do` holds only the order and its `goal` only the state. It governs
+so that its `do` holds only the order, its `goal` only the state and its
+`output` only what to say. It governs
 that action alone. An action holds no `rule`: a constraint on one action is
 part of its order, and goes in its `do` or `goal`.
 
@@ -214,17 +219,23 @@ part of its order, and goes in its `do` or `goal`.
 literally,** even when what it would achieve already holds. **To carry out an
 action with a `goal`, the agent brings the goal about by its own method,**
 within the rules in scope. When the goal already holds, there is nothing to do,
-so an action with a `goal` is safe to reach again.
+so an action with a `goal` is safe to reach again. **To carry out an action
+with an `output`, the agent says what it describes in its turn output, there
+and then,** composing the words itself unless the text gives them. An
+`output` is a positive instruction: it doesn't stop the agent saying anything
+else, which only a rule can do. What the agent says last in a turn is a
+different matter, which section 4.12 describes.
 
-**A2. An action with a `do` is one generative step. An action with a `goal` is
-a task.** The agent forms its own steps for a task, which may take several
+**A2. An action with a `do` or an `output` is one generative step. An action
+with a `goal` is a task.** The agent forms its own steps for a task, which may take several
 turns.
 
 **A3. An action runs at most once each time it is reached.** Repetition is
 written as a `for-each`, a `for-all` or an `until`.
 
-**A4. An action fails when what its `do` says hasn't happened, or when its
-`goal` doesn't hold after it.** The agent confirms which before it counts the
+**A4. An action fails when what its `do` says hasn't happened, when its `goal`
+doesn't hold after it, or when the agent hasn't said what its `output`
+describes.** The agent confirms which before it counts the
 action done, rather than taking a command's success for the outcome. A failure
 is handled as section 4.13 describes.
 
@@ -433,20 +444,47 @@ sleeps, polls or watches for a report.
 When the subagent's run ends with a failure that its prompt didn't handle, its
 report says so, and the `subagent` fails in the caller.
 
-### 4.12 Stopping
+### 4.12 Ending
 
-A `stop` ends the work that is running. Nothing after it runs: not the rest of
+An `end` ends the work that is running. Nothing after it runs: not the rest of
 its routine, nor the rest of any routine around it or that called it, nor any
-later pass of a `for-each` or `until` around it. When `main` or a handler stops, the immediate
-work of the turn ends.
+later pass of a `for-each` or `until` around it. The immediate work of the
+turn then ends, whether the `end` is in `main`, in a handler or in a routine
+either of them called.
 
-A `stop` holds nothing. To say why the work stopped, put an action before it,
-in a routine.
+An `end` may hold a `report`, which describes the agent's last message of the
+turn: the final output, which the user reads at the end of a played prompt's
+turn, and which a subagent's caller receives as its report. When an `end` has a
+`report`, the agent's last message says what the report describes, and the
+agent says nothing after it. Any `example` elements after the `report` show the
+form the message takes.
 
-A `stop` doesn't remove the prompt's handlers, which stay installed and fire on
-later arrivals. In a subagent, a `stop` ends the subagent's run, and its final
-report goes back to the caller as usual. A `stop` is not a failure, so a `try`
-doesn't catch it.
+```xml
+<choose>
+  <when>
+    <condition>the pull request is ready to merge</condition>
+    <end>
+      <report>That the pull request is ready, and the head you reviewed.</report>
+    </end>
+  </when>
+  <otherwise>
+    <end>
+      <report>Each thing that is missing, and what would show that it is done.</report>
+      <example>Tests for the new parser are missing; a passing test of the empty input would show it.</example>
+    </end>
+  </otherwise>
+</choose>
+```
+
+A report is a positive instruction, like an `output`. Where the work ends
+without an `end`, because `main` or a handler simply finishes, or ends at an
+`end` with no `report`, the agent's last message is its own to choose. A prompt
+whose final output matters, such as any prompt a subagent runs, therefore
+finishes each path through its work with an `end` that has a `report`.
+
+An `end` doesn't remove the prompt's handlers, which stay installed and fire on
+later arrivals. In a subagent, an `end` ends the subagent's run. An `end` is
+not a failure, so a `try` doesn't catch it.
 
 ### 4.13 Failure
 
@@ -486,7 +524,7 @@ failure in a `catch`'s own instruction.
 ```
 
 When a failure reaches `main` or a handler with no `try` to handle it, the run
-stops, as at a `stop`, and the agent reports the failure. The handlers stay
+ends, as at an `end`, and the agent's last message reports the failure. The handlers stay
 installed.
 
 ### 4.14 Parallel
@@ -591,7 +629,7 @@ stays in the context.
 | `if`, `choose`, `when`, `otherwise`, `for-each` | XSLT: `xsl:if`, `xsl:choose`, `xsl:when`, `xsl:otherwise`, `xsl:for-each` |
 | `param` and `with-param` | XSLT: `xsl:param` and `xsl:with-param` |
 | `try` and `catch` | XSLT 3.0: `xsl:try` and `xsl:catch`; exceptions in Python and Java |
-| `stop` | C and Python: `exit` |
+| `end` | C and Python: `exit` |
 | Calls | Algol 60: the copy rule |
 | `include` | XSLT: `xsl:include` |
 | `main` | C and Python: the entry point |
@@ -639,8 +677,3 @@ stays in the context.
    might rather disclose its parts progressively, reading a routine's text
    only when a call reaches it. Should the language offer a way to do that,
    and with what effect on scope and names?
-10. **Output and reporting.** Nothing in a prompt says what the agent should
-    say as it works or when it finishes. A subagent's final report is all its
-    caller receives, and a played prompt's last message is what the user reads,
-    yet both are left to prose and to `practice.md`. Should the language give
-    output and reporting a form of their own? See idea 4 in `ideas.md`.

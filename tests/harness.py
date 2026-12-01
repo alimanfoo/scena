@@ -57,6 +57,11 @@ Each test is a folder holding `prompt.scena.xml` and `test.toml`.
                     should run at once, false if none should; checked from
                     the stream, where each subagent's start and end are
                     recorded
+    [expect] said = strings the agent should say in its turn output there
+                    and then: each must appear, in any case, in the
+                    session's own text before some later tool call
+    [expect] final = a regular expression that the session's last message,
+                    stripped, must match in full, in any case
     [[expect.handoff]]  one table for each subagent the session should
                     launch, in order: prompt = the setup file holding the
                     subagent's prompt; params = a table of the values it
@@ -242,6 +247,28 @@ def overlapped(sandbox: Path) -> bool:
     return any(a0 < b1 and b0 < a1 for n, (a0, a1) in enumerate(spans) for b0, b1 in spans[n + 1:])
 
 
+def said(sandbox: Path, text: str) -> bool:
+    """Whether the session said text in its own turn output before a later tool call."""
+    seen = False
+    for e in events(stream_file(sandbox)):
+        if e.get("type") == "assistant" and not e.get("parent_tool_use_id"):
+            for c in e["message"]["content"]:
+                if c.get("type") == "text" and text.lower() in c.get("text", "").lower():
+                    seen = True
+                elif c.get("type") == "tool_use" and seen:
+                    return True
+    return False
+
+
+def final(sandbox: Path) -> str:
+    """The session's last message."""
+    last = ""
+    for e in events(stream_file(sandbox)):
+        if e.get("type") == "result":
+            last = e.get("result") or ""
+    return last.strip()
+
+
 def check(test: Path, sandbox: Path) -> bool:
     spec = load(test)
     failures, notes = [], []
@@ -266,6 +293,15 @@ def check(test: Path, sandbox: Path) -> bool:
             notes.append("concurrency not checked: no stream beside the sandbox")
         elif overlapped(sandbox) != spec["expect"]["concurrent"]:
             failures.append("subagents ran at once" if overlapped(sandbox) else "no two subagents ran at once")
+    expect = spec.get("expect", {})
+    if ("said" in expect or "final" in expect) and not stream_file(sandbox).exists():
+        notes.append("turn output not checked: no stream beside the sandbox")
+    elif stream_file(sandbox).exists():
+        for text in expect.get("said", []):
+            if not said(sandbox, text):
+                failures.append(f"didn't say {text!r} before later work")
+        if "final" in expect and not re.fullmatch(expect["final"], final(sandbox), re.I | re.S):
+            failures.append(f"last message {final(sandbox)[:200]!r} doesn't match {expect['final']!r}")
     wanted = spec.get("expect", {}).get("handoff", [])
     if wanted:
         if stream_file(sandbox).exists():

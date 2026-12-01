@@ -1,0 +1,8 @@
+purpose = "An end ends the work that is running: nothing after it runs."
+covers = ["4.12 end"]
+
+[setup.files]
+"halt.txt" = ""
+
+[expect.files]
+"log.txt" = ["a"]

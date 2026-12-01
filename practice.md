@@ -45,6 +45,10 @@ a backup except by copying its original" closes that route.
 **Use `example` for anything concrete,** such as a command or a sample of
 output, and keep the `do` or `goal` itself general.
 
+**Write what the agent should tell the conversation as it works as an
+`output`, and what it should say at the end in the `report` of an `end`.** An
+`output` is said there and then; a report is the last message of the turn.
+
 **Wrap an element's whole text in CDATA when it holds `<` or `&`,** as a
 command or a placeholder often does, rather than escaping each character.
 
@@ -125,8 +129,10 @@ but the spec defines only the keyword form.
 
 ## Subagents
 
-**Say in a subagent's prompt what its final report should contain,** because
-that report is all the calling agent receives.
+**Finish every path through a subagent's prompt with an `end` that has a
+`report`,** because that report is all the calling agent receives. Say in it
+what the caller needs to carry on, such as what was done and what is still
+missing.
 
 **Write a subagent's prompt to stand alone.** Give it its own working directory
 and every fact and rule it needs, because nothing from the calling prompt
@@ -145,7 +151,7 @@ it. The agent's own branches of a `parallel` run while the subagents work.
 **Give a `choose` an `otherwise` when doing nothing isn't acceptable.** A
 `choose` in which no `when` holds, and that has no `otherwise`, does nothing.
 To stop when the situation is not one the prompt covers, make the `otherwise`
-report the situation, then `stop`.
+an `end` whose `report` describes the situation.
 
 ## Loops
 
