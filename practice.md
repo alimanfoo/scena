@@ -92,8 +92,9 @@ prompt that has a name, so it is also the way to name instructions that are
 worth naming.
 
 **Give a routine a `param` for each thing that varies between calls,** and
-refer to it in the routine's text by its name, as in "the question". A checker
-can then confirm that every call supplies what the routine needs.
+refer to it in the routine's text by its name, with each hyphen read as a
+space, as in "the pull request" for `pull-request`. A checker can then confirm
+that every call supplies what the routine needs.
 
 **To change how a routine works on one call, give it a `param`,** rather than
 putting rules around the call, which govern everything else in the element
@@ -105,6 +106,16 @@ that holds them too.
 **Write a library's routines to stand alone.** A library holds nothing but
 routines, so give each routine a `param` for each value it needs, and put any
 facts and rules it needs inside it.
+
+## Playing a prompt
+
+**Give every value as `--name value`, even when the prompt has only one
+param.** An agent will probably read a bare value as the value of a lone param,
+but the spec defines only the keyword form.
+
+```
+/scena:play examples/big.scena.xml --parent-issue GH123
+```
 
 ## Subagents
 

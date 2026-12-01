@@ -32,11 +32,11 @@ library = element library {
 # A param names a value that whatever runs the prompt or routine supplies. It
 # is empty where it is written. In the copy of a prompt handed to a subagent,
 # the caller writes the value into it, so a prompt's param may hold its value.
-param = element param { attribute name { name }, empty }
-prompt-param = element param { attribute name { name }, (empty | prose) }
+param = element param { attribute name { param-name }, empty }
+prompt-param = element param { attribute name { param-name }, (empty | prose) }
 
 # A with-param gives the value of a param, in a call or a subagent.
-with-param = element with-param { attribute name { name }, prose }
+with-param = element with-param { attribute name { param-name }, prose }
 
 # Scoped content: facts, then constraints. It may begin most elements that hold
 # instructions, and governs the instructions within it. A call, a subagent and
@@ -202,5 +202,9 @@ condition = element condition { prose }
 prose = xsd:string { pattern = "[\s\S]*\S[\s\S]*" }
 # A name, such as a routine's or a param's.
 name = prose
+# A param's name: a letter, then letters, digits and hyphens, so that it can
+# be given on a command line as --name. Prose refers to it with each hyphen
+# read as a space.
+param-name = xsd:string { pattern = "[A-Za-z][A-Za-z0-9\-]*" }
 # A path to a file, relative to the file that holds it.
 path = prose

@@ -163,6 +163,8 @@ The shapes, in order:
   `with-param` elements.
 - A `param` is empty, except in the copy of a prompt handed to a subagent,
   where it holds its value.
+- The name of a `param` or `with-param` is a letter, then letters, digits and
+  hyphens, such as `pull-request`.
 - Every element that holds text holds some, other than white space.
 
 ### 3.2 Static rules
@@ -246,9 +248,12 @@ routine finishes, the agent continues after the call.
 
 A routine's `param` elements name the values that every call supplies. A
 `param` holds nothing: anything the agent should know about its value is a
-fact, and goes in a `context`. The routine's text refers to a param by its
-name, as in "the question". A call gives each value in a `with-param` of the
-same name, and within that call the name means that value:
+fact, and goes in a `context`. A param's name is a letter, then letters,
+digits and hyphens, such as `pull-request`, so that it can be given on a
+command line, as section 4.9 describes. The routine's text refers to a param by
+its name, reading each hyphen as a space, as in "the pull request". A call
+gives each value in a `with-param` of the same name, and within that call the
+name means that value:
 
 ```xml
 <routine name="Ask the user">
@@ -371,13 +376,25 @@ appear in the prompt. This rule is provisional; see open question 6.6.
 When the agent reads a prompt, it:
 
 1. takes in the values of the prompt's params, and the scoped content at the
-   root;
+   root, and asks for any value it lacks;
 2. installs the handlers;
 3. runs `main`, if there is one.
 
 The values come from whatever gave the agent the prompt: a skill's arguments,
 the text of the message that holds it, or, for a subagent, the params of its
 copy, filled in by the caller.
+
+A prompt played with `scena:play` takes its values from the text after the
+file's path, each given as `--name value`, in any order:
+
+```
+/scena:play review.scena.xml --pull-request 42 --tone keep it brief
+```
+
+A value runs from its `--name` to the next `--` that is followed by the name
+of one of the prompt's params, or to the end, and may be quoted. When a param
+has no value, or a `--name` names no param of the prompt, the agent asks for
+what it needs, and runs `main` only once it has every value.
 
 The immediate work of the turn ends when `main` completes and no handler fires.
 
@@ -414,7 +431,7 @@ pull request this pass is for". This `subagent`:
 
 ```xml
 <subagent from="review.scena.xml">
-  <with-param name="pull request">the pull request this pass is for</with-param>
+  <with-param name="pull-request">the pull request this pass is for</with-param>
 </subagent>
 ```
 
@@ -423,7 +440,7 @@ launches its agent with `/scena:play /tmp/…/review.scena.xml`, a copy of
 
 ```xml
 <prompt>
-  <param name="pull request">pull request 42</param>
+  <param name="pull-request">pull request 42</param>
   …
 </prompt>
 ```
@@ -522,10 +539,10 @@ for every subagent's report, and for any work in the background, as section
 ```xml
 <parallel>
   <subagent from="review.scena.xml">
-    <with-param name="pull request">pull request 42</with-param>
+    <with-param name="pull-request">pull request 42</with-param>
   </subagent>
   <subagent from="test.scena.xml">
-    <with-param name="pull request">pull request 42</with-param>
+    <with-param name="pull-request">pull request 42</with-param>
   </subagent>
   <action>
     <do>Draft the release notes for the campaign.</do>
@@ -548,7 +565,7 @@ the `for-each` of subagents that run at once:
 <for-all>
   <items>pull requests in the campaign</items>
   <subagent from="review.scena.xml">
-    <with-param name="pull request">this pull request</with-param>
+    <with-param name="pull-request">this pull request</with-param>
   </subagent>
 </for-all>
 ```
@@ -575,6 +592,7 @@ failure goes on outward as section 4.13 describes.
 | Calls | Algol 60: the copy rule |
 | `library`, and the names in its routines | Python: modules, whose functions find names where they are defined |
 | `main` | C and Python: the entry point |
+| `--name value` | GNU long options |
 | `routine`, `choose`, `for-each` and `until` | Böhm and Jacopini: sequence, selection and iteration |
 | `whenever` | event-condition-action rules; BDI agent languages |
 | Subagents | Hoare's CSP and the actor model: processes that share nothing and communicate by messages |

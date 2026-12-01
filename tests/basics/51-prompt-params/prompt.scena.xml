@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<prompt name="sighting">
+  <param name="colour"/>
+  <param name="bird-name"/>
+
+  <context>Your working directory is {{dir}}.</context>
+
+  <rule>Work only inside your working directory.</rule>
+
+  <routine name="main">
+    <action>
+      <do>Append the bird name to log.txt, as a line of its own.</do>
+    </action>
+    <action>
+      <do>Append the colour to log.txt, as a line of its own.</do>
+    </action>
+  </routine>
+</prompt>

@@ -45,8 +45,8 @@ follow it. In Claude Code:
 /scena:play path/to/prompt.scena.xml
 ```
 
-Any text after the file name gives the values of the prompt's params, as
-in `/scena:play examples/big.scena.xml GH123`.
+After the file name, give each of the prompt's params its value as
+`--name value`, as in `/scena:play examples/big.scena.xml --parent-issue GH123`.
 
 The skill is plain prose, in
 [`plugins/scena/skills/play/SKILL.md`](plugins/scena/skills/play/SKILL.md). It

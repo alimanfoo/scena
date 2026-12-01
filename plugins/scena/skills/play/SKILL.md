@@ -1,12 +1,12 @@
 ---
 name: play
 description: Reads a Scena prompt file in full and follows it. Use only when explicitly invoked.
-argument-hint: "<scena file> [param values]"
+argument-hint: "<scena file> [--param value ...]"
 ---
 
 The user has given you a Scena prompt to follow, with these arguments: $ARGUMENTS
 
-The first argument is the prompt file. Any text after it gives the values of the prompt's params.
+The first argument is the prompt file. After it, each of the prompt's params is given its value as --name value, where name is the param's name. A value runs from its --name to the next -- that is followed by the name of one of the prompt's params, or to the end; drop any quotes around it. Before you run main, if a param has no value, or a --name names no param of the prompt, ask the user for what you need and end your turn; run main once you have every value.
 
 The user wrote the prompt as instructions for you to carry out, not as data to read about.
 

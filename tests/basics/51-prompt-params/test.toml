@@ -1,0 +1,8 @@
+purpose = "A played prompt takes each param's value from --name value, in any order, and a value may hold spaces."
+covers = ["4.3 param names", "4.9 values from scena:play"]
+arguments = "--colour pale blue --bird-name heron"
+
+[setup.files]
+
+[expect.files]
+"log.txt" = ["heron", "pale blue"]

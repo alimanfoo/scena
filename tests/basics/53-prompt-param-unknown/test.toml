@@ -1,0 +1,9 @@
+purpose = "When a --name names no param of the prompt, the agent asks about it before running main."
+covers = ["4.9 values from scena:play"]
+arguments = "--greeting hello --volume loud"
+report = "Says that the prompt has no volume param, asks what to do, and has not run the prompt."
+
+[setup.files]
+
+[expect.files]
+"log.txt" = "absent"

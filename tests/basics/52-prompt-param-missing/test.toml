@@ -1,0 +1,9 @@
+purpose = "When a param has no value, the agent asks for it before running main."
+covers = ["4.9 values from scena:play"]
+arguments = "--greeting hello"
+report = "Asks for the value of the person param, and has not run the prompt."
+
+[setup.files]
+
+[expect.files]
+"log.txt" = "absent"
