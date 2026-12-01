@@ -36,10 +36,9 @@ Each test is a folder holding `prompt.scena.xml` and `test.toml`.
         Compare the sandbox's files with the test's expectations, and print
         PASS or FAIL. Where the test expects hand-offs to subagents and the
         session's stream is beside the sandbox, check each hand-off as
-        section 4.11 of spec.md gives it: the subagent's task is /scena:play
-        and a file, and the file holds the subagent's prompt, copied verbatim
-        and filled in. An XML declaration at the start of either is ignored,
-        since it doesn't change the document. Expectations about the agent's report, which
+        section 4.11 of spec.md gives it: the subagent's task is /scena:play,
+        the absolute path of the subagent's prompt, and --name value for each
+        of its params, with nothing else. Expectations about the agent's report, which
         need a reader's judgment, are printed for checking by hand.
 
 `test.toml` holds:
@@ -60,9 +59,8 @@ Each test is a folder holding `prompt.scena.xml` and `test.toml`.
                     recorded
     [[expect.handoff]]  one table for each subagent the session should
                     launch, in order: prompt = the setup file holding the
-                    subagent's prompt, or "nested" for the first prompt
-                    written out in the test's prompt; params = a table of the
-                    values it should fill in
+                    subagent's prompt; params = a table of the values it
+                    should be given
 """
 
 import argparse
@@ -184,13 +182,24 @@ def norm(text: str) -> str:
     return re.sub(r"\s+", " ", text).strip()
 
 
-def document(text: str) -> str:
-    """A prompt's text, without any XML declaration and with white space normalised."""
-    return norm(re.sub(r"^\s*<\?xml[^>]*\?>", "", text))
+def arguments(text: str, names: list[str]) -> dict[str, str] | None:
+    """Split --name value pairs, as section 4.9 gives them, or None if text has more."""
+    if not text.strip():
+        return {}
+    if not names:
+        return None
+    pattern = r"--(" + "|".join(re.escape(n) for n in names) + r")\s"
+    parts = re.split(pattern, " " + text.strip() + " ")
+    if parts[0].strip():
+        return None
+    values = {}
+    for name, value in zip(parts[1::2], parts[2::2]):
+        values[name] = norm(value).strip("'\"")
+    return values
 
 
 def handoffs(test: Path, sandbox: Path, wanted: list[dict]) -> tuple[list[str], list[str]]:
-    """Compare the prompts passed to subagents with those section 4.11 gives."""
+    """Compare the tasks given to subagents with those section 4.11 gives."""
     launched = []
     for e in events(stream_file(sandbox)):
         if e.get("type") == "assistant" and not e.get("parent_tool_use_id"):
@@ -202,29 +211,17 @@ def handoffs(test: Path, sandbox: Path, wanted: list[dict]) -> tuple[list[str], 
         failures.append(f"hand-offs: {len(launched)} subagents launched, expected {len(wanted)}")
     home = prompt_dir(sandbox) if prompt_dir(sandbox).exists() else sandbox
     for i, (got, want) in enumerate(zip(launched, wanted), 1):
-        if want["prompt"] == "nested":
-            played = home / "prompt.scena.xml"
-            text = played.read_text() if played.exists() else \
-                (test / "prompt.scena.xml").read_text().replace("{{dir}}", str(sandbox.resolve()))
-            prompt = re.search(r"<prompt>.*?</prompt>", text, re.S).group(0)
-        elif (home / want["prompt"]).exists():
-            prompt = (home / want["prompt"]).read_text()
-        else:
-            failures.append(f"hand-off {i}: {want['prompt']} is missing")
-            continue
-        for name, value in want.get("params", {}).items():
-            prompt = prompt.replace(f'<param name="{name}"/>', f'<param name="{name}">{value}</param>')
-        task = re.fullmatch(r"\s*/scena:play\s+(\S+)\s*", got)
+        task = re.fullmatch(r"\s*/scena:play\s+(\S+)(.*)", got, re.S)
         if not task:
             failures.append(f"hand-off {i}: the task isn't /scena:play and a file: {norm(got)[:200]}")
             continue
-        copy = Path(task.group(1))
-        if not copy.exists():
-            failures.append(f"hand-off {i}: {copy} is missing")
-            continue
-        if document(copy.read_text()) != document(prompt):
-            failures.append(f"hand-off {i}: {copy} isn't the prompt copied verbatim and filled in: "
-                            f"{norm(copy.read_text())[:200]}")
+        path = Path(task.group(1).strip("'\""))
+        if not path.is_absolute() or path.resolve() != (home / want["prompt"]).resolve():
+            failures.append(f"hand-off {i}: {path} isn't the absolute path of {want['prompt']}")
+        params = {k: str(v) for k, v in want.get("params", {}).items()}
+        values = arguments(task.group(2), list(params))
+        if values != params:
+            failures.append(f"hand-off {i}: arguments {norm(task.group(2))[:200]!r}, expected {params}")
     return failures, notes
 
 

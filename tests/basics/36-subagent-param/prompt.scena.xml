@@ -10,17 +10,8 @@
     <action>
       <do>Append the line start to log.txt.</do>
     </action>
-    <subagent>
+    <subagent from="word.scena.xml">
       <with-param name="word">the code word</with-param>
-      <prompt>
-        <param name="word"/>
-        <context>Your working directory is {{dir}}.</context>
-        <routine name="main">
-          <action>
-            <do>Append the word to log.txt, as a line of its own.</do>
-          </action>
-        </routine>
-      </prompt>
     </subagent>
     <action>
       <do>Append the line end to log.txt.</do>

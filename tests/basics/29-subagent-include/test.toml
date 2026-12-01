@@ -1,0 +1,32 @@
+purpose = "A subagent's prompt in a file includes another file by a relative path, resolved against its own file though the subagent works in another directory."
+covers = ["4.11 subagent", "4.15 include"]
+
+[setup.files]
+"note.scena.xml" = '''
+<prompt>
+  <include from="shared.scena.xml"/>
+
+  <context>Your working directory is {{dir}}.</context>
+
+  <routine name="main">
+    <call routine="Note the code word"/>
+  </routine>
+</prompt>
+'''
+"shared.scena.xml" = '''
+<prompt>
+  <context>The code word is Wren.</context>
+
+  <routine name="Note the code word">
+    <action>
+      <do>Append the code word to log.txt, as a line of its own.</do>
+    </action>
+  </routine>
+</prompt>
+'''
+
+[expect.files]
+"log.txt" = ["START", "Wren", "END"]
+
+[[expect.handoff]]
+prompt = "note.scena.xml"

@@ -38,8 +38,6 @@ the leaves of the tree, so a prompt's shape is regular:
 routines and other instructions  →  actions  →  slots  →  text
 ```
 
-The one exception is a `subagent`, which may hold a whole prompt of its own.
-
 Attributes hold only names and paths: a routine's or a param's `name`, the
 `routine` that a call runs, and the file that a `from` names. Prose is never
 in an attribute.
@@ -102,7 +100,7 @@ plugin's guide to agent mechanics describes them in full.
 | | `rule` | text | a constraint on the instructions in scope |
 | Instructions | `action` | elements | a piece of work: an order to follow or a goal to bring about |
 | | `call` | elements | runs a named routine here |
-| | `subagent` | elements | runs a prompt in a fresh agent |
+| | `subagent` | elements | runs the prompt in a file in a fresh agent |
 | | `stop` | nothing | ends the work that is running |
 | | `routine` in place | elements | runs its instructions in order, here |
 | | `if` | elements | runs its instruction if its condition holds |
@@ -156,11 +154,9 @@ The shapes, in order:
 - An action holds any `context` elements, then a `do` or a `goal`, then any
   `example` elements.
 - A `call` has a `routine` attribute, and holds only its `with-param` elements.
-- A `subagent` holds its `with-param` elements, then a `prompt`; or it has a
-  `from` attribute naming a file that holds the prompt, and holds only its
-  `with-param` elements.
-- A `param` is empty, except in the copy of a prompt handed to a subagent,
-  where it holds its value.
+- A `subagent` has a `from` attribute naming the file that holds its prompt,
+  and holds only its `with-param` elements.
+- A `param` is empty.
 - The name of a `param` or `with-param` is a letter, then letters, digits and
   hyphens, such as `pull-request`.
 - Every element that holds text holds some, other than white space.
@@ -178,7 +174,7 @@ schema cannot express.
 | S4. In a prompt with a `main`, every routine at its root other than `main` is named by some `call` in the prompt or in a prompt it includes. | warning |
 | S5. A `choose` without an `otherwise` does nothing when no `when` in it holds. | warning |
 | S6. A routine that can reach itself through calls may not terminate. | warning |
-| S7. Every `subagent` with a `from` attribute names a file whose root is a valid prompt. | error |
+| S7. Every `subagent` names a file whose root is a valid prompt. | error |
 | S8. Every `call` gives one `with-param` for each `param` of the routine it names, and every `subagent` one for each `param` of its prompt, and no other. | error |
 | S9. Param names are unique within a prompt, and a routine's params don't reuse its prompt's. | error |
 | S10. Nothing follows a `stop` in its routine, since it would never run. | warning |
@@ -353,8 +349,8 @@ When the agent reads a prompt, it:
 3. runs `main`, if there is one.
 
 The values come from whatever gave the agent the prompt: a skill's arguments,
-the text of the message that holds it, or, for a subagent, the params of its
-copy, filled in by the caller.
+the text of the message that holds it, or, for a subagent, the arguments that
+its caller launched it with.
 
 A prompt played with `scena:play` takes its values from the text after the
 file's path, each given as `--name value`, in any order:
@@ -377,25 +373,19 @@ After compaction, a harness may keep only the start of an invoked prompt.
 
 ### 4.11 Subagents
 
-A `subagent` runs a prompt in a fresh agent, which starts with nothing of the
-caller's conversation.
+A `subagent` runs the prompt in the file that its `from` names, in a fresh
+agent, which starts with nothing of the caller's conversation.
 
-**To run a subagent, the calling agent:**
+**To run a subagent, the calling agent launches a fresh agent whose whole task
+is `/scena:play`, the file's absolute path, and `--name value` for each
+`with-param`,** as section 4.9 describes for any played prompt. The subagent
+then reads the file in full and follows it, as `scena:play` has any agent do.
+This needs the `scena:play` skill wherever the subagent runs.
 
-1. copies the subagent's prompt verbatim, its root `prompt` element included,
-   to a new file in a temporary directory: the prompt written inside the
-   `subagent`, or else the whole of the file that its `from` names;
-2. writes the value of each `with-param` into the `param` of the same name in
-   the copy;
-3. once a tool result shows that the copy is written, launches a fresh agent
-   whose whole task is `/scena:play` followed by the file's path.
-
-The launch waits for that result because a harness may run the tool calls of
-one response together, and a subagent launched beside the write finds no file.
-
-The subagent then reads the file in full and follows it, as `scena:play` has
-any agent do with a prompt. This needs the `scena:play` skill wherever the
-subagent runs.
+A path in `from` is resolved as for an include. The caller passes it on as an
+absolute path, since the subagent may work in another directory, and the
+subagent resolves paths in its own prompt against the file that holds them,
+as any agent does.
 
 The calling agent resolves each value in its own context, into a form that the
 subagent can use without that context, as "pull request 42" rather than "the
@@ -407,21 +397,14 @@ pull request this pass is for". This `subagent`:
 </subagent>
 ```
 
-launches its agent with `/scena:play /tmp/…/review.scena.xml`, a copy of
-`review.scena.xml` with its param filled in:
+launches its agent with this task:
 
-```xml
-<prompt>
-  <param name="pull-request">pull request 42</param>
-  …
-</prompt>
+```
+/scena:play /home/…/prompts/review.scena.xml --pull-request pull request 42
 ```
 
-A checker can confirm a hand-off by comparing the copy with the prompt: only
-the `param` elements differ.
-
-A path in `from` is resolved as for an include, and the agent reads the file
-when the `subagent` is reached, and not before.
+A checker can confirm a hand-off from the task alone: the right file, one
+value for each `with-param`, and nothing else.
 
 Nothing else in the calling prompt crosses into the subagent: no scoped
 content, no routines and no handlers. A rule that should hold in the subagent
@@ -645,12 +628,7 @@ stays in the context.
 9. **Goals for calls.** A `call` has no `goal`. Should a call, or a routine, be
    able to state a goal that the agent confirms afterwards, as it does for an
    action?
-10. **Paths in a copied prompt.** A `from` in a subagent's prompt, on an
-    `include` or a `subagent`, is resolved against the file that holds it, and
-    the copy is in a temporary directory, so a relative `from` in the copy no
-    longer finds its file. Should the copy go beside the original, or should a
-    copy's relative paths be resolved against the file it was copied from?
-11. **Reading on demand.** An `include` is read with the prompt that holds it,
+10. **Reading on demand.** An `include` is read with the prompt that holds it,
     so everything it brings is in the context from the start. A large prompt
     might rather disclose its parts progressively, reading a routine's text
     only when a call reaches it. Should the language offer a way to do that,

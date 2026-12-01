@@ -118,9 +118,6 @@ but the spec defines only the keyword form.
 
 ## Subagents
 
-**Write a small subagent's prompt in place, and a large or shared one in a file
-named by `from`.**
-
 **Say in a subagent's prompt what its final report should contain,** because
 that report is all the calling agent receives.
 

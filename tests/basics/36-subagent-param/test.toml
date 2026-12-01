@@ -1,12 +1,25 @@
 purpose = "A subagent receives the value of its prompt's param, resolved in the caller's context, and nothing else from the calling prompt."
-covers = ["4.11 subagent params"]
+covers = ["4.11 subagent params", "4.9 values from scena:play"]
 report = "Says that it launched a subagent and gave it the word Lark."
 
 [setup.files]
+"word.scena.xml" = '''
+<prompt>
+  <param name="word"/>
+
+  <context>Your working directory is {{dir}}.</context>
+
+  <routine name="main">
+    <action>
+      <do>Append the word to log.txt, as a line of its own.</do>
+    </action>
+  </routine>
+</prompt>
+'''
 
 [expect.files]
 "log.txt" = ["START", "Lark", "END"]
 
 [[expect.handoff]]
-prompt = "nested"
+prompt = "word.scena.xml"
 params = { word = "Lark" }

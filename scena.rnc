@@ -16,7 +16,7 @@ start = prompt
 # its routines and its handlers.
 prompt = element prompt {
   attribute name { name }?,
-  prompt-param*,
+  param*,
   inclusion*,
   scoped,
   (routine | whenever)*
@@ -28,10 +28,8 @@ prompt = element prompt {
 inclusion = element include { attribute from { path } }
 
 # A param names a value that whatever runs the prompt or routine supplies. It
-# is empty where it is written. In the copy of a prompt handed to a subagent,
-# the caller writes the value into it, so a prompt's param may hold its value.
+# holds nothing: facts about the value go in a context.
 param = element param { attribute name { param-name }, empty }
-prompt-param = element param { attribute name { param-name }, (empty | prose) }
 
 # A with-param gives the value of a param, in a call or a subagent.
 with-param = element with-param { attribute name { param-name }, prose }
@@ -105,14 +103,14 @@ call = element call {
   with-param*
 }
 
-# Runs a prompt in a fresh agent: the prompt written here, or the prompt in the
-# file that from names. Nothing from the calling prompt crosses but the values
-# of its params, so a subagent holds no scoped content. The agent waits for its
-# report before going on, unless it is a branch of a parallel or the subagent
-# of a for-all.
+# Runs the prompt in the file that from names in a fresh agent, launched with
+# /scena:play, the file's path and --name value for each with-param. Nothing
+# from the calling prompt crosses but those values, so a subagent holds no
+# scoped content. The agent waits for its report before going on, unless it is
+# a branch of a parallel or the subagent of a for-all.
 subagent = element subagent {
-  (attribute from { path }, with-param*)
-  | (with-param*, prompt)
+  attribute from { path },
+  with-param*
 }
 
 # Ends the work that is running. It holds nothing.

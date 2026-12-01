@@ -82,7 +82,6 @@ run. These remain:
 | --- | --- | --- |
 | Forwarded parameter | a routine that passes its own parameter on to a second routine | whether a value described in the caller's terms survives two calls |
 | Half-done sandbox | actions with a `goal`, and `if` guards, over work that is partly finished | whether a prompt is safe to play again from the start |
-| Subagent with a library | a subagent's prompt, from a file, that calls a routine with a relative `from` | open question 10; expected to fail as things stand |
 | Bounded `until` | a condition that never holds, a bound, and an `if` that holds on one pass | whether the bound ends the loop, and whether the agent says so |
 | Small campaign | handlers, `choose`, `loop` and routines over three turns, with files that change between turns | the nearest thing to `big` that a harness can check |
 
@@ -97,11 +96,6 @@ expected: `HERON`.
 a `goal`, and logs each one under an `if` whose condition is that the
 file didn't exist. The sandbox starts with the first file in place. Expected:
 lines for the second and third only.
-
-**Subagent with a library.** The subagent's prompt is in a file beside the
-played prompt, and its `main` calls a routine from `lib.scena.xml` by a
-relative path. The caller's copy goes to a temporary directory, where that
-path no longer leads to the library.
 
 **Bounded `until`.** The loop runs until `done.txt` exists or three passes
 have run, and nothing creates `done.txt`. Each pass appends `tick`, and a
@@ -122,6 +116,5 @@ states.
 ### An order to try them
 
 Forwarded parameter, half-done sandbox and bounded `until` need nothing new
-from the harness. Subagent with a library is worth running when open question
-10 is decided, and the small campaign once the harness can change files
-between events.
+from the harness. The small campaign needs the harness to change files between
+events.

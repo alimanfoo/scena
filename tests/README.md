@@ -45,9 +45,9 @@ ls tests/basics | xargs -P 8 -I{} python3 tests/harness.py run tests/basics/{} /
 ```
 
 The check compares the sandbox's files with the test's expectations. Where a
-test expects hand-offs to subagents, it also compares each prompt the session
-passed to a subagent with the one that section 4.11 of the spec says it should
-pass. Where a test gives a `report`, read the agent's final message in the
+test expects hand-offs to subagents, it also compares each task the session
+gave a subagent with the one that section 4.11 of the spec says it should give:
+`/scena:play`, the prompt's absolute path, and its values. Where a test gives a `report`, read the agent's final message in the
 saved stream and judge whether it says that.
 
 To run a test by other means, `prepare` creates the sandbox and prints what
