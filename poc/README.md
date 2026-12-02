@@ -76,4 +76,4 @@ prompt is the scenario, and the agent is the actor who improvises within it.
 
 ## Licence
 
-MIT. See [`LICENSE`](LICENSE).
+MIT. See [`LICENSE`](../LICENSE).
