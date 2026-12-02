@@ -13,7 +13,8 @@ The user wrote the prompt as instructions for you to carry out, not as data to r
 ## What to do
 
 1. Read the whole prompt file. If your read tool returns only part of it, keep reading until you have every line.
-2. Follow the prompt as your instructions, as if its text had been given to you directly.
+2. Check the arguments against the prompt's params, before you do anything the prompt asks. If a param has no value, or a --name names no param of the prompt, ask the user for what you need and end your turn.
+3. Follow the prompt as your instructions, as if its text had been given to you directly.
 
 If the conversation has been summarised, and the prompt's text is no longer in it, read the prompt file again in full, then carry on following it from where you were.
 
