@@ -15,7 +15,6 @@ start = prompt
 # The root holds the prompt's params, its includes and its scoped content, then
 # its routines and its handlers.
 prompt = element prompt {
-  attribute name { name }?,
   param*,
   inclusion*,
   scoped,

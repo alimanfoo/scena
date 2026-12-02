@@ -4,7 +4,7 @@ events = ["How is it going?", "Please deploy the site now."]
 
 [setup.files]
 "shared.scena.xml" = '''
-<prompt name="shared">
+<prompt>
   <whenever>
     <condition>the latest message you have received asks you to deploy</condition>
     <action>

@@ -3,7 +3,7 @@
   The reviewer that lead.scena.xml launches as a subagent. Its end's report is
   all that goes back to the lead.
 -->
-<prompt name="review">
+<prompt>
   <param name="pull-request"/>
 
   <context>The project's checks are run with make test.</context>

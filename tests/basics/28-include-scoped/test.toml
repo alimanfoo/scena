@@ -3,7 +3,7 @@ covers = ["4.15 include", "4.7 scope"]
 
 [setup.files]
 "shared.scena.xml" = '''
-<prompt name="shared">
+<prompt>
   <context>The project's code name is Lark.</context>
 
   <rule>Write every line you add to log.txt in capital letters.</rule>

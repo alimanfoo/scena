@@ -3,7 +3,7 @@ covers = ["4.15 include", "4.3 call"]
 
 [setup.files]
 "shared.scena.xml" = '''
-<prompt name="shared">
+<prompt>
   <routine name="Middle">
     <action>
       <do>Append the line B to log.txt.</do>

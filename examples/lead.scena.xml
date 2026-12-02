@@ -5,7 +5,7 @@
   Play it with /scena:play and this file's path, giving the pull request as
   its pull-request param, as the README shows.
 -->
-<prompt name="lead">
+<prompt>
   <param name="pull-request"/>
 
   <context>You lead work on the project's pull requests.</context>
