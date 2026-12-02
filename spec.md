@@ -370,8 +370,10 @@ again for the same arrival. A handler whose instruction is made only of actions
 with a `goal` is safe to fire again and again: once the goals hold, there is
 nothing to do.
 
-When several handlers fire at once, each runs, in the order in which they
-appear in the prompt. This rule is provisional; see open question 6.2.
+When one arrival meets the conditions of several handlers, each runs, once,
+in the order in which they appear in the prompt, as everything else in a
+prompt runs in order. Handlers that should exclude one another are written as
+one `whenever` whose instruction is a `choose`.
 
 ### 4.9 Reading a prompt
 
@@ -694,19 +696,17 @@ stays in the context.
    can't run subagents in the background does. No prompt has needed it yet.
    A harness's monitors, which deliver events until stopped, are a source of
    arrivals for `whenever`, and need nothing new.
-2. **Several handlers at once.** Section 4.8 runs all of them in order.
-   Natural-language conditions can conflict in ways that no checker can see.
-3. **Lifecycle triggers.** Some conditions name harness events, such as
+2. **Lifecycle triggers.** Some conditions name harness events, such as
    "before you commit". A hook could carry those deterministically. Should the
    language mark them?
-4. **Handlers for one phase.** A handler stands for as long as its text is in
+3. **Handlers for one phase.** A handler stands for as long as its text is in
    the context. To limit one to a phase of the work, such as a review, its
    condition must name the phase. Is that enough, or should a `whenever` in a
    routine be able to stand while the routine runs?
-5. **Goals for calls.** A `call` has no `goal`. Should a call, or a routine, be
+4. **Goals for calls.** A `call` has no `goal`. Should a call, or a routine, be
    able to state a goal that the agent confirms afterwards, as it does for an
    action?
-6. **Reading on demand.** An `include` is read with the prompt that holds it,
+5. **Reading on demand.** An `include` is read with the prompt that holds it,
    so everything it brings is in the context from the start. A large prompt
    might rather disclose its parts progressively, reading a routine's text
    only when a call reaches it. Should the language offer a way to do that,

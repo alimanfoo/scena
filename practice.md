@@ -169,6 +169,10 @@ even if its condition never holds.
 or a tool result, rather than as a state that stays true. A handler fires once
 for each arrival.
 
+**When only one of several handlers should run for an arrival, make them one
+`whenever` with a `choose` inside,** because every handler whose condition an
+arrival meets runs, in the order of the prompt.
+
 **Describe what a message says, not who sent it.** Write "the latest message
 you have received asks you to deploy", not "the user's latest message asks you
 to deploy". An agent running as a subagent may not count the agent that started
