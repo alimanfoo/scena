@@ -456,13 +456,15 @@ The calling agent waits for the subagent's final report before going on, unless
 the `subagent` has a `callback`, as below, or is a branch of a `parallel` or is
 run by a `for-all`, as section 4.14 describes. The report is all that comes
 back, though the subagent's changes to files and other state persist. A
-`subagent` is synchronous in meaning, however the harness runs it. Where the
-harness can launch the subagent in the foreground, the agent does so. Where it
-runs subagents in the background, the agent ends its turn, and carries on after
-the `subagent` when the report arrives, as a new event. The agent never sleeps,
-polls or watches for a report. When the subagent's run ends with a failure that
-its prompt didn't handle, its report says so, and the `subagent` fails in the
-caller.
+`subagent` is synchronous in meaning, however the harness runs it. How the
+agent waits depends on its harness. Where the harness can launch the subagent
+in the foreground, the agent does so. Where a report starts a new turn, as
+under Claude Code, the agent ends its turn, and carries on after the `subagent`
+when the report arrives, as a new event. Where a report reaches the agent only
+while its turn is running, as under Codex, the agent stays in its turn, and
+waits with the tool that its harness gives for that. The agent never sleeps or
+polls for a report. When the subagent's run ends with a failure that its prompt
+didn't handle, its report says so, and the `subagent` fails in the caller.
 
 **A `subagent` with a `callback` doesn't wait.** The agent launches it as
 above, then carries on at once with the next instruction. When the subagent's
@@ -483,10 +485,12 @@ subagent's report" means that report:
 Once the report has arrived, the agent chooses when to run the callback: at
 once, or when the work in hand reaches a point where it can turn to it, as it
 would with any message that arrives while it works. Each callback runs once.
-The agent never sleeps, polls or watches for a report. When it has nothing
-else to do, it ends its turn, and runs the callback when the report arrives,
-as a new event. Where a harness can run a subagent only in the foreground, the
-agent runs it to the end, then the callback, then carries on.
+The agent never sleeps or polls for a report. When it has nothing else to do,
+it ends its turn, and runs the callback when the report arrives, as a new
+event. Where a report reaches the agent only while its turn is running, the
+agent waits within its turn when it has nothing else to do, then runs the
+callback. Where a harness can run a subagent only in the foreground, the agent
+runs it to the end, then the callback, then carries on.
 
 A callback outlives the work that launched it, as a handler does: it runs
 when its report arrives even if an `end` or a failure has ended that work. A
