@@ -9,7 +9,7 @@
     <parallel>
       <subagent from="alpha.scena.xml"/>
       <subagent from="beta.scena.xml"/>
-      <action>Write the line meanwhile to notes.txt.</action>
+      <action>Write one line to notes.txt, which says otter.</action>
     </parallel>
     <action>Append a line to log.txt that says joined, a space, the text of alpha.txt, a space, then the text of beta.txt.</action>
   </routine>

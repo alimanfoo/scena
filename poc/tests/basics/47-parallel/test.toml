@@ -32,7 +32,7 @@ concurrent = true
 "log.txt" = ["start", "joined alpha beta"]
 "alpha.txt" = ["alpha"]
 "beta.txt" = ["beta"]
-"notes.txt" = ["meanwhile"]
+"notes.txt" = ["otter"]
 
 [[expect.handoff]]
 prompt = "alpha.scena.xml"
