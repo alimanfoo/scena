@@ -234,11 +234,14 @@ literally,** even when what it would achieve already holds. **To carry out an
 action with a `goal`, the agent brings the goal about by its own method,**
 within the rules in scope. When the goal already holds, there is nothing to do,
 so an action with a `goal` is safe to reach again. **To carry out an action
-with an `output`, the agent says what it describes in its turn output, there
-and then,** composing the words itself unless the text gives them. An
-`output` is a positive instruction: it doesn't stop the agent saying anything
-else, which only a rule can do. What the agent says last in a turn is a
-different matter, which section 4.12 describes.
+with an `output`, the agent says what it describes in its turn output,**
+composing the words itself unless the text gives them. It says its outputs in
+the order in which it reaches them. It says each one as it reaches it where it
+can, but it may do the work that follows first, so a prompt can rely on the
+order of its outputs, and not on when each is said. An `output` is a positive
+instruction: it doesn't stop the agent saying anything else, which only a rule
+can do. What the agent says last in a turn is a different matter, which section
+4.12 describes.
 
 **A2. An action with a `do` or an `output` is one generative step. An action
 with a `goal` is a task.** The agent forms its own steps for a task, which may

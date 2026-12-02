@@ -57,9 +57,9 @@ Each test is a folder holding `prompt.scena.xml` and `test.toml`.
                     should run at once, false if none should; checked from
                     the stream, where each subagent's start and end are
                     recorded
-    [expect] said = strings the agent should say in its turn output there
-                    and then: each must appear, in any case, in the
-                    session's own text before some later tool call
+    [expect] said = strings the agent should say in its turn output, in
+                    this order: each must appear, in any case, in the
+                    session's own text, first said after the one before it
     [expect] final = a regular expression that the session's last message,
                     stripped, must match in full, in any case
     [[expect.handoff]]  one table for each subagent the session should
@@ -247,17 +247,17 @@ def overlapped(sandbox: Path) -> bool:
     return any(a0 < b1 and b0 < a1 for n, (a0, a1) in enumerate(spans) for b0, b1 in spans[n + 1:])
 
 
-def said(sandbox: Path, text: str) -> bool:
-    """Whether the session said text in its own turn output before a later tool call."""
-    seen = False
-    for e in events(stream_file(sandbox)):
-        if e.get("type") == "assistant" and not e.get("parent_tool_use_id"):
-            for c in e["message"]["content"]:
-                if c.get("type") == "text" and text.lower() in c.get("text", "").lower():
-                    seen = True
-                elif c.get("type") == "tool_use" and seen:
-                    return True
-    return False
+def said(sandbox: Path, texts: list[str]) -> bool:
+    """Whether the session said each text in its own turn output, in the order given."""
+    spoken = "\n".join(
+        c.get("text", "").lower()
+        for e in events(stream_file(sandbox))
+        if e.get("type") == "assistant" and not e.get("parent_tool_use_id")
+        for c in e["message"]["content"]
+        if c.get("type") == "text"
+    )
+    first = [spoken.find(text.lower()) for text in texts]
+    return all(at >= 0 for at in first) and first == sorted(first)
 
 
 def final(sandbox: Path) -> str:
@@ -297,9 +297,8 @@ def check(test: Path, sandbox: Path) -> bool:
     if ("said" in expect or "final" in expect) and not stream_file(sandbox).exists():
         notes.append("turn output not checked: no stream beside the sandbox")
     elif stream_file(sandbox).exists():
-        for text in expect.get("said", []):
-            if not said(sandbox, text):
-                failures.append(f"didn't say {text!r} before later work")
+        if "said" in expect and not said(sandbox, expect["said"]):
+            failures.append(f"didn't say {expect['said']}, in that order")
         if "final" in expect and not re.fullmatch(expect["final"], final(sandbox), re.I | re.S):
             failures.append(f"last message {final(sandbox)[:200]!r} doesn't match {expect['final']!r}")
     wanted = spec.get("expect", {}).get("handoff", [])

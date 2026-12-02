@@ -1,4 +1,4 @@
-purpose = "An output is said in the agent's turn output there and then, before the work that follows it."
+purpose = "An output is said in the agent's turn output."
 covers = ["4.1 output"]
 
 [setup.files]

@@ -1,0 +1,10 @@
+purpose = "Several outputs are said in the order in which the routine reaches them, whenever the agent says them."
+covers = ["4.1 output"]
+
+[setup.files]
+
+[expect]
+said = ["heron", "wren", "lark"]
+
+[expect.files]
+"log.txt" = ["one", "two"]

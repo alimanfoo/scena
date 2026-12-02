@@ -47,7 +47,12 @@ output, and keep the `do` or `goal` itself general.
 
 **Write what the agent should tell the conversation as it works as an
 `output`, and what it should say at the end in the `report` of an `end`.** An
-`output` is said there and then; a report is the last message of the turn.
+agent says its outputs in order, and usually as it reaches each one; a report
+is the last message of the turn.
+
+**When something must be on record before the next step, write it as a `do`,**
+such as a comment on the pull request. An agent keeps the order of what it
+does, but may say an `output` after the work that follows it.
 
 **State what the prompt assumes as an `assert`,** such as the branch it
 expects to be on, so that the run fails there, where the cause is plain,

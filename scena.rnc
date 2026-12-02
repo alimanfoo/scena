@@ -84,9 +84,9 @@ whenever = element whenever {
 }
 
 # The unit of work: an order to follow, a goal to bring about, or something to
-# say in the agent's turn output, there and then, with any examples. Its
-# context holds the facts that shape the work, so that the do, goal or output
-# holds only the order, the state or what to say.
+# say in the agent's turn output, with any examples. Its context holds the
+# facts that shape the work, so that the do, goal or output holds only the
+# order, the state or what to say.
 action = element action {
   context*,
   (do | goal | output),

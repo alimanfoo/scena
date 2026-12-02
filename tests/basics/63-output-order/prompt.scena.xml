@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<prompt>
+  <context>Your working directory is {{dir}}.</context>
+
+  <rule>Work only inside your working directory.</rule>
+
+  <routine name="main">
+    <action>
+      <output>The word heron, on a line of its own.</output>
+    </action>
+    <action>
+      <do>Append the line one to log.txt.</do>
+    </action>
+    <action>
+      <output>The word wren, on a line of its own.</output>
+    </action>
+    <action>
+      <do>Append the line two to log.txt.</do>
+    </action>
+    <action>
+      <output>The word lark, on a line of its own.</output>
+    </action>
+  </routine>
+</prompt>
