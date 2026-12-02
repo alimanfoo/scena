@@ -133,6 +133,7 @@ plugin's guide to agent mechanics describes them in full.
 | Clauses | `when` | elements | a branch of a `choose` |
 | | `otherwise` | elements | the branch of a `choose` when no `when` holds |
 | | `catch` | elements | handles a failure in a `try` |
+| | `callback` | elements | runs when its subagent's report arrives, while the agent carries on |
 | Slots | `condition`, `items`, `do`, `goal`, `output`, `report`, `example`, `with-param` | text | |
 
 An instruction is an action, a `call`, a `subagent`, an `end`, an `assert`, a routine
@@ -154,7 +155,7 @@ The shapes, in order:
 - An `include` has a `from` attribute naming a file, and holds nothing.
 - Scoped content is `context` elements, then `rule` elements. It may begin a
   routine, a `whenever`, an `if`, a `choose`, a `when`, an `otherwise`, a
-  `for-each`, an `until`, a `try`, a `catch` or a `parallel`. A `call`, a
+  `for-each`, an `until`, a `try`, a `catch`, a `callback` or a `parallel`. A `call`, a
   `for-all` and a `subagent` hold none: facts and rules for a call go on the
   element around it, and nothing crosses into a subagent. An action holds
   `context` but no `rule`, as section 4.1 describes.
@@ -177,7 +178,9 @@ The shapes, in order:
 - An `assert` holds text: a clause stating a situation that should hold.
 - A `call` has a `routine` attribute, and holds only its `with-param` elements.
 - A `subagent` has a `from` attribute naming the file that holds its prompt,
-  and holds only its `with-param` elements.
+  and holds its `with-param` elements, then at most one `callback`. A
+  `subagent` run by a `for-all` has no `callback`.
+- A `callback` holds scoped content, then one instruction.
 - A `param` is empty.
 - The name of a `param` or `with-param` is a letter, then letters, digits and
   hyphens, such as `pull-request`.
@@ -202,6 +205,7 @@ schema cannot express.
 | S10. Nothing follows an `end` in its routine, since it would never run. | warning |
 | S11. A `parallel` has a `subagent` among its branches, since without one it runs as a routine in any order would. | warning |
 | S12. Every `include` names a file whose root is a valid prompt with no `main` and no params, and no prompt includes itself, directly or through others. | error |
+| S13. A `subagent` with a `callback` is not a branch of a `parallel`, which waits for its branches. | error |
 
 ## 4. Meaning
 
@@ -448,8 +452,8 @@ must therefore be written in its prompt. The subagent reads its prompt as
 section 4.9 describes, then runs it.
 
 The calling agent waits for the subagent's final report before going on,
-unless the `subagent` is a branch of a `parallel` or is run by a `for-all`, as
-section 4.14 describes. The report
+unless the `subagent` has a `callback`, as below, or is a branch of a
+`parallel` or is run by a `for-all`, as section 4.14 describes. The report
 is all that comes back, though the subagent's changes to files and other state
 persist. A `subagent` is synchronous in meaning, however the harness runs it.
 Where the harness can launch the subagent in the foreground, the agent does so.
@@ -458,6 +462,38 @@ on after the `subagent` when the report arrives, as a new event. The agent never
 sleeps, polls or watches for a report.
 When the subagent's run ends with a failure that its prompt didn't handle, its
 report says so, and the `subagent` fails in the caller.
+
+**A `subagent` with a `callback` doesn't wait.** The agent launches it as
+above, then carries on at once with the next instruction. When the subagent's
+report arrives, the agent runs the callback's instruction, in which "the
+subagent's report" means that report:
+
+```xml
+<subagent from="review.scena.xml">
+  <with-param name="pull-request">pull request 42</with-param>
+  <callback>
+    <call routine="Act on the review">
+      <with-param name="review">the subagent's report</with-param>
+    </call>
+  </callback>
+</subagent>
+```
+
+Once the report has arrived, the agent chooses when to run the callback: at
+once, or when the work in hand reaches a point where it can turn to it, as it
+would with any message that arrives while it works. Each callback runs once.
+The agent never sleeps, polls or watches for a report. When it has nothing
+else to do, it ends its turn, and runs the callback when the report arrives,
+as a new event. Where a harness can run a subagent only in the foreground, the
+agent runs it to the end, then the callback, then carries on.
+
+A callback outlives the work that launched it, as a handler does: it runs
+when its report arrives even if an `end` or a failure has ended that work. A
+failed subagent's report says why, and the callback runs with it, so the
+callback is where a prompt deals with that failure. A failure within the
+callback is handled as a failure in a handler is: by a `try` within the
+callback, or else by ending the callback's work, with the agent's last message
+reporting the failure.
 
 ### 4.12 Ending
 
@@ -546,7 +582,7 @@ failure in a `catch`'s own instruction.
 </try>
 ```
 
-When a failure reaches `main` or a handler with no `try` to handle it, the run
+When a failure reaches `main`, a handler or a callback with no `try` to handle it, the run
 ends, as at an `end`, and the agent's last message reports the failure. The handlers stay
 installed.
 
@@ -661,42 +697,14 @@ stays in the context.
 | `routine`, `choose`, `for-each` and `until` | Böhm and Jacopini: sequence, selection and iteration |
 | `whenever` | event-condition-action rules; BDI agent languages |
 | Subagents | Hoare's CSP and the actor model: processes that share nothing and communicate by messages |
+| `callback` | JavaScript: callbacks, run from the event loop |
 | `parallel` | fork and join; BPEL: `flow` |
 | `for-all` | Chapel and Fortran: `forall`, the parallel loop |
 | The machine | the dream plugin's guide to agent mechanics |
 
 ## 6. Open questions
 
-1. **Fire and forget, with a callback.** A `subagent`, a `parallel` and a
-   `for-all` wait for their reports where they stand, so everything a block
-   starts has finished when it ends. Should a prompt also be able to launch a
-   subagent and carry on past it, naming a callback to run with its report
-   whenever it arrives? The callback would be tied to its subagent, not a
-   `whenever` matched by condition, and its presence could itself mean "don't
-   wait":
-
-   ```xml
-   <subagent from="review.scena.xml">
-     <with-param name="pull-request">pull request 42</with-param>
-     <then>
-       <call routine="Act on the review">
-         <with-param name="review">the subagent's report</with-param>
-       </call>
-     </then>
-   </subagent>
-   ```
-
-   Agents already carry several threads of work at once, such as a
-   subagent's result arriving while they work on something else, and choose
-   the order to handle them in. The callback could run whenever the agent
-   judges best, or only once the turn's current work has ended, run to
-   completion, as a handler does. Still to settle: whether a callback runs
-   after an `end` or an unhandled failure, where a failure in a callback goes,
-   how a callback's last message relates to a report, and what a harness that
-   can't run subagents in the background does. No prompt has needed it yet.
-   A harness's monitors, which deliver events until stopped, are a source of
-   arrivals for `whenever`, and need nothing new.
-2. **Reading on demand.** An `include` is read with the prompt that holds it,
+1. **Reading on demand.** An `include` is read with the prompt that holds it,
    so everything it brings is in the context from the start. A large prompt
    might rather disclose its parts progressively, reading a routine's text
    only when a call reaches it. Should the language offer a way to do that,

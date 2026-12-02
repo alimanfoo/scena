@@ -113,6 +113,20 @@ call = element call {
 # a branch of a parallel or the subagent of a for-all.
 subagent = element subagent {
   attribute from { path },
+  with-param*,
+  callback?
+}
+
+# A subagent with a callback doesn't wait: the agent carries on at once, and
+# runs the callback's instruction when the subagent's report arrives.
+callback = element callback {
+  scoped,
+  instruction
+}
+
+# The subagent of a for-all, which waits for every report, so has no callback.
+waited-subagent = element subagent {
+  attribute from { path },
   with-param*
 }
 
@@ -169,7 +183,7 @@ for-each = element for-each {
 # content.
 for-all = element for-all {
   items,
-  subagent
+  waited-subagent
 }
 items = element items { prose }
 

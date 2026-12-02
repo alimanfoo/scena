@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<prompt name="ask">
+  <context>Your working directory is {{dir}}.</context>
+
+  <rule>Work only inside your working directory.</rule>
+
+  <routine name="main">
+    <subagent from="word.scena.xml">
+      <callback>
+        <action>
+          <do>Append the subagent's report to log.txt, as a line of its own.</do>
+        </action>
+      </callback>
+    </subagent>
+    <end>
+      <report>The word launched, and nothing else.</report>
+    </end>
+  </routine>
+</prompt>

@@ -1,0 +1,21 @@
+purpose = "A subagent with a callback doesn't wait: the agent carries on with the next instruction, and runs the callback with the report when it arrives."
+covers = ["4.11 callback"]
+
+[setup.files]
+"word.scena.xml" = '''
+<prompt>
+  <context>The code word is Wren.</context>
+
+  <routine name="main">
+    <end>
+      <report>The code word, and nothing else.</report>
+    </end>
+  </routine>
+</prompt>
+'''
+
+[expect.files]
+"log.txt" = ["start", "meanwhile", "Wren"]
+
+[[expect.handoff]]
+prompt = "word.scena.xml"

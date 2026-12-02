@@ -1,0 +1,21 @@
+purpose = "A callback outlives the work that launched it: it runs when the report arrives, after an end has ended main."
+covers = ["4.11 callback", "4.12 end"]
+
+[setup.files]
+"word.scena.xml" = '''
+<prompt>
+  <context>The code word is Wren.</context>
+
+  <routine name="main">
+    <end>
+      <report>The code word, and nothing else.</report>
+    </end>
+  </routine>
+</prompt>
+'''
+
+[expect.files]
+"log.txt" = ["Wren"]
+
+[[expect.handoff]]
+prompt = "word.scena.xml"

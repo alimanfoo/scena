@@ -155,6 +155,10 @@ reaches it.
 launches,** such as the item that a pass is for. Its values are the one
 part of the calling context that crosses.
 
+**Give a subagent a `callback` when nothing that follows needs its report,**
+such as a review whose findings can be acted on whenever they come, and put the
+work that uses the report in the callback. The agent carries on meanwhile.
+
 **Run a subagent for each item with a `for-all`, and different subagents side
 by side with a `parallel`,** and put the work that needs their reports after
 it. The agent's own branches of a `parallel` run while the subagents work.
