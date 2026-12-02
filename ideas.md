@@ -89,6 +89,11 @@ Lifecycle triggers, marking conditions such as "before you commit" as harness
 events that a hook could carry. Hooks are out of scope for Scena: a condition
 is prose, judged by the agent, whatever harness it runs on.
 
+A `whenever` inside a routine, standing only while the routine runs. A rule on
+the routine covers behaviour within a phase, and a handler is for arrivals from
+outside, which rarely belong to one phase. A scoped handler would need rules
+for calls, subagents, `parallel` and routines that span turns.
+
 ## Tests that combine features
 
 Each test in `tests/basics/` exercises one feature in about twenty lines. These

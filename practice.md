@@ -169,6 +169,12 @@ even if its condition never holds.
 or a tool result, rather than as a state that stays true. A handler fires once
 for each arrival.
 
+**For behaviour that belongs to one phase of the work, write a rule on the
+routine for that phase,** such as "Note every failing test you find in
+review.md" on a review routine, rather than a handler. A rule governs the
+routine and what it calls, and no further; a handler stands for the whole
+session, and is for what arrives from outside.
+
 **When only one of several handlers should run for an arrival, make them one
 `whenever` with a `choose` inside,** because every handler whose condition an
 arrival meets runs, in the order of the prompt.
