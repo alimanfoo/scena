@@ -43,6 +43,14 @@ restated their `do`. An action fails when what its `do` says hasn't happened or
 its `goal` doesn't hold, which the agent confirms before it counts the action
 done, and a check that stands alone is an `assert`.
 
+A `do`, a `goal` or an `output` written alone, with no `action` around it,
+though most actions hold nothing else. On Claude Code a `goal` beside a `do`
+that stands alone is read as the goal of that `do`, or of the routine, whether
+or not the goal has an `action` of its own. Two actions side by side are read
+as two steps. `tests/results/2026-12-02-bare-actions.md` records the runs. An
+`ensure` in place of the `goal` was read correctly alone, and is the form to
+try if this is reopened.
+
 Conditions that test declared values, such as `sub-issue="open"`, which would
 let a checker prove that a `choose` covers every case. They would put the
 prompt's own names into attributes, where only Scena's belong; a `choose`
