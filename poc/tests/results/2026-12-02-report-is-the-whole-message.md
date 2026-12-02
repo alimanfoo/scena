@@ -24,12 +24,19 @@ on the mid-size model, and on Codex on `gpt-6.1-terra`, at medium effort.
 | 40-end-in-call | 4 of 4 | 1 of 1 |
 | 41-end-handler | 4 of 4 | 1 of 1 |
 
+Test 56's two reports then lost the words "and nothing else", which repeated
+what the language now says of every report. The reports are "The word ready"
+and "The word missing", and the test still expects the word alone. It passed
+12 of 12 on Claude Code and 4 of 4 on Codex.
+
 ## Limits of this run
 
-- The runs show that the change breaks nothing. They don't show that it
-  helps: the lapse it is aimed at was one run in 19 of test 56.
-- Only test 56 checks the whole of a last message, and its report already
-  says "and nothing else". No test has a report that leaves that unsaid.
+- The runs show that the change breaks nothing, and that a report is read as
+  the whole of the last message without saying so itself. They don't show
+  that the new rule is what does it: no run tried test 56's shorter reports
+  with the rule as it was.
+- Only test 56 checks the whole of a last message. The reports in tests 57,
+  61 and 62 still say "and nothing else".
 - The sessions ran with `claude -p` and `codex exec` in this environment,
   which may load settings, instruction files, plugins and hooks that a user's
   own session would not.
