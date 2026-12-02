@@ -31,7 +31,8 @@ which are in [`tests/results/`](tests/results/).
 - [`scena.rnc`](scena.rnc): the schema, in RELAX NG compact syntax.
 - [`plugins/scena/`](plugins/scena/): the plugin with the `play` skill.
 - [`examples/`](examples/): two prompts from the
-  [dream](https://github.com/alimanfoo/dream) plugin, adapted to Scena.
+  [dream](https://github.com/alimanfoo/dream) plugin, adapted to Scena, and a
+  lead that hands a review to a subagent with a callback.
 - [`ideas.md`](ideas.md): features the language might add, and tests that
   combine features, none tried yet.
 

@@ -22,7 +22,8 @@ This document defines the language. The schema, `scena.rnc`, is the authority
 on syntax. `zanni`, the command-line tool, will check prompts against the
 schema and the static rules in section 3.2. `practice.md` suggests how to write
 prompts that work well. The examples in `examples/` show the language applied
-to two prompts from the dream plugin.
+to two prompts from the dream plugin, and a lead that hands a review to a
+subagent with a callback.
 
 ## 1. The form of a prompt
 

@@ -2,7 +2,8 @@
 <!--
   A lead that launches a reviewer with a callback, carries on with its own
   work while the review runs, and acts on the review when its report arrives.
-  Play it with: /scena:play examples/lead.scena.xml --pull-request 42
+  Play it with /scena:play and this file's path, giving the pull request as
+  its pull-request param, as the README shows.
 -->
 <prompt name="lead">
   <param name="pull-request"/>
