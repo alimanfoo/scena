@@ -5,7 +5,7 @@
   played on its own, to set the standard for a session, or included in
   another prompt.
 -->
-<prompt name="dream:coherent-coding">
+<prompt>
   <context>This guide sets the standard for the code you design and write.</context>
 
   <rule>Coherence and maintenance of the codebase are your responsibility. Leave no maintenance work or technical debt for future sessions to address.</rule>

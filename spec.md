@@ -649,7 +649,7 @@ call is for instructions. The included prompt has no `main` and no params, and
 may itself include others.
 
 ```xml
-<prompt name="review">
+<prompt>
   <param name="pull-request"/>
 
   <include from="project.scena.xml"/>

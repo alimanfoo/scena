@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<prompt name="say">
+<prompt>
   <context>Your working directory is {{dir}}.</context>
 
   <rule>Work only inside your working directory.</rule>
