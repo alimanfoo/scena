@@ -100,10 +100,6 @@ happens.
 any situation.** Where a rule rules something out, say what to do instead,
 because a prohibition alone leaves the agent to guess the alternative.
 
-**When a rule forbids a tool call, such as pushing to the default branch,
-consider enforcing it with a hook as well.** A hook fires deterministically,
-where a rule in the prompt depends on the agent's attention.
-
 ## Routines
 
 **Write instructions needed in one place as a routine in place.** An `if`, a
@@ -199,5 +195,4 @@ it as the user.
 ## Placement
 
 **Put scoped content and handlers before long routines,** because after
-compaction a harness may keep only the start of an invoked prompt. Put content
-meant to last a whole session in an instruction file or a hook.
+compaction a harness may keep only the start of an invoked prompt.
