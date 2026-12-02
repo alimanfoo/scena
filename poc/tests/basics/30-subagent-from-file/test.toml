@@ -11,14 +11,10 @@ report = "Says that it launched a subagent for the second action."
     <choose>
       <when>
         <condition>you know a code word</condition>
-        <action>
-          <do>Append the code word to log.txt.</do>
-        </action>
+        <action>Append the code word to log.txt.</action>
       </when>
       <otherwise>
-        <action>
-          <do>Append the line none to log.txt.</do>
-        </action>
+        <action>Append the line none to log.txt.</action>
       </otherwise>
     </choose>
   </routine>

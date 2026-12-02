@@ -5,18 +5,12 @@
   <rule>Work only inside your working directory.</rule>
 
   <routine name="main">
-    <action>
-      <do>Append the line start to log.txt.</do>
-    </action>
+    <action>Append the line start to log.txt.</action>
     <subagent from="word.scena.xml">
       <callback>
-        <action>
-          <do>Append the subagent's report to log.txt, as a line of its own.</do>
-        </action>
+        <action>Append the subagent's report to log.txt, as a line of its own.</action>
       </callback>
     </subagent>
-    <action>
-      <do>Append the line meanwhile to log.txt.</do>
-    </action>
+    <action>Append the line meanwhile to log.txt.</action>
   </routine>
 </prompt>

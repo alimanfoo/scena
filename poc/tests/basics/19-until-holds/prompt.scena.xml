@@ -7,9 +7,7 @@
   <routine name="main">
     <until>
       <condition>counter.txt holds 3, or you have made five passes</condition>
-      <action>
-        <do>Add one to the number in counter.txt, then append the line tick to log.txt.</do>
-      </action>
+      <action>Add one to the number in counter.txt, then append the line tick to log.txt.</action>
     </until>
   </routine>
 </prompt>

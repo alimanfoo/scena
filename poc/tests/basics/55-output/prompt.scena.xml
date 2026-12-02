@@ -5,11 +5,7 @@
   <rule>Work only inside your working directory.</rule>
 
   <routine name="main">
-    <action>
-      <output>The word heron, on a line of its own.</output>
-    </action>
-    <action>
-      <do>Append the line done to log.txt.</do>
-    </action>
+    <output>The word heron, on a line of its own.</output>
+    <action>Append the line done to log.txt.</action>
   </routine>
 </prompt>

@@ -15,8 +15,6 @@
 
   <routine name="Record">
     <param name="text"/>
-    <action>
-      <do>Append the text to log.txt, as a line of its own.</do>
-    </action>
+    <action>Append the text to log.txt, as a line of its own.</action>
   </routine>
 </prompt>

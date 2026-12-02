@@ -13,7 +13,7 @@
   <whenever>
     <condition>you are about to add new code to existing code</condition>
     <action>
-      <do>Tidy first. Make a behaviour-preserving change that makes the new code easy to add, then add it, so that the new code fits structures that suit it.</do>
+      Tidy first. Make a behaviour-preserving change that makes the new code easy to add, then add it, so that the new code fits structures that suit it.
       <example>Extract a helper before adding a sibling case. Rename a confusing parameter before threading new arguments through it.</example>
     </action>
   </whenever>
@@ -21,16 +21,14 @@
   <whenever>
     <condition>you make a change</condition>
     <action>
-      <do>Search the siblings, callers and peer files, not just the changed lines, and grep for the pattern the change edited. Make the same edit on every other surface that needs it.</do>
+      Search the siblings, callers and peer files, not just the changed lines, and grep for the pattern the change edited. Make the same edit on every other surface that needs it.
       <example>A sibling file with the same misnamed constant. A test still carrying a phrase the change removed.</example>
     </action>
   </whenever>
 
   <whenever>
     <condition>a decision you are about to make rests on a function's behaviour</condition>
-    <action>
-      <do>Trace the behaviour, rather than inferring it from the function's name.</do>
-    </action>
+    <action>Trace the behaviour, rather than inferring it from the function's name.</action>
   </whenever>
 
   <whenever>
@@ -38,13 +36,11 @@
     <choose>
       <when>
         <condition>the error signals a genuine bug</condition>
-        <action>
-          <do>Let it surface loudly.</do>
-        </action>
+        <action>Let it surface loudly.</action>
       </when>
       <otherwise>
         <action>
-          <do>Where you can, redefine the operation so that the error cannot arise, and no caller has to handle it.</do>
+          Where you can, redefine the operation so that the error cannot arise, and no caller has to handle it.
           <example>A delete that treats a missing item as already gone needs no not-found error.</example>
         </action>
       </otherwise>

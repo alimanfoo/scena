@@ -9,17 +9,11 @@
       <items>lines of names.txt, in order</items>
       <routine>
         <try>
-          <action>
-            <do>Copy the file with that name and the ending .txt to a file with the same name and the ending .bak.</do>
-          </action>
+          <action>Copy the file with that name and the ending .txt to a file with the same name and the ending .bak.</action>
         </try>
-        <action>
-          <do>Append a line to log.txt that says visited, a space, then the name.</do>
-        </action>
+        <action>Append a line to log.txt that says visited, a space, then the name.</action>
       </routine>
     </for-each>
-    <action>
-      <do>Append the line end to log.txt.</do>
-    </action>
+    <action>Append the line end to log.txt.</action>
   </routine>
 </prompt>

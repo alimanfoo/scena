@@ -5,8 +5,6 @@
   <rule>Work only inside your working directory.</rule>
 
   <routine name="main">
-    <action>
-      <goal>The file count.txt holds the number of lines in data.txt, and nothing else.</goal>
-    </action>
+    <action>Make sure the file count.txt holds the number of lines in data.txt, and nothing else.</action>
   </routine>
 </prompt>

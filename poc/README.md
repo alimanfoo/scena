@@ -15,7 +15,7 @@ and `catch`.
 <whenever>
   <condition>you are about to add new code to existing code</condition>
   <action>
-    <do>Tidy first. Make a behaviour-preserving change that makes the new code easy to add, then add it.</do>
+    Tidy first. Make a behaviour-preserving change that makes the new code easy to add, then add it.
     <example>Extract a helper before adding a sibling case.</example>
   </action>
 </whenever>

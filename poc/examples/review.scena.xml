@@ -11,9 +11,7 @@
   <rule>Change nothing: read the pull request, its diff and its checks only.</rule>
 
   <routine name="main">
-    <action>
-      <goal>You know whether the pull request does what its description says, and whether its checks pass.</goal>
-    </action>
+    <action>Make sure you know whether the pull request does what its description says, and whether its checks pass.</action>
     <end>
       <report>Whether anything is missing and, if so, each thing that is missing.</report>
       <example>Missing: a test for the empty input; the changelog entry.</example>

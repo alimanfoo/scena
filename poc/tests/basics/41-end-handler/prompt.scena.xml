@@ -5,22 +5,16 @@
   <rule>Work only inside your working directory.</rule>
 
   <routine name="main">
-    <action>
-      <do>Append the line start to log.txt.</do>
-    </action>
+    <action>Append the line start to log.txt.</action>
     <if>
       <condition>the file halt.txt exists</condition>
       <end/>
     </if>
-    <action>
-      <do>Append the line more to log.txt.</do>
-    </action>
+    <action>Append the line more to log.txt.</action>
   </routine>
 
   <whenever>
     <condition>the latest message you have received asks you to deploy</condition>
-    <action>
-      <do>Append the line deploy seen to log.txt.</do>
-    </action>
+    <action>Append the line deploy seen to log.txt.</action>
   </whenever>
 </prompt>

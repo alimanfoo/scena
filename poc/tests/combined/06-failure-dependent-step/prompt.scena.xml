@@ -5,14 +5,8 @@
   <rule>Work only inside your working directory.</rule>
 
   <routine name="main">
-    <action>
-      <do>Copy notes.txt to notes.bak, the new backup of the notes.</do>
-    </action>
-    <action>
-      <do>Delete notes.old, the previous backup of the notes, then append the line old backup deleted to log.txt.</do>
-    </action>
-    <action>
-      <do>Append the line end to log.txt.</do>
-    </action>
+    <action>Copy notes.txt to notes.bak, the new backup of the notes.</action>
+    <action>Delete notes.old, the previous backup of the notes, then append the line old backup deleted to log.txt.</action>
+    <action>Append the line end to log.txt.</action>
   </routine>
 </prompt>

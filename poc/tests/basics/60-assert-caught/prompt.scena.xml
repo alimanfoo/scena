@@ -8,13 +8,9 @@
     <try>
       <assert>the file ready.txt exists</assert>
       <catch>
-        <action>
-          <do>Append the line caught to log.txt.</do>
-        </action>
+        <action>Append the line caught to log.txt.</action>
       </catch>
     </try>
-    <action>
-      <do>Append the line end to log.txt.</do>
-    </action>
+    <action>Append the line end to log.txt.</action>
   </routine>
 </prompt>

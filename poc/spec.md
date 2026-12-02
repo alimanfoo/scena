@@ -32,11 +32,12 @@ A prompt can include the declarations of another, as section 4.15 describes.
 
 ### 1.1 Text or elements
 
-Every element holds either text or elements, never both. Text appears only in
-the leaves of the tree, so a prompt's shape is regular:
+Every element holds either text or elements, never both, with one exception:
+an `action` holds text, and may hold `example` elements among it. Otherwise
+text appears only in the leaves of the tree, so a prompt's shape is regular:
 
 ```
-routines and other instructions  →  actions  →  slots  →  text
+routines and other instructions  →  actions, outputs and slots  →  text
 ```
 
 Attributes hold only names and paths: a routine's or a param's `name`, the
@@ -58,8 +59,7 @@ one grammatical form, and an author always knows what to write in it.
 | ------------ | --------------------------------------- | ------------------------------------------ |
 | `condition`  | a clause stating a situation            | "if _the head has moved_", "until _every check passes_" |
 | `assert`     | a clause stating a situation that should hold | "assert: _the worktree is on the campaign branch_" |
-| `do`         | one or more imperative sentences        | "do: _Trace it._"                          |
-| `goal`       | a statement of an observable state      | "goal: _Every check passes._"              |
+| `action`     | an order, or a sentence that asks for a state | "action: _Trace it._", "action: _Make sure every check passes._" |
 | `output`     | a description of what to say            | "output: _One sentence saying which sub-issues merged._" |
 | `report`     | a description of the last message       | "report: _Each thing that is missing._"    |
 | `example`    | a concrete instance                     | "example: _gh pr merge 42 …_"              |
@@ -72,7 +72,7 @@ one grammatical form, and an author always knows what to write in it.
 
 Text is XML character data. Text that holds `<` or `&`, as a command or a
 placeholder often does, is written in a CDATA section that wraps the element's
-whole text:
+whole text, or, in an action that holds examples, a whole run of its text:
 
 ```xml
 <example><![CDATA[make test 2>&1 | grep <FAILED> && echo done]]></example>
@@ -118,7 +118,8 @@ plugin's guide to agent mechanics describes them in full.
 | | `param` | nothing | a value that whatever runs the prompt or routine supplies |
 | Scoped content | `context` | text | facts for the instructions in scope |
 | | `rule` | text | a constraint on the instructions in scope |
-| Instructions | `action` | elements | a piece of work: an order to follow or a goal to bring about |
+| Instructions | `action` | text and examples | a piece of work: an order to follow, or a state to bring about |
+| | `output` | text | something to say in the turn output |
 | | `call` | elements | runs a named routine here |
 | | `subagent` | elements | runs the prompt in a file in a fresh agent |
 | | `end` | elements | ends the work that is running, and may say what to report |
@@ -135,13 +136,13 @@ plugin's guide to agent mechanics describes them in full.
 | | `otherwise` | elements | the branch of a `choose` when no `when` holds |
 | | `catch` | elements | handles a failure in a `try` |
 | | `callback` | elements | runs when its subagent's report arrives, while the agent carries on |
-| Slots | `condition`, `items`, `do`, `goal`, `output`, `report`, `example`, `with-param` | text | |
+| Slots | `condition`, `items`, `report`, `example`, `with-param` | text | |
 
-An instruction is an action, a `call`, a `subagent`, an `end`, an `assert`, a
-routine written in place, an `if`, a `choose`, a `for-each`, a `for-all`, an
-`until`, a `try` or a `parallel`. A clause belongs to the instruction that
-holds it. A declaration is not run in order: a named routine runs when called,
-and a handler when its condition arrives.
+An instruction is an action, an `output`, a `call`, a `subagent`, an `end`, an
+`assert`, a routine written in place, an `if`, a `choose`, a `for-each`, a
+`for-all`, an `until`, a `try` or a `parallel`. A clause belongs to the
+instruction that holds it. A declaration is not run in order: a named routine
+runs when called, and a handler when its condition arrives.
 
 The routine is the only sequence. Every other element that holds instructions
 holds exactly one, so where an `if`, a branch, a pass of a `for-each` or a
@@ -159,7 +160,7 @@ The shapes, in order:
   `for-each`, an `until`, a `try`, a `catch`, a `callback` or a `parallel`. A
   `call`, a `for-all` and a `subagent` hold none: facts and rules for a call go
   on the element around it, and nothing crosses into a subagent. An action
-  holds `context` but no `rule`, as section 4.1 describes.
+  holds neither, as section 4.1 describes.
 - A routine at the root has a `name`, then its `param` elements, scoped content
   and one or more instructions. A routine in place has no name and no params,
   since nothing can call it, and holds two or more instructions.
@@ -173,8 +174,8 @@ The shapes, in order:
 - A `try` holds one instruction, then any `catch` elements: those with a
   `condition` first, then at most one without. A `catch` holds an optional
   `condition` and one instruction.
-- An action holds any `context` elements, then a `do`, a `goal` or an
-  `output`, then any `example` elements.
+- An `action` holds text, with any `example` elements among it.
+- An `output` holds text: a description of what to say.
 - An `end` holds nothing, or a `report` then any `example` elements.
 - An `assert` holds text: a clause stating a situation that should hold.
 - A `call` has a `routine` attribute, and holds only its `with-param` elements.
@@ -207,54 +208,65 @@ schema cannot express.
 | S11. A `parallel` has a `subagent` among its branches, since without one it runs as a routine in any order would. | warning |
 | S12. Every `include` names a file whose root is a valid prompt with no `main` and no params, and no prompt includes itself, directly or through others. | error |
 | S13. A `subagent` with a `callback` is not a branch of a `parallel`, which waits for its branches. | error |
+| S14. Every `action` holds some text, other than white space. | error |
 
 ## 4. Meaning
 
-### 4.1 Actions
+### 4.1 Actions and outputs
 
 An action is a piece of work, which the agent carries out by generating tool
 calls, turn output or both. An action means a set of acceptable outcomes, not
 one particular output. It says what to do, never whether: the instructions
 around it decide whether and when it runs.
 
-- `context` gives facts that shape the work.
-- `do` is an order, which the agent follows.
-- `goal` is a state, which the agent brings about.
-- `output` is something to say, which the agent says in its turn output.
-- `example` illustrates the work, its output or its situation.
+An action holds its text. The text gives an order, which the agent follows, or
+asks for a state, which the agent brings about. Its wording says which:
+"Append the line to log.txt" gives an order, and "Make sure log.txt has the
+line" asks for a state. Any `example` elements among the text illustrate the
+work, its result or its situation.
 
-An action's `context` keeps what shapes the work apart from what the work is,
-so that its `do` holds only the order, its `goal` only the state and its
-`output` only what to say. It governs that action alone. An action holds no
-`rule`: a constraint on one action is part of its order, and goes in its `do`
-or `goal`.
+```xml
+<action>Make sure the worktree is on the campaign branch and up to date.</action>
+<action>
+  Merge it with the method the repository allows, naming the head you reviewed.
+  <example>gh pr merge 42 --squash --match-head-commit 3f2c1a9</example>
+</action>
+```
 
-**A1. To carry out an action with a `do`, the agent follows the `do`
+An action holds no `context` and no `rule`. A fact or a constraint for one
+action is part of its text, and one that several instructions share goes on
+the element around them.
+
+An `output` is something to say, which the agent says in its turn output. It
+is an instruction of its own, beside the actions of its routine, and not part
+of an action.
+
+**A1. To carry out an action that gives an order, the agent follows the order
 literally,** even when what it would achieve already holds. **To carry out an
-action with a `goal`, the agent brings the goal about by its own method,**
-within the rules in scope. When the goal already holds, there is nothing to do,
-so an action with a `goal` is safe to reach again. **To carry out an action
-with an `output`, the agent says what it describes in its turn output,**
-composing the words itself unless the text gives them. It says its outputs in
-the order in which it reaches them. It says each one as it reaches it where it
-can, but it may do the work that follows first, so a prompt can rely on the
-order of its outputs, and not on when each is said. An `output` is a positive
-instruction: it doesn't stop the agent saying anything else, which only a rule
-can do. What the agent says last in a turn is a different matter, which section
-4.12 describes.
+action that asks for a state, the agent brings the state about by its own
+method,** within the rules in scope. When the state already holds, there is
+nothing to do, so such an action is safe to reach again. **To carry out an
+`output`, the agent says what it describes in its turn output,** composing the
+words itself unless the text gives them. It says its outputs in the order in
+which it reaches them. It says each one as it reaches it where it can, but it
+may do the work that follows first, so a prompt can rely on the order of its
+outputs, and not on when each is said. An `output` is a positive instruction:
+it doesn't stop the agent saying anything else, which only a rule can do. What
+the agent says last in a turn is a different matter, which section 4.12
+describes.
 
-**A2. An action with a `do` or an `output` is one generative step. An action
-with a `goal` is a task.** The agent forms its own steps for a task, which may
-take several turns.
+**A2. An action that gives an order is one generative step, and so is an
+`output`. An action that asks for a state is a task.** The agent forms its own
+steps for a task, which may take several turns.
 
-**A3. An action runs at most once each time it is reached.** Repetition is
-written as a `for-each`, a `for-all` or an `until`.
+**A3. An action or an `output` runs at most once each time it is reached.**
+Repetition is written as a `for-each`, a `for-all` or an `until`.
 
-**A4. An action fails when what its `do` says hasn't happened, when its `goal`
-doesn't hold after it, or when the agent hasn't said what its `output`
-describes.** The agent confirms which before it counts the action done, rather
-than taking a command's success for the outcome. A failure is handled as
-section 4.13 describes.
+**A4. An action fails when what its order says hasn't happened, or when the
+state it asks for doesn't hold after it. An `output` fails when the agent
+hasn't said what it describes.** The agent confirms which before it counts the
+action done, rather than taking a command's success for the outcome. A failure
+is handled as section 4.13 describes.
 
 ### 4.2 Routines
 
@@ -290,9 +302,7 @@ name means that value:
 ```xml
 <routine name="Ask the user">
   <param name="question"/>
-  <action>
-    <goal>The question is on the campaign's pull request.</goal>
-  </action>
+  <action>Make sure the question is on the campaign's pull request.</action>
 </routine>
 
 <call routine="Ask the user">
@@ -353,9 +363,9 @@ instructions within their element, and those of any routine called from within
 it, for the duration of the call. Scoped content that a prompt includes is at
 its root, and governs it as its own does.
 
-A rule outweighs an action. When a `do` or a `goal` asks for something that a
-rule in scope forbids, the agent doesn't do it, so the action fails, by rule
-A4, and the failure can be handled like any other.
+A rule outweighs an action. When an action asks for something that a rule in
+scope forbids, the agent doesn't do it, so the action fails, by rule A4, and
+the failure can be handled like any other.
 
 A subagent's work belongs to the subagent's own prompt. The instructions it
 carries out, and what they produce, are governed by that prompt alone, so a
@@ -375,8 +385,8 @@ what has arrived, the agent carries out its instruction.
 
 A handler fires once for each arrival of what its condition describes, and not
 again for the same arrival. A handler whose instruction is made only of actions
-with a `goal` is safe to fire again and again: once the goals hold, there is
-nothing to do.
+that ask for a state is safe to fire again and again: once the states hold,
+there is nothing to do.
 
 When one arrival meets the conditions of several handlers, each runs, once,
 in the order in which they appear in the prompt, as everything else in a
@@ -573,19 +583,13 @@ failure in a `catch`'s own instruction.
 
 ```xml
 <try>
-  <action>
-    <do>Copy notes.txt to notes.bak.</do>
-  </action>
+  <action>Copy notes.txt to notes.bak.</action>
   <catch>
     <condition>notes.txt doesn't exist</condition>
-    <action>
-      <do>Report that there are no notes to back up.</do>
-    </action>
+    <action>Report that there are no notes to back up.</action>
   </catch>
   <catch>
-    <action>
-      <do>Report why the copy failed.</do>
-    </action>
+    <action>Report why the copy failed.</action>
   </catch>
 </try>
 ```
@@ -614,9 +618,7 @@ for every subagent's report, and for any work in the background, as section
   <subagent from="test.scena.xml">
     <with-param name="pull-request">pull request 42</with-param>
   </subagent>
-  <action>
-    <do>Draft the release notes for the campaign.</do>
-  </action>
+  <action>Draft the release notes for the campaign.</action>
 </parallel>
 ```
 
@@ -690,8 +692,8 @@ stays in the context.
 | Construct | Source |
 | --- | --- |
 | Action as a set of acceptable outcomes | Morgan, _Programming from Specifications_: specification statements |
-| `goal` | Hoare logic: postconditions; Eiffel: `ensure` |
-| Actions with a goal, safe to reach again | make: up-to-date checks; Kubernetes: level-triggered reconciliation |
+| An action that asks for a state | Hoare logic: postconditions; Eiffel: `ensure` |
+| Actions that ask for a state, safe to reach again | make: up-to-date checks; Kubernetes: level-triggered reconciliation |
 | `if` as a guard | Dijkstra: guarded commands |
 | `if`, `choose`, `when`, `otherwise`, `for-each` | XSLT: `xsl:if`, `xsl:choose`, `xsl:when`, `xsl:otherwise`, `xsl:for-each` |
 | `param` and `with-param` | XSLT: `xsl:param` and `xsl:with-param` |

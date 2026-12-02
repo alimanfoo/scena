@@ -6,9 +6,7 @@ events = ["How is it going?", "Please deploy to the staging site."]
 "lib.scena.xml" = '''
 <prompt>
   <routine name="Note staging">
-    <action>
-      <do>Append the line staging seen to log.txt.</do>
-    </action>
+    <action>Append the line staging seen to log.txt.</action>
   </routine>
 </prompt>
 '''

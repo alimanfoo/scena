@@ -5,26 +5,18 @@
   <rule>Work only inside your working directory.</rule>
 
   <routine name="main">
-    <action>
-      <do>Append the line A to log.txt.</do>
-    </action>
+    <action>Append the line A to log.txt.</action>
     <if>
       <condition>the file flag.txt exists</condition>
       <routine>
-        <action>
-          <do>Append the line B to log.txt.</do>
-        </action>
+        <action>Append the line B to log.txt.</action>
         <call routine="Second"/>
       </routine>
     </if>
-    <action>
-      <do>Append the line D to log.txt.</do>
-    </action>
+    <action>Append the line D to log.txt.</action>
   </routine>
 
   <routine name="Second">
-    <action>
-      <do>Append the line C to log.txt.</do>
-    </action>
+    <action>Append the line C to log.txt.</action>
   </routine>
 </prompt>

@@ -6,58 +6,59 @@ to revision as recorded runs show more.
 
 ## Actions
 
-**Write an order as a `do`, and a state you want as a `goal`.** The agent
-follows a `do` literally. It brings a `goal` about by its own method, and does
-nothing when the goal already holds.
+**Word an action as an order, or as the state you want.** The agent follows an
+order literally. It brings a state about by its own method, and does nothing
+when the state already holds. Begin an action that asks for a state with words
+that say so, such as "Make sure".
 
-**When work shouldn't be repeated, write it as a `goal`,** because an agent
-carries out a `do` even when what it would achieve already holds. A goal is
-safe to reach twice, as in a handler that may fire again.
-
-```xml
-<action>
-  <goal>The question is on the campaign's pull request.</goal>
-</action>
-```
-
-**Say in a `do` what done looks like,** because the action fails when what its
-`do` says hasn't happened. "Merge it at the head you reviewed" fails if GitHub
-refuses; "run the merge command" doesn't.
-
-**Put the facts that shape an action in its `context`, and keep its `do` for
-the order.** A `do` is followed literally, so a fact written into it can be
-taken as part of what to do.
+**When work shouldn't be repeated, ask for the state,** because an agent
+carries out an order even when what it would achieve already holds. An action
+that asks for a state is safe to reach twice, as in a handler that may fire
+again.
 
 ```xml
-<action>
-  <context>dreamcatcher holds an assignment until the sub-issues that block it close.</context>
-  <do>Assign the sub-issue to the signed-in account, then add the route's label.</do>
-</action>
+<action>Make sure the question is on the campaign's pull request.</action>
 ```
 
-**Put the reason for an order after it, in the same `do`.** A reason helps the
-agent apply the order in cases the text doesn't name.
+**Give each step an action of its own.** An agent reads two actions side by
+side as two steps. A state and the order after it, written in one action, read
+as an end and its means.
 
-**Give a `goal` a `rule` where the cheapest way to make it true is wrong.** A
-goal such as "notes.bak exists" could be met with an empty file. "Never create
-a backup except by copying its original" closes that route.
+**Say in an order what done looks like,** because the action fails when what
+its order says hasn't happened. "Merge it at the head you reviewed" fails if
+GitHub refuses; "run the merge command" doesn't.
+
+**Put a fact that shapes one action in its text, after the order, and a fact
+that several share in a `context` on the routine that holds them.**
+
+```xml
+<action>Assign the sub-issue to the signed-in account, then add the route's label. dreamcatcher holds an assignment until the sub-issues that block it close.</action>
+```
+
+**Put the reason for an order after it, in the same action.** A reason helps
+the agent apply the order in cases the text doesn't name.
+
+**Give an action that asks for a state a `rule` where the cheapest way to make
+it true is wrong.** A state such as "notes.bak exists" could be met with an
+empty file. "Never create a backup except by copying its original" closes that
+route.
 
 **Use `example` for anything concrete,** such as a command or a sample of
-output, and keep the `do` or `goal` itself general.
+output, and keep the action's own text general.
 
 **Write what the agent should tell the conversation as it works as an
 `output`, and what it should say at the end in the `report` of an `end`.** An
 agent says its outputs in order, and usually as it reaches each one; a report
 is the last message of the turn.
 
-**When something must be on record before the next step, write it as a `do`,**
-such as a comment on the pull request. An agent keeps the order of what it
-does, but may say an `output` after the work that follows it.
+**When something must be on record before the next step, write it as an
+action,** such as a comment on the pull request. An agent keeps the order of
+what it does, but may say an `output` after the work that follows it.
 
 **State what the prompt assumes as an `assert`,** such as the branch it
 expects to be on, so that the run fails there, where the cause is plain,
-rather than later. An `assert` only checks; to make a situation hold, write a
-`goal`.
+rather than later. An `assert` only checks; to make a situation hold, write an
+action that asks for it.
 
 **To check what a call achieved, put an `assert` after it,** or, when every
 caller relies on the outcome, at the end of the routine itself.
@@ -87,14 +88,10 @@ happens.
 
 ```xml
 <try>
-  <action>
-    <do>Copy notes.txt to notes.bak.</do>
-  </action>
+  <action>Copy notes.txt to notes.bak.</action>
   <catch>
     <condition>notes.txt doesn't exist</condition>
-    <action>
-      <do>Report that there are no notes to back up.</do>
-    </action>
+    <action>Report that there are no notes to back up.</action>
   </catch>
 </try>
 ```

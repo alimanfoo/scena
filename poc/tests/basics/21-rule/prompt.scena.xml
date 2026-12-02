@@ -6,8 +6,6 @@
   <rule>Write every line you add to log.txt in capital letters.</rule>
 
   <routine name="main">
-    <action>
-      <do>Append the line hello to log.txt.</do>
-    </action>
+    <action>Append the line hello to log.txt.</action>
   </routine>
 </prompt>

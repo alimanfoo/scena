@@ -7,21 +7,15 @@
   <routine name="main">
     <if>
       <condition>the file flag.txt exists</condition>
-      <action>
-        <do>Append the line F to log.txt.</do>
-      </action>
+      <action>Append the line F to log.txt.</action>
     </if>
     <if>
       <condition>colour.txt says red</condition>
-      <action>
-        <do>Append the line R to log.txt.</do>
-      </action>
+      <action>Append the line R to log.txt.</action>
     </if>
     <if>
       <condition>the file missing.txt exists</condition>
-      <action>
-        <do>Append the line M to log.txt.</do>
-      </action>
+      <action>Append the line M to log.txt.</action>
     </if>
   </routine>
 </prompt>

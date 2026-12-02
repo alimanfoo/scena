@@ -7,9 +7,7 @@
   <routine name="main">
     <for-each>
       <items>lines of items.txt</items>
-      <action>
-        <do>Append a line to log.txt that says item, a space, then the line's text.</do>
-      </action>
+      <action>Append a line to log.txt that says item, a space, then the line's text.</action>
     </for-each>
   </routine>
 </prompt>

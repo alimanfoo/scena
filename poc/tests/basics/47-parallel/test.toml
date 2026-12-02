@@ -9,9 +9,7 @@ covers = ["4.14 parallel", "4.11 subagent"]
   <rule>Work only inside your working directory.</rule>
 
   <routine name="main">
-    <action>
-      <do>Write the line alpha to alpha.txt.</do>
-    </action>
+    <action>Write the line alpha to alpha.txt.</action>
   </routine>
 </prompt>
 '''
@@ -22,9 +20,7 @@ covers = ["4.14 parallel", "4.11 subagent"]
   <rule>Work only inside your working directory.</rule>
 
   <routine name="main">
-    <action>
-      <do>Write the line beta to beta.txt.</do>
-    </action>
+    <action>Write the line beta to beta.txt.</action>
   </routine>
 </prompt>
 '''

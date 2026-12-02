@@ -7,9 +7,7 @@
   <routine name="main">
     <subagent from="word.scena.xml">
       <callback>
-        <action>
-          <do>Append the subagent's report to log.txt, as a line of its own.</do>
-        </action>
+        <action>Append the subagent's report to log.txt, as a line of its own.</action>
       </callback>
     </subagent>
     <end>

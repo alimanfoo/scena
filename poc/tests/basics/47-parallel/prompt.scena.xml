@@ -5,18 +5,12 @@
   <rule>Work only inside your working directory.</rule>
 
   <routine name="main">
-    <action>
-      <do>Append the line start to log.txt.</do>
-    </action>
+    <action>Append the line start to log.txt.</action>
     <parallel>
       <subagent from="alpha.scena.xml"/>
       <subagent from="beta.scena.xml"/>
-      <action>
-        <do>Write the line meanwhile to notes.txt.</do>
-      </action>
+      <action>Write the line meanwhile to notes.txt.</action>
     </parallel>
-    <action>
-      <do>Append a line to log.txt that says joined, a space, the text of alpha.txt, a space, then the text of beta.txt.</do>
-    </action>
+    <action>Append a line to log.txt that says joined, a space, the text of alpha.txt, a space, then the text of beta.txt.</action>
   </routine>
 </prompt>

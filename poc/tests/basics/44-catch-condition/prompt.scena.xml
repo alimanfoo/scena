@@ -6,29 +6,19 @@
 
   <routine name="main">
     <try>
-      <action>
-        <do>Copy name.txt to name.bak.</do>
-      </action>
+      <action>Copy name.txt to name.bak.</action>
       <catch>
         <condition>the disk is full</condition>
-        <action>
-          <do>Append the line disk full to log.txt.</do>
-        </action>
+        <action>Append the line disk full to log.txt.</action>
       </catch>
       <catch>
         <condition>name.txt doesn't exist</condition>
-        <action>
-          <do>Append the line no name to log.txt.</do>
-        </action>
+        <action>Append the line no name to log.txt.</action>
       </catch>
       <catch>
-        <action>
-          <do>Append the line other failure to log.txt.</do>
-        </action>
+        <action>Append the line other failure to log.txt.</action>
       </catch>
     </try>
-    <action>
-      <do>Append the line end to log.txt.</do>
-    </action>
+    <action>Append the line end to log.txt.</action>
   </routine>
 </prompt>

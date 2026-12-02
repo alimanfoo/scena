@@ -2,8 +2,9 @@
 #
 # Three rules shape the grammar:
 #
-# - Every element holds text or elements, never both. Attributes hold only
-#   names and paths, never prose.
+# - Every element holds text or elements, never both, except an action, which
+#   holds text and may hold examples among it. Attributes hold only names and
+#   paths, never prose.
 # - A tag and its text read as a sentence: the text completes the tag.
 # - Every element has one meaning.
 #
@@ -35,7 +36,7 @@ with-param = element with-param { attribute name { param-name }, prose }
 
 # Scoped content: facts, then constraints. It may begin most elements that hold
 # instructions, and governs the instructions within it. A call, a subagent and
-# a for-all hold none; an action holds only context.
+# a for-all hold none, and nor does an action.
 scoped = context*, rule*
 context = element context { prose }
 rule = element rule { prose }
@@ -44,6 +45,7 @@ rule = element rule { prose }
 # other element that holds instructions holds exactly one.
 instruction =
   action
+  | output
   | call
   | subagent
   | end
@@ -83,17 +85,13 @@ whenever = element whenever {
   instruction
 }
 
-# The unit of work: an order to follow, a goal to bring about, or something to
-# say in the agent's turn output, with any examples. Its context holds the
-# facts that shape the work, so that the do, goal or output holds only the
-# order, the state or what to say.
-action = element action {
-  context*,
-  (do | goal | output),
-  example*
-}
-do = element do { prose }
-goal = element goal { prose }
+# The unit of work. An action holds its text, which is an order to follow or
+# asks for a state to bring about, as its wording says. It may hold examples
+# among the text. It is the one element that holds both text and elements.
+# Section 3.2 of spec.md has the rule that it holds some text.
+action = element action { mixed { example* } }
+
+# Something to say in the agent's turn output.
 output = element output { prose }
 example = element example { prose }
 

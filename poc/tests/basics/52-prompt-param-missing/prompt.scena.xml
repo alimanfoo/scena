@@ -8,8 +8,6 @@
   <rule>Work only inside your working directory.</rule>
 
   <routine name="main">
-    <action>
-      <do>Append the greeting, a space, then the person to log.txt, as a line of its own.</do>
-    </action>
+    <action>Append the greeting, a space, then the person to log.txt, as a line of its own.</action>
   </routine>
 </prompt>

@@ -1,4 +1,4 @@
-purpose = "A do that names a routine follows it, then continues after the call."
+purpose = "A call runs the routine it names, then the agent continues after the call."
 covers = ["4.3 call", "4.2 routine"]
 
 [setup.files]

@@ -5,8 +5,6 @@
   <rule>Work only inside your working directory.</rule>
 
   <routine name="main">
-    <action>
-      <do>Append the line A to log.txt.</do>
-    </action>
+    <action>Append the line A to log.txt.</action>
   </routine>
 </prompt>

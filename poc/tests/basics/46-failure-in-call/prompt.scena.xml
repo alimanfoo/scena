@@ -8,22 +8,14 @@
     <try>
       <call routine="Back up"/>
       <catch>
-        <action>
-          <do>Append the line caught to log.txt.</do>
-        </action>
+        <action>Append the line caught to log.txt.</action>
       </catch>
     </try>
-    <action>
-      <do>Append the line end to log.txt.</do>
-    </action>
+    <action>Append the line end to log.txt.</action>
   </routine>
 
   <routine name="Back up">
-    <action>
-      <do>Copy name.txt to name.bak.</do>
-    </action>
-    <action>
-      <do>Append the line backed up to log.txt.</do>
-    </action>
+    <action>Copy name.txt to name.bak.</action>
+    <action>Append the line backed up to log.txt.</action>
   </routine>
 </prompt>

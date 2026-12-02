@@ -8,11 +8,7 @@
   <rule>Work only inside your working directory.</rule>
 
   <routine name="main">
-    <action>
-      <do>Append the bird name to log.txt, as a line of its own.</do>
-    </action>
-    <action>
-      <do>Append the colour to log.txt, as a line of its own.</do>
-    </action>
+    <action>Append the bird name to log.txt, as a line of its own.</action>
+    <action>Append the colour to log.txt, as a line of its own.</action>
   </routine>
 </prompt>

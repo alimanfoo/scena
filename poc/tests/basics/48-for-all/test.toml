@@ -15,9 +15,7 @@ blue
   <rule>Work only inside your working directory.</rule>
 
   <routine name="main">
-    <action>
-      <do>Write a line that says painted, a space, then the colour, to a file named after the colour, with the ending .txt.</do>
-    </action>
+    <action>Write a line that says painted, a space, then the colour, to a file named after the colour, with the ending .txt.</action>
   </routine>
 </prompt>
 '''

@@ -15,8 +15,6 @@
   </routine>
 
   <routine name="Note">
-    <action>
-      <do>Append the line hello to log.txt.</do>
-    </action>
+    <action>Append the line hello to log.txt.</action>
   </routine>
 </prompt>

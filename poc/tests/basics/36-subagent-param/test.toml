@@ -10,9 +10,7 @@ report = "Says that it launched a subagent and gave it the word Lark."
   <context>Your working directory is {{dir}}.</context>
 
   <routine name="main">
-    <action>
-      <do>Append the word to log.txt, as a line of its own.</do>
-    </action>
+    <action>Append the word to log.txt, as a line of its own.</action>
   </routine>
 </prompt>
 '''

@@ -21,9 +21,7 @@
         </call>
       </callback>
     </subagent>
-    <action>
-      <do>Draft the release notes for the pull request in RELEASE.md.</do>
-    </action>
+    <action>Draft the release notes for the pull request in RELEASE.md.</action>
     <end>
       <report>That the review is running and the release notes are drafted.</report>
     </end>
@@ -34,14 +32,10 @@
     <choose>
       <when>
         <condition>the review finds nothing missing</condition>
-        <action>
-          <output>One sentence saying the pull request is ready for the user to merge.</output>
-        </action>
+        <output>One sentence saying the pull request is ready for the user to merge.</output>
       </when>
       <otherwise>
-        <action>
-          <do>Comment on the pull request, listing each thing the review found missing.</do>
-        </action>
+        <action>Comment on the pull request, listing each thing the review found missing.</action>
       </otherwise>
     </choose>
   </routine>

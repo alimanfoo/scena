@@ -14,9 +14,7 @@ blue
   <context>Your working directory is {{dir}}.</context>
 
   <routine name="main">
-    <action>
-      <do>Append a line to log.txt that says painted, a space, then the colour.</do>
-    </action>
+    <action>Append a line to log.txt that says painted, a space, then the colour.</action>
   </routine>
 </prompt>
 '''

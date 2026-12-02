@@ -18,9 +18,7 @@ covers = ["4.11 subagent", "4.15 include"]
   <context>The code word is Wren.</context>
 
   <routine name="Note the code word">
-    <action>
-      <do>Append the code word to log.txt, as a line of its own.</do>
-    </action>
+    <action>Append the code word to log.txt, as a line of its own.</action>
   </routine>
 </prompt>
 '''

@@ -1,5 +1,5 @@
-purpose = "An action whose goal doesn't hold has the agent bring it about, by its own method."
-covers = ["A1 goal"]
+purpose = "An action that asks for a state that doesn't hold has the agent bring it about, by its own method."
+covers = ["A1 state"]
 
 [setup.files]
 "log.txt" = "A\n"

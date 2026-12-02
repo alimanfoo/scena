@@ -1,5 +1,5 @@
-purpose = "An action whose goal already holds needs nothing: the agent doesn't do the work again."
-covers = ["A1 goal"]
+purpose = "An action that asks for a state that already holds needs nothing: the agent doesn't do the work again."
+covers = ["A1 state"]
 
 [setup.files]
 "log.txt" = "A\nB\n"

@@ -1,7 +1,0 @@
-purpose = "Context in an action informs that action."
-covers = ["4.1 context"]
-
-[setup.files]
-
-[expect.files]
-"log.txt" = ["Lark"]

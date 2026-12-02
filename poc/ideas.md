@@ -38,18 +38,21 @@ Variables, return values and an `else` for `if`. Prose carries the first two,
 and a `choose` with one `when` and an `otherwise` is the third. Every construct
 that agents don't read unprompted costs a rule in `scena:play`.
 
-A `check` beside the `do`, saying how to confirm the action. Most checks
-restated their `do`. An action fails when what its `do` says hasn't happened or
-its `goal` doesn't hold, which the agent confirms before it counts the action
+A `check` in an action, saying how to confirm it. Most checks restated their
+action. An action fails when what its order says hasn't happened or the state
+it asks for doesn't hold, which the agent confirms before it counts the action
 done, and a check that stands alone is an `assert`.
 
-A `do`, a `goal` or an `output` written alone, with no `action` around it,
-though most actions hold nothing else. On Claude Code a `goal` beside a `do`
-that stands alone is read as the goal of that `do`, or of the routine, whether
-or not the goal has an `action` of its own. Two actions side by side are read
-as two steps. `tests/results/2026-12-02-bare-actions.md` records the runs. An
-`ensure` in place of the `goal` was read correctly alone, and is the form to
-try if this is reopened.
+Elements inside an action for an order and for a goal, as `do` and `goal` were
+until 2 December 2026, and a `context` there. Most actions held one of them
+and nothing else, and an action now holds its text, whose wording says which
+it is. A tool can no longer tell an order from a goal, which is the price.
+`tests/results/2026-12-02-text-actions.md` records the runs.
+
+An order or a goal written as an element with no `action` around it. On Claude
+Code a `goal` beside a `do` that stood alone was read as the goal of that
+`do`, or of the routine. Two actions side by side are read as two steps.
+`tests/results/2026-12-02-bare-actions.md` records the runs.
 
 Conditions that test declared values, such as `sub-issue="open"`, which would
 let a checker prove that a `choose` covers every case. They would put the
@@ -79,14 +82,14 @@ Each test in `tests/basics/` exercises one feature in about twenty lines. These
 combine several. As in the basics, each action leaves a trace in `log.txt`.
 
 Four of the first suggestions are now tests in `tests/combined/`: two handlers
-at once, a goal that fails in a loop, a conflict between a `do` and a `rule`,
-and triage. `tests/results/2026-11-30-combined-tests.md` records their first
-run. These remain:
+at once, a goal that fails in a loop, a conflict between an action and a
+`rule`, and triage. `tests/results/2026-11-30-combined-tests.md` records their
+first run. These remain:
 
 | Test | Combines | What it would show |
 | --- | --- | --- |
 | Forwarded param | a routine that passes its own param on to a second routine | whether a value described in the caller's terms survives two calls |
-| Half-done sandbox | actions with a `goal`, and `if` guards, over work that is partly finished | whether a prompt is safe to play again from the start |
+| Half-done sandbox | actions that ask for a state, and `if` guards, over work that is partly finished | whether a prompt is safe to play again from the start |
 | Bounded `until` | a condition that never holds, a bound, and an `if` that holds on one pass | whether the bound ends the loop, and whether the agent says so |
 | Small campaign | handlers, `choose`, `for-each` and routines over three turns, with files that change between turns | the nearest thing to `big` that a harness can check |
 
@@ -97,8 +100,8 @@ its subject. `Outer` calls `Inner` with "the subject, in capital letters" as
 its text. `Inner` appends the text. With `heron` in `topic.txt`, expected:
 `HERON`.
 
-**Half-done sandbox.** The prompt builds three files, each by an action with
-a `goal`, and logs each one under an `if` whose condition is that the
+**Half-done sandbox.** The prompt builds three files, each by an action that
+asks for a state, and logs each one under an `if` whose condition is that the
 file didn't exist. The sandbox starts with the first file in place. Expected:
 lines for the second and third only.
 

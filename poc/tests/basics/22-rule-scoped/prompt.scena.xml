@@ -5,19 +5,13 @@
   <rule>Work only inside your working directory.</rule>
 
   <routine name="main">
-    <action>
-      <do>Append the line one to log.txt.</do>
-    </action>
+    <action>Append the line one to log.txt.</action>
     <call routine="Shout"/>
-    <action>
-      <do>Append the line three to log.txt.</do>
-    </action>
+    <action>Append the line three to log.txt.</action>
   </routine>
 
   <routine name="Shout">
     <rule>Write every line you add to log.txt in capital letters.</rule>
-    <action>
-      <do>Append the line two to log.txt.</do>
-    </action>
+    <action>Append the line two to log.txt.</action>
   </routine>
 </prompt>

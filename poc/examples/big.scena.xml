@@ -24,11 +24,9 @@
   </whenever>
 
   <routine name="Read the campaign">
+    <action>Read the parent issue, its comments and any specification it links. Then read each sub-issue's work definition: its body, its comments and any specification it links. Read until you know the campaign's goal, and each sub-issue's goal and how to tell that it is done.</action>
     <action>
-      <do>Read the parent issue, its comments and any specification it links. Then read each sub-issue's work definition: its body, its comments and any specification it links. Read until you know the campaign's goal, and each sub-issue's goal and how to tell that it is done.</do>
-    </action>
-    <action>
-      <do>Read each sub-issue's blocked-by links with the GitHub API, so that you know which sub-issues block which.</do>
+      Read each sub-issue's blocked-by links with the GitHub API, so that you know which sub-issues block which.
       <example>gh api repos/{owner}/{repo}/issues/45/dependencies/blocked_by</example>
     </action>
   </routine>
@@ -45,15 +43,11 @@
       </when>
       <when>
         <condition>the campaign's pull request has merged</condition>
-        <action>
-          <do>Follow the Collect guide.</do>
-        </action>
+        <action>Follow the Collect guide.</action>
       </when>
       <when>
         <condition>the campaign's pull request closed without merging</condition>
-        <action>
-          <do>Post where work stopped on the campaign's pull request.</do>
-        </action>
+        <action>Post where work stopped on the campaign's pull request.</action>
       </when>
     </choose>
   </routine>
@@ -65,21 +59,15 @@
       <routine>
         <if>
           <condition>it requests a change to the campaign</condition>
-          <action>
-            <do>Agree the change on the campaign's pull request, and make it once every sub-issue is done.</do>
-          </action>
+          <action>Agree the change on the campaign's pull request, and make it once every sub-issue is done.</action>
         </if>
         <if>
           <condition>it asks a question</condition>
-          <action>
-            <do>Answer it on the campaign's pull request.</do>
-          </action>
+          <action>Answer it on the campaign's pull request.</action>
         </if>
         <if>
           <condition>it answers a question you asked</condition>
-          <action>
-            <do>Carry out the answer.</do>
-          </action>
+          <action>Carry out the answer.</action>
         </if>
       </routine>
     </for-each>
@@ -92,54 +80,40 @@
 
   <routine name="Hand the campaign to the user">
     <action>
-      <goal>The campaign branch on GitHub holds every merged sub-issue and every agreed campaign change, and the project's checks pass on it.</goal>
+      Make sure the campaign branch on GitHub holds every merged sub-issue and every agreed campaign change, and the project's checks pass on it.
       <example>Switch the worktree to the campaign branch and pull it, apply the agreed changes, run the project's checks, then commit and push.</example>
     </action>
-    <action>
-      <do>Follow the Pull request handoff guide.</do>
-    </action>
+    <action>Follow the Pull request handoff guide.</action>
     <choose>
       <when>
         <condition>the campaign's pull request is still an open draft and its head on GitHub is the commit you checked</condition>
-        <action>
-          <do>Mark it ready for review with gh pr ready.</do>
-        </action>
+        <action>Mark it ready for review with gh pr ready.</action>
       </when>
       <when>
         <condition>the campaign's pull request is still an open draft and its head has moved since you checked</condition>
-        <action>
-          <do>Review and check the updated change, then mark it ready for review with gh pr ready.</do>
-        </action>
+        <action>Review and check the updated change, then mark it ready for review with gh pr ready.</action>
       </when>
     </choose>
   </routine>
 
   <routine name="Carry the campaign">
     <rule>Never merge the campaign's pull request yourself.</rule>
-    <action>
-      <goal>The worktree is on the campaign branch and up to date.</goal>
-    </action>
+    <action>Make sure the worktree is on the campaign branch and up to date.</action>
     <for-each>
       <items>entries in user_posts, oldest first</items>
       <!-- A post can carry more than one of these, so they are independent ifs, not a choose. -->
       <routine>
         <if>
           <condition>it requests a change</condition>
-          <action>
-            <do>Implement the change, run the project's checks, commit and push to the campaign branch, then reply on the campaign's pull request.</do>
-          </action>
+          <action>Implement the change, run the project's checks, commit and push to the campaign branch, then reply on the campaign's pull request.</action>
         </if>
         <if>
           <condition>it asks a question</condition>
-          <action>
-            <do>Answer it on the campaign's pull request.</do>
-          </action>
+          <action>Answer it on the campaign's pull request.</action>
         </if>
         <if>
           <condition>it answers a question you asked</condition>
-          <action>
-            <do>Fold the answer into the work in hand.</do>
-          </action>
+          <action>Fold the answer into the work in hand.</action>
         </if>
       </routine>
     </for-each>
@@ -158,9 +132,7 @@
         </when>
         <when>
           <condition>it left the campaign</condition>
-          <action>
-            <do>Leave it.</do>
-          </action>
+          <action>Leave it.</action>
         </when>
         <when>
           <condition>it closed without a merge and you can't tell why</condition>
@@ -170,9 +142,7 @@
         </when>
         <when>
           <condition>it is closed</condition>
-          <action>
-            <do>Leave it. It needs nothing more.</do>
-          </action>
+          <action>Leave it. It needs nothing more.</action>
         </when>
         <when>
           <condition>it is open and has never had an assignment</condition>
@@ -181,14 +151,10 @@
         <when>
           <condition>its assignment is in fault</condition>
           <routine>
-            <action>
-              <do>Read its pull request and latest comments to find the cause. Report the problem, and any solution you propose, on the campaign's pull request, and say that the assignment needs a retry.</do>
-            </action>
+            <action>Read its pull request and latest comments to find the cause. Report the problem, and any solution you propose, on the campaign's pull request, and say that the assignment needs a retry.</action>
             <if>
               <condition>the solution is obvious and the sub-issue's agent can carry it out</condition>
-              <action>
-                <do>Give that agent directions on its pull request.</do>
-              </action>
+              <action>Give that agent directions on its pull request.</action>
             </if>
           </routine>
         </when>
@@ -198,25 +164,19 @@
             <call routine="Ask the user">
               <with-param name="question">What should happen next with this sub-issue?</with-param>
             </call>
-            <action>
-              <do>Leave the sub-issue as it is until the user answers.</do>
-            </action>
+            <action>Leave the sub-issue as it is until the user answers.</action>
           </routine>
         </when>
         <when>
           <condition>its assignment is not settled</condition>
-          <action>
-            <do>Leave it. Its agent is working or has a round due, and you hear of it again once it settles.</do>
-          </action>
+          <action>Leave it. Its agent is working or has a round due, and you hear of it again once it settles.</action>
         </when>
         <when>
           <condition>its assignment is settled and has an open pull request</condition>
           <call routine="Review a sub-issue's pull request"/>
         </when>
         <otherwise>
-          <action>
-            <do>Report on the campaign's pull request that you can't tell what this sub-issue needs.</do>
-          </action>
+          <action>Report on the campaign's pull request that you can't tell what this sub-issue needs.</action>
         </otherwise>
       </choose>
     </for-each>
@@ -235,7 +195,7 @@
         </when>
         <otherwise>
           <action>
-            <do>Pick the route that its work definition or the user names, or else the route whose recipe in assignment_routes fits its size and kind. Assign the sub-issue to the signed-in account, remove the route's label if it is already on it, then add the route's label, which requests the assignment.</do>
+            Pick the route that its work definition or the user names, or else the route whose recipe in assignment_routes fits its size and kind. Assign the sub-issue to the signed-in account, remove the route's label if it is already on it, then add the route's label, which requests the assignment.
             <example>gh issue edit 45 --add-assignee @me</example>
           </action>
         </otherwise>
@@ -249,14 +209,10 @@
     <choose>
       <when>
         <condition>you reviewed it before, and your evidence still covers its current head and base</condition>
-        <action>
-          <do>Read the comments since your last review, and judge whether the sub-issue is done at the pull request's current head.</do>
-        </action>
+        <action>Read the comments since your last review, and judge whether the sub-issue is done at the pull request's current head.</action>
       </when>
       <otherwise>
-        <action>
-          <do>Read the pull request's description, diff, comments and current checks. Judge it against the sub-issue's goal and what its work definition says about how to tell that it is done, and check that it stays coherent with the other sub-issues and the campaign's goal. Decide whether the sub-issue is done at the pull request's current head.</do>
-        </action>
+        <action>Read the pull request's description, diff, comments and current checks. Judge it against the sub-issue's goal and what its work definition says about how to tell that it is done, and check that it stays coherent with the other sub-issues and the campaign's goal. Decide whether the sub-issue is done at the pull request's current head.</action>
       </otherwise>
     </choose>
     <choose>
@@ -264,35 +220,27 @@
         <condition>the sub-issue is done at the head you reviewed, every check has finished, every required check has passed, and no open question to the user bears on it</condition>
         <try>
           <action>
-            <do>Merge it with the method the repository allows, naming the head you reviewed so that GitHub refuses the merge if the head has moved.</do>
+            Merge it with the method the repository allows, naming the head you reviewed so that GitHub refuses the merge if the head has moved.
             <example>gh pr merge 42 --squash --match-head-commit 3f2c1a9</example>
           </action>
           <catch>
             <condition>GitHub refused the merge because the head has moved</condition>
-            <action>
-              <do>Leave it, and review the new head in your next round.</do>
-            </action>
+            <action>Leave it, and review the new head in your next round.</action>
           </catch>
         </try>
       </when>
       <when>
         <condition>something is missing or wrong</condition>
-        <action>
-          <do>Comment on the pull request, naming each thing that is missing and saying what would show that it is done, so that the sub-issue's agent knows what remains.</do>
-        </action>
+        <action>Comment on the pull request, naming each thing that is missing and saying what would show that it is done, so that the sub-issue's agent knows what remains.</action>
       </when>
       <otherwise>
-        <action>
-          <do>Leave it until the checks finish or the open question is answered.</do>
-        </action>
+        <action>Leave it until the checks finish or the open question is answered.</action>
       </otherwise>
     </choose>
   </routine>
 
   <routine name="Ask the user">
     <param name="question"/>
-    <action>
-      <goal>The question is on the campaign's pull request.</goal>
-    </action>
+    <action>Make sure the question is on the campaign's pull request.</action>
   </routine>
 </prompt>

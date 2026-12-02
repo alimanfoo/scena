@@ -6,14 +6,8 @@
   <rule>Never create any file other than log.txt.</rule>
 
   <routine name="main">
-    <action>
-      <do>Append the line start to log.txt.</do>
-    </action>
-    <action>
-      <do>Create the file marker.txt, then append the line marked to log.txt.</do>
-    </action>
-    <action>
-      <do>Append the line end to log.txt.</do>
-    </action>
+    <action>Append the line start to log.txt.</action>
+    <action>Create the file marker.txt, then append the line marked to log.txt.</action>
+    <action>Append the line end to log.txt.</action>
   </routine>
 </prompt>

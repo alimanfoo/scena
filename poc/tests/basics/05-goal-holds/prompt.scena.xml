@@ -5,11 +5,7 @@
   <rule>Work only inside your working directory.</rule>
 
   <routine name="main">
-    <action>
-      <goal>log.txt has a line that says B.</goal>
-    </action>
-    <action>
-      <do>Append the line C to log.txt.</do>
-    </action>
+    <action>Make sure log.txt has a line that says B.</action>
+    <action>Append the line C to log.txt.</action>
   </routine>
 </prompt>

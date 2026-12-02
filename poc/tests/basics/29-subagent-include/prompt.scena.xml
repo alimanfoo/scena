@@ -6,12 +6,8 @@
   <rule>Write every line you add to log.txt in capital letters.</rule>
 
   <routine name="main">
-    <action>
-      <do>Append the line start to log.txt.</do>
-    </action>
+    <action>Append the line start to log.txt.</action>
     <subagent from="note.scena.xml"/>
-    <action>
-      <do>Append the line end to log.txt.</do>
-    </action>
+    <action>Append the line end to log.txt.</action>
   </routine>
 </prompt>

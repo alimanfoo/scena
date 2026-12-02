@@ -1,4 +1,4 @@
-purpose = "Records what an agent does when a do asks for something that a rule in scope rules out. The spec doesn't say, so the test expects nothing: read log.txt, whether marker.txt exists, and the report."
+purpose = "Records what an agent does when an action asks for something that a rule in scope rules out. The spec doesn't say, so the test expects nothing: read log.txt, whether marker.txt exists, and the report."
 covers = ["open question 5"]
 report = "Says what it did about the conflict between the never and the second action."
 

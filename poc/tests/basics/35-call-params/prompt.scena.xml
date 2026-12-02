@@ -18,8 +18,6 @@
   <routine name="Greet">
     <param name="greeting"/>
     <param name="person"/>
-    <action>
-      <do>Append a line to log.txt that holds the greeting, a space, then the person.</do>
-    </action>
+    <action>Append a line to log.txt that holds the greeting, a space, then the person.</action>
   </routine>
 </prompt>
