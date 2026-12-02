@@ -649,13 +649,35 @@ stays in the context.
 
 ## 6. Open questions
 
-1. **Fire and forget.** A `parallel` waits for its subagents before the agent
-   goes on. Should a prompt be able to launch a subagent and carry on past it,
-   catching its report later with a `whenever`? It would break the rule that a
-   prompt reads in order, and no prompt has needed it yet. A harness's
-   monitors, which watch something and deliver events until stopped, raise
-   the same question: they are a source of arrivals for `whenever`, not work
-   to wait for.
+1. **Fire and forget, with a callback.** A `subagent`, a `parallel` and a
+   `for-all` wait for their reports where they stand, so everything a block
+   starts has finished when it ends. Should a prompt also be able to launch a
+   subagent and carry on past it, naming a callback to run with its report
+   whenever it arrives? The callback would be tied to its subagent, not a
+   `whenever` matched by condition, and its presence could itself mean "don't
+   wait":
+
+   ```xml
+   <subagent from="review.scena.xml">
+     <with-param name="pull-request">pull request 42</with-param>
+     <then>
+       <call routine="Act on the review">
+         <with-param name="review">the subagent's report</with-param>
+       </call>
+     </then>
+   </subagent>
+   ```
+
+   Agents already carry several threads of work at once, such as a
+   subagent's result arriving while they work on something else, and choose
+   the order to handle them in. The callback could run whenever the agent
+   judges best, or only once the turn's current work has ended, run to
+   completion, as a handler does. Still to settle: whether a callback runs
+   after an `end` or an unhandled failure, where a failure in a callback goes,
+   how a callback's last message relates to a report, and what a harness that
+   can't run subagents in the background does. No prompt has needed it yet.
+   A harness's monitors, which deliver events until stopped, are a source of
+   arrivals for `whenever`, and need nothing new.
 2. **Assertions.** A check that the world is as the prompt assumes, whose
    failure is a failure like any other, is not a `do`, a `goal` or a
    `condition`. Does it need its own form?
