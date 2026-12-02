@@ -1,6 +1,6 @@
 # Scena
 
-Draft 0.3, 1 December 2026.
+Draft 0.3, 2 December 2026.
 
 Scena is a language for prompts. Its interpreter is a language model running in
 an agent harness, such as Claude Code or Codex. A Scena prompt is given to the
@@ -137,11 +137,11 @@ plugin's guide to agent mechanics describes them in full.
 | | `callback` | elements | runs when its subagent's report arrives, while the agent carries on |
 | Slots | `condition`, `items`, `do`, `goal`, `output`, `report`, `example`, `with-param` | text | |
 
-An instruction is an action, a `call`, a `subagent`, an `end`, an `assert`, a routine
-written in place, an `if`, a `choose`, a `for-each`, a `for-all`, an `until`, a
-`try` or a `parallel`. A clause belongs to
-the instruction that holds it. A declaration is not run in order: a named
-routine runs when called, and a handler when its condition arrives.
+An instruction is an action, a `call`, a `subagent`, an `end`, an `assert`, a
+routine written in place, an `if`, a `choose`, a `for-each`, a `for-all`, an
+`until`, a `try` or a `parallel`. A clause belongs to the instruction that
+holds it. A declaration is not run in order: a named routine runs when called,
+and a handler when its condition arrives.
 
 The routine is the only sequence. Every other element that holds instructions
 holds exactly one, so where an `if`, a branch, a pass of a `for-each` or a
@@ -156,10 +156,10 @@ The shapes, in order:
 - An `include` has a `from` attribute naming a file, and holds nothing.
 - Scoped content is `context` elements, then `rule` elements. It may begin a
   routine, a `whenever`, an `if`, a `choose`, a `when`, an `otherwise`, a
-  `for-each`, an `until`, a `try`, a `catch`, a `callback` or a `parallel`. A `call`, a
-  `for-all` and a `subagent` hold none: facts and rules for a call go on the
-  element around it, and nothing crosses into a subagent. An action holds
-  `context` but no `rule`, as section 4.1 describes.
+  `for-each`, an `until`, a `try`, a `catch`, a `callback` or a `parallel`. A
+  `call`, a `for-all` and a `subagent` hold none: facts and rules for a call go
+  on the element around it, and nothing crosses into a subagent. An action
+  holds `context` but no `rule`, as section 4.1 describes.
 - A routine at the root has a `name`, then its `param` elements, scoped content
   and one or more instructions. A routine in place has no name and no params,
   since nothing can call it, and holds two or more instructions.
@@ -225,9 +225,9 @@ around it decide whether and when it runs.
 
 An action's `context` keeps what shapes the work apart from what the work is,
 so that its `do` holds only the order, its `goal` only the state and its
-`output` only what to say. It governs
-that action alone. An action holds no `rule`: a constraint on one action is
-part of its order, and goes in its `do` or `goal`.
+`output` only what to say. It governs that action alone. An action holds no
+`rule`: a constraint on one action is part of its order, and goes in its `do`
+or `goal`.
 
 **A1. To carry out an action with a `do`, the agent follows the `do`
 literally,** even when what it would achieve already holds. **To carry out an
@@ -241,17 +241,17 @@ else, which only a rule can do. What the agent says last in a turn is a
 different matter, which section 4.12 describes.
 
 **A2. An action with a `do` or an `output` is one generative step. An action
-with a `goal` is a task.** The agent forms its own steps for a task, which may take several
-turns.
+with a `goal` is a task.** The agent forms its own steps for a task, which may
+take several turns.
 
 **A3. An action runs at most once each time it is reached.** Repetition is
 written as a `for-each`, a `for-all` or an `until`.
 
 **A4. An action fails when what its `do` says hasn't happened, when its `goal`
 doesn't hold after it, or when the agent hasn't said what its `output`
-describes.** The agent confirms which before it counts the
-action done, rather than taking a command's success for the outcome. A failure
-is handled as section 4.13 describes.
+describes.** The agent confirms which before it counts the action done, rather
+than taking a command's success for the outcome. A failure is handled as
+section 4.13 describes.
 
 ### 4.2 Routines
 
@@ -452,17 +452,17 @@ content, no routines and no handlers. A rule that should hold in the subagent
 must therefore be written in its prompt. The subagent reads its prompt as
 section 4.9 describes, then runs it.
 
-The calling agent waits for the subagent's final report before going on,
-unless the `subagent` has a `callback`, as below, or is a branch of a
-`parallel` or is run by a `for-all`, as section 4.14 describes. The report
-is all that comes back, though the subagent's changes to files and other state
-persist. A `subagent` is synchronous in meaning, however the harness runs it.
-Where the harness can launch the subagent in the foreground, the agent does so.
-Where it runs subagents in the background, the agent ends its turn, and carries
-on after the `subagent` when the report arrives, as a new event. The agent never
-sleeps, polls or watches for a report.
-When the subagent's run ends with a failure that its prompt didn't handle, its
-report says so, and the `subagent` fails in the caller.
+The calling agent waits for the subagent's final report before going on, unless
+the `subagent` has a `callback`, as below, or is a branch of a `parallel` or is
+run by a `for-all`, as section 4.14 describes. The report is all that comes
+back, though the subagent's changes to files and other state persist. A
+`subagent` is synchronous in meaning, however the harness runs it. Where the
+harness can launch the subagent in the foreground, the agent does so. Where it
+runs subagents in the background, the agent ends its turn, and carries on after
+the `subagent` when the report arrives, as a new event. The agent never sleeps,
+polls or watches for a report. When the subagent's run ends with a failure that
+its prompt didn't handle, its report says so, and the `subagent` fails in the
+caller.
 
 **A `subagent` with a `callback` doesn't wait.** The agent launches it as
 above, then carries on at once with the next instruction. When the subagent's
@@ -552,9 +552,9 @@ nothing:
 
 The failure abandons the rest of the routine that holds the failed instruction.
 It goes on outward in the same way: through any `if`, `choose`, `for-each`,
-`until`, `parallel` and
-routine around it, and through the routine that called it, abandoning the rest
-of each, including any later passes, until it reaches a `try`.
+`until`, `parallel` and routine around it, and through the routine that called
+it, abandoning the rest of each, including any later passes, until it reaches a
+`try`.
 
 A `try` protects its instruction. When a failure reaches it, the agent considers
 the `try`'s `catch` elements in order, and runs the instruction of the first
@@ -583,9 +583,9 @@ failure in a `catch`'s own instruction.
 </try>
 ```
 
-When a failure reaches `main`, a handler or a callback with no `try` to handle it, the run
-ends, as at an `end`, and the agent's last message reports the failure. The handlers stay
-installed.
+When a failure reaches `main`, a handler or a callback with no `try` to handle
+it, the run ends, as at an `end`, and the agent's last message reports the
+failure. The handlers stay installed.
 
 ### 4.14 Parallel
 
