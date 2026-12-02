@@ -58,4 +58,14 @@ python3 tests/harness.py prepare tests/basics/05-goal-holds /tmp/runs/83dd91 > t
 python3 tests/harness.py check tests/basics/05-goal-holds /tmp/runs/83dd91
 ```
 
+`codex_runner.py` runs tests through Codex, with `codex exec`, on
+`gpt-6.1-terra` at medium effort unless `--model` or `--effort` says
+otherwise. It prepares and checks each test with the harness's own code. It
+reads a session's launches of subagents from the session files that Codex
+writes, and can't check the task of a hand-off, which Codex encrypts.
+
+```sh
+python3 tests/codex_runner.py /tmp/runs tests/basics/* tests/combined/*
+```
+
 Record each run in `results/`.
