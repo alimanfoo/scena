@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  The reviewer that lead.scena.xml launches as a subagent. Its end's report is
+  all that goes back to the lead.
+-->
+<prompt name="review">
+  <param name="pull-request"/>
+
+  <context>The project's checks are run with make test.</context>
+
+  <rule>Change nothing: read the pull request, its diff and its checks only.</rule>
+
+  <routine name="main">
+    <action>
+      <goal>You know whether the pull request does what its description says, and whether its checks pass.</goal>
+    </action>
+    <end>
+      <report>Whether anything is missing and, if so, each thing that is missing.</report>
+      <example>Missing: a test for the empty input; the changelog entry.</example>
+    </end>
+  </routine>
+</prompt>

@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  A lead that launches a reviewer with a callback, carries on with its own
+  work while the review runs, and acts on the review when its report arrives.
+  Play it with: /scena:play examples/lead.scena.xml --pull-request 42
+-->
+<prompt name="lead">
+  <param name="pull-request"/>
+
+  <context>You lead work on the project's pull requests.</context>
+
+  <rule>Leave the merge to the user.</rule>
+
+  <routine name="main">
+    <subagent from="review.scena.xml">
+      <with-param name="pull-request">the pull request</with-param>
+      <callback>
+        <call routine="Act on the review">
+          <with-param name="review">the subagent's report</with-param>
+        </call>
+      </callback>
+    </subagent>
+    <action>
+      <do>Draft the release notes for the pull request in RELEASE.md.</do>
+    </action>
+    <end>
+      <report>That the review is running and the release notes are drafted.</report>
+    </end>
+  </routine>
+
+  <routine name="Act on the review">
+    <param name="review"/>
+    <choose>
+      <when>
+        <condition>the review finds nothing missing</condition>
+        <action>
+          <output>One sentence saying the pull request is ready for the user to merge.</output>
+        </action>
+      </when>
+      <otherwise>
+        <action>
+          <do>Comment on the pull request, listing each thing the review found missing.</do>
+        </action>
+      </otherwise>
+    </choose>
+  </routine>
+</prompt>
