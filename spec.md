@@ -19,7 +19,7 @@ each thing, and structure only where prose can't be checked or agents go wrong
 without it. Where the same construct exists in XSLT, Scena uses XSLT's name.
 
 This document defines the language. The schema, `scena.rnc`, is the authority
-on syntax. `zanni`, the command-line tool, will check prompts against the
+on syntax. The `scena` command-line tool will check prompts against the
 schema and the static rules in section 3.2. `practice.md` suggests how to write
 prompts that work well. The examples in `examples/` show the language applied
 to two prompts from the dream plugin, and a lead that hands a review to a

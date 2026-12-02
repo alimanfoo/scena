@@ -17,8 +17,8 @@ Each test is a folder, in `basics/` for a test of one feature and in
 
 ## Running a test
 
-`zanni` will run these tests. Until it exists, the harness runs each one as a
-top-level Claude Code session, with `claude -p`:
+The `scena` command-line tool will run these tests. Until it exists, the
+harness runs each one as a top-level Claude Code session, with `claude -p`:
 
 ```sh
 python3 tests/harness.py run tests/basics/05-goal-holds /tmp/runs

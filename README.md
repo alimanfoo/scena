@@ -56,7 +56,7 @@ agents don't follow unprompted.
 
 ## Validating a prompt
 
-`zanni`, the command-line tool, is planned. Until it exists, convert the schema
+The `scena` command-line tool is planned. Until it exists, convert the schema
 to RELAX NG's XML syntax and validate with `xmllint`:
 
 ```sh
@@ -68,13 +68,11 @@ xmllint --noout --relaxng scena.rng examples/big.scena.xml
 The schema checks structure only. Section 3.2 of the spec lists the further
 rules that a checker should apply.
 
-## The names
+## The name
 
 In commedia dell'arte, companies performed without scripts. A scenario pinned
-up backstage set out each scene, and the actors improvised the lines. The
-_zanni_ were the quick-witted servants who improvised schemes to carry out
-their masters' wishes. A Scena prompt is the scene, and `zanni` is the tool
-that plays it through.
+up backstage set out each scene, and the actors improvised the lines. A Scena
+prompt is the scenario, and the agent is the actor who improvises within it.
 
 ## Licence
 
