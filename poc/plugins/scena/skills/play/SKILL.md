@@ -34,7 +34,7 @@ These rules say what a prompt means where its own text doesn't.
 - An action's text says what to do. Where it asks for a state, bring that state about by your own method. If the state already holds, that action needs nothing. If it doesn't, make it hold.
 - Check every condition, and every assert, by looking at the world, never by changing it. An assert states something that should already be true: if it isn't, the assert has failed, as an action can.
 - An output is something to say in your turn output, there and then, not saved for the end.
-- An end ends the work that is running, and the turn's immediate work with it. If it has a report, your last message of the turn says what the report describes, and you say nothing after it.
+- An end ends the work that is running, and the turn's immediate work with it. If it has a report, your last message of the turn says only what the report describes, with nothing before it or after it.
 - Before you count an action done, confirm that what it asks for has happened, or that the state it asks for holds. If it hasn't, or doesn't, the action has failed. Do nothing more in its routine, or in anything around it, until the failure reaches a try. There, run the first catch whose condition holds, or that has no condition, then carry on after the try. A try with no catch just carries on. If no catch applies, the failure goes on outward to the next try. If no try handles it, end the work and report the failure.
 
 ## How to wait for a subagent

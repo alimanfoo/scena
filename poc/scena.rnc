@@ -128,7 +128,8 @@ waited-subagent = element subagent {
 }
 
 # Ends the work that is running. A report in it says what the agent's last
-# message of the turn says, and any examples show its form.
+# message of the turn says, which says nothing else, and any examples show its
+# form.
 end = element end { (report, example*)? }
 report = element report { prose }
 

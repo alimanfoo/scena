@@ -49,7 +49,7 @@ output, and keep the action's own text general.
 **Write what the agent should tell the conversation as it works as an
 `output`, and what it should say at the end in the `report` of an `end`.** An
 agent says its outputs in order, and usually as it reaches each one; a report
-is the last message of the turn.
+is the whole of the last message of the turn.
 
 **When something must be on record before the next step, write it as an
 action,** such as a comment on the pull request. An agent keeps the order of

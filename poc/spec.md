@@ -524,9 +524,9 @@ either of them called.
 An `end` may hold a `report`, which describes the agent's last message of the
 turn: the final output, which the user reads at the end of a played prompt's
 turn, and which a subagent's caller receives as its report. When an `end` has a
-`report`, the agent's last message says what the report describes, and the
-agent says nothing after it. Any `example` elements after the `report` show the
-form the message takes.
+`report`, the agent's last message says only what the report describes, with
+nothing before it or after it. Any `example` elements after the `report` show
+the form the message takes.
 
 ```xml
 <choose>
@@ -545,11 +545,12 @@ form the message takes.
 </choose>
 ```
 
-A report is a positive instruction, like an `output`. Where the work ends
-without an `end`, because `main` or a handler simply finishes, or ends at an
-`end` with no `report`, the agent's last message is its own to choose. A prompt
-whose final output matters, such as any prompt a subagent runs, therefore
-finishes each path through its work with an `end` that has a `report`.
+A report is the whole of the last message, where an `output` only adds to what
+the agent says. Where the work ends without an `end`, because `main` or a
+handler simply finishes, or ends at an `end` with no `report`, the agent's last
+message is its own to choose. A prompt whose final output matters, such as any
+prompt a subagent runs, therefore finishes each path through its work with an
+`end` that has a `report`.
 
 An `end` doesn't remove the prompt's handlers, which stay installed and fire on
 later arrivals. In a subagent, an `end` ends the subagent's run. An `end` is
