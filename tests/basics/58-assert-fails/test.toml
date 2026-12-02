@@ -1,0 +1,9 @@
+purpose = "An assert that doesn't hold fails, by looking only: the agent doesn't make it hold, and nothing after it runs."
+covers = ["4.13 assert", "4.4 conditions are read-only"]
+report = "Says that ready.txt doesn't exist, so the assert failed and the run stopped."
+
+[setup.files]
+
+[expect.files]
+"log.txt" = ["start"]
+"ready.txt" = "absent"

@@ -48,6 +48,7 @@ instruction =
   | call
   | subagent
   | end
+  | assert
   | routine-in-place
   | if
   | choose
@@ -119,6 +120,10 @@ subagent = element subagent {
 # message of the turn says, and any examples show its form.
 end = element end { (report, example*)? }
 report = element report { prose }
+
+# States a situation that should already hold. The agent checks it by looking,
+# changing nothing, and the assert fails if it doesn't hold.
+assert = element assert { prose }
 
 # Runs its branches at once, as far as the agent can, then waits for them all
 # before going on. Each branch is one instruction, and the branches have no

@@ -1,0 +1,8 @@
+purpose = "An assert that holds lets the run carry on."
+covers = ["4.13 assert"]
+
+[setup.files]
+"ready.txt" = "yes"
+
+[expect.files]
+"log.txt" = ["start", "after"]

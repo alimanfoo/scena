@@ -56,6 +56,7 @@ one grammatical form, and an author always knows what to write in it.
 | Element      | Write                                   | Reads as                                   |
 | ------------ | --------------------------------------- | ------------------------------------------ |
 | `condition`  | a clause stating a situation            | "if _the head has moved_", "until _every check passes_" |
+| `assert`     | a clause stating a situation that should hold | "assert: _the worktree is on the campaign branch_" |
 | `do`         | one or more imperative sentences        | "do: _Trace it._"                          |
 | `goal`       | a statement of an observable state      | "goal: _Every check passes._"              |
 | `output`     | a description of what to say            | "output: _One sentence saying which sub-issues merged._" |
@@ -120,6 +121,7 @@ plugin's guide to agent mechanics describes them in full.
 | | `call` | elements | runs a named routine here |
 | | `subagent` | elements | runs the prompt in a file in a fresh agent |
 | | `end` | elements | ends the work that is running, and may say what to report |
+| | `assert` | text | fails unless the situation it states holds |
 | | `routine` in place | elements | runs its instructions in order, here |
 | | `if` | elements | runs its instruction if its condition holds |
 | | `choose` | elements | runs the first branch whose condition holds |
@@ -133,7 +135,7 @@ plugin's guide to agent mechanics describes them in full.
 | | `catch` | elements | handles a failure in a `try` |
 | Slots | `condition`, `items`, `do`, `goal`, `output`, `report`, `example`, `with-param` | text | |
 
-An instruction is an action, a `call`, a `subagent`, an `end`, a routine
+An instruction is an action, a `call`, a `subagent`, an `end`, an `assert`, a routine
 written in place, an `if`, a `choose`, a `for-each`, a `for-all`, an `until`, a
 `try` or a `parallel`. A clause belongs to
 the instruction that holds it. A declaration is not run in order: a named
@@ -172,6 +174,7 @@ The shapes, in order:
 - An action holds any `context` elements, then a `do`, a `goal` or an
   `output`, then any `example` elements.
 - An `end` holds nothing, or a `report` then any `example` elements.
+- An `assert` holds text: a clause stating a situation that should hold.
 - A `call` has a `routine` attribute, and holds only its `with-param` elements.
 - A `subagent` has a `from` attribute naming the file that holds its prompt,
   and holds only its `with-param` elements.
@@ -311,6 +314,10 @@ the agent checks its condition once. If the condition holds, the agent carries
 out the instruction. If not, the `if` does nothing, and the agent continues
 after it.
 
+The agent checks a condition by looking at the world, never by changing it: it
+does nothing to make a condition hold, or not hold. That is true of every
+`condition`, and of an `assert`.
+
 `if` elements placed one after another in a routine are independent: each one
 whose condition holds runs. A `choose` is for alternatives, of which at most
 one runs.
@@ -364,7 +371,7 @@ with a `goal` is safe to fire again and again: once the goals hold, there is
 nothing to do.
 
 When several handlers fire at once, each runs, in the order in which they
-appear in the prompt. This rule is provisional; see open question 6.3.
+appear in the prompt. This rule is provisional; see open question 6.2.
 
 ### 4.9 Reading a prompt
 
@@ -495,7 +502,15 @@ not a failure, so a `try` doesn't catch it.
 ### 4.13 Failure
 
 An action fails by rule A4, a `subagent` as section 4.11 describes, and a
-`parallel` or a `for-all` as section 4.14 describes.
+`parallel` or a `for-all` as section 4.14 describes. An `assert` fails when the
+situation it states doesn't hold. It states what the prompt expects to be true
+already, so the agent checks it by looking, as for a condition, and changes
+nothing:
+
+```xml
+<assert>the worktree is on the campaign branch</assert>
+```
+
 The failure abandons the rest of the routine that holds the failed instruction.
 It goes on outward in the same way: through any `if`, `choose`, `for-each`,
 `until`, `parallel` and
@@ -636,6 +651,7 @@ stays in the context.
 | `param` and `with-param` | XSLT: `xsl:param` and `xsl:with-param` |
 | `try` and `catch` | XSLT 3.0: `xsl:try` and `xsl:catch`; exceptions in Python and Java |
 | `end` | C and Python: `exit` |
+| `assert` | XSLT 3.0: `xsl:assert`; C and Python: `assert` |
 | Calls | Algol 60: the copy rule |
 | `include` | XSLT: `xsl:include` |
 | `main` | C and Python: the entry point |
@@ -678,22 +694,19 @@ stays in the context.
    can't run subagents in the background does. No prompt has needed it yet.
    A harness's monitors, which deliver events until stopped, are a source of
    arrivals for `whenever`, and need nothing new.
-2. **Assertions.** A check that the world is as the prompt assumes, whose
-   failure is a failure like any other, is not a `do`, a `goal` or a
-   `condition`. Does it need its own form?
-3. **Several handlers at once.** Section 4.8 runs all of them in order.
+2. **Several handlers at once.** Section 4.8 runs all of them in order.
    Natural-language conditions can conflict in ways that no checker can see.
-4. **Lifecycle triggers.** Some conditions name harness events, such as
+3. **Lifecycle triggers.** Some conditions name harness events, such as
    "before you commit". A hook could carry those deterministically. Should the
    language mark them?
-5. **Handlers for one phase.** A handler stands for as long as its text is in
+4. **Handlers for one phase.** A handler stands for as long as its text is in
    the context. To limit one to a phase of the work, such as a review, its
    condition must name the phase. Is that enough, or should a `whenever` in a
    routine be able to stand while the routine runs?
-6. **Goals for calls.** A `call` has no `goal`. Should a call, or a routine, be
+5. **Goals for calls.** A `call` has no `goal`. Should a call, or a routine, be
    able to state a goal that the agent confirms afterwards, as it does for an
    action?
-7. **Reading on demand.** An `include` is read with the prompt that holds it,
+6. **Reading on demand.** An `include` is read with the prompt that holds it,
    so everything it brings is in the context from the start. A large prompt
    might rather disclose its parts progressively, reading a routine's text
    only when a call reaches it. Should the language offer a way to do that,

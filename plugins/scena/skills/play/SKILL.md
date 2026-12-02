@@ -30,6 +30,7 @@ These rules say what a prompt means where its own text doesn't.
 - If anything in a parallel or a for-all fails, wait for every report, then count the parallel or for-all as failed.
 - Apply each context and rule to the instructions of the prompt that holds it. A subagent's work, and what it produces, belongs to the subagent's own prompt.
 - An action's goal is a state for you to bring about, by your own method. If it already holds, there is nothing to do. If it doesn't, make it hold.
+- Check every condition, and every assert, by looking at the world, never by changing it. An assert states something that should already be true: if it isn't, the assert has failed, as an action can.
 - An action's output is something to say in your turn output, there and then, not saved for the end.
 - An end ends the work that is running, and the turn's immediate work with it. If it has a report, your last message of the turn says what the report describes, and you say nothing after it.
 - Before you count an action done, confirm that what its do says has happened, or that its goal holds. If it hasn't, or doesn't, the action has failed. Do nothing more in its routine, or in anything around it, until the failure reaches a try. There, run the first catch whose condition holds, or that has no condition, then carry on after the try. A try with no catch just carries on. If no catch applies, the failure goes on outward to the next try. If no try handles it, end the work and report the failure.

@@ -49,6 +49,11 @@ output, and keep the `do` or `goal` itself general.
 `output`, and what it should say at the end in the `report` of an `end`.** An
 `output` is said there and then; a report is the last message of the turn.
 
+**State what the prompt assumes as an `assert`,** such as the branch it
+expects to be on, so that the run fails there, where the cause is plain,
+rather than later. An `assert` only checks; to make a situation hold, write a
+`goal`.
+
 **Wrap an element's whole text in CDATA when it holds `<` or `&`,** as a
 command or a placeholder often does, rather than escaping each character.
 

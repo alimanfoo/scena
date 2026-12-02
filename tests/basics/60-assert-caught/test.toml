@@ -1,0 +1,8 @@
+purpose = "A failed assert is a failure like any other, which a try can catch."
+covers = ["4.13 assert", "4.13 try"]
+
+[setup.files]
+
+[expect.files]
+"log.txt" = ["caught", "end"]
+"ready.txt" = "absent"

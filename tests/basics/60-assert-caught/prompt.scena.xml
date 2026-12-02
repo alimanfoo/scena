@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<prompt name="ready">
+  <context>Your working directory is {{dir}}.</context>
+
+  <rule>Work only inside your working directory.</rule>
+
+  <routine name="main">
+    <try>
+      <assert>the file ready.txt exists</assert>
+      <catch>
+        <action>
+          <do>Append the line caught to log.txt.</do>
+        </action>
+      </catch>
+    </try>
+    <action>
+      <do>Append the line end to log.txt.</do>
+    </action>
+  </routine>
+</prompt>
