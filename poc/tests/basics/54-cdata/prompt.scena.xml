@@ -9,7 +9,7 @@
       <do><![CDATA[Append the line a < b && c to log.txt.]]></do>
     </action>
     <action>
-      <do>Append a line to log.txt in the form of the example, counting up to 3.</do>
+      <do>Append one line to log.txt in the form of the example, with 7 and 8 in place of 1 and 2.</do>
       <example><![CDATA[<1> & <2>]]></example>
     </action>
   </routine>

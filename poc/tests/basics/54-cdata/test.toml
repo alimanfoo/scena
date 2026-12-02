@@ -4,4 +4,4 @@ covers = ["1.3 characters in text"]
 [setup.files]
 
 [expect.files]
-"log.txt" = ["a < b && c", "<1> & <2> & <3>"]
+"log.txt" = ["a < b && c", "<7> & <8>"]
