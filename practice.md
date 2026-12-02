@@ -54,6 +54,14 @@ expects to be on, so that the run fails there, where the cause is plain,
 rather than later. An `assert` only checks; to make a situation hold, write a
 `goal`.
 
+**To check what a call achieved, put an `assert` after it,** or, when every
+caller relies on the outcome, at the end of the routine itself.
+
+```xml
+<call routine="Hand the campaign to the user"/>
+<assert>the campaign's pull request is ready for review</assert>
+```
+
 **Wrap an element's whole text in CDATA when it holds `<` or `&`,** as a
 command or a placeholder often does, rather than escaping each character.
 
