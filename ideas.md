@@ -85,6 +85,10 @@ failure that must reach an outer `try` after a `catch` has acted needs more,
 and no prompt has needed that. If it does, `fail`, the counterpart of `end`,
 is the natural form.
 
+Lifecycle triggers, marking conditions such as "before you commit" as harness
+events that a hook could carry. Hooks are out of scope for Scena: a condition
+is prose, judged by the agent, whatever harness it runs on.
+
 ## Tests that combine features
 
 Each test in `tests/basics/` exercises one feature in about twenty lines. These

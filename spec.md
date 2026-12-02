@@ -696,17 +696,14 @@ stays in the context.
    can't run subagents in the background does. No prompt has needed it yet.
    A harness's monitors, which deliver events until stopped, are a source of
    arrivals for `whenever`, and need nothing new.
-2. **Lifecycle triggers.** Some conditions name harness events, such as
-   "before you commit". A hook could carry those deterministically. Should the
-   language mark them?
-3. **Handlers for one phase.** A handler stands for as long as its text is in
+2. **Handlers for one phase.** A handler stands for as long as its text is in
    the context. To limit one to a phase of the work, such as a review, its
    condition must name the phase. Is that enough, or should a `whenever` in a
    routine be able to stand while the routine runs?
-4. **Goals for calls.** A `call` has no `goal`. Should a call, or a routine, be
+3. **Goals for calls.** A `call` has no `goal`. Should a call, or a routine, be
    able to state a goal that the agent confirms afterwards, as it does for an
    action?
-5. **Reading on demand.** An `include` is read with the prompt that holds it,
+4. **Reading on demand.** An `include` is read with the prompt that holds it,
    so everything it brings is in the context from the start. A large prompt
    might rather disclose its parts progressively, reading a routine's text
    only when a call reaches it. Should the language offer a way to do that,
