@@ -3,6 +3,7 @@
 At the start of every session, read these documents in full:
 
 - [docs/goal.md](docs/goal.md)
+- [docs/stories.md](docs/stories.md)
 
 ## Development principles
 
