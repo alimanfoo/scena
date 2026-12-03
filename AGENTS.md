@@ -1,3 +1,5 @@
+# Agent instructions
+
 ## Enduring documents
 
 At the start of every session, read these documents in full:

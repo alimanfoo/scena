@@ -1,8 +1,6 @@
 config:
   # Prettier owns prose wrapping.
   MD013: false
-  # AGENTS.md is read by agents, and needs no title.
-  MD041: false
 ignores:
   # CLAUDE.md is a one-line import of AGENTS.md, not a document.
   - "CLAUDE.md"
