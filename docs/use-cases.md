@@ -18,8 +18,7 @@ contradicts a use case, including its extensions.
 ## Have a prompt written
 
 **Goal:** a prompt that matches the user's intent, whose instructions
-they can understand, and that contains no errors of logic or control
-flow.
+they can understand, and that contains no errors.
 
 **Preconditions:** the `scena` plugin is installed in Claude Code or
 Codex, and the `scena-cli` package is installed.

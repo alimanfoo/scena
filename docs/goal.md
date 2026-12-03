@@ -28,11 +28,10 @@ A Scena prompt is:
 
 - **interpreted directly**: an agent reads and follows it, with no
   compilation or rendering step;
-- **readable**: a developer can read its control flow;
+- **readable**: a developer or an agent can read its control flow, so a
+  review can find errors that a checker cannot detect;
 - **checkable**: a schema validates its syntax, and a checker detects
-  errors and gaps in its control flow, such as a call to an undefined
-  routine or a choice that does not cover every case, before any agent
-  runs it.
+  errors that can be found without running it.
 
-An agent that writes a Scena prompt can therefore check and fix it, as
-it does with code.
+An agent that writes a Scena prompt can therefore check it, review it
+and fix it, as it does with code.
