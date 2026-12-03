@@ -21,7 +21,7 @@ contradicts a use case, including its extensions.
 they can understand, and that contains no errors.
 
 **Preconditions:** the `scena` plugin is installed in Claude Code or
-Codex, and the `scena-cli` package is installed.
+Codex, and uv is installed.
 
 1. The user runs `/scena:author` and describes the prompt.
 2. The author writes the prompt to a `.scena.xml` file and runs
@@ -36,8 +36,8 @@ Codex, and the `scena-cli` package is installed.
 
 **Extensions:**
 
-- **2a. `scena check` is not installed.** The author tells the user so
-  and how to install it, and writes no prompt.
+- **2a. uv is not installed.** The author tells the user so and how to
+  install it, and writes no prompt.
 
 **Success guarantee:** the user has accepted the prompt, which is in a
 `.scena.xml` file and passes `scena check`.

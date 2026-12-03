@@ -18,18 +18,23 @@ the elements and attributes of a valid prompt.
 ## Checker
 
 The checker is the `scena check` command of the `scena-cli` Python
-package, whose source is in `src/scena/`. It validates a prompt against
-the schema, then applies the rules that the schema cannot express. The
-checker is the only component that reads the schema when it runs, so the
-schema is inside the package.
+package, whose source is in `src/scena/` and which is published on PyPI.
+It validates a prompt against the schema, then applies the rules that
+the schema cannot express. The checker is the only component that reads
+the schema when it runs, so the schema is inside the package.
 
 ## Plugin
 
 `plugins/scena/` is the `scena` plugin for Claude Code and Codex. Its
 skills are `scena:author`, in `skills/author/SKILL.md`, and
 `scena:play`, in `skills/play/SKILL.md`. Both skills read the
-specification, and `scena:author` runs the checker, which is installed
-separately.
+specification.
+
+`scena:author` runs the checker with
+`uvx --from scena-cli==<version> scena check`, where `<version>` is the
+plugin's version. The plugin and the package are released together with
+the same version, so the checker that the skill runs implements the
+specification that the skill reads.
 
 A harness installs a plugin as a copy of the plugin's folder, so
 everything the skills read is inside `plugins/scena/`.
