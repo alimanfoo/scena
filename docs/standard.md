@@ -14,12 +14,24 @@ The criteria are grouped by the quality they serve:
 - **Consistency**: the same idea is expressed the same way everywhere.
 - **Elegance**: each statement holds generally, not for a single case.
 
+## Checks
+
+Each criterion has one of two checks:
+
+- **Hooks**: a criterion that a machine can decide cheaply and exactly
+  is checked by a hook in `.pre-commit-config.yaml`. The hooks run on
+  every commit, and CI runs them on every pull request and every push to
+  main.
+- **Review**: every other criterion is checked by review of a pull
+  request whose hooks pass. An agent reviews it first, then the
+  maintainer. Every change reaches main through a pull request that
+  passes both checks.
+
 ## Criteria
 
 Each criterion opens with its statement, then gives its **measure**,
-what is read; its **bar**, what value passes; and its **check**, what
-enforces it. A machine is the check where it can decide the criterion
-cheaply and exactly, and review is the check everywhere else.
+what is read; its **bar**, what value passes; and its **check**, hooks
+or review.
 
 ### Simplicity
 
@@ -45,16 +57,6 @@ metaphor.
 - **Bar:** zero.
 - **Check:** review.
 
-#### One vocabulary
-
-Each thing has one term, and that term is the established one where a
-field has one.
-
-- **Measure:** things named by more than one term, and terms used in
-  place of a field's established term.
-- **Bar:** zero.
-- **Check:** review.
-
 #### True documents
 
 The enduring documents are true.
@@ -67,23 +69,13 @@ The enduring documents are true.
 
 ### Consistency
 
-#### Machine-checked rules
+#### One vocabulary
 
-A rule that a machine can check cheaply and exactly is checked by a
-machine.
+Each thing has one term, and that term is the established one where a
+field has one.
 
-- **Measure:** such rules that no machine checks.
-- **Bar:** zero. The machine checks are the hooks in
-  `.pre-commit-config.yaml`, each explained where it is configured.
-- **Check:** review. The hooks run on every commit, and CI runs them on
-  every pull request and every push to main.
-
-#### Reviewed changes
-
-Every change reaches main through a reviewed pull request whose checks
-pass.
-
-- **Measure:** commits that reached main by another route.
+- **Measure:** things named by more than one term, and terms used in
+  place of a field's established term.
 - **Bar:** zero.
 - **Check:** review.
 
