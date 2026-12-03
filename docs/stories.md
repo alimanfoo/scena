@@ -8,9 +8,9 @@ The user is a developer who wants a prompt for an agent, such as a skill or a ta
 
 Each story is told from the user's seat, in the order things happen, and says who acts at each step. A bug is behaviour that contradicts a story, including the handling that a user error or expected fault story promises.
 
-## Happy path
+## Happy paths
 
-### The user has a prompt written and plays it
+### The user has a prompt written
 
 The user has work they want an agent to do the same way every time, with steps that depend on what it finds. They want a prompt for it whose logic they can read and trust. They have installed the `scena` plugin in Claude Code or Codex, and the `scena-cli` package.
 
@@ -18,9 +18,17 @@ The user has work they want an agent to do the same way every time, with steps t
 2. The author writes the prompt to a `.scena.xml` file and runs `scena check` on it. It fixes each error the checker reports, until the prompt passes.
 3. The author shows the user the prompt. The user reads it and sees its logic.
 4. The user asks for changes, and steps 2 and 3 repeat until they are satisfied.
-5. The user runs `/scena:play` on the file. The performer reads it in full and does what it says.
 
-The user has a prompt that passes `scena check`, whose logic they can read, and that an agent follows as written.
+The user has a prompt that passes `scena check`, and whose logic they can read.
+
+### The user plays a prompt
+
+The user has a prompt that passes `scena check`, and wants an agent to do the work it describes. They have installed the `scena` plugin in Claude Code or Codex.
+
+1. The user runs `/scena:play` on the prompt's file.
+2. The performer reads the file in full and does what it says.
+
+The user has the work done as the prompt says.
 
 ## User errors
 
