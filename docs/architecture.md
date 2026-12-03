@@ -1,9 +1,8 @@
 # Architecture
 
-This document specifies Scena's four components, the specification, the
-schema, the checker and the plugin: where each one lives in the
-repository, what it does and what it depends on. It also specifies where
-the tests and evals live.
+This document specifies Scena's components: the specification, the
+schema, the checker and the plugin. For each one it states where it
+lives in the repository, what it does and what it depends on.
 
 ## Specification
 
