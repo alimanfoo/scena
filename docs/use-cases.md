@@ -10,7 +10,7 @@ These use cases specify Scena's behaviour as the user sees it. Each one states t
 
 ## Have a prompt written
 
-**Goal:** a prompt whose intended behaviour the user can understand.
+**Goal:** a prompt that matches the user's intent, whose instructions they can understand, and that contains no errors of logic or control flow.
 
 **Preconditions:** the `scena` plugin is installed in Claude Code or Codex, and the `scena-cli` package is installed.
 
