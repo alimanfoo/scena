@@ -11,25 +11,27 @@ contradicts a use case, including its extensions.
 - **User**: the primary actor. A developer who wants a prompt for an
   agent, such as a skill or a task for a subagent.
 - **Author**: a coding agent running the `scena:author` skill. It writes
-  a prompt and checks it with `scena check`.
+  a prompt, checks it with `scena check` and reviews it.
 - **Performer**: a coding agent running the `scena:play` skill. It
   follows a prompt.
 
 ## Have a prompt written
 
 **Goal:** a prompt that matches the user's intent, whose instructions
-they can understand, and that contains no errors of logic or control
-flow.
+they can understand, and that contains no errors.
 
 **Preconditions:** the `scena` plugin is installed in Claude Code or
 Codex, and the `scena-cli` package is installed.
 
 1. The user runs `/scena:author` and describes the prompt.
 2. The author writes the prompt to a `.scena.xml` file and runs
-   `scena check` on it, fixing each reported error until the check
-   passes.
-3. The author shows the user the prompt, and the user reads it.
-4. The user asks for changes, and steps 2 and 3 repeat until the user
+   `scena check` on it, fixing each error that `scena check` reports
+   until it reports none.
+3. The author reviews the prompt for errors that `scena check` cannot
+   detect, and fixes each one it finds.
+4. The author shows the user the prompt, and the user reads it to
+   confirm that it matches their intent.
+5. The user asks for changes, and steps 2 to 4 repeat until the user
    accepts the prompt.
 
 **Extensions:**
