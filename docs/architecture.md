@@ -7,8 +7,9 @@ lives in the repository, what it does and what it depends on.
 ## Specification
 
 `plugins/scena/spec.md` defines the language: each element, where it can
-appear, and what an agent does when it follows it. The other components
-conform to it.
+appear, and what an agent does when it follows it. It is the only
+statement of the language: the schema and the checker implement its
+syntax and its rules, and the skills read it rather than restate it.
 
 ## Schema
 
@@ -49,10 +50,3 @@ deterministic and cheap to run.
 `evals/` holds the evals. Each eval has an agent follow a prompt and
 checks what the agent did. Evals are not deterministic, and each one
 runs an agent session, so they run before a release and not in CI.
-
-## Changing the language
-
-A feature of the language is stated in the specification, the schema,
-the checker and the skills, and is covered by tests and evals. A change
-to a feature changes all of them in one pull request, so that they agree
-on main.
