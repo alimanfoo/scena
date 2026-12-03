@@ -1,0 +1,53 @@
+# Architecture
+
+Scena has four components: the specification, the schema, the checker
+and the plugin. This document states where each one lives in the
+repository, what it does and what it depends on.
+
+## Specification
+
+`plugins/scena/spec.md` defines the language: each element, where it can
+appear, and what an agent does when it follows it. The other components
+implement the specification.
+
+## Schema
+
+`src/scena/scena.rng` is a RELAX NG schema, in XML syntax, that defines
+the elements and attributes of a valid prompt.
+
+## Checker
+
+The checker is the `scena check` command of the `scena-cli` Python
+package, whose source is in `src/scena/`. It validates a prompt against
+the schema, then applies the rules that the schema cannot express. The
+checker is the only component that reads the schema when it runs, so the
+schema is inside the package.
+
+## Plugin
+
+`plugins/scena/` is the `scena` plugin for Claude Code and Codex. Its
+skills are `scena:author`, in `skills/author/SKILL.md`, and
+`scena:play`, in `skills/play/SKILL.md`. Both skills read the
+specification, and `scena:author` runs the checker, which is installed
+separately.
+
+A harness installs a plugin as a copy of the plugin's folder, so
+everything the skills read is inside `plugins/scena/`.
+`.claude-plugin/marketplace.json` lists the plugin, so that it can be
+installed from this repository.
+
+## Tests
+
+`tests/` holds the tests of the `scena-cli` package. They are
+deterministic and cheap to run.
+
+`evals/` holds the evals. Each eval has an agent follow a prompt and
+checks what the agent did. Evals are not deterministic, and each one
+runs an agent session, so they run before a release and not in CI.
+
+## Changing the language
+
+A feature of the language is stated in the specification, the schema,
+the checker and the skills, and is tested by tests and evals. A change
+to a feature changes all of them in one pull request, so that they agree
+on main.
