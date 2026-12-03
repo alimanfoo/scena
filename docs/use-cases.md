@@ -23,7 +23,7 @@ These use cases specify Scena's behaviour as the user sees it. Each one states t
 
 - **2a. `scena check` is not installed.** The author tells the user so and how to install it, and writes no prompt.
 
-**Success guarantee:** the prompt is in a `.scena.xml` file and passes `scena check`.
+**Success guarantee:** the user has accepted the prompt, which is in a `.scena.xml` file and passes `scena check`.
 
 ## Play a prompt
 
