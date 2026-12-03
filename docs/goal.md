@@ -14,8 +14,8 @@ are still needed.
 
 Code is easier to keep correct because many of its errors are detected
 before it runs: a parser, a type checker and tests report them, and an
-agent can fix them. Errors in a prose prompt surface only when it runs,
-and only on the path that run takes.
+agent can fix them. Errors in a prose prompt are detected only when it
+runs, and only on the path that run takes.
 
 Scena is a language for prompts that makes their control flow explicit
 and leaves the rest as prose. XML elements express sequence, branching,

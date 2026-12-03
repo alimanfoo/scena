@@ -4,25 +4,22 @@ This standard sets the quality criteria that the contents of this
 repository must meet: its documents, code and configuration. For each
 criterion it gives how the criterion is measured and what checks it.
 
-## The aim
+## Qualities
 
-The repository's contents are to be simple, clear, consistent and
-elegant.
+The criteria are grouped by the quality they serve:
 
-- **Simple** means the contents are no larger than their purpose needs.
-- **Clear** means a reader can tell what each part says and means
-  without asking.
-- **Consistent** means the same idea is expressed the same way
-  everywhere.
-- **Elegant** means each statement holds generally, rather than for a
-  case.
+- **Simplicity**: the contents are no larger than their purpose needs.
+- **Clarity**: a reader can determine what each part says and means from
+  the text alone.
+- **Consistency**: the same idea is expressed the same way everywhere.
+- **Elegance**: each statement holds generally, not for a single case.
 
 ## Criteria
 
 Each criterion opens with its statement, then gives its **measure**,
 what is read; its **bar**, what value passes; and its **check**, what
-enforces it. A machine is the check where it can tell cheaply and
-exactly, and review is the check everywhere else.
+enforces it. A machine is the check where it can decide the criterion
+cheaply and exactly, and review is the check everywhere else.
 
 ### Simplicity
 
@@ -31,10 +28,10 @@ exactly, and review is the check everywhere else.
 Every file, every line of code and every sentence is necessary and
 serves a clear purpose.
 
-- Measure: files, lines and sentences that could be removed without
+- **Measure:** files, lines and sentences that could be removed without
   loss.
-- Bar: zero.
-- Check: review, which keeps strong pressure against adding anything.
+- **Bar:** zero.
+- **Check:** review.
 
 ### Clarity
 
@@ -44,29 +41,29 @@ Writing is in a precise technical register, as one experienced developer
 writes for another, and states claims plainly rather than through
 metaphor.
 
-- Measure: informal phrasing, and claims made through metaphor.
-- Bar: zero.
-- Check: review.
+- **Measure:** informal phrasing, and claims made through metaphor.
+- **Bar:** zero.
+- **Check:** review.
 
 #### One vocabulary
 
 Each thing has one term, and that term is the established one where a
 field has one.
 
-- Measure: things named by more than one term, and terms used in place
-  of a field's established term.
-- Bar: zero.
-- Check: review.
+- **Measure:** things named by more than one term, and terms used in
+  place of a field's established term.
+- **Bar:** zero.
+- **Check:** review.
 
 #### True documents
 
 The enduring documents are true.
 
-- Measure: statements in an enduring document that another enduring
+- **Measure:** statements in an enduring document that another enduring
   document or the repository contradicts.
-- Bar: zero. A change that makes a statement false corrects it in the
-  same change.
-- Check: review.
+- **Bar:** zero. A change that makes a statement false corrects it in
+  the same change.
+- **Check:** review.
 
 ### Consistency
 
@@ -75,10 +72,10 @@ The enduring documents are true.
 A rule that a machine can check cheaply and exactly is checked by a
 machine.
 
-- Measure: such rules that no machine checks.
-- Bar: zero. The machine checks are the hooks in
+- **Measure:** such rules that no machine checks.
+- **Bar:** zero. The machine checks are the hooks in
   `.pre-commit-config.yaml`, each explained where it is configured.
-- Check: review. The hooks run on every commit, and CI runs them on
+- **Check:** review. The hooks run on every commit, and CI runs them on
   every pull request and every push to main.
 
 #### Reviewed changes
@@ -86,9 +83,9 @@ machine.
 Every change reaches main through a reviewed pull request whose checks
 pass.
 
-- Measure: commits on main that did not.
-- Bar: zero.
-- Check: review.
+- **Measure:** commits that reached main by another route.
+- **Bar:** zero.
+- **Check:** review.
 
 ### Elegance
 
@@ -97,7 +94,7 @@ pass.
 Each statement is made at the level of generality at which it holds. An
 example appears only where it makes the general statement clearer.
 
-- Measure: statements narrowed to an example, and examples that add
+- **Measure:** statements narrowed to an example, and examples that add
   nothing to the statement they illustrate.
-- Bar: zero.
-- Check: review.
+- **Bar:** zero.
+- **Check:** review.
