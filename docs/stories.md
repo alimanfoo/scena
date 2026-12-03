@@ -34,10 +34,10 @@ The user has the work done as the prompt says.
 
 ### The prompt needs something Scena can't express
 
-At step 2, the author finds that the prompt needs something the language doesn't have. It tells the user what, and writes no prompt. The user changes what they asked for, or stops.
+At step 2 of having a prompt written, the author finds that the prompt needs something the language doesn't have. It tells the user what, and writes no prompt. The user changes what they asked for, or stops.
 
 ## Expected faults
 
 ### `scena check` is not installed
 
-At step 2, the author can't run `scena check`. It tells the user that the checker isn't installed and how to install it, and shows them no prompt. The user installs it and runs `/scena:author` again.
+At step 2 of having a prompt written, the author can't run `scena check`. It tells the user that the checker isn't installed and how to install it, and shows them no prompt. The user installs it and runs `/scena:author` again.
