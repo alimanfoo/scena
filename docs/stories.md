@@ -1,43 +1,38 @@
-# Stories
+# Use cases
 
-This page says what the user does with Scena, why, and what they see. It is an enduring part of the project.
+These use cases specify Scena's behaviour as the user sees it. Each one states the user's goal, its preconditions, a main success scenario in numbered steps, its extensions and its success guarantee. An extension is numbered by the step it branches from. A bug is behaviour that contradicts a use case, including its extensions.
 
-## How Scena is used
+## Actors
 
-The user is a developer who wants a prompt for an agent, such as a skill or a task for a subagent. They don't write it themselves. A coding agent, the author, writes it under `scena:author`, and another, the performer, follows it under `scena:play`. In between, `scena check` checks the prompt, so the author finds the errors in its logic before the performer runs it.
+- **User**: the primary actor. A developer who wants a prompt for an agent, such as a skill or a task for a subagent.
+- **Author**: a coding agent running the `scena:author` skill. It writes a prompt and checks it with `scena check`.
+- **Performer**: a coding agent running the `scena:play` skill. It follows a prompt.
 
-Each story is told from the user's seat, in the order things happen, and says who acts at each step. A bug is behaviour that contradicts a story, including the handling that a user error or expected fault story promises.
+## Have a prompt written
 
-## Happy paths
+**Goal:** a prompt for a task with conditional steps, whose logic the user can read and trust.
 
-### The user has a prompt written
+**Preconditions:** the `scena` plugin is installed in Claude Code or Codex, and the `scena-cli` package is installed.
 
-The user has work they want an agent to do the same way every time, with steps that depend on what it finds. They want a prompt for it whose logic they can read and trust. They have installed the `scena` plugin in Claude Code or Codex, and the `scena-cli` package.
+1. The user runs `/scena:author` and describes the prompt.
+2. The author writes the prompt to a `.scena.xml` file and runs `scena check` on it, fixing each reported error until the check passes.
+3. The author shows the user the prompt, and the user reads it.
+4. The user asks for changes, and steps 2 and 3 repeat until the user accepts the prompt.
 
-1. The user runs `/scena:author` and says what the prompt should do.
-2. The author writes the prompt to a `.scena.xml` file and runs `scena check` on it. It fixes each error the checker reports, until the prompt passes.
-3. The author shows the user the prompt. The user reads it and sees its logic.
-4. The user asks for changes, and steps 2 and 3 repeat until they are satisfied.
+**Extensions:**
 
-The user has a prompt that passes `scena check`, and whose logic they can read.
+- **2a. The prompt needs a construct the language does not have.** The author tells the user which, and writes no prompt.
+- **2b. `scena check` is not installed.** The author tells the user so and how to install it, and writes no prompt.
 
-### The user plays a prompt
+**Success guarantee:** the prompt is in a `.scena.xml` file and passes `scena check`.
 
-The user has a prompt that passes `scena check`, and wants an agent to do the work it describes. They have installed the `scena` plugin in Claude Code or Codex.
+## Play a prompt
+
+**Goal:** an agent carries out the task that a prompt describes.
+
+**Preconditions:** the `scena` plugin is installed in Claude Code or Codex, and the prompt passes `scena check`.
 
 1. The user runs `/scena:play` on the prompt's file.
-2. The performer reads the file in full and does what it says.
+2. The performer reads the file in full and follows it.
 
-The user has the work done as the prompt says.
-
-## User errors
-
-### The prompt needs something Scena can't express
-
-At step 2 of having a prompt written, the author finds that the prompt needs something the language doesn't have. It tells the user what, and writes no prompt. The user changes what they asked for, or stops.
-
-## Expected faults
-
-### `scena check` is not installed
-
-At step 2 of having a prompt written, the author can't run `scena check`. It tells the user that the checker isn't installed and how to install it, and shows them no prompt. The user installs it and runs `/scena:author` again.
+**Success guarantee:** the performer has done what the prompt says.
