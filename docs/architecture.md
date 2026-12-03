@@ -1,14 +1,15 @@
 # Architecture
 
-Scena has four components: the specification, the schema, the checker
-and the plugin. This document states where each one lives in the
-repository, what it does and what it depends on.
+This document specifies Scena's four components, the specification, the
+schema, the checker and the plugin: where each one lives in the
+repository, what it does and what it depends on. It also specifies where
+the tests and evals live.
 
 ## Specification
 
 `plugins/scena/spec.md` defines the language: each element, where it can
 appear, and what an agent does when it follows it. The other components
-implement the specification.
+conform to it.
 
 ## Schema
 
@@ -36,7 +37,7 @@ plugin's version. The plugin and the package are released together with
 the same version, so the checker that the skill runs implements the
 specification that the skill reads.
 
-A harness installs a plugin as a copy of the plugin's folder, so
+Claude Code and Codex install a plugin as a copy of its folder, so
 everything the skills read is inside `plugins/scena/`.
 `.claude-plugin/marketplace.json` lists the plugin, so that it can be
 installed from this repository.
@@ -53,6 +54,6 @@ runs an agent session, so they run before a release and not in CI.
 ## Changing the language
 
 A feature of the language is stated in the specification, the schema,
-the checker and the skills, and is tested by tests and evals. A change
+the checker and the skills, and is covered by tests and evals. A change
 to a feature changes all of them in one pull request, so that they agree
 on main.
