@@ -1,10 +1,15 @@
 # Goal
 
-Scena is a language for prompts that agents follow, made for agents that write prompts for other agents. A Scena prompt makes its logic and control flow explicit, so that they can be checked rather than inferred from prose.
+Coding agents now write prompts for other agents: skills, standing instructions, the tasks they hand to subagents. The prompts read well, and too often fail when they run. A step is skipped, a case is missed, or the work carries on after something went wrong, and nothing in the text showed it beforehand.
+
+Agents write good code because code answers back. A parser, a type checker and tests find mistakes before the code is used, and the agent fixes them. A prompt in prose answers back only when it runs, through an agent doing the wrong thing, differently each time. Its logic, what comes next, what happens when a condition fails and what happens after a failure, is implied by the prose, and what is implied can't be checked.
+
+Scena is a language for prompts that states that logic and leaves the rest as prose. Elements give the order of the work, its branches and loops, its calls and its handling of failure. Sentences inside them say what to do, and the agent uses its judgement to do it. Scena adds structure only where prose can't be checked or where agents go wrong without it.
 
 A Scena prompt is:
 
-- **interpreted directly by an agent**, with nothing compiled or rendered first;
-- **readable by a person**, who can see its logic;
-- **checkable for syntax**, against a schema;
-- **checkable for logic**, so that a tool can find errors and gaps in its control flow, such as a call to a routine that doesn't exist or a choice that leaves a case uncovered, before any agent runs it.
+- **followed as written**: an agent reads it and carries it out, with nothing compiled or rendered first;
+- **readable**: a person can read it and see its logic;
+- **checkable**: a schema checks its syntax, and a checker finds errors and gaps in its logic, such as a call to a routine that doesn't exist or a choice that leaves a case uncovered, before any agent runs it.
+
+An agent that writes a Scena prompt can therefore check it and fix it, as it does with code.
