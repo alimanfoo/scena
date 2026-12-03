@@ -12,7 +12,7 @@ At the start of every session, read these documents in full:
 At the start of every session, install the pre-commit hooks:
 
 ```sh
-uvx pre-commit install
+uv run pre-commit install
 ```
 
 The hooks in `.pre-commit-config.yaml` then run on every commit, and CI
@@ -20,7 +20,7 @@ runs them on every pull request and every push to main. To run them on
 every file:
 
 ```sh
-uvx pre-commit run --all-files
+uv run pre-commit run --all-files
 ```
 
 ## Development principles
