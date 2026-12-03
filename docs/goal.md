@@ -1,6 +1,6 @@
 # Goal
 
-Coding agents increasingly write prompts for other agents: skills, project instructions and the tasks they delegate to subagents. A short prompt is usually followed as intended. A prompt with more complex control flow is harder to reason about, both for the developer who maintains it and for the agent that follows it.
+Coding agents increasingly write prompts for other agents: skills, project instructions and the tasks they delegate to subagents. A prompt with simple control flow is usually followed as intended. As its control flow grows more complex, it becomes harder to reason about, both for the developer who maintains it and for the agent that follows it.
 
 The difficulty is that such a prompt's control flow is implicit in its prose. Its sequencing, branches, loops and error handling are spread across sentences, often added one fix at a time. Gaps and contradictions in the control flow are not visible, and it is unclear which sentences are still needed.
 
