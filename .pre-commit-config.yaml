@@ -1,0 +1,44 @@
+# poc/ is the proof of concept, which only shrinks, so no hook rewrites it.
+exclude: ^poc/
+
+repos:
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: 3e8a8703264a2f4a69428a0aa4dcb512790b2c8c # frozen: v6.0.0
+    hooks:
+      - id: trailing-whitespace
+      - id: end-of-file-fixer
+      - id: check-merge-conflict
+
+  - repo: https://github.com/DavidAnson/markdownlint-cli2
+    rev: c01a1853c19b175aee6a09f24e2ad9b748c485ad # frozen: v0.24.1
+    hooks:
+      - id: markdownlint-cli2
+
+  - repo: local
+    hooks:
+      # Agents emit invisible characters by accident, and no reviewer spots
+      # them in a diff. pygrep matches bytes, so the pattern spells out the
+      # UTF-8 encoding of U+00A0 NO-BREAK SPACE, U+061C ARABIC LETTER MARK,
+      # U+200B to U+200F (the zero-width space, joiners and directional marks),
+      # U+202A to U+202E (the directional embeddings and overrides), U+2060
+      # WORD JOINER, U+2066 to U+2069 (the directional isolates), and U+FEFF
+      # ZERO WIDTH NO-BREAK SPACE.
+      - id: forbid-invisible-characters
+        name: forbid invisible characters
+        entry: '\xc2\xa0|\xd8\x9c|\xe2\x80[\x8b-\x8f\xaa-\xae]|\xe2\x81[\xa0\xa6-\xa9]|\xef\xbb\xbf'
+        language: pygrep
+        types: [text]
+      - id: prettier
+        name: format markdown with prettier
+        entry: prettier --write
+        language: node
+        additional_dependencies: ["prettier@3.8.1"]
+        files: \.md$
+      - id: remark-validate-links
+        name: validate markdown links
+        entry: remark --frail --quiet --no-stdout
+        language: node
+        additional_dependencies:
+          - remark-cli@12.0.1
+          - remark-validate-links@13.1.0
+        files: \.md$
