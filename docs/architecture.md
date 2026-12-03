@@ -1,0 +1,52 @@
+# Architecture
+
+This document specifies Scena's components: the specification, the
+schema, the checker and the plugin. For each one it states where it
+lives in the repository, what it does and what it depends on.
+
+## Specification
+
+`plugins/scena/spec.md` defines the language: each element, where it can
+appear, and what an agent does when it follows it. It is the only
+statement of the language: the schema and the checker implement its
+syntax and its rules, and the skills read it rather than restate it.
+
+## Schema
+
+`src/scena/scena.rng` is a RELAX NG schema, in XML syntax, that defines
+the elements and attributes of a valid prompt.
+
+## Checker
+
+The checker is the `scena check` command of the `scena-cli` Python
+package, whose source is in `src/scena/` and which is published on PyPI.
+It validates a prompt against the schema, then applies the rules that
+the schema cannot express. The checker is the only component that reads
+the schema when it runs, so the schema is inside the package.
+
+## Plugin
+
+`plugins/scena/` is the `scena` plugin for Claude Code and Codex. Its
+skills are `scena:author`, in `skills/author/SKILL.md`, and
+`scena:play`, in `skills/play/SKILL.md`. Both skills read the
+specification.
+
+`scena:author` runs the checker with
+`uvx --from scena-cli==<version> scena check`, where `<version>` is the
+plugin's version. The plugin and the package are released together with
+the same version, so the checker that the skill runs implements the
+specification that the skill reads.
+
+Claude Code and Codex install a plugin as a copy of its folder, so
+everything the skills read is inside `plugins/scena/`.
+`.claude-plugin/marketplace.json` lists the plugin, so that it can be
+installed from this repository.
+
+## Tests
+
+`tests/` holds the tests of the `scena-cli` package. They are
+deterministic and cheap to run.
+
+`evals/` holds the evals. Each eval has an agent follow a prompt and
+checks what the agent did. Evals are not deterministic, and each one
+runs an agent session, so they run before a release and not in CI.
