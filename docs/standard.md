@@ -1,13 +1,15 @@
 # Engineering standard
 
-This page states what Scena holds itself to, how each criterion is
-measured, and what checks it.
+This standard sets the quality criteria that the contents of this
+repository must meet: its documents, code and configuration. For each
+criterion it gives how the criterion is measured and what checks it.
 
 ## The aim
 
-Scena aims to be simple, clear, consistent and elegant.
+The repository's contents are to be simple, clear, consistent and
+elegant.
 
-- **Simple** means there is no more of it than its purpose needs.
+- **Simple** means the contents are no larger than their purpose needs.
 - **Clear** means a reader can tell what each part says and means
   without asking.
 - **Consistent** means the same idea is expressed the same way
