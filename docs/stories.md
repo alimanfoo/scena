@@ -4,7 +4,7 @@ This page says what the user does with Scena, why, and what they see. It is an e
 
 ## How Scena is used
 
-The user is a developer who wants a prompt for an agent, such as a skill or a task for a subagent. They don't write it themselves. A coding agent, the author, writes it under `scena:author`, and another, the actor, follows it under `scena:play`. In between, `scena check` checks the prompt, so the author finds the errors in its logic before any agent runs it.
+The user is a developer who wants a prompt for an agent, such as a skill or a task for a subagent. They don't write it themselves. A coding agent, the author, writes it under `scena:author`, and another, the performer, follows it under `scena:play`. In between, `scena check` checks the prompt, so the author finds the errors in its logic before any agent runs it.
 
 Each story is told from the user's seat, in the order things happen, and says who acts at each step. A bug is behaviour that contradicts a story, including the handling that a user error or expected fault story promises.
 
@@ -20,7 +20,7 @@ The user has work they want an agent to do the same way every time, with steps t
 4. The author writes the prompt to a `.scena.xml` file and runs `scena check` on it. It fixes each error the checker reports, until the prompt passes.
 5. The author shows the user the prompt. The user reads it and sees its logic.
 6. The user asks for changes, and steps 4 and 5 repeat until they are satisfied.
-7. The user runs `/scena:play` on the file. The actor reads it in full and does what it says.
+7. The user runs `/scena:play` on the file. The performer reads it in full and does what it says.
 
 The user has a prompt that passes `scena check`, whose logic they can read, and that an agent follows as written.
 
