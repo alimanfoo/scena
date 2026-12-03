@@ -27,11 +27,11 @@ These use cases specify Scena's behaviour as the user sees it. Each one states t
 
 ## Play a prompt
 
-**Goal:** an agent carries out the task that a prompt describes.
+**Goal:** an agent follows a prompt's instructions.
 
 **Preconditions:** the `scena` plugin is installed in Claude Code or Codex, and the prompt passes `scena check`.
 
 1. The user runs `/scena:play` on the prompt's file.
-2. The performer reads the file in full and follows it.
+2. The performer reads the file in full and follows its instructions.
 
-**Success guarantee:** the performer has done what the prompt says.
+**Success guarantee:** the performer has followed the prompt's instructions.
