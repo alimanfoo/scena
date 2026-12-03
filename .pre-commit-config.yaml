@@ -1,4 +1,4 @@
-# poc/ is the proof of concept, which only shrinks, so no hook rewrites it.
+# poc/ is the proof of concept, kept unchanged as a record, so no hook rewrites it.
 exclude: ^poc/
 
 repos:
