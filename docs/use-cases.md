@@ -21,8 +21,7 @@ These use cases specify Scena's behaviour as the user sees it. Each one states t
 
 **Extensions:**
 
-- **2a. The prompt needs a construct the language does not have.** The author tells the user which, and writes no prompt.
-- **2b. `scena check` is not installed.** The author tells the user so and how to install it, and writes no prompt.
+- **2a. `scena check` is not installed.** The author tells the user so and how to install it, and writes no prompt.
 
 **Success guarantee:** the prompt is in a `.scena.xml` file and passes `scena check`.
 
