@@ -24,8 +24,7 @@ Each criterion has one of two checks:
   main.
 - **Review**: every other criterion is checked by review of a pull
   request whose hooks pass. An agent reviews it first, then the
-  maintainer. Every change reaches main through a pull request that
-  passes both checks.
+  maintainer.
 
 ## Criteria
 
