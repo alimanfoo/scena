@@ -10,7 +10,7 @@ These use cases specify Scena's behaviour as the user sees it. Each one states t
 
 ## Have a prompt written
 
-**Goal:** a prompt for a task with conditional steps, whose control flow the user can read and trust.
+**Goal:** a prompt whose control flow the user can read and trust.
 
 **Preconditions:** the `scena` plugin is installed in Claude Code or Codex, and the `scena-cli` package is installed.
 
