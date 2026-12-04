@@ -52,5 +52,9 @@ installed from this repository.
 deterministic and cheap to run.
 
 `evals/` holds the evals. Each eval has an agent follow a prompt and
-checks what the agent did. Evals are not deterministic, and each one
+checks what the agent did. An eval is a folder that holds the prompt and
+`eval.toml`, which states what each file holds once the agent has
+followed it. `evals/run.py` runs each eval several times under Claude
+Code or Codex, with `scena:play` from the working tree, and records the
+counts in `evals/results/`. Evals are not deterministic, and each one
 runs an agent session, so they run before a release and not in CI.

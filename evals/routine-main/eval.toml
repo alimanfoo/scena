@@ -1,0 +1,4 @@
+purpose = "The actions of the routine named main are carried out once each, in order."
+
+[expect.files]
+"log.txt" = ["A", "B", "C"]
