@@ -1,0 +1,8 @@
+{
+  "name": "scena",
+  "description": "Follows Scena prompts, whose control flow is explicit and checkable.",
+  "version": "0.0.0",
+  "author": {
+    "name": "Alistair Miles"
+  }
+}

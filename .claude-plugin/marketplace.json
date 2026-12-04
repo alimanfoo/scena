@@ -1,0 +1,14 @@
+{
+  "name": "scena",
+  "owner": {
+    "name": "Alistair Miles"
+  },
+  "description": "A marketplace providing the scena plugin.",
+  "plugins": [
+    {
+      "name": "scena",
+      "source": "./plugins/scena",
+      "description": "Follows Scena prompts, whose control flow is explicit and checkable."
+    }
+  ]
+}
