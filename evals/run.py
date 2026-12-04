@@ -1,6 +1,6 @@
 """Run evals of the scena plugin under Claude Code or Codex.
 
-    uv run evals/run.py --harness claude [--runs N] [--model M] EVAL...
+    uv run evals/run.py --harness claude [--runs N] [--model M] [--effort E] EVAL...
 
 Each eval is a folder that holds `prompt.scena.xml`, the prompt to play,
 and `eval.toml`, which states the eval's purpose and the lines that each
@@ -11,6 +11,9 @@ the agent takes no hints from the name, and plays it there with the
 harness's own `scena:play`, from the plugin in this working tree. The
 run's folder and the harness's output are kept beside one another in the
 output folder, for inspection.
+
+By default the agent is a modest model at low reasoning effort: `sonnet`
+under Claude Code, and `gpt-6.1-terra` under Codex.
 
 Under Codex, the plugin is installed in a temporary Codex home, which
 holds a copy of the user's `auth.json` and is deleted after the evals.
@@ -35,15 +38,20 @@ REPOSITORY = Path(__file__).resolve().parent.parent
 PLUGIN = REPOSITORY / "plugins" / "scena"
 RESULTS = REPOSITORY / "evals" / "results"
 PROMPT = "prompt.scena.xml"
+MODELS = {"claude": "sonnet", "codex": "gpt-6.1-terra"}
 TIMEOUT = 600
 
 
-def claude_command(*, model: str | None) -> list[str]:
+def claude_command(*, model: str, effort: str) -> list[str]:
     """Return the command that plays the prompt under Claude Code."""
-    command = [
+    return [
         "claude",
         "-p",
         f"/scena:play {PROMPT}",
+        "--model",
+        model,
+        "--effort",
+        effort,
         "--plugin-dir",
         str(PLUGIN),
         "--permission-mode",
@@ -54,21 +62,23 @@ def claude_command(*, model: str | None) -> list[str]:
         "stream-json",
         "--verbose",
     ]
-    return [*command, "--model", model] if model else command
 
 
-def codex_command(*, model: str | None) -> list[str]:
+def codex_command(*, model: str, effort: str) -> list[str]:
     """Return the command that plays the prompt under Codex."""
-    command = [
+    return [
         "codex",
         "exec",
+        "--model",
+        model,
+        "--config",
+        f'model_reasoning_effort="{effort}"',
         "--json",
         "--skip-git-repo-check",
         "--sandbox",
         "workspace-write",
+        f"$scena:play {PROMPT}",
     ]
-    options = ["--model", model] if model else []
-    return [*command, *options, f"$scena:play {PROMPT}"]
 
 
 @contextmanager
@@ -156,7 +166,8 @@ def record(*, args: argparse.Namespace, passed: dict[str, int]) -> Path:
         f"# Evals on {args.harness}, {now:%Y-%m-%d %H:%M} UTC",
         "",
         f"- Harness: {version(harness=args.harness)}",
-        f"- Model: {args.model or 'the harness default'}",
+        f"- Model: {args.model}",
+        f"- Effort: {args.effort}",
         "",
         "## Passed",
         "",
@@ -172,19 +183,22 @@ def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--harness", choices=["claude", "codex"], required=True)
     parser.add_argument("--runs", type=int, default=5)
-    parser.add_argument("--model")
+    parser.add_argument("--model", help="default: sonnet or gpt-6.1-terra")
+    parser.add_argument("--effort", default="low")
     parser.add_argument(
         "--out", type=Path, default=Path(tempfile.gettempdir()) / "scena-evals"
     )
     parser.add_argument("evals", type=Path, nargs="+")
-    return parser.parse_args()
+    args = parser.parse_args()
+    args.model = args.model or MODELS[args.harness]
+    return args
 
 
 def main() -> None:
     """Run each eval the given number of times, and record the counts."""
     args = parse_args()
     command = {"claude": claude_command, "codex": codex_command}[args.harness](
-        model=args.model
+        model=args.model, effort=args.effort
     )
     passed = {}
     with harness_env(harness=args.harness) as env:
