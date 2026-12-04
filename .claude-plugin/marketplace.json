@@ -8,7 +8,7 @@
     {
       "name": "scena",
       "source": "./plugins/scena",
-      "description": "A language for prompts that makes their control flow explicit and checkable."
+      "description": "Scena, a language for prompts that makes their control flow explicit and checkable."
     }
   ]
 }

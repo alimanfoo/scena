@@ -54,14 +54,18 @@ def errors(path: Path) -> list[str]:
     if unknown:
         found.append(f"unknown fields: {', '.join(sorted(unknown))}")
     name = fields.get("name")
-    if not isinstance(name, str) or not NAME.fullmatch(name) or len(name) > 64:
+    if name is None:
+        found.append("name is missing")
+    elif not isinstance(name, str) or not NAME.fullmatch(name) or len(name) > 64:
         found.append(
             "name must be up to 64 lowercase letters, digits and single hyphens"
         )
     elif name != path.parent.name:
         found.append(f"name {name!r} does not match its directory")
     description = fields.get("description")
-    if not isinstance(description, str) or not description.strip():
+    if description is None:
+        found.append("description is missing")
+    elif not isinstance(description, str) or not description.strip():
         found.append("description must be a non-empty string")
     elif len(description) > 1024:
         found.append("description is longer than 1024 characters")
