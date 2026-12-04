@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<grammar xmlns="http://relaxng.org/ns/structure/1.0">
+
+  <start>
+    <ref name="prompt"/>
+  </start>
+
+  <define name="prompt">
+    <element name="prompt">
+      <ref name="routine"/>
+    </element>
+  </define>
+
+  <define name="routine">
+    <element name="routine">
+      <attribute name="name">
+        <value>main</value>
+      </attribute>
+      <oneOrMore>
+        <ref name="action"/>
+      </oneOrMore>
+    </element>
+  </define>
+
+  <define name="action">
+    <element name="action">
+      <text/>
+    </element>
+  </define>
+
+</grammar>
