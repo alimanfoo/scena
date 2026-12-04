@@ -27,7 +27,8 @@ reliably.
 A Scena prompt is:
 
 - **interpreted directly**: an agent reads and follows it, with no
-  compilation or rendering step;
+  compilation or rendering step, and with as little instruction beyond
+  the prompt itself as possible;
 - **readable**: a developer or an agent can read its control flow, so a
   review can find errors that a checker cannot detect;
 - **checkable**: a schema validates its syntax, and a checker detects
