@@ -14,15 +14,20 @@ repos:
     hooks:
       - id: markdownlint-cli2
 
-  - repo: https://github.com/astral-sh/ruff-pre-commit
-    rev: 9026c9127e153371d7a78dfcb0c45ae2046a3d10 # frozen: v0.17.6
-    hooks:
-      - id: ruff-check
-        args: [--fix, --exit-non-zero-on-fix, --show-fixes]
-      - id: ruff-format
-
   - repo: local
     hooks:
+      # ruff is a dev dependency, so the hooks, an editor and a shell all run
+      # the version that uv.lock pins.
+      - id: ruff-check
+        name: ruff check
+        entry: uv run ruff check --fix --exit-non-zero-on-fix --show-fixes
+        language: system
+        types_or: [python, pyi]
+      - id: ruff-format
+        name: ruff format
+        entry: uv run ruff format
+        language: system
+        types_or: [python, pyi]
       # Agents emit invisible characters by accident, and no reviewer spots
       # them in a diff. pygrep matches bytes, so the pattern spells out the
       # UTF-8 encoding of U+00A0 NO-BREAK SPACE, U+061C ARABIC LETTER MARK,
