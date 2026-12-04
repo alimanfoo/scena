@@ -16,6 +16,18 @@ repos:
 
   - repo: local
     hooks:
+      # ruff is a dev dependency, so the hooks, an editor and a shell all run
+      # the version that uv.lock pins.
+      - id: ruff-check
+        name: ruff check
+        entry: uv run ruff check --fix --exit-non-zero-on-fix --show-fixes
+        language: system
+        types_or: [python, pyi]
+      - id: ruff-format
+        name: ruff format
+        entry: uv run ruff format
+        language: system
+        types_or: [python, pyi]
       # Agents emit invisible characters by accident, and no reviewer spots
       # them in a diff. pygrep matches bytes, so the pattern spells out the
       # UTF-8 encoding of U+00A0 NO-BREAK SPACE, U+061C ARABIC LETTER MARK,
@@ -51,3 +63,25 @@ repos:
         language: python
         additional_dependencies: ["lxml==6.2.1"]
         files: \.rng$
+      # Claude Code's validator checks each manifest, but passes a skill whose
+      # front matter does not parse, so validate-skills checks the skills.
+      - id: validate-marketplace
+        name: validate the marketplace manifest
+        entry: claude plugin validate .
+        language: node
+        additional_dependencies: ["@anthropic-ai/claude-code@2.1.336"]
+        files: ^\.claude-plugin/marketplace\.json$
+        pass_filenames: false
+      - id: validate-plugin
+        name: validate the plugin manifest
+        entry: claude plugin validate plugins/scena
+        language: node
+        additional_dependencies: ["@anthropic-ai/claude-code@2.1.336"]
+        files: ^plugins/scena/
+        pass_filenames: false
+      - id: validate-skills
+        name: validate skill front matter
+        entry: python scripts/validate_skill.py
+        language: python
+        additional_dependencies: ["pyyaml==6.0.4"]
+        files: (^|/)SKILL\.md$
