@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<grammar xmlns="http://relaxng.org/ns/structure/1.0"
+         datatypeLibrary="http://www.w3.org/2001/XMLSchema-datatypes">
+
+  <start>
+    <ref name="prompt"/>
+  </start>
+
+  <define name="prompt">
+    <element name="prompt">
+      <ref name="routine"/>
+    </element>
+  </define>
+
+  <define name="routine">
+    <element name="routine">
+      <attribute name="name">
+        <value>main</value>
+      </attribute>
+      <oneOrMore>
+        <ref name="action"/>
+      </oneOrMore>
+    </element>
+  </define>
+
+  <!-- An action's text is what to do, so it is not blank. -->
+  <define name="action">
+    <element name="action">
+      <data type="string">
+        <param name="pattern">[\s\S]*\S[\s\S]*</param>
+      </data>
+    </element>
+  </define>
+
+</grammar>
