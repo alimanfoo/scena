@@ -9,7 +9,8 @@ lives in the repository, what it does and what it depends on.
 `plugins/scena/spec.md` defines the language: each element, where it can
 appear, and what an agent does when it follows it. It is the only
 statement of the language: the schema and the checker implement its
-syntax and its rules, and the skills read it rather than restate it.
+syntax and its rules, and `scena:author` reads it rather than restating
+it.
 
 ## Schema
 
@@ -28,8 +29,11 @@ the schema when it runs, so the schema is inside the package.
 
 `plugins/scena/` is the `scena` plugin for Claude Code and Codex. Its
 skills are `scena:author`, in `skills/author/SKILL.md`, and
-`scena:play`, in `skills/play/SKILL.md`. Both skills read the
-specification.
+`scena:play`, in `skills/play/SKILL.md`. `scena:author` reads the
+specification. `scena:play` holds only what an agent needs, beyond the
+prompt itself, to follow a prompt as the specification defines: the gap
+between the specification and what an agent reads from the prompt alone.
+The evals show where that gap is.
 
 `scena:author` runs the checker with
 `uvx --from scena-cli==<version> scena check`, where `<version>` is the
