@@ -1,6 +1,9 @@
 config:
   # Prettier owns prose wrapping.
   MD013: false
+  # A skill's front matter names it, so its body needs no heading.
+  MD041:
+    front_matter_title: "^\\s*name\\s*:"
 ignores:
   # CLAUDE.md is a one-line import of AGENTS.md, not a document.
   - "CLAUDE.md"
