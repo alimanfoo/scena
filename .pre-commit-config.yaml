@@ -51,7 +51,8 @@ repos:
         language: python
         additional_dependencies: ["lxml==6.2.1"]
         files: \.rng$
-      # Claude Code's validator checks each manifest, but not the skills.
+      # Claude Code's validator checks each manifest, but passes a skill whose
+      # front matter does not parse, so validate-skills checks the skills.
       - id: validate-marketplace
         name: validate the marketplace manifest
         entry: claude plugin validate .
@@ -66,15 +67,9 @@ repos:
         additional_dependencies: ["@anthropic-ai/claude-code@2.1.336"]
         files: ^plugins/scena/
         pass_filenames: false
-      # skills-ref, the reference library of the Agent Skills specification
-      # that Claude Code and Codex follow, checks each skill's front matter.
-      # Its authors do not publish it to PyPI, so it is installed from their
-      # repository at a fixed commit.
       - id: validate-skills
-        name: validate skills against the agent skills specification
-        entry: >-
-          python -c 'import sys, pathlib, skills_ref; sys.exit("\n".join(f"{p}: {e}" for p in sys.argv[1:] for e in skills_ref.validate(pathlib.Path(p).parent)) or None)'
+        name: validate skill front matter
+        entry: python scripts/validate_skill.py
         language: python
-        additional_dependencies:
-          - "skills-ref @ git+https://github.com/agentskills/agentskills@83021e2be457a9b6679148719c1f6074f0ad975e#subdirectory=skills-ref"
+        additional_dependencies: ["pyyaml==6.0.4"]
         files: (^|/)SKILL\.md$
