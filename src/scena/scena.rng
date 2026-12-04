@@ -23,11 +23,12 @@
     </element>
   </define>
 
-  <!-- An action's text is what to do, so it is not blank. -->
+  <!-- The token type collapses whitespace before minLength applies, so an
+       action whose text is blank fails. -->
   <define name="action">
     <element name="action">
-      <data type="string">
-        <param name="pattern">[\s\S]*\S[\s\S]*</param>
+      <data type="token">
+        <param name="minLength">1</param>
       </data>
     </element>
   </define>
