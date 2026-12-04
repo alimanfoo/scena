@@ -38,43 +38,65 @@ CLAUDE_CODE_FIELDS = {
 NAME = re.compile(r"[a-z0-9]+(-[a-z0-9]+)*")
 
 
-def errors(path: Path) -> list[str]:
-    match = re.match(r"---\n(.*?)\n---\n", path.read_text(), re.DOTALL)
+def front_matter(*, path: Path) -> dict:
+    """Return the front matter of a SKILL.md, or raise ValueError."""
+    text = path.read_text(encoding="utf-8")
+    match = re.match(r"---\n(.*?)\n---\n", text, re.DOTALL)
     if not match:
-        return ["no front matter"]
+        message = "no front matter"
+        raise ValueError(message)
     try:
         fields = yaml.safe_load(match.group(1))
     except yaml.YAMLError as error:
-        return [f"front matter is not valid YAML: {error}"]
+        message = f"front matter is not valid YAML: {error}"
+        raise ValueError(message) from error
     if not isinstance(fields, dict):
-        return ["front matter is not a mapping"]
+        message = "front matter is not a mapping"
+        raise ValueError(message)
+    return fields
 
+
+def name_errors(*, name: object, directory: str) -> list[str]:
+    """Return the errors in a skill's name."""
+    if name is None:
+        return ["name is missing"]
+    if not isinstance(name, str) or not NAME.fullmatch(name) or len(name) > 64:
+        return ["name must be up to 64 lowercase letters, digits and single hyphens"]
+    if name != directory:
+        return [f"name {name!r} does not match its directory"]
+    return []
+
+
+def description_errors(*, description: object) -> list[str]:
+    """Return the errors in a skill's description."""
+    if description is None:
+        return ["description is missing"]
+    if not isinstance(description, str) or not description.strip():
+        return ["description must be a non-empty string"]
+    if len(description) > 1024:
+        return ["description is longer than 1024 characters"]
+    return []
+
+
+def errors(*, path: Path) -> list[str]:
+    """Return the errors in the front matter of a SKILL.md."""
+    try:
+        fields = front_matter(path=path)
+    except ValueError as error:
+        return [str(error)]
     found = []
     unknown = set(fields) - SPECIFICATION_FIELDS - CLAUDE_CODE_FIELDS
     if unknown:
         found.append(f"unknown fields: {', '.join(sorted(unknown))}")
-    name = fields.get("name")
-    if name is None:
-        found.append("name is missing")
-    elif not isinstance(name, str) or not NAME.fullmatch(name) or len(name) > 64:
-        found.append(
-            "name must be up to 64 lowercase letters, digits and single hyphens"
-        )
-    elif name != path.parent.name:
-        found.append(f"name {name!r} does not match its directory")
-    description = fields.get("description")
-    if description is None:
-        found.append("description is missing")
-    elif not isinstance(description, str) or not description.strip():
-        found.append("description must be a non-empty string")
-    elif len(description) > 1024:
-        found.append("description is longer than 1024 characters")
+    found += name_errors(name=fields.get("name"), directory=path.parent.name)
+    found += description_errors(description=fields.get("description"))
     return found
 
 
 def main() -> int:
+    """Report the errors in each SKILL.md, and fail if there are any."""
     found = [
-        f"{path}: {error}" for path in sys.argv[1:] for error in errors(Path(path))
+        f"{path}: {error}" for path in sys.argv[1:] for error in errors(path=Path(path))
     ]
     for line in found:
         print(line, file=sys.stderr)

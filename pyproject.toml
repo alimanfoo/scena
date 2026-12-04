@@ -5,3 +5,59 @@ requires-python = ">=3.12"
 
 [dependency-groups]
 dev = ["pre-commit>=4.7.0"]
+
+[tool.ruff.lint]
+preview = true
+select = [
+    "D", # pydocstyle
+    "E", # pycodestyle errors
+    "W", # pycodestyle warnings
+    "F", # pyflakes
+    "I", # isort
+    "UP", # pyupgrade
+    "B", # flake8-bugbear
+    "SIM", # flake8-simplify
+    "C4", # flake8-comprehensions
+    "PIE", # flake8-pie
+    "PGH", # pygrep-hooks
+    "FLY", # flynt
+    "PERF", # perflint
+    "RUF", # ruff-specific rules
+    "PLE", # pylint errors
+    "TC", # flake8-type-checking
+    "TID", # flake8-tidy-imports
+    "PTH", # flake8-use-pathlib
+    "RET", # flake8-return
+    "ANN", # flake8-annotations
+    "S", # flake8-bandit
+    "PT", # flake8-pytest-style
+    "N", # pep8-naming
+    "complex-structure", # mccabe
+    "unspecified-encoding",
+    "redefined-loop-name",
+    "import-outside-top-level",
+    "collapsible-else-if",
+    "useless-return",
+    "repeated-equality-comparison",
+    "too-many-return-statements",
+    "too-many-branches",
+    "too-many-arguments",
+    "too-many-statements",
+    "too-many-positional-arguments",
+    "too-many-nested-blocks",
+]
+ignore = [
+    "any-type", # too broad to enforce
+]
+
+[tool.ruff.lint.mccabe]
+max-complexity = 8
+
+[tool.ruff.lint.pylint]
+max-positional-args = 0
+
+[tool.ruff.lint.pydocstyle]
+convention = "pep257"
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["D", "ANN", "assert"]
