@@ -82,9 +82,13 @@ def check(*, source: bytes) -> list[Error]:
     try:
         root = etree.fromstring(source, parser)
     except etree.XMLSyntaxError as error:
-        # lxml can raise the error with nothing in the parser's log.
+        # lxml can raise the error with nothing in the parser's log, and even
+        # with no message, and with the line 0 when it knows no line.
         return logged(log=parser.error_log.filter_from_errors()) or [
-            Error(line=error.lineno, message=error.msg)
+            Error(
+                line=error.lineno or None,
+                message=error.msg or "Prompt is not well-formed XML",
+            )
         ]
     # lxml does not give the line of a document type declaration.
     if root.getroottree().docinfo.doctype:

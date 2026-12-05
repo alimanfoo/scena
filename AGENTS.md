@@ -34,4 +34,6 @@ To run the tests:
 uv run pytest -q
 ```
 
-CI runs them on every pull request and every push to main.
+They fail unless they run every line and every branch of the package, so
+to run only some of them, add `--no-cov`. CI runs them on every pull
+request and every push to main.

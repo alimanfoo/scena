@@ -7,9 +7,12 @@ is empty for a prompt that has no errors.
 
 from operator import attrgetter
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
+from lxml import etree
 
+from scena import checker
 from scena.cli import main
 
 CASES = Path(__file__).resolve().parent / "check"
@@ -44,4 +47,28 @@ def test_check_reports_a_file_that_it_cannot_read(*, tmp_path, monkeypatch, caps
     monkeypatch.chdir(tmp_path)
     status = main(argv=["check", "missing.scena.xml"])
     assert capsys.readouterr().out == "missing.scena.xml: No such file or directory\n"
+    assert status == 1
+
+
+def test_check_reports_a_parse_error_that_lxml_does_not_log(*, monkeypatch, capsys):
+    # lxml can raise a parse error with nothing in the parser's log, and even
+    # with no message and no line.
+    def fromstring(*_args, **_kwargs):
+        raise etree.XMLSyntaxError(None, etree.ErrorTypes.ERR_INTERNAL_ERROR, 0, 0)
+
+    monkeypatch.setattr(etree, "fromstring", fromstring)
+    monkeypatch.chdir(CASES)
+    status = main(argv=["check", "valid.scena.xml"])
+    assert capsys.readouterr().out == "valid.scena.xml: Prompt is not well-formed XML\n"
+    assert status == 1
+
+
+def test_check_reports_a_schema_error_that_lxml_does_not_log(*, monkeypatch, capsys):
+    schema = SimpleNamespace(validate=lambda _root: False, error_log=[])
+    monkeypatch.setattr(checker, "SCHEMA", schema)
+    monkeypatch.chdir(CASES)
+    status = main(argv=["check", "valid.scena.xml"])
+    assert capsys.readouterr().out == (
+        "valid.scena.xml:2: Prompt does not match the schema\n"
+    )
     assert status == 1
