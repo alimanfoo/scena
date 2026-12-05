@@ -33,46 +33,42 @@ Four published specifications are its models:
 
 ## Schema
 
-`src/scena/scena.rng` is a RELAX NG schema, in XML syntax, that defines
-the elements and attributes of a valid prompt.
+`plugins/scena/skills/author/scripts/scena.rng` is a RELAX NG schema, in
+XML syntax, that defines the elements and attributes of a valid prompt.
 
 ## Checker
 
-The checker is the `scena check` command of the `scena-cli` Python
-package, whose source is in `src/scena/` and which is published on PyPI.
-It validates a prompt against the schema, and applies the rules that the
-schema cannot express. The checker is the only component that reads the
-schema when it runs, so the schema is inside the package.
+The checker is `plugins/scena/skills/author/scripts/check.py`, a Python
+script that is run with `uv run`. It declares its dependency on lxml in
+inline script metadata, so uv installs lxml in an environment of the
+script's own. It validates a prompt against the schema, and applies the
+rules that the schema cannot express. The checker is the only component
+that reads the schema when it runs, so the schema is beside it.
 
 ## Plugin
 
 `plugins/scena/` is the `scena` plugin for Claude Code and Codex. Its
 skills are `scena:author`, in `skills/author/SKILL.md`, and
 `scena:play`, in `skills/play/SKILL.md`. `scena:author` reads the
-specification. `scena:play` holds only what an agent needs, beyond the
-prompt itself, to perform a prompt as the specification defines: the gap
-between the specification and what an agent reads from the prompt alone.
-The evals show where that gap is.
-
-`scena:author` runs the checker with
-`uvx --from scena-cli==<version> scena check`, where `<version>` is the
-plugin's version. The plugin and the package are released together with
-the same version, so the checker that the skill runs implements the
-specification that the skill reads.
+specification and runs the checker. `scena:play` holds only what an
+agent needs, beyond the prompt itself, to perform a prompt as the
+specification defines: the gap between the specification and what an
+agent reads from the prompt alone. The evals show where that gap is.
 
 Claude Code and Codex install a plugin as a copy of its folder, so
-everything the skills read is inside `plugins/scena/`.
-`.claude-plugin/marketplace.json` lists the plugin, so that it can be
-installed from this repository.
+everything the skills read or run is inside `plugins/scena/`. The
+checker that `scena:author` runs therefore implements the specification
+that it reads. `.claude-plugin/marketplace.json` lists the plugin, so
+that it can be installed from this repository.
 
 ## Tests
 
-`tests/` holds the tests of the `scena-cli` package. They are
-deterministic and cheap to run, so CI runs them on every pull request
-and every push to main. They fail unless they run every line and every
-branch of the package. `tests/schema/` holds prompts that the schema
-accepts and prompts that it rejects, and the tests check that it does.
-`tests/check/` holds prompts, each beside the output that `scena check`
+`tests/` holds the tests of the checker. They are deterministic and
+cheap to run, so CI runs them on every pull request and every push to
+main. They fail unless they run every line and every branch of the
+checker. `tests/schema/` holds prompts that the schema accepts and
+prompts that it rejects, and the tests check that it does.
+`tests/check/` holds prompts, each beside the output that the checker
 should give for it, and the tests check that it does.
 
 `evals/` holds the evals. Each eval has an agent perform a prompt and

@@ -11,7 +11,7 @@ contradicts a use case, including its extensions.
 - **User**: the primary actor. A developer who wants a prompt for an
   agent, such as a skill or a task for a subagent.
 - **Author**: a coding agent running the `scena:author` skill. It writes
-  a prompt, checks it with `scena check` and reviews it.
+  a prompt, runs the checker on it and reviews it.
 - **Performer**: a coding agent running the `scena:play` skill. It
   performs a prompt.
 
@@ -25,9 +25,8 @@ Codex, and uv is installed.
 
 1. The user runs `/scena:author`, names the prompt's file and describes
    the prompt.
-2. The author writes the prompt to the file and runs `scena check` on
-   it, fixing each error that `scena check` reports until it reports
-   none.
+2. The author writes the prompt to the file and runs the checker on it,
+   fixing each error that the checker reports until it reports none.
 3. The author reviews the prompt against the specification and against
    the user's description, and fixes each error it finds.
 4. The user reads the prompt's file to confirm that it matches their
@@ -36,14 +35,14 @@ Codex, and uv is installed.
    accepts the prompt.
 
 **Success guarantee:** the user has accepted the prompt, which is in the
-file that they named and passes `scena check`.
+file that they named and in which the checker finds no error.
 
 ## Play a prompt
 
 **Goal:** an agent performs a prompt.
 
 **Preconditions:** the `scena` plugin is installed in Claude Code or
-Codex, and the prompt passes `scena check`.
+Codex, and the checker finds no error in the prompt.
 
 1. The user runs `/scena:play` on the prompt's file.
 2. The performer reads the file in full and performs the prompt.

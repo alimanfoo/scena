@@ -1,1 +1,0 @@
-"""Check Scena prompts."""

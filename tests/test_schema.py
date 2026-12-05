@@ -9,10 +9,10 @@ from operator import attrgetter
 from pathlib import Path
 
 import pytest
+from check import SCHEMA
 from lxml import etree
 
 TESTS = Path(__file__).resolve().parent
-SCHEMA = etree.RelaxNG(file=str(TESTS.parent / "src" / "scena" / "scena.rng"))
 
 
 def prompts(*, kind):
