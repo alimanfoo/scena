@@ -40,9 +40,9 @@ the elements and attributes of a valid prompt.
 
 The checker is the `scena check` command of the `scena-cli` Python
 package, whose source is in `src/scena/` and which is published on PyPI.
-It validates a prompt against the schema, then applies the rules that
-the schema cannot express. The checker is the only component that reads
-the schema when it runs, so the schema is inside the package.
+It validates a prompt against the schema, and applies the rules that the
+schema cannot express. The checker is the only component that reads the
+schema when it runs, so the schema is inside the package.
 
 ## Plugin
 
@@ -71,6 +71,8 @@ installed from this repository.
 deterministic and cheap to run, so CI runs them on every pull request
 and every push to main. `tests/schema/` holds prompts that the schema
 accepts and prompts that it rejects, and the tests check that it does.
+`tests/check/` holds prompts, each beside the output that `scena check`
+should give for it, and the tests check that it does.
 
 `evals/` holds the evals. Each eval has an agent perform a prompt and
 checks what the agent did. An eval is a folder that holds the prompt and

@@ -2,10 +2,20 @@
 name = "scena-cli"
 version = "0.0.0"
 requires-python = ">=3.12"
+dependencies = ["lxml>=6.2.1"]
+
+[project.scripts]
+scena = "scena.cli:main"
+
+[build-system]
+requires = ["uv_build>=0.13.13,<0.14"]
+build-backend = "uv_build"
+
+[tool.uv.build-backend]
+module-name = "scena"
 
 [dependency-groups]
 dev = [
-    "lxml==6.2.1",
     "pre-commit>=4.7.0",
     "pytest>=9.2.0",
     "ruff==0.17.6",
