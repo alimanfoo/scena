@@ -63,8 +63,8 @@ repos:
         language: python
         additional_dependencies: ["lxml==6.2.1"]
         files: \.rng$
-      # The prompts in tests/schema/invalid/ and tests/check/ have errors on
-      # purpose, which the tests check.
+      # The tests check the prompts in tests/schema/invalid/ and tests/check/,
+      # most of which have errors on purpose.
       - id: scena-check
         name: check prompts
         entry: uv run scena check

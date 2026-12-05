@@ -36,7 +36,7 @@ def series(*, numbers: list[int]) -> str:
     return f"{', '.join(map(str, numbers[:-1]))} and {numbers[-1]}"
 
 
-def shared_names(*, root: etree._Element) -> list[Error]:
+def same_name_errors(*, root: etree._Element) -> list[Error]:
     """Return an error for each name that more than one routine has."""
     lines = defaultdict(list)
     for routine in root.iterchildren("routine"):
@@ -52,8 +52,13 @@ def shared_names(*, root: etree._Element) -> list[Error]:
     ]
 
 
-def blank_actions(*, root: etree._Element) -> list[Error]:
-    """Return an error for each action that holds only white space."""
+def action_text_errors(*, root: etree._Element) -> list[Error]:
+    """Return an error for each action that holds no text other than white space.
+
+    An action's text is its XPath string value, so a comment in it is not
+    text. White space is as `str.isspace` defines it, which takes in the
+    Unicode spaces as well as XML's four characters.
+    """
     return [
         Error(
             line=action.sourceline,
@@ -66,9 +71,11 @@ def blank_actions(*, root: etree._Element) -> list[Error]:
 
 def check(*, source: bytes) -> list[Error]:
     """Return the errors in a prompt, given the contents of its file."""
-    # The checker reads files that it did not write, so it resolves no
-    # entities and reads nothing from the network.
-    parser = etree.XMLParser(resolve_entities=False, no_network=True)
+    # The checker reads files that it did not write, so it loads no external
+    # entity and reads nothing from the network. It expands the entities that
+    # a prompt defines in itself, so that the schema and the rules see what
+    # they hold.
+    parser = etree.XMLParser(resolve_entities="internal", no_network=True)
     try:
         root = etree.fromstring(source, parser)
     except etree.XMLSyntaxError as error:
@@ -83,6 +90,6 @@ def check(*, source: bytes) -> list[Error]:
             Error(line=root.sourceline, message="Prompt does not match the schema")
         ]
     return sorted(
-        [*shared_names(root=root), *blank_actions(root=root)],
+        [*same_name_errors(root=root), *action_text_errors(root=root)],
         key=attrgetter("line"),
     )
