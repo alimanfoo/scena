@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<grammar xmlns="http://relaxng.org/ns/structure/1.0">
+<grammar xmlns="http://relaxng.org/ns/structure/1.0"
+         datatypeLibrary="http://www.w3.org/2001/XMLSchema-datatypes">
 
   <start>
     <ref name="prompt"/>
@@ -7,14 +8,16 @@
 
   <define name="prompt">
     <element name="prompt">
-      <ref name="routine"/>
+      <oneOrMore>
+        <ref name="routine"/>
+      </oneOrMore>
     </element>
   </define>
 
   <define name="routine">
     <element name="routine">
       <attribute name="name">
-        <value>main</value>
+        <ref name="name"/>
       </attribute>
       <oneOrMore>
         <ref name="action"/>
@@ -26,6 +29,12 @@
     <element name="action">
       <text/>
     </element>
+  </define>
+
+  <define name="name">
+    <data type="string">
+      <param name="pattern">[A-Za-z][A-Za-z0-9\-]*</param>
+    </data>
   </define>
 
 </grammar>

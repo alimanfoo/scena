@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<routine name="main">
+  <action>Append the line A to log.txt.</action>
+</routine>

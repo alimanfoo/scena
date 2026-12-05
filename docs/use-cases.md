@@ -13,7 +13,7 @@ contradicts a use case, including its extensions.
 - **Author**: a coding agent running the `scena:author` skill. It writes
   a prompt, checks it with `scena check` and reviews it.
 - **Performer**: a coding agent running the `scena:play` skill. It
-  follows a prompt.
+  performs a prompt.
 
 ## Have a prompt written
 
@@ -44,13 +44,19 @@ Codex, and uv is installed.
 
 ## Play a prompt
 
-**Goal:** an agent follows a prompt's instructions.
+**Goal:** an agent performs a prompt.
 
 **Preconditions:** the `scena` plugin is installed in Claude Code or
 Codex, and the prompt passes `scena check`.
 
 1. The user runs `/scena:play` on the prompt's file.
-2. The performer reads the file in full and follows its instructions.
+2. The performer reads the file in full and performs the prompt.
 
-**Success guarantee:** the performer has followed the prompt's
-instructions.
+**Extensions:**
+
+- **2a. The prompt has no routine named `main`.** The performer performs
+  nothing. It need not tell the user so: to play such a prompt is the
+  user's error.
+
+**Success guarantee:** the performer has performed the prompt, as the
+specification defines.
