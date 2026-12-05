@@ -44,13 +44,13 @@ Codex, and uv is installed.
 
 ## Play a prompt
 
-**Goal:** an agent performs a prompt's instructions.
+**Goal:** an agent performs a prompt.
 
 **Preconditions:** the `scena` plugin is installed in Claude Code or
 Codex, and the prompt passes `scena check`.
 
 1. The user runs `/scena:play` on the prompt's file.
-2. The performer reads the file in full and performs its instructions.
+2. The performer reads the file in full and performs the prompt.
 
 **Extensions:**
 
@@ -58,5 +58,5 @@ Codex, and the prompt passes `scena check`.
   nothing. It need not tell the user so: to play such a prompt is the
   user's error.
 
-**Success guarantee:** the performer has performed the prompt's
-instructions.
+**Success guarantee:** the performer has performed the prompt, as the
+specification defines.

@@ -31,7 +31,6 @@
     </element>
   </define>
 
-  <!-- A name is a letter, then letters, digits and hyphens. -->
   <define name="name">
     <data type="string">
       <param name="pattern">[A-Za-z][A-Za-z0-9\-]*</param>

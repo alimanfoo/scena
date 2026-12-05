@@ -15,8 +15,8 @@ it.
 The specification is a language reference for the author of a prompt.
 Each statement is in the indicative, and is of one of two kinds: what a
 prompt holds, which the schema and the checker enforce, or what happens
-when a prompt is performed, which the evals test. `scena:play` states
-the same behaviour as instructions to the performer.
+when a prompt is performed, which the evals test. Instructions to the
+performer are in `scena:play`, not in the specification.
 
 Four published specifications are its models:
 

@@ -13,8 +13,8 @@ the agent takes no hints from the name, and plays it there with the
 harness's own `scena:play`, from the plugin in this working tree. The
 run's folder and the harness's output are kept beside one another in the
 output folder, for inspection. Several runs are made at once, 4 by
-default. A run that does not end within 60 seconds is stopped, and
-counts as failed.
+default. A run fails if the harness exits with an error status, or if it
+does not end within 60 seconds, when it is stopped.
 
 By default the agent is a modest model at low reasoning effort: `sonnet`
 under Claude Code, and `gpt-6.1-terra` under Codex.
@@ -46,7 +46,7 @@ PLUGIN = REPOSITORY / "plugins" / "scena"
 EVALS = REPOSITORY / "evals"
 RESULTS = EVALS / "results"
 PROMPT = "prompt.scena.xml"
-SPEC = "eval.toml"
+TOML = "eval.toml"
 MODELS = {"claude": "sonnet", "codex": "gpt-6.1-terra"}
 TIMEOUT = 60
 
@@ -131,16 +131,38 @@ def check(*, expected: dict[str, list[str]], sandbox: Path) -> list[str]:
     return problems
 
 
+def expectation(*, evaluation: Path) -> dict[str, list[str]]:
+    """Return the lines that the eval expects each file to hold.
+
+    Raise ValueError if the folder is not an eval.
+    """
+    if not (evaluation / PROMPT).is_file():
+        raise ValueError(f"{evaluation} is not an eval: it holds no {PROMPT}")
+    path = evaluation / TOML
+    try:
+        files = tomllib.loads(path.read_text(encoding="utf-8"))["expect"]["files"]
+    except (OSError, tomllib.TOMLDecodeError, KeyError) as error:
+        raise ValueError(f"{path} does not state [expect.files]") from error
+    if not all(isinstance(lines, list) for lines in files.values()):
+        raise ValueError(f"{path} must give each file's lines as a list")
+    return files
+
+
 def run_once(
-    *, evaluation: Path, out: Path, command: list[str], env: dict[str, str]
+    *,
+    prompt: Path,
+    expected: dict[str, list[str]],
+    out: Path,
+    command: list[str],
+    env: dict[str, str],
 ) -> tuple[Path, list[str]]:
-    """Play the eval's prompt once, and return its folder and its problems."""
+    """Play the prompt once, and return the run's folder and its problems."""
     sandbox = out / secrets.token_hex(3)
     sandbox.mkdir(parents=True)
-    shutil.copy(evaluation / PROMPT, sandbox)
+    shutil.copy(prompt, sandbox)
     with (out / f"{sandbox.name}.jsonl").open("w", encoding="utf-8") as output:
         try:
-            subprocess.run(
+            status = subprocess.run(
                 command,
                 cwd=sandbox,
                 env=env,
@@ -149,11 +171,11 @@ def run_once(
                 stderr=subprocess.STDOUT,
                 timeout=TIMEOUT,
                 check=False,
-            )
+            ).returncode
         except subprocess.TimeoutExpired:
             return sandbox, [f"the run did not end within {TIMEOUT} seconds"]
-    spec = tomllib.loads((evaluation / SPEC).read_text(encoding="utf-8"))
-    return sandbox, check(expected=spec["expect"]["files"], sandbox=sandbox)
+    exited = [f"the harness exited with status {status}"] if status else []
+    return sandbox, exited + check(expected=expected, sandbox=sandbox)
 
 
 def version(*, harness: str) -> str:
@@ -200,11 +222,18 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("evals", type=Path, nargs="*", help="default: every eval")
     args = parser.parse_args()
     args.model = args.model or MODELS[args.harness]
-    args.evals = args.evals or sorted(p.parent for p in EVALS.glob(f"*/{PROMPT}"))
-    for evaluation in args.evals:
-        for name in (PROMPT, SPEC):
-            if not (evaluation / name).is_file():
-                parser.error(f"{evaluation} is not an eval: it holds no {name}")
+    args.evals = [path.resolve() for path in args.evals] or sorted(
+        path.parent for path in EVALS.glob(f"*/{PROMPT}")
+    )
+    try:
+        args.expected = {
+            evaluation.name: expectation(evaluation=evaluation)
+            for evaluation in args.evals
+        }
+    except ValueError as error:
+        parser.error(str(error))
+    if len(args.expected) < len(args.evals):
+        parser.error("two of the evals have the same name")
     return args
 
 
@@ -226,7 +255,8 @@ def main() -> None:
                     evaluation.name,
                     pool.submit(
                         run_once,
-                        evaluation=evaluation,
+                        prompt=evaluation / PROMPT,
+                        expected=args.expected[evaluation.name],
                         out=args.out,
                         command=command,
                         env=env,
