@@ -1,6 +1,6 @@
 # /// script
 # requires-python = ">=3.12"
-# dependencies = ["lxml>=6.2.1"]
+# dependencies = ["lxml==6.2.1"]
 # ///
 """Check each Scena prompt for errors.
 
