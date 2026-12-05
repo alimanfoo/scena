@@ -5,9 +5,17 @@ requires-python = ">=3.12"
 
 [dependency-groups]
 dev = [
+    "lxml==6.2.1",
     "pre-commit>=4.7.0",
+    "pytest>=9.2.0",
     "ruff==0.17.6",
 ]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+# A test with no cases fails, so that a folder of prompts cannot go missing
+# unnoticed.
+empty_parameter_set_mark = "fail_at_collect"
 
 [tool.ruff]
 extend-exclude = ["poc"]

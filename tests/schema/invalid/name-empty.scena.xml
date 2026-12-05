@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<prompt>
+  <routine name="">
+    <action>Append the line A to log.txt.</action>
+  </routine>
+</prompt>

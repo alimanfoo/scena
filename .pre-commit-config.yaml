@@ -64,13 +64,21 @@ repos:
         additional_dependencies: ["lxml==6.2.1"]
         files: \.rng$
       # lxml validates each prompt against the schema, and reports the first error
-      # in each invalid prompt.
+      # in each invalid prompt. The prompts in tests/schema/invalid/ are invalid
+      # on purpose, and pytest checks that the schema rejects them.
       - id: validate-prompts
         name: validate prompts against the schema
         entry: python -c 'import sys; from lxml import etree; schema = etree.RelaxNG(file="src/scena/scena.rng"); invalid = [str(schema.error_log.last_error) for f in sys.argv[1:] if not schema.validate(etree.parse(f))]; sys.exit("; ".join(invalid) or None)'
         language: python
         additional_dependencies: ["lxml==6.2.1"]
         files: \.scena\.xml$
+        exclude: ^tests/schema/invalid/
+      - id: pytest
+        name: run the tests
+        entry: uv run pytest -q
+        language: system
+        files: ^(src|tests)/
+        pass_filenames: false
       # Claude Code's validator checks each manifest, but passes a skill whose
       # front matter does not parse, so validate-skills checks the skills.
       - id: validate-marketplace
