@@ -73,12 +73,6 @@ repos:
         additional_dependencies: ["lxml==6.2.1"]
         files: \.scena\.xml$
         exclude: ^tests/schema/invalid/
-      - id: pytest
-        name: run the tests
-        entry: uv run pytest -q
-        language: system
-        files: ^(src|tests)/
-        pass_filenames: false
       # Claude Code's validator checks each manifest, but passes a skill whose
       # front matter does not parse, so validate-skills checks the skills.
       - id: validate-marketplace

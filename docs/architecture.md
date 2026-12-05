@@ -68,9 +68,9 @@ installed from this repository.
 ## Tests
 
 `tests/` holds the tests of the `scena-cli` package. They are
-deterministic and cheap to run, so a hook runs them. `tests/schema/`
-holds prompts that the schema accepts and prompts that it rejects, and
-the tests check that it does.
+deterministic and cheap to run, so CI runs them on every pull request
+and every push to main. `tests/schema/` holds prompts that the schema
+accepts and prompts that it rejects, and the tests check that it does.
 
 `evals/` holds the evals. Each eval has an agent perform a prompt and
 checks what the agent did. An eval is a folder that holds the prompt and

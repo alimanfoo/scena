@@ -25,3 +25,13 @@ every file:
 ```sh
 uv run pre-commit run --all-files
 ```
+
+## Tests
+
+To run the tests:
+
+```sh
+uv run pytest -q
+```
+
+CI runs them on every pull request and every push to main.
