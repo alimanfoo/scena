@@ -18,14 +18,25 @@ module-name = "scena"
 dev = [
     "pre-commit>=4.7.0",
     "pytest>=9.2.0",
+    "pytest-cov>=7.1.0",
     "ruff==0.17.6",
 ]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+addopts = ["--cov"]
 # A test with no cases fails, so that a folder of prompts cannot go missing
 # unnoticed.
 empty_parameter_set_mark = "fail_at_collect"
+
+[tool.coverage.run]
+branch = true
+source_pkgs = ["scena"]
+
+[tool.coverage.report]
+fail_under = 100
+show_missing = true
+skip_covered = true
 
 [tool.ruff]
 extend-exclude = ["poc"]

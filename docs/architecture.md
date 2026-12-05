@@ -69,7 +69,8 @@ installed from this repository.
 
 `tests/` holds the tests of the `scena-cli` package. They are
 deterministic and cheap to run, so CI runs them on every pull request
-and every push to main. `tests/schema/` holds prompts that the schema
+and every push to main. They fail unless they run every line and every
+branch of the package. `tests/schema/` holds prompts that the schema
 accepts and prompts that it rejects, and the tests check that it does.
 `tests/check/` holds prompts, each beside the output that `scena check`
 should give for it, and the tests check that it does.

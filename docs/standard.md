@@ -13,24 +13,27 @@ The criteria are grouped by the quality they serve:
   the text alone.
 - **Consistency**: the same idea is expressed the same way everywhere.
 - **Elegance**: each statement holds generally, not for a single case.
+- **Correctness**: the code does what the documents say it does.
 
 ## Checks
 
-Each criterion has one of two checks:
+Each criterion has one of three checks:
 
 - **Hooks**: a criterion that a machine can decide cheaply and exactly
   is checked by a hook in `.pre-commit-config.yaml`. The hooks run on
   every commit, and CI runs them on every pull request and every push to
   main.
+- **Tests**: a criterion that the tests decide is checked when they run.
+  CI runs them on every pull request and every push to main.
 - **Review**: every other criterion is checked by review of a pull
-  request whose hooks pass. An agent reviews it first, then the
-  maintainer.
+  request whose hooks and tests pass. An agent reviews it first, then
+  the maintainer.
 
 ## Criteria
 
 Each criterion opens with its statement, then gives its **measure**,
-what is read; its **bar**, what value passes; and its **check**, hooks
-or review.
+what is read; its **bar**, what value passes; and its **check**, hooks,
+tests or review.
 
 ### Simplicity
 
@@ -89,3 +92,14 @@ example appears only where it makes the general statement clearer.
   nothing to the statement they illustrate.
 - **Bar:** zero.
 - **Check:** review.
+
+### Correctness
+
+#### Full coverage
+
+The tests run every line and every branch of the package.
+
+- **Measure:** lines and branches of `src/scena/` that the tests do not
+  run, as coverage.py counts them.
+- **Bar:** zero.
+- **Check:** tests.
