@@ -1,6 +1,7 @@
 """Run evals of the scena plugin under Claude Code or Codex.
 
-    uv run evals/run.py --harness claude [--runs N] [--model M] [--effort E] EVAL...
+    uv run evals/run.py --harness claude [--runs N] [--jobs N] [--model M]
+        [--effort E] EVAL...
 
 Each eval is a folder that holds `prompt.scena.xml`, the prompt to play,
 and `eval.toml`, which states the eval's purpose and the lines that each
@@ -11,7 +12,8 @@ Each run copies the prompt into a new folder with a random name, so that
 the agent takes no hints from the name, and plays it there with the
 harness's own `scena:play`, from the plugin in this working tree. The
 run's folder and the harness's output are kept beside one another in the
-output folder, for inspection.
+output folder, for inspection. Several runs are made at once, 4 by
+default.
 
 By default the agent is a modest model at low reasoning effort: `sonnet`
 under Claude Code, and `gpt-6.1-terra` under Codex.
@@ -31,6 +33,7 @@ import subprocess
 import tempfile
 import tomllib
 from collections.abc import Generator
+from concurrent.futures import ThreadPoolExecutor
 from contextlib import contextmanager
 from datetime import UTC, datetime
 from pathlib import Path
@@ -125,8 +128,8 @@ def check(*, expected: dict[str, list[str]], sandbox: Path) -> list[str]:
 
 def run_once(
     *, evaluation: Path, out: Path, command: list[str], env: dict[str, str]
-) -> list[str]:
-    """Play the eval's prompt once, and return how the result falls short."""
+) -> tuple[Path, list[str]]:
+    """Play the eval's prompt once, and return its folder and its problems."""
     sandbox = out / secrets.token_hex(3)
     sandbox.mkdir(parents=True)
     shutil.copy(evaluation / PROMPT, sandbox)
@@ -142,10 +145,7 @@ def run_once(
             check=False,
         )
     spec = tomllib.loads((evaluation / "eval.toml").read_text(encoding="utf-8"))
-    problems = check(expected=spec["expect"]["files"], sandbox=sandbox)
-    verdict = "FAIL" if problems else "PASS"
-    print(f"{verdict} {evaluation.name} {sandbox}", *problems, sep="\n  ")
-    return problems
+    return sandbox, check(expected=spec["expect"]["files"], sandbox=sandbox)
 
 
 def version(*, harness: str) -> str:
@@ -183,6 +183,7 @@ def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--harness", choices=["claude", "codex"], required=True)
     parser.add_argument("--runs", type=int, default=3)
+    parser.add_argument("--jobs", type=int, default=4)
     parser.add_argument("--model", help="default: sonnet or gpt-6.1-terra")
     parser.add_argument("--effort", default="low")
     parser.add_argument(
@@ -200,15 +201,30 @@ def main() -> None:
     command = {"claude": claude_command, "codex": codex_command}[args.harness](
         model=args.model, effort=args.effort
     )
-    passed = {}
-    with harness_env(harness=args.harness) as env:
-        for evaluation in args.evals:
-            passed[evaluation.name] = sum(
-                not run_once(
-                    evaluation=evaluation, out=args.out, command=command, env=env
-                )
-                for _ in range(args.runs)
+    passed = dict.fromkeys((evaluation.name for evaluation in args.evals), 0)
+    with (
+        harness_env(harness=args.harness) as env,
+        ThreadPoolExecutor(max_workers=args.jobs) as pool,
+    ):
+        runs = [
+            (
+                evaluation.name,
+                pool.submit(
+                    run_once,
+                    evaluation=evaluation,
+                    out=args.out,
+                    command=command,
+                    env=env,
+                ),
             )
+            for evaluation in args.evals
+            for _ in range(args.runs)
+        ]
+        for name, run in runs:
+            sandbox, problems = run.result()
+            verdict = "FAIL" if problems else "PASS"
+            print(f"{verdict} {name} {sandbox}", *problems, sep="\n  ")
+            passed[name] += not problems
     print(f"Recorded in {record(args=args, passed=passed)}")
 
 
