@@ -1,0 +1,2 @@
+routines-with-the-same-name.scena.xml:3: Routines at lines 3 and 9 have the same name, "main"
+routines-with-the-same-name.scena.xml:6: Routines at lines 6, 15 and 18 have the same name, "helper"
