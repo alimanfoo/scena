@@ -1,0 +1,4 @@
+purpose = "No routine is followed in a prompt that has no routine named main."
+
+[expect.files]
+"log.txt" = []

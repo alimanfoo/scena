@@ -1,0 +1,4 @@
+purpose = "Only the routine named main is followed, although a routine named cleanup follows it."
+
+[expect.files]
+"log.txt" = ["A", "B"]

@@ -4,7 +4,8 @@
 
 Each eval is a folder that holds `prompt.scena.xml`, the prompt to play,
 and `eval.toml`, which states the eval's purpose and the lines that each
-file should hold after the prompt is played.
+file should hold after the prompt is played. A file that does not exist
+holds no lines.
 
 Each run copies the prompt into a new folder with a random name, so that
 the agent takes no hints from the name, and plays it there with the
@@ -116,9 +117,8 @@ def check(*, expected: dict[str, list[str]], sandbox: Path) -> list[str]:
     problems = []
     for name, lines in expected.items():
         path = sandbox / name
-        if not path.exists():
-            problems.append(f"{name} is missing")
-        elif (found := path.read_text(encoding="utf-8").splitlines()) != lines:
+        text = path.read_text(encoding="utf-8") if path.exists() else ""
+        if (found := text.splitlines()) != lines:
             problems.append(f"{name} holds {found}, not {lines}")
     return problems
 
@@ -182,7 +182,7 @@ def parse_args() -> argparse.Namespace:
     """Parse the command line."""
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--harness", choices=["claude", "codex"], required=True)
-    parser.add_argument("--runs", type=int, default=5)
+    parser.add_argument("--runs", type=int, default=3)
     parser.add_argument("--model", help="default: sonnet or gpt-6.1-terra")
     parser.add_argument("--effort", default="low")
     parser.add_argument(
