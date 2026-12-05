@@ -23,24 +23,20 @@ they can understand, and that contains no errors.
 **Preconditions:** the `scena` plugin is installed in Claude Code or
 Codex, and uv is installed.
 
-1. The user runs `/scena:author` and describes the prompt.
-2. The author writes the prompt to a `.scena.xml` file and runs
-   `scena check` on it, fixing each error that `scena check` reports
-   until it reports none.
-3. The author reviews the prompt for errors that `scena check` cannot
-   detect, and fixes each one it finds.
-4. The author shows the user the prompt, and the user reads it to
-   confirm that it matches their intent.
+1. The user runs `/scena:author`, names the prompt's file and describes
+   the prompt.
+2. The author writes the prompt to the file and runs `scena check` on
+   it, fixing each error that `scena check` reports until it reports
+   none.
+3. The author reviews the prompt against the specification and against
+   the user's description, and fixes each error it finds.
+4. The user reads the prompt's file to confirm that it matches their
+   intent.
 5. The user asks for changes, and steps 2 to 4 repeat until the user
    accepts the prompt.
 
-**Extensions:**
-
-- **2a. uv is not installed.** The author tells the user so and how to
-  install it, and writes no prompt.
-
-**Success guarantee:** the user has accepted the prompt, which is in a
-`.scena.xml` file and passes `scena check`.
+**Success guarantee:** the user has accepted the prompt, which is in the
+file that they named and passes `scena check`.
 
 ## Play a prompt
 
