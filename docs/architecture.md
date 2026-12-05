@@ -7,7 +7,7 @@ lives in the repository, what it does and what it depends on.
 ## Specification
 
 `plugins/scena/spec.md` defines the language: each element, where it can
-appear, and what an agent does when it follows it. It is the only
+appear, and what an agent does when it performs it. It is the only
 statement of the language: the schema and the checker implement its
 syntax and its rules, and `scena:author` reads it rather than restating
 it.
@@ -31,7 +31,7 @@ the schema when it runs, so the schema is inside the package.
 skills are `scena:author`, in `skills/author/SKILL.md`, and
 `scena:play`, in `skills/play/SKILL.md`. `scena:author` reads the
 specification. `scena:play` holds only what an agent needs, beyond the
-prompt itself, to follow a prompt as the specification defines: the gap
+prompt itself, to perform a prompt as the specification defines: the gap
 between the specification and what an agent reads from the prompt alone.
 The evals show where that gap is.
 
@@ -51,10 +51,10 @@ installed from this repository.
 `tests/` holds the tests of the `scena-cli` package. They are
 deterministic and cheap to run.
 
-`evals/` holds the evals. Each eval has an agent follow a prompt and
+`evals/` holds the evals. Each eval has an agent perform a prompt and
 checks what the agent did. An eval is a folder that holds the prompt and
 `eval.toml`, which states what each file holds once the agent has
-followed it. `evals/run.py` runs each eval several times under Claude
+performed it. `evals/run.py` runs each eval several times under Claude
 Code or Codex, with `scena:play` from the working tree, and records the
 counts in `evals/results/`. Evals are not deterministic, and each one
 runs an agent session, so they run before a release and not in CI.

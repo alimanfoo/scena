@@ -1,6 +1,6 @@
 ---
 name: play
-description: Follows a Scena prompt.
+description: Performs a Scena prompt.
 argument-hint: <prompt file>
 ---
 

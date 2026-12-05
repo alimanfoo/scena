@@ -2,9 +2,9 @@
 
 Coding agents increasingly write prompts for other agents: skills,
 project instructions and the tasks they delegate to subagents. A prompt
-with simple control flow is usually followed as intended. As its control
-flow grows more complex, it becomes harder to reason about, both for the
-developer who maintains it and for the agent that follows it.
+with simple control flow is usually performed as intended. As its
+control flow grows more complex, it becomes harder to reason about, both
+for the developer who maintains it and for the agent that performs it.
 
 The difficulty is that such a prompt's control flow is implicit in its
 prose. Its sequencing, branches, loops and error handling are spread
@@ -26,7 +26,7 @@ reliably.
 
 A Scena prompt is:
 
-- **interpreted directly**: an agent reads and follows it, with no
+- **interpreted directly**: an agent reads and performs it, with no
   compilation or rendering step, and with as little instruction beyond
   the prompt itself as possible;
 - **readable**: a developer or an agent can read its control flow, so a
