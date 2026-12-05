@@ -12,6 +12,25 @@ statement of the language: the schema and the checker implement its
 syntax and its rules, and `scena:author` reads it rather than restating
 it.
 
+The specification is a language reference for the author of a prompt.
+Each statement is in the indicative, and is of one of two kinds: what a
+prompt holds, which the schema and the checker enforce, or what happens
+when a prompt is performed, which the evals test. `scena:play` states
+the same behaviour as instructions to the performer.
+
+Four published specifications are its models:
+
+- **XSLT**, for structure and vocabulary. XSLT is an XML language
+  defined element by element. It calls its top-level elements
+  declarations, and the elements that are evaluated in sequence
+  instructions.
+- **The Lua reference manual**, for brevity and voice: "A block is a
+  list of statements, which are executed sequentially."
+- **C**, for the entry point as a fact about startup: "The function
+  called at program startup is named main."
+- **HTML**, for keeping the conformance criteria for documents apart
+  from those for the agents that process them.
+
 ## Schema
 
 `src/scena/scena.rng` is a RELAX NG schema, in XML syntax, that defines
