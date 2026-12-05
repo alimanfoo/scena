@@ -3,7 +3,9 @@
 A prompt is parsed as XML, then validated against the schema, then checked
 against the rules of the specification that the schema cannot express.
 Each stage assumes that the one before it passed, so a prompt with errors
-at one stage is not taken to the next.
+at one stage is not taken to the next. The rule that a prompt has no
+document type declaration is applied before the schema, since the entities
+that a declaration defines would hide content from the schema.
 """
 
 from collections import defaultdict
@@ -20,9 +22,12 @@ SCHEMA = etree.RelaxNG(
 
 @dataclass(frozen=True)
 class Error:
-    """An error in a prompt, and the line of its file where it is."""
+    """An error in a prompt, and the line of its file where it is.
 
-    line: int
+    The line is None for an error with no known line.
+    """
+
+    line: int | None
     message: str
 
 
@@ -71,11 +76,9 @@ def action_text_errors(*, root: etree._Element) -> list[Error]:
 
 def check(*, source: bytes) -> list[Error]:
     """Return the errors in a prompt, given the contents of its file."""
-    # The checker reads files that it did not write, so it loads no external
-    # entity and reads nothing from the network. It expands the entities that
-    # a prompt defines in itself, so that the schema and the rules see what
-    # they hold.
-    parser = etree.XMLParser(resolve_entities="internal", no_network=True)
+    # The checker reads files that it did not write, so it expands no entity
+    # and reads nothing from the network.
+    parser = etree.XMLParser(resolve_entities=False, no_network=True)
     try:
         root = etree.fromstring(source, parser)
     except etree.XMLSyntaxError as error:
@@ -83,6 +86,9 @@ def check(*, source: bytes) -> list[Error]:
         return logged(log=parser.error_log.filter_from_errors()) or [
             Error(line=error.lineno, message=error.msg)
         ]
+    # lxml does not give the line of a document type declaration.
+    if root.getroottree().docinfo.doctype:
+        return [Error(line=None, message="Prompt has a document type declaration")]
     if not SCHEMA.validate(root):
         # As with the parser, nothing in lxml ensures that the log holds an
         # error.

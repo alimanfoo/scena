@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- The entity is expanded, so the schema sees the step that it holds. An
-     element from an entity is reported at its line in the entity's text. -->
+<!-- The checker goes no further than the declaration, so the step in the
+     entity is not reported. -->
 <!DOCTYPE prompt [
   <!ENTITY step "<step>Append the line A to log.txt.</step>">
 ]>

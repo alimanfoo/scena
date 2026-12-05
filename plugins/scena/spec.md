@@ -2,11 +2,12 @@
 
 ## Prompts
 
-A prompt is an XML file whose name ends in `.scena.xml` and whose root
-element is `prompt`. The `prompt` element holds one or more routines,
-each with a `name` attribute. A name is one of the letters `a` to `z` or
-`A` to `Z`, followed by any number of those letters, the digits `0` to
-`9` and hyphens, in any order. No two routines have the same name.
+A prompt is an XML file whose name ends in `.scena.xml`, which has no
+document type declaration, and whose root element is `prompt`. The
+`prompt` element holds one or more routines, each with a `name`
+attribute. A name is one of the letters `a` to `z` or `A` to `Z`,
+followed by any number of those letters, the digits `0` to `9` and
+hyphens, in any order. No two routines have the same name.
 
 When a prompt is performed, its routine named `main` is performed. Any
 other routine is performed only when an instruction calls for it. If the
