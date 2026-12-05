@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- The schema rejects both routines, so the rules are not applied, and the
+     routines' shared name is not reported. -->
+<prompt>
+  <routine name="main" kind="entry">
+    <action>Append the line A to log.txt.</action>
+  </routine>
+  <routine name="main">
+    <step>Append the line B to log.txt.</step>
+  </routine>
+</prompt>

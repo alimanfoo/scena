@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<prompt>
+  <routine name="main">
+    <action>Append the line A to log.txt.</action>
+  </routine>
+  <routine name="helper">
+    <action>Append the line B to log.txt.</action>
+  </routine>
+  <routine name="main">
+    <action>Append the line C to log.txt.</action>
+  </routine>
+  <routine name="Main">
+    <action>Append the line D to log.txt.</action>
+  </routine>
+  <routine name="helper">
+    <action>Append the line E to log.txt.</action>
+  </routine>
+  <routine name="helper">
+    <action>Append the line F to log.txt.</action>
+  </routine>
+</prompt>
