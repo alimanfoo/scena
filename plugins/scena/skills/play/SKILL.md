@@ -4,5 +4,17 @@ description: Follows a Scena prompt.
 argument-hint: <prompt file>
 ---
 
-Read in full the Scena prompt file that the user has given you, and
-follow its instructions.
+Read in full the given prompt file and perform its instructions
+according to the rules below.
+
+# Performance rules
+
+## Routines
+
+Routines are sequences of instructions to perform in the given order.
+
+## Named routines
+
+Only perform named routines when called explicitly.
+
+If the prompt contains a routine named "main", call it immediately.
