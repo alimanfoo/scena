@@ -1,21 +1,11 @@
 [project]
-name = "scena-cli"
+name = "scena"
 version = "0.0.0"
 requires-python = ">=3.12"
-dependencies = ["lxml>=6.2.1"]
-
-[project.scripts]
-scena = "scena.cli:main"
-
-[build-system]
-requires = ["uv_build>=0.13.13,<0.14"]
-build-backend = "uv_build"
-
-[tool.uv.build-backend]
-module-name = "scena"
 
 [dependency-groups]
 dev = [
+    "lxml==6.2.1",
     "pre-commit>=4.7.0",
     "pytest>=9.2.0",
     "pytest-cov>=7.1.0",
@@ -24,6 +14,8 @@ dev = [
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+# The checker is a script in the plugin, which the tests import as `check`.
+pythonpath = ["plugins/scena/skills/author/scripts"]
 addopts = ["--cov"]
 # A test with no cases fails, so that a folder of prompts cannot go missing
 # unnoticed.
@@ -31,7 +23,7 @@ empty_parameter_set_mark = "fail_at_collect"
 
 [tool.coverage.run]
 branch = true
-source_pkgs = ["scena"]
+source = ["plugins/scena/skills/author/scripts"]
 
 [tool.coverage.report]
 fail_under = 100

@@ -1,23 +1,32 @@
-"""Find the errors in a prompt.
+# /// script
+# requires-python = ">=3.12"
+# dependencies = ["lxml==6.2.1"]
+# ///
+"""Check each Scena prompt for errors.
 
-A prompt is parsed as XML, then validated against the schema, then checked
-against the rules of the specification that the schema cannot express.
-Each stage assumes that the one before it passed, so a prompt with errors
-at one stage is not taken to the next. The rule that a prompt has no
+Each error is reported as FILE:LINE: MESSAGE, or as FILE: MESSAGE for an
+error with no known line, such as a file that cannot be read. The exit
+status is 1 if any prompt has an error, and 0 if none has.
+
+A prompt is parsed as XML, then validated against the schema, scena.rng,
+then checked against the rules of the specification that the schema cannot
+express. Each stage assumes that the one before it passed, so a prompt with
+errors at one stage is not taken to the next. The rule that a prompt has no
 document type declaration is applied before the schema, since the entities
 that a declaration defines would hide content from the schema.
 """
 
+import argparse
+import sys
 from collections import defaultdict
+from collections.abc import Sequence
 from dataclasses import dataclass
-from importlib.resources import files
 from operator import attrgetter
+from pathlib import Path
 
 from lxml import etree
 
-SCHEMA = etree.RelaxNG(
-    etree.fromstring(files("scena").joinpath("scena.rng").read_bytes())
-)
+SCHEMA = etree.RelaxNG(file=str(Path(__file__).with_name("scena.rng")))
 
 
 @dataclass(frozen=True)
@@ -103,3 +112,39 @@ def check(*, source: bytes) -> list[Error]:
         [*same_name_errors(root=root), *action_text_errors(root=root)],
         key=attrgetter("line"),
     )
+
+
+def reported(*, path: Path, error: Error) -> str:
+    """Return the line that reports an error in a prompt's file."""
+    if error.line is None:
+        return f"{path}: {error.message}"
+    return f"{path}:{error.line}: {error.message}"
+
+
+def report(*, path: Path) -> list[str]:
+    """Return the lines that report the errors in a prompt's file."""
+    try:
+        source = path.read_bytes()
+    except OSError as failure:
+        errors = [Error(line=None, message=failure.strerror)]
+    else:
+        errors = check(source=source)
+    return [reported(path=path, error=error) for error in errors]
+
+
+def main(*, argv: Sequence[str] | None = None) -> int:
+    """Check the prompts named on the command line, and return the exit status."""
+    parser = argparse.ArgumentParser(
+        description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
+    )
+    parser.add_argument("files", nargs="+", type=Path, metavar="FILE")
+    found = [
+        line for path in parser.parse_args(argv).files for line in report(path=path)
+    ]
+    for line in found:
+        print(line)
+    return 1 if found else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

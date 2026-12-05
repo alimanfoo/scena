@@ -65,9 +65,9 @@ repos:
         files: \.rng$
       # The tests check the prompts in tests/schema/invalid/ and tests/check/,
       # most of which have errors on purpose.
-      - id: scena-check
+      - id: check-prompts
         name: check prompts
-        entry: uv run scena check
+        entry: uv run plugins/scena/skills/author/scripts/check.py
         language: system
         files: \.scena\.xml$
         exclude: ^tests/(schema/invalid|check)/

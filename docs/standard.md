@@ -97,9 +97,9 @@ example appears only where it makes the general statement clearer.
 
 #### Full coverage
 
-The tests run every line and every branch of the package.
+The tests run every line and every branch of the checker.
 
-- **Measure:** lines and branches of `src/scena/` that the tests do not
+- **Measure:** lines and branches of the checker that the tests do not
   run, as coverage.py counts them.
 - **Bar:** zero.
 - **Check:** tests.
