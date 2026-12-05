@@ -52,5 +52,11 @@ Codex, and the prompt passes `scena check`.
 1. The user runs `/scena:play` on the prompt's file.
 2. The performer reads the file in full and performs its instructions.
 
+**Extensions:**
+
+- **2a. The prompt has no routine named `main`.** The performer performs
+  nothing. It need not tell the user so: to play such a prompt is the
+  user's error.
+
 **Success guarantee:** the performer has performed the prompt's
 instructions.

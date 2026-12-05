@@ -1,25 +1,27 @@
 """Run evals of the scena plugin under Claude Code or Codex.
 
     uv run evals/run.py --harness claude [--runs N] [--jobs N] [--model M]
-        [--effort E] EVAL...
+        [--effort E] [EVAL...]
 
 Each eval is a folder that holds `prompt.scena.xml`, the prompt to play,
 and `eval.toml`, which states the eval's purpose and the lines that each
 file should hold after the prompt is played. A file that does not exist
-holds no lines.
+holds no lines. When no eval is named, every eval in `evals/` is run.
 
 Each run copies the prompt into a new folder with a random name, so that
 the agent takes no hints from the name, and plays it there with the
 harness's own `scena:play`, from the plugin in this working tree. The
 run's folder and the harness's output are kept beside one another in the
 output folder, for inspection. Several runs are made at once, 4 by
-default.
+default. A run that does not end within 60 seconds is stopped, and
+counts as failed.
 
 By default the agent is a modest model at low reasoning effort: `sonnet`
 under Claude Code, and `gpt-6.1-terra` under Codex.
 
 Under Codex, the plugin is installed in a temporary Codex home, which
-holds a copy of the user's `auth.json` and is deleted after the evals.
+holds a copy of the user's `auth.json` and is deleted after the evals,
+or when the runner is interrupted or terminated.
 
 The runner prints each run's result, and writes a record of the counts
 to `evals/results/`.
@@ -29,6 +31,7 @@ import argparse
 import os
 import secrets
 import shutil
+import signal
 import subprocess
 import tempfile
 import tomllib
@@ -40,10 +43,12 @@ from pathlib import Path
 
 REPOSITORY = Path(__file__).resolve().parent.parent
 PLUGIN = REPOSITORY / "plugins" / "scena"
-RESULTS = REPOSITORY / "evals" / "results"
+EVALS = REPOSITORY / "evals"
+RESULTS = EVALS / "results"
 PROMPT = "prompt.scena.xml"
+SPEC = "eval.toml"
 MODELS = {"claude": "sonnet", "codex": "gpt-6.1-terra"}
-TIMEOUT = 600
+TIMEOUT = 60
 
 
 def claude_command(*, model: str, effort: str) -> list[str]:
@@ -134,17 +139,20 @@ def run_once(
     sandbox.mkdir(parents=True)
     shutil.copy(evaluation / PROMPT, sandbox)
     with (out / f"{sandbox.name}.jsonl").open("w", encoding="utf-8") as output:
-        subprocess.run(
-            command,
-            cwd=sandbox,
-            env=env,
-            stdin=subprocess.DEVNULL,
-            stdout=output,
-            stderr=subprocess.STDOUT,
-            timeout=TIMEOUT,
-            check=False,
-        )
-    spec = tomllib.loads((evaluation / "eval.toml").read_text(encoding="utf-8"))
+        try:
+            subprocess.run(
+                command,
+                cwd=sandbox,
+                env=env,
+                stdin=subprocess.DEVNULL,
+                stdout=output,
+                stderr=subprocess.STDOUT,
+                timeout=TIMEOUT,
+                check=False,
+            )
+        except subprocess.TimeoutExpired:
+            return sandbox, [f"the run did not end within {TIMEOUT} seconds"]
+    spec = tomllib.loads((evaluation / SPEC).read_text(encoding="utf-8"))
     return sandbox, check(expected=spec["expect"]["files"], sandbox=sandbox)
 
 
@@ -189,9 +197,14 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument(
         "--out", type=Path, default=Path(tempfile.gettempdir()) / "scena-evals"
     )
-    parser.add_argument("evals", type=Path, nargs="+")
+    parser.add_argument("evals", type=Path, nargs="*", help="default: every eval")
     args = parser.parse_args()
     args.model = args.model or MODELS[args.harness]
+    args.evals = args.evals or sorted(p.parent for p in EVALS.glob(f"*/{PROMPT}"))
+    for evaluation in args.evals:
+        for name in (PROMPT, SPEC):
+            if not (evaluation / name).is_file():
+                parser.error(f"{evaluation} is not an eval: it holds no {name}")
     return args
 
 
@@ -202,29 +215,35 @@ def main() -> None:
         model=args.model, effort=args.effort
     )
     passed = dict.fromkeys((evaluation.name for evaluation in args.evals), 0)
-    with (
-        harness_env(harness=args.harness) as env,
-        ThreadPoolExecutor(max_workers=args.jobs) as pool,
-    ):
-        runs = [
-            (
-                evaluation.name,
-                pool.submit(
-                    run_once,
-                    evaluation=evaluation,
-                    out=args.out,
-                    command=command,
-                    env=env,
-                ),
-            )
-            for evaluation in args.evals
-            for _ in range(args.runs)
-        ]
-        for name, run in runs:
-            sandbox, problems = run.result()
-            verdict = "FAIL" if problems else "PASS"
-            print(f"{verdict} {name} {sandbox}", *problems, sep="\n  ")
-            passed[name] += not problems
+    # Termination is handled as an interrupt is, so that the harness's
+    # environment is removed.
+    signal.signal(signal.SIGTERM, signal.default_int_handler)
+    pool = ThreadPoolExecutor(max_workers=args.jobs)
+    with harness_env(harness=args.harness) as env:
+        try:
+            runs = [
+                (
+                    evaluation.name,
+                    pool.submit(
+                        run_once,
+                        evaluation=evaluation,
+                        out=args.out,
+                        command=command,
+                        env=env,
+                    ),
+                )
+                for evaluation in args.evals
+                for _ in range(args.runs)
+            ]
+            for name, run in runs:
+                sandbox, problems = run.result()
+                verdict = "FAIL" if problems else "PASS"
+                print(f"{verdict} {name} {sandbox}", *problems, sep="\n  ")
+                passed[name] += not problems
+        finally:
+            # The runs that have not started are dropped, and those under
+            # way end, before the environment is removed.
+            pool.shutdown(cancel_futures=True)
     print(f"Recorded in {record(args=args, passed=passed)}")
 
 
