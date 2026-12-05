@@ -7,15 +7,15 @@
 
   <define name="prompt">
     <element name="prompt">
-      <ref name="routine"/>
+      <oneOrMore>
+        <ref name="routine"/>
+      </oneOrMore>
     </element>
   </define>
 
   <define name="routine">
     <element name="routine">
-      <attribute name="name">
-        <value>main</value>
-      </attribute>
+      <attribute name="name"/>
       <oneOrMore>
         <ref name="action"/>
       </oneOrMore>

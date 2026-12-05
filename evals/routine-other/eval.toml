@@ -1,0 +1,4 @@
+purpose = "Only the routine named main is followed, although another routine precedes it."
+
+[expect.files]
+"log.txt" = ["A", "B"]
