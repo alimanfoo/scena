@@ -11,7 +11,7 @@ according to the rules below.
 
 ## Routines
 
-Routines are sequences of instructions to perform in the given order.
+Routines are sequences of instructions. Perform them in the given order.
 
 ## Named routines
 
