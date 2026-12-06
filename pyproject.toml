@@ -1,5 +1,7 @@
 [project]
 name = "scena"
+# uv requires a version, but the project is not a package: Scena's version
+# is the plugin's, which docs/releasing.md describes.
 version = "0.0.0"
 requires-python = ">=3.12"
 

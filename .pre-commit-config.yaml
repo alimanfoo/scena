@@ -98,3 +98,9 @@ repos:
         language: python
         additional_dependencies: ["pyyaml==6.0.4"]
         files: (^|/)SKILL\.md$
+      - id: check-release
+        name: check that the plugin's version, marketplace entry and changelog agree
+        entry: python scripts/check_release.py
+        language: python
+        files: ^(plugins/scena/\.claude-plugin/plugin\.json|\.claude-plugin/marketplace\.json|CHANGELOG\.md)$
+        pass_filenames: false

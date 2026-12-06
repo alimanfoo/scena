@@ -59,7 +59,8 @@ Claude Code and Codex install a plugin as a copy of its folder, so
 everything the skills read or run is inside `plugins/scena/`. The
 checker that `scena:author` runs therefore implements the specification
 that it reads. `.claude-plugin/marketplace.json` lists the plugin, so
-that it can be installed from this repository.
+that it can be installed from this repository, and names the tag of its
+latest release, as [releasing](releasing.md) describes.
 
 ## Tests
 

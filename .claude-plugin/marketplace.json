@@ -7,7 +7,12 @@
   "plugins": [
     {
       "name": "scena",
-      "source": "./plugins/scena",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/alimanfoo/scena.git",
+        "path": "plugins/scena",
+        "ref": "v0.1.0"
+      },
       "description": "Scena, a language for prompts that makes their control flow explicit and checkable."
     }
   ]
