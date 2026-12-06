@@ -27,9 +27,9 @@ when it is stopped.
 
 By default the agent is a modest model at low reasoning effort: `sonnet`
 under Claude Code, and `gpt-6.1-terra` under Codex. The author may run the
-checker with `uv run`: under Claude Code, the author may run that command
-and no other, and under Codex, the author's sandbox allows network access
-and writes to uv's cache, which `uv run` needs.
+checker with `uv run`: under Claude Code, the author may use Bash, and
+under Codex, the author's sandbox allows network access and writes to uv's
+cache, which `uv run` needs.
 
 Under Codex, the plugin is installed in a temporary Codex home, which
 holds a copy of the user's `auth.json` and is deleted after the evals.
@@ -70,7 +70,7 @@ MODELS = {"claude": "sonnet", "codex": "gpt-6.1-terra"}
 # The tools that each skill uses under Claude Code.
 TOOLS = {
     "play": "Read Write Edit Skill",
-    "author": f"Read Write Edit Skill Bash(uv run {CHECKER} *)",
+    "author": "Read Write Edit Skill Bash",
 }
 TIMEOUT = 180
 # Set when the runner stops, so that no new session starts after an interrupt.
