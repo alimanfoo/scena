@@ -1,0 +1,7 @@
+<prompt>
+  <routine name="main">
+    <action>Append the line A to the file log.txt.</action>
+    <action>Append the line B to the file log.txt.</action>
+    <action>Append the line C to the file log.txt.</action>
+  </routine>
+</prompt>

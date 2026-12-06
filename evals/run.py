@@ -40,6 +40,9 @@ have ended, it deletes the Codex home.
 The runner prints each run's result. It records each eval's result in the
 eval's folder, in `results/<skill>-<harness>.md`, in place of the last, so
 that an eval can be run, and its result recorded, apart from the others.
+For an eval of `scena:author`, each prompt that the authors wrote is
+copied beside the record, as `results/author-<harness>-<n>.scena.xml`, in
+place of those of the last run.
 """
 
 import argparse
@@ -342,11 +345,13 @@ def record(
     args: argparse.Namespace,
     evaluation: Eval,
     failures: list[list[str]],
+    prompts: list[Path],
     when: datetime,
 ) -> Path:
     """Write the eval's result in its folder, and return the record's path.
 
-    Each failure is the problems of one failed run.
+    Each failure is the problems of one failed run, and the prompts, which
+    are copied beside the record, are those that the authors wrote, if any.
     """
     path = evaluation.folder / "results" / f"{args.skill}-{args.harness}.md"
     lines = [
@@ -362,6 +367,10 @@ def record(
         lines += ["", "## Failed runs", ""]
         lines += [f"- {'; '.join(problems)}" for problems in failures]
     path.parent.mkdir(exist_ok=True)
+    for copy in path.parent.glob(f"{path.stem}-*.scena.xml"):
+        copy.unlink()
+    for number, prompt in enumerate(prompts, start=1):
+        shutil.copy(prompt, path.parent / f"{path.stem}-{number}.scena.xml")
     path.write_text("\n".join(lines) + "\n", encoding="utf-8")
     return path
 
@@ -417,6 +426,7 @@ def main() -> None:
     """Run each eval the given number of times, and record the results."""
     args = parse_args()
     failures = {evaluation.folder.name: [] for evaluation in args.evals}
+    prompts = {evaluation.folder.name: [] for evaluation in args.evals}
     # Termination is handled as an interrupt is, so that the harness's
     # environment is removed.
     signal.signal(signal.SIGTERM, signal.default_int_handler)
@@ -445,6 +455,10 @@ def main() -> None:
                 )
                 if problems:
                     failures[name].append(problems)
+                # In an author's run, the first folder is the author's.
+                prompt = folders[0] / PROMPT
+                if args.skill == "author" and prompt.is_file():
+                    prompts[name].append(prompt)
         finally:
             # The runs that have not started are dropped, no new session
             # starts, and those under way end before the environment is
@@ -457,6 +471,7 @@ def main() -> None:
             args=args,
             evaluation=evaluation,
             failures=failures[evaluation.folder.name],
+            prompts=prompts[evaluation.folder.name],
             when=when,
         )
         for evaluation in args.evals
