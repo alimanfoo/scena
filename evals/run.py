@@ -18,20 +18,24 @@ of the skill is run: for `scena:author`, every eval with a description.
 Each session runs in a new folder with a random name, so that the agent
 takes no hints from the name, and the harness's output is kept beside the
 folder, under the same name, for inspection. A prompt is played in a folder
-that holds only the prompt; in an eval of `scena:author`, that folder is
-inside the author's. The skills, and the checker that the author runs,
-come from the plugin in this working tree. Several runs are made at once,
-4 by default. A run fails if the harness exits with an error status, or if
-a session does not end within 180 seconds, when it is stopped.
+that holds only the prompt, so an author's run has two folders, side by
+side: the author's and the play's. The skills, and the checker that the
+author runs, come from the plugin in this working tree. Several runs are
+made at once, 4 by default. A run fails if the harness exits with an error
+status, or if a session or the checker does not end within 180 seconds,
+when it is stopped.
 
 By default the agent is a modest model at low reasoning effort: `sonnet`
-under Claude Code, and `gpt-6.1-terra` under Codex. The author may run
-`uv run`, which the checker needs. Under Codex, the author's sandbox
-therefore allows network access, and writes to uv's cache.
+under Claude Code, and `gpt-6.1-terra` under Codex. The author may run the
+checker with `uv run`: under Claude Code, the author may run that command
+and no other, and under Codex, the author's sandbox allows network access
+and writes to uv's cache, which `uv run` needs.
 
 Under Codex, the plugin is installed in a temporary Codex home, which
-holds a copy of the user's `auth.json` and is deleted after the evals,
-or when the runner is interrupted or terminated.
+holds a copy of the user's `auth.json` and is deleted after the evals.
+When the runner is interrupted or terminated, it drops the runs that have
+not started and starts no new session, and once the sessions under way
+have ended, it deletes the Codex home.
 
 The runner prints each run's result, and writes a record of the counts,
 and of each failure, to `evals/results/`.
@@ -45,12 +49,14 @@ import shutil
 import signal
 import subprocess
 import tempfile
+import threading
 import tomllib
 from collections.abc import Generator
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import contextmanager
 from dataclasses import dataclass
 from datetime import UTC, datetime
+from functools import cache
 from pathlib import Path
 
 REPOSITORY = Path(__file__).resolve().parent.parent
@@ -60,14 +66,15 @@ EVALS = REPOSITORY / "evals"
 RESULTS = EVALS / "results"
 PROMPT = "prompt.scena.xml"
 TOML = "eval.toml"
-SKILLS = ["play", "author"]
 MODELS = {"claude": "sonnet", "codex": "gpt-6.1-terra"}
 # The tools that each skill uses under Claude Code.
 TOOLS = {
     "play": "Read Write Edit Skill",
-    "author": "Read Write Edit Skill Bash(uv run *)",
+    "author": f"Read Write Edit Skill Bash(uv run {CHECKER} *)",
 }
 TIMEOUT = 180
+# Set when the runner stops, so that no new session starts after an interrupt.
+STOPPED = threading.Event()
 
 
 @dataclass(frozen=True)
@@ -104,19 +111,24 @@ def claude_command(*, model: str, effort: str, skill: str, arguments: str) -> li
     ]
 
 
+@cache
+def uv_cache() -> str:
+    """Return the path of uv's cache."""
+    return subprocess.run(
+        ["uv", "cache", "dir"], capture_output=True, text=True, check=True
+    ).stdout.strip()
+
+
 def codex_command(*, model: str, effort: str, skill: str, arguments: str) -> list[str]:
     """Return the command that runs a skill under Codex."""
-    sandbox = []
+    access = []
     if skill == "author":
         # uv run fetches the checker's dependency and writes to uv's cache.
-        cache = subprocess.run(
-            ["uv", "cache", "dir"], capture_output=True, text=True, check=True
-        ).stdout.strip()
-        sandbox = [
+        access = [
             "--config",
             "sandbox_workspace_write.network_access=true",
             "--config",
-            f"sandbox_workspace_write.writable_roots=[{json.dumps(cache)}]",
+            f"sandbox_workspace_write.writable_roots=[{json.dumps(uv_cache())}]",
         ]
     return [
         "codex",
@@ -125,7 +137,7 @@ def codex_command(*, model: str, effort: str, skill: str, arguments: str) -> lis
         model,
         "--config",
         f'model_reasoning_effort="{effort}"',
-        *sandbox,
+        *access,
         "--json",
         "--skip-git-repo-check",
         "--sandbox",
@@ -170,11 +182,11 @@ def harness_env(*, harness: str) -> Generator[dict[str, str]]:
         yield dict(os.environ)
 
 
-def check(*, expected: dict[str, list[str]], sandbox: Path) -> list[str]:
-    """Return how the sandbox's files differ from the expected lines."""
+def differences(*, expected: dict[str, list[str]], folder: Path) -> list[str]:
+    """Return how the files in a folder differ from the expected lines."""
     problems = []
     for name, lines in expected.items():
-        path = sandbox / name
+        path = folder / name
         text = path.read_text(encoding="utf-8") if path.exists() else ""
         if (found := text.splitlines()) != lines:
             problems.append(f"{name} holds {found}, not {lines}")
@@ -183,24 +195,31 @@ def check(*, expected: dict[str, list[str]], sandbox: Path) -> list[str]:
 
 def checker_errors(*, folder: Path) -> list[str]:
     """Return the errors that the checker reports in the prompt in a folder."""
-    result = subprocess.run(
-        ["uv", "run", "--quiet", str(CHECKER), PROMPT],
-        cwd=folder,
-        capture_output=True,
-        text=True,
-        check=False,
-    )
-    return (result.stdout + result.stderr).splitlines() if result.returncode else []
+    try:
+        result = subprocess.run(
+            ["uv", "run", "--quiet", str(CHECKER), PROMPT],
+            cwd=folder,
+            capture_output=True,
+            text=True,
+            timeout=TIMEOUT,
+            check=False,
+        )
+    except subprocess.TimeoutExpired:
+        return [f"the checker did not end within {TIMEOUT} seconds"]
+    if not result.returncode:
+        return []
+    output = (result.stdout + result.stderr).splitlines()
+    return output or [f"the checker exited with status {result.returncode}"]
 
 
-def load(*, evaluation: Path) -> Eval:
+def load(*, folder: Path) -> Eval:
     """Return the eval in a folder.
 
     Raise ValueError if the folder is not an eval.
     """
-    if not (evaluation / PROMPT).is_file():
-        raise ValueError(f"{evaluation} is not an eval: it holds no {PROMPT}")
-    path = evaluation / TOML
+    if not (folder / PROMPT).is_file():
+        raise ValueError(f"{folder} is not an eval: it holds no {PROMPT}")
+    path = folder / TOML
     try:
         fields = tomllib.loads(path.read_text(encoding="utf-8"))
         files = fields["expect"]["files"]
@@ -211,7 +230,7 @@ def load(*, evaluation: Path) -> Eval:
     description = fields.get("description")
     if description is not None and not isinstance(description, str):
         raise ValueError(f"{path} must give its description as a string")
-    return Eval(folder=evaluation, files=files, description=description)
+    return Eval(folder=folder, files=files, description=description)
 
 
 def session(*, command: list[str], folder: Path, env: dict[str, str]) -> list[str]:
@@ -219,6 +238,8 @@ def session(*, command: list[str], folder: Path, env: dict[str, str]) -> list[st
 
     The harness's output is kept beside the folder, under the same name.
     """
+    if STOPPED.is_set():
+        return ["the runner was interrupted"]
     with folder.with_suffix(".jsonl").open("w", encoding="utf-8") as output:
         try:
             status = subprocess.run(
@@ -252,22 +273,22 @@ def play_once(
     env: dict[str, str],
 ) -> tuple[Path, list[str]]:
     """Play the prompt once, and return the run's folder and its problems."""
-    sandbox = new_folder(parent=out)
-    shutil.copy(prompt, sandbox / PROMPT)
+    folder = new_folder(parent=out)
+    shutil.copy(prompt, folder / PROMPT)
     problems = session(
         command=command(args=args, skill="play", arguments=PROMPT),
-        folder=sandbox,
+        folder=folder,
         env=env,
     )
-    return sandbox, problems + check(expected=evaluation.files, sandbox=sandbox)
+    return folder, problems + differences(expected=evaluation.files, folder=folder)
 
 
 def author_once(
     *, evaluation: Eval, out: Path, args: argparse.Namespace, env: dict[str, str]
-) -> tuple[Path, list[str]]:
+) -> tuple[list[Path], list[str]]:
     """Have the author write the eval's prompt once, then check it and play it.
 
-    Return the run's folder and its problems, each labelled with its step.
+    Return the run's folders and its problems, each labelled with its step.
     """
     folder = new_folder(parent=out)
     problems = session(
@@ -280,28 +301,29 @@ def author_once(
     if not problems and not (folder / PROMPT).is_file():
         problems = [f"the author wrote no {PROMPT}"]
     if problems:
-        return folder, [f"writing: {problem}" for problem in problems]
+        return [folder], [f"writing: {problem}" for problem in problems]
     if errors := checker_errors(folder=folder):
-        return folder, [f"checking: {error}" for error in errors]
-    _, problems = play_once(
-        prompt=folder / PROMPT, evaluation=evaluation, out=folder, args=args, env=env
+        return [folder], [f"checking: {error}" for error in errors]
+    played, problems = play_once(
+        prompt=folder / PROMPT, evaluation=evaluation, out=out, args=args, env=env
     )
-    return folder, [f"playing: {problem}" for problem in problems]
+    return [folder, played], [f"playing: {problem}" for problem in problems]
 
 
 def run_once(
     *, evaluation: Eval, out: Path, args: argparse.Namespace, env: dict[str, str]
-) -> tuple[Path, list[str]]:
-    """Run the eval once for the chosen skill, and return its folder and problems."""
+) -> tuple[list[Path], list[str]]:
+    """Run the eval once for the chosen skill, and return its folders and problems."""
     if args.skill == "author":
         return author_once(evaluation=evaluation, out=out, args=args, env=env)
-    return play_once(
+    folder, problems = play_once(
         prompt=evaluation.folder / PROMPT,
         evaluation=evaluation,
         out=out,
         args=args,
         env=env,
     )
+    return [folder], problems
 
 
 def version(*, harness: str) -> str:
@@ -349,12 +371,14 @@ def selected(*, args: argparse.Namespace, named: bool) -> list[Eval]:
     Raise ValueError if a folder is not an eval, if two evals have the same
     name, or if an eval named for scena:author has no description.
     """
-    evals = [load(evaluation=folder) for folder in args.evals]
+    evals = [load(folder=folder) for folder in args.evals]
     if len({evaluation.folder.name for evaluation in evals}) < len(evals):
         raise ValueError("two of the evals have the same name")
     if args.skill == "play":
         return evals
-    undescribed = [e.folder.name for e in evals if e.description is None]
+    undescribed = [
+        evaluation.folder.name for evaluation in evals if evaluation.description is None
+    ]
     if named and undescribed:
         raise ValueError(f"no description of the prompt in {', '.join(undescribed)}")
     return [evaluation for evaluation in evals if evaluation.description is not None]
@@ -364,7 +388,7 @@ def parse_args() -> argparse.Namespace:
     """Parse the command line."""
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--harness", choices=["claude", "codex"], required=True)
-    parser.add_argument("--skill", choices=SKILLS, required=True)
+    parser.add_argument("--skill", choices=["play", "author"], required=True)
     parser.add_argument("--runs", type=int, default=3)
     parser.add_argument("--jobs", type=int, default=4)
     parser.add_argument("--model", help="default: sonnet or gpt-6.1-terra")
@@ -372,7 +396,9 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument(
         "--out", type=Path, default=Path(tempfile.gettempdir()) / "scena-evals"
     )
-    parser.add_argument("evals", type=Path, nargs="*", help="default: every eval")
+    parser.add_argument(
+        "evals", type=Path, nargs="*", help="default: every eval of the skill"
+    )
     args = parser.parse_args()
     args.model = args.model or MODELS[args.harness]
     named = bool(args.evals)
@@ -412,16 +438,20 @@ def main() -> None:
                 for _ in range(args.runs)
             ]
             for name, run in runs:
-                folder, problems = run.result()
+                folders, problems = run.result()
                 verdict = "FAIL" if problems else "PASS"
-                print(f"{verdict} {name} {folder}", *problems, sep="\n  ")
+                print(
+                    " ".join([verdict, name, *map(str, folders)]), *problems, sep="\n  "
+                )
                 if problems:
                     failed.append((name, problems))
                 else:
                     passed[name] += 1
         finally:
-            # The runs that have not started are dropped, and those under
-            # way end, before the environment is removed.
+            # The runs that have not started are dropped, no new session
+            # starts, and those under way end before the environment is
+            # removed.
+            STOPPED.set()
             pool.shutdown(cancel_futures=True)
     print(f"Recorded in {record(args=args, passed=passed, failed=failed)}")
 
