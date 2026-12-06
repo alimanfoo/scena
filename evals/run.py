@@ -1,33 +1,44 @@
-"""Run evals of the scena plugin under Claude Code or Codex.
+"""Run evals of the scena plugin's skills under Claude Code or Codex.
 
-    uv run evals/run.py --harness claude [--runs N] [--jobs N] [--model M]
-        [--effort E] [EVAL...]
+    uv run evals/run.py --harness claude --skill play [--runs N] [--jobs N]
+        [--model M] [--effort E] [EVAL...]
 
-Each eval is a folder that holds `prompt.scena.xml`, the prompt to play,
-and `eval.toml`, which states the eval's purpose and the lines that each
-file should hold after the prompt is played. A file that does not exist
-holds no lines. When no eval is named, every eval in `evals/` is run.
+Each eval is a folder that holds `prompt.scena.xml`, a prompt, and
+`eval.toml`, which states the eval's purpose and the lines that each file
+should hold after the prompt is played. A file that does not exist holds
+no lines. `eval.toml` may also hold a description of the prompt, as a user
+would give it to `scena:author`.
 
-Each run copies the prompt into a new folder with a random name, so that
-the agent takes no hints from the name, and plays it there with the
-harness's own `scena:play`, from the plugin in this working tree. The
-run's folder and the harness's output are kept beside one another in the
-output folder, for inspection. Several runs are made at once, 4 by
-default. A run fails if the harness exits with an error status, or if it
-does not end within 60 seconds, when it is stopped.
+An eval of `scena:play` plays the eval's prompt. An eval of `scena:author`
+has the author write a prompt from the eval's description, checks that the
+checker finds no error in it, then plays it. In each case the run passes if
+the files then hold the expected lines. When no eval is named, every eval
+of the skill is run: for `scena:author`, every eval with a description.
+
+Each session runs in a new folder with a random name, so that the agent
+takes no hints from the name, and the harness's output is kept beside the
+folder, under the same name, for inspection. A prompt is played in a folder
+that holds only the prompt; in an eval of `scena:author`, that folder is
+inside the author's. The skills, and the checker that the author runs,
+come from the plugin in this working tree. Several runs are made at once,
+4 by default. A run fails if the harness exits with an error status, or if
+a session does not end within 180 seconds, when it is stopped.
 
 By default the agent is a modest model at low reasoning effort: `sonnet`
-under Claude Code, and `gpt-6.1-terra` under Codex.
+under Claude Code, and `gpt-6.1-terra` under Codex. The author may run
+`uv run`, which the checker needs. Under Codex, the author's sandbox
+therefore allows network access, and writes to uv's cache.
 
 Under Codex, the plugin is installed in a temporary Codex home, which
 holds a copy of the user's `auth.json` and is deleted after the evals,
 or when the runner is interrupted or terminated.
 
-The runner prints each run's result, and writes a record of the counts
-to `evals/results/`.
+The runner prints each run's result, and writes a record of the counts,
+and of each failure, to `evals/results/`.
 """
 
 import argparse
+import json
 import os
 import secrets
 import shutil
@@ -38,25 +49,45 @@ import tomllib
 from collections.abc import Generator
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import contextmanager
+from dataclasses import dataclass
 from datetime import UTC, datetime
 from pathlib import Path
 
 REPOSITORY = Path(__file__).resolve().parent.parent
 PLUGIN = REPOSITORY / "plugins" / "scena"
+CHECKER = PLUGIN / "skills" / "author" / "scripts" / "check.py"
 EVALS = REPOSITORY / "evals"
 RESULTS = EVALS / "results"
 PROMPT = "prompt.scena.xml"
 TOML = "eval.toml"
+SKILLS = ["play", "author"]
 MODELS = {"claude": "sonnet", "codex": "gpt-6.1-terra"}
-TIMEOUT = 60
+# The tools that each skill uses under Claude Code.
+TOOLS = {
+    "play": "Read Write Edit Skill",
+    "author": "Read Write Edit Skill Bash(uv run *)",
+}
+TIMEOUT = 180
 
 
-def claude_command(*, model: str, effort: str) -> list[str]:
-    """Return the command that plays the prompt under Claude Code."""
+@dataclass(frozen=True)
+class Eval:
+    """An eval's folder, the lines it expects each file to hold, and its description.
+
+    The description is None for an eval that has none.
+    """
+
+    folder: Path
+    files: dict[str, list[str]]
+    description: str | None
+
+
+def claude_command(*, model: str, effort: str, skill: str, arguments: str) -> list[str]:
+    """Return the command that runs a skill under Claude Code."""
     return [
         "claude",
         "-p",
-        f"/scena:play {PROMPT}",
+        f"/scena:{skill} {arguments}",
         "--model",
         model,
         "--effort",
@@ -66,15 +97,27 @@ def claude_command(*, model: str, effort: str) -> list[str]:
         "--permission-mode",
         "acceptEdits",
         "--allowedTools",
-        "Read Write Edit Skill",
+        TOOLS[skill],
         "--output-format",
         "stream-json",
         "--verbose",
     ]
 
 
-def codex_command(*, model: str, effort: str) -> list[str]:
-    """Return the command that plays the prompt under Codex."""
+def codex_command(*, model: str, effort: str, skill: str, arguments: str) -> list[str]:
+    """Return the command that runs a skill under Codex."""
+    sandbox = []
+    if skill == "author":
+        # uv run fetches the checker's dependency and writes to uv's cache.
+        cache = subprocess.run(
+            ["uv", "cache", "dir"], capture_output=True, text=True, check=True
+        ).stdout.strip()
+        sandbox = [
+            "--config",
+            "sandbox_workspace_write.network_access=true",
+            "--config",
+            f"sandbox_workspace_write.writable_roots=[{json.dumps(cache)}]",
+        ]
     return [
         "codex",
         "exec",
@@ -82,12 +125,19 @@ def codex_command(*, model: str, effort: str) -> list[str]:
         model,
         "--config",
         f'model_reasoning_effort="{effort}"',
+        *sandbox,
         "--json",
         "--skip-git-repo-check",
         "--sandbox",
         "workspace-write",
-        f"$scena:play {PROMPT}",
+        f"$scena:{skill} {arguments}",
     ]
+
+
+def command(*, args: argparse.Namespace, skill: str, arguments: str) -> list[str]:
+    """Return the command that runs a skill under the chosen harness."""
+    build = {"claude": claude_command, "codex": codex_command}[args.harness]
+    return build(model=args.model, effort=args.effort, skill=skill, arguments=arguments)
 
 
 @contextmanager
@@ -112,7 +162,7 @@ def codex_home() -> Generator[dict[str, str]]:
 
 @contextmanager
 def harness_env(*, harness: str) -> Generator[dict[str, str]]:
-    """Yield the environment in which the harness plays a prompt."""
+    """Yield the environment in which the harness runs a skill."""
     if harness == "codex":
         with codex_home() as env:
             yield env
@@ -131,8 +181,20 @@ def check(*, expected: dict[str, list[str]], sandbox: Path) -> list[str]:
     return problems
 
 
-def expectation(*, evaluation: Path) -> dict[str, list[str]]:
-    """Return the lines that the eval expects each file to hold.
+def checker_errors(*, folder: Path) -> list[str]:
+    """Return the errors that the checker reports in the prompt in a folder."""
+    result = subprocess.run(
+        ["uv", "run", "--quiet", str(CHECKER), PROMPT],
+        cwd=folder,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    return (result.stdout + result.stderr).splitlines() if result.returncode else []
+
+
+def load(*, evaluation: Path) -> Eval:
+    """Return the eval in a folder.
 
     Raise ValueError if the folder is not an eval.
     """
@@ -140,31 +202,28 @@ def expectation(*, evaluation: Path) -> dict[str, list[str]]:
         raise ValueError(f"{evaluation} is not an eval: it holds no {PROMPT}")
     path = evaluation / TOML
     try:
-        files = tomllib.loads(path.read_text(encoding="utf-8"))["expect"]["files"]
+        fields = tomllib.loads(path.read_text(encoding="utf-8"))
+        files = fields["expect"]["files"]
     except (OSError, tomllib.TOMLDecodeError, KeyError) as error:
         raise ValueError(f"{path} does not state [expect.files]") from error
     if not all(isinstance(lines, list) for lines in files.values()):
         raise ValueError(f"{path} must give each file's lines as a list")
-    return files
+    description = fields.get("description")
+    if description is not None and not isinstance(description, str):
+        raise ValueError(f"{path} must give its description as a string")
+    return Eval(folder=evaluation, files=files, description=description)
 
 
-def run_once(
-    *,
-    prompt: Path,
-    expected: dict[str, list[str]],
-    out: Path,
-    command: list[str],
-    env: dict[str, str],
-) -> tuple[Path, list[str]]:
-    """Play the prompt once, and return the run's folder and its problems."""
-    sandbox = out / secrets.token_hex(3)
-    sandbox.mkdir(parents=True)
-    shutil.copy(prompt, sandbox)
-    with (out / f"{sandbox.name}.jsonl").open("w", encoding="utf-8") as output:
+def session(*, command: list[str], folder: Path, env: dict[str, str]) -> list[str]:
+    """Run a harness session in a folder, and return its problems.
+
+    The harness's output is kept beside the folder, under the same name.
+    """
+    with folder.with_suffix(".jsonl").open("w", encoding="utf-8") as output:
         try:
             status = subprocess.run(
                 command,
-                cwd=sandbox,
+                cwd=folder,
                 env=env,
                 stdin=subprocess.DEVNULL,
                 stdout=output,
@@ -173,9 +232,76 @@ def run_once(
                 check=False,
             ).returncode
         except subprocess.TimeoutExpired:
-            return sandbox, [f"the run did not end within {TIMEOUT} seconds"]
-    exited = [f"the harness exited with status {status}"] if status else []
-    return sandbox, exited + check(expected=expected, sandbox=sandbox)
+            return [f"the session did not end within {TIMEOUT} seconds"]
+    return [f"the harness exited with status {status}"] if status else []
+
+
+def new_folder(*, parent: Path) -> Path:
+    """Make a folder with a random name in the parent, and return it."""
+    folder = parent / secrets.token_hex(3)
+    folder.mkdir(parents=True)
+    return folder
+
+
+def play_once(
+    *,
+    prompt: Path,
+    evaluation: Eval,
+    out: Path,
+    args: argparse.Namespace,
+    env: dict[str, str],
+) -> tuple[Path, list[str]]:
+    """Play the prompt once, and return the run's folder and its problems."""
+    sandbox = new_folder(parent=out)
+    shutil.copy(prompt, sandbox / PROMPT)
+    problems = session(
+        command=command(args=args, skill="play", arguments=PROMPT),
+        folder=sandbox,
+        env=env,
+    )
+    return sandbox, problems + check(expected=evaluation.files, sandbox=sandbox)
+
+
+def author_once(
+    *, evaluation: Eval, out: Path, args: argparse.Namespace, env: dict[str, str]
+) -> tuple[Path, list[str]]:
+    """Have the author write the eval's prompt once, then check it and play it.
+
+    Return the run's folder and its problems, each labelled with its step.
+    """
+    folder = new_folder(parent=out)
+    problems = session(
+        command=command(
+            args=args, skill="author", arguments=f"{PROMPT} {evaluation.description}"
+        ),
+        folder=folder,
+        env=env,
+    )
+    if not problems and not (folder / PROMPT).is_file():
+        problems = [f"the author wrote no {PROMPT}"]
+    if problems:
+        return folder, [f"writing: {problem}" for problem in problems]
+    if errors := checker_errors(folder=folder):
+        return folder, [f"checking: {error}" for error in errors]
+    _, problems = play_once(
+        prompt=folder / PROMPT, evaluation=evaluation, out=folder, args=args, env=env
+    )
+    return folder, [f"playing: {problem}" for problem in problems]
+
+
+def run_once(
+    *, evaluation: Eval, out: Path, args: argparse.Namespace, env: dict[str, str]
+) -> tuple[Path, list[str]]:
+    """Run the eval once for the chosen skill, and return its folder and problems."""
+    if args.skill == "author":
+        return author_once(evaluation=evaluation, out=out, args=args, env=env)
+    return play_once(
+        prompt=evaluation.folder / PROMPT,
+        evaluation=evaluation,
+        out=out,
+        args=args,
+        env=env,
+    )
 
 
 def version(*, harness: str) -> str:
@@ -188,12 +314,17 @@ def version(*, harness: str) -> str:
     ).stdout.strip()
 
 
-def record(*, args: argparse.Namespace, passed: dict[str, int]) -> Path:
-    """Write the counts of passing runs to a new file in evals/results/."""
+def record(
+    *,
+    args: argparse.Namespace,
+    passed: dict[str, int],
+    failed: list[tuple[str, list[str]]],
+) -> Path:
+    """Write the counts of passing runs, and each failure, to evals/results/."""
     now = datetime.now(UTC)
-    path = RESULTS / f"{now:%Y-%m-%d-%H%M%S}-{args.harness}.md"
+    path = RESULTS / f"{now:%Y-%m-%d-%H%M%S}-{args.skill}-{args.harness}.md"
     lines = [
-        f"# Evals on {args.harness}, {now:%Y-%m-%d %H:%M} UTC",
+        f"# Evals of scena:{args.skill} on {args.harness}, {now:%Y-%m-%d %H:%M} UTC",
         "",
         f"- Harness: {version(harness=args.harness)}",
         f"- Model: {args.model}",
@@ -203,15 +334,37 @@ def record(*, args: argparse.Namespace, passed: dict[str, int]) -> Path:
         "",
         *(f"- {name}: {count} of {args.runs}" for name, count in passed.items()),
     ]
+    if failed:
+        lines += ["", "## Failed", ""]
+        for name, problems in failed:
+            lines += [f"- {name}", *(f"  - {problem}" for problem in problems)]
     RESULTS.mkdir(exist_ok=True)
     path.write_text("\n".join(lines) + "\n", encoding="utf-8")
     return path
+
+
+def selected(*, args: argparse.Namespace, named: bool) -> list[Eval]:
+    """Return the evals to run for the chosen skill.
+
+    Raise ValueError if a folder is not an eval, if two evals have the same
+    name, or if an eval named for scena:author has no description.
+    """
+    evals = [load(evaluation=folder) for folder in args.evals]
+    if len({evaluation.folder.name for evaluation in evals}) < len(evals):
+        raise ValueError("two of the evals have the same name")
+    if args.skill == "play":
+        return evals
+    undescribed = [e.folder.name for e in evals if e.description is None]
+    if named and undescribed:
+        raise ValueError(f"no description of the prompt in {', '.join(undescribed)}")
+    return [evaluation for evaluation in evals if evaluation.description is not None]
 
 
 def parse_args() -> argparse.Namespace:
     """Parse the command line."""
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--harness", choices=["claude", "codex"], required=True)
+    parser.add_argument("--skill", choices=SKILLS, required=True)
     parser.add_argument("--runs", type=int, default=3)
     parser.add_argument("--jobs", type=int, default=4)
     parser.add_argument("--model", help="default: sonnet or gpt-6.1-terra")
@@ -222,28 +375,22 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("evals", type=Path, nargs="*", help="default: every eval")
     args = parser.parse_args()
     args.model = args.model or MODELS[args.harness]
+    named = bool(args.evals)
     args.evals = [path.resolve() for path in args.evals] or sorted(
         path.parent for path in EVALS.glob(f"*/{PROMPT}")
     )
     try:
-        args.expected = {
-            evaluation.name: expectation(evaluation=evaluation)
-            for evaluation in args.evals
-        }
+        args.evals = selected(args=args, named=named)
     except ValueError as error:
         parser.error(str(error))
-    if len(args.expected) < len(args.evals):
-        parser.error("two of the evals have the same name")
     return args
 
 
 def main() -> None:
-    """Run each eval the given number of times, and record the counts."""
+    """Run each eval the given number of times, and record the results."""
     args = parse_args()
-    command = {"claude": claude_command, "codex": codex_command}[args.harness](
-        model=args.model, effort=args.effort
-    )
-    passed = dict.fromkeys((evaluation.name for evaluation in args.evals), 0)
+    passed = dict.fromkeys((evaluation.folder.name for evaluation in args.evals), 0)
+    failed = []
     # Termination is handled as an interrupt is, so that the harness's
     # environment is removed.
     signal.signal(signal.SIGTERM, signal.default_int_handler)
@@ -252,13 +399,12 @@ def main() -> None:
         try:
             runs = [
                 (
-                    evaluation.name,
+                    evaluation.folder.name,
                     pool.submit(
                         run_once,
-                        prompt=evaluation / PROMPT,
-                        expected=args.expected[evaluation.name],
+                        evaluation=evaluation,
                         out=args.out,
-                        command=command,
+                        args=args,
                         env=env,
                     ),
                 )
@@ -266,15 +412,18 @@ def main() -> None:
                 for _ in range(args.runs)
             ]
             for name, run in runs:
-                sandbox, problems = run.result()
+                folder, problems = run.result()
                 verdict = "FAIL" if problems else "PASS"
-                print(f"{verdict} {name} {sandbox}", *problems, sep="\n  ")
-                passed[name] += not problems
+                print(f"{verdict} {name} {folder}", *problems, sep="\n  ")
+                if problems:
+                    failed.append((name, problems))
+                else:
+                    passed[name] += 1
         finally:
             # The runs that have not started are dropped, and those under
             # way end, before the environment is removed.
             pool.shutdown(cancel_futures=True)
-    print(f"Recorded in {record(args=args, passed=passed)}")
+    print(f"Recorded in {record(args=args, passed=passed, failed=failed)}")
 
 
 if __name__ == "__main__":
