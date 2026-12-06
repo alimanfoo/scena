@@ -37,3 +37,16 @@ uv run pytest -q
 They fail unless they run every line and every branch of the checker, so
 to run only some of them, add `--no-cov`. CI runs them on every pull
 request and every push to main.
+
+## Evals
+
+To run the evals of one skill under one harness:
+
+```sh
+uv run evals/run.py --harness claude --skill play
+```
+
+Each run of an eval starts agent sessions, which take time and cost
+money, so ask the maintainer before running every eval. To try an eval
+that is new or has changed, name it, as in
+`uv run evals/run.py --harness claude --skill play evals/routine-main`.
