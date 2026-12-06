@@ -1,6 +1,6 @@
-# outputs-in-order: scena:play on claude
+# say-in-order: scena:play on claude
 
-- Date: 2026-12-06 15:05 UTC
+- Date: 2026-12-06 18:26 UTC
 - Harness: 2.1.337 (Claude Code)
 - Model: sonnet
 - Effort: low

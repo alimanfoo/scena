@@ -1,6 +1,6 @@
-# outputs-in-order: scena:author on codex
+# say-in-order: scena:author on codex
 
-- Date: 2026-12-06 15:05 UTC
+- Date: 2026-12-06 18:27 UTC
 - Harness: codex-cli 0.170.0
 - Model: gpt-6.1-terra
 - Effort: low
