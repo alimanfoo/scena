@@ -21,9 +21,10 @@ contradicts a use case, including its extensions.
 they can understand, and that contains no errors.
 
 **Preconditions:** the `scena` plugin is installed in Claude Code or
-Codex, and uv is installed.
+Codex, and the checker can run: uv is installed, and may reach the
+network and write to its cache.
 
-1. The user runs `/scena:author`, names the prompt's file and describes
+1. The user runs `scena:author`, names the prompt's file and describes
    the prompt.
 2. The author writes the prompt to the file and runs the checker on it,
    fixing each error that the checker reports until it reports none.
@@ -44,7 +45,7 @@ file that they named and in which the checker finds no error.
 **Preconditions:** the `scena` plugin is installed in Claude Code or
 Codex, and the checker finds no error in the prompt.
 
-1. The user runs `/scena:play` on the prompt's file.
+1. The user runs `scena:play` on the prompt's file.
 2. The performer reads the file in full and performs the prompt.
 
 **Extensions:**

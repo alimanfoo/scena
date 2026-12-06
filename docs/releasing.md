@@ -10,9 +10,9 @@ A release of Scena is a commit on main, tagged `v<version>`, in which:
 
 A GitHub release is published from the tag. Claude Code and Codex read
 the marketplace from main, and install the plugin from the tag that the
-entry names, so a change merged to main reaches no user until a later
-release names a later tag. A hook checks that the plugin's version, the
-entry's tag and the changelog's newest section agree.
+entry names, so a change to the plugin merged to main reaches no user
+until a later release names a later tag. A hook checks that the plugin's
+version, the entry's tag and the changelog's newest section agree.
 
 A coding agent runs each release with the maintainer, when the
 maintainer asks for one.
@@ -34,18 +34,19 @@ highest of these increments that any of its changes calls for:
 
 ## Steps
 
-The release pull request's branch starts from the current main, and each
-step that changes the repository commits to it.
+The release pull request is opened as a draft at the start, from a
+branch that starts from the current main, and each step that changes the
+repository commits to it.
 
 ### 1. Choose the version
 
 The changes in the release are the pull requests merged into main since
 the last release's tag, or since the start for the first release. List
-their merge commits, read each pull request's description and diff, and
-take the version's increment from them:
+them, read each pull request's description and diff, and take the
+version's increment from them:
 
 ```sh
-git log --merges --first-parent --oneline v<last>..HEAD
+git log --first-parent --oneline v<last>..HEAD
 ```
 
 ### 2. Run every eval
@@ -72,13 +73,13 @@ the language. Set the plugin's `version`, and set the entry's `ref` to
 
 ### 5. Merge, tag and publish
 
-Open the release pull request, and merge it with a merge commit once its
-checks pass. Tag the merge commit `v<version>`, push the tag, and
-publish a GitHub release from it, with the changelog section as its
-notes:
+Mark the release pull request ready for review, and merge it with a
+merge commit once its checks pass. Tag the merge commit `v<version>`,
+push the tag, and publish a GitHub release from it, with the changelog
+section, in a file, as its notes:
 
 ```sh
-gh release create v<version> --title v<version> --notes-file <section>
+gh release create v<version> --title v<version> --notes-file <file>
 ```
 
 Until the tag is pushed, the entry on main names a tag that does not

@@ -15,8 +15,8 @@ it.
 The specification is a language reference for the author of a prompt.
 Each statement is in the indicative, and is of one of two kinds: what a
 prompt holds, which the schema and the checker enforce, or what happens
-when a prompt is performed, which the evals test. Instructions to the
-performer are in `scena:play`, not in the specification.
+when a prompt is performed, which the evals test. What the performer
+needs beyond the prompt is in `scena:play`, not in the specification.
 
 Four published specifications are its models:
 
@@ -62,7 +62,7 @@ that it reads. `.claude-plugin/marketplace.json` lists the plugin, so
 that it can be installed from this repository, and names the tag of its
 latest release, as [releasing](releasing.md) describes.
 
-## Tests
+## Tests and evals
 
 `tests/` holds the tests of the checker. They are deterministic and
 cheap to run, so CI runs them on every pull request and every push to

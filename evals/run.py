@@ -1,7 +1,7 @@
 """Run evals of the scena plugin's skills under Claude Code or Codex.
 
     uv run evals/run.py --harness claude --skill play [--runs N] [--jobs N]
-        [--model M] [--effort E] [EVAL...]
+        [--model M] [--effort E] [--out DIR] [EVAL...]
 
 Each eval is a folder that holds `prompt.scena.xml`, a prompt, and
 `eval.toml`, which states the eval's purpose and the lines that each file
