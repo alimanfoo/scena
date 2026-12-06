@@ -1,0 +1,8 @@
+purpose = "Say elements among do elements are said in the order in which the prompt calls for them, in the agent's own messages."
+description = "a prompt that says the word heron on a line of its own, then appends the line one to log.txt, then says the word wren on a line of its own, then appends the line two to log.txt, then says the word lark on a line of its own"
+
+[expect]
+said = ["heron", "wren", "lark"]
+
+[expect.files]
+"log.txt" = ["one", "two"]

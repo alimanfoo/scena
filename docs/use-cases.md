@@ -12,8 +12,8 @@ contradicts a use case, including its extensions.
   agent, such as a skill or a task for a subagent.
 - **Author**: a coding agent running the `scena:author` skill. It writes
   a prompt, runs the checker on it and reviews it.
-- **Performer**: a coding agent running the `scena:play` skill. It
-  performs a prompt.
+- **Player**: a coding agent running the `scena:play` skill. It executes
+  a prompt.
 
 ## Have a prompt written
 
@@ -40,19 +40,19 @@ file that they named and in which the checker finds no error.
 
 ## Play a prompt
 
-**Goal:** an agent performs a prompt.
+**Goal:** an agent executes a prompt.
 
 **Preconditions:** the `scena` plugin is installed in Claude Code or
 Codex, and the checker finds no error in the prompt.
 
 1. The user runs `scena:play` on the prompt's file.
-2. The performer reads the file in full and performs the prompt.
+2. The player reads the file in full and executes the prompt.
 
 **Extensions:**
 
-- **2a. The prompt has no routine named `main`.** The performer performs
+- **2a. The prompt has no routine named `main`.** The player executes
   nothing. It need not tell the user so: to play such a prompt is the
   user's error.
 
-**Success guarantee:** the performer has performed the prompt, as the
+**Success guarantee:** the player has executed the prompt, as the
 specification defines.

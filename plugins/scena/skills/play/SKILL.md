@@ -1,14 +1,14 @@
 ---
 name: play
-description: Performs a Scena prompt.
+description: Executes a Scena prompt.
 argument-hint: <prompt file>
 ---
 
-Read in full the given prompt file and perform it according to the rules
+Read in full the given prompt file and execute it according to the rules
 below.
 
-# Performance rules
+# Execution rules
 
-Perform the routine named `main`. Perform another routine only when an
-instruction calls for it. If there is no routine named `main`, perform
+Execute the routine named `main`. Execute another routine only when an
+instruction calls for it. If there is no routine named `main`, execute
 nothing.

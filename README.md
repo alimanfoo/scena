@@ -1,7 +1,7 @@
 # Scena
 
 Scena is a language for prompts that makes their control flow explicit
-and leaves the rest as prose. An agent reads and performs a Scena prompt
+and leaves the rest as prose. An agent reads and executes a Scena prompt
 directly, and a checker detects errors in it before it runs.
 [docs/goal.md](docs/goal.md) explains why, and the
 [specification](plugins/scena/spec.md) defines the language.
@@ -9,8 +9,8 @@ directly, and a checker detects errors in it before it runs.
 ```xml
 <prompt>
   <routine name="main">
-    <action>Run the tests, and note each one that fails.</action>
-    <action>Fix the cause of each failure that you noted.</action>
+    <do>Run the tests, and note each one that fails.</do>
+    <do>Fix the cause of each failure that you noted.</do>
   </routine>
 </prompt>
 ```
@@ -38,7 +38,7 @@ To have an agent write a prompt to a file, check it and review it:
 /scena:author tests.scena.xml a prompt that fixes the failing tests
 ```
 
-To have an agent perform a prompt:
+To have an agent execute a prompt:
 
 ```text
 /scena:play tests.scena.xml

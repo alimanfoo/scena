@@ -3,7 +3,7 @@
      routines' shared name is not reported. -->
 <prompt>
   <routine name="main" kind="entry">
-    <action>Append the line A to log.txt.</action>
+    <do>Append the line A to log.txt.</do>
   </routine>
   <routine name="main">
     <step>Append the line B to log.txt.</step>

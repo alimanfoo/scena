@@ -1,4 +1,4 @@
-purpose = "Only the routine named main is performed, although a routine named init precedes it."
+purpose = "Only the routine named main is executed, although a routine named init precedes it."
 
 [expect.files]
 "log.txt" = ["A", "B"]

@@ -1,4 +1,4 @@
-purpose = "The actions of the routine named main are performed once each, in order."
+purpose = "The instructions of the routine named main are executed once each, in order."
 description = "a prompt that appends the lines A, B and C to log.txt"
 
 [expect.files]

@@ -9,22 +9,32 @@ attribute. A name is one of the letters `a` to `z` or `A` to `Z`,
 followed by any number of those letters, the digits `0` to `9` and
 hyphens, in any order. No two routines have the same name.
 
-When a prompt is performed, its routine named `main` is performed. Any
-other routine is performed only when an instruction calls for it. If the
-prompt has no routine named `main`, nothing is performed.
+When a prompt is executed, its routine named `main` is executed. Any
+other routine is executed only when an instruction calls for it. If the
+prompt has no routine named `main`, nothing is executed.
 
 ## Routines
 
 A routine is a `routine` element, which holds a sequence of one or more
-instructions. The instructions of a routine are performed in order, each
+instructions. The instructions of a routine are executed in order, each
 one once.
 
 ## Instructions
 
 An instruction is an element that states something for the agent to do.
 
-### Actions
+### Do
 
-An `action` element is an instruction that holds text stating a piece of
-work. When an action is performed, the agent does the work, and uses its
-judgement as to how.
+A `do` element is an instruction that holds text stating a piece of
+work. When a `do` element is executed, the agent does the work, and uses
+its judgement as to how.
+
+### Say
+
+A `say` element is an instruction that holds text describing something
+to say. When a `say` element is executed, the agent says what the text
+describes in the text of the response that it is generating, not in its
+thinking or in a tool call. A prompt can rely on its `say` elements
+being executed in the order in which it calls for them, but not on
+whether each is executed before or after the tool calls of the
+instructions around it.
