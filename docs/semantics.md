@@ -1,0 +1,285 @@
+# Semantics
+
+This document defines the semantics of Scena: the syntax of a prompt,
+its dynamic semantics, the executions of a prompt by an agent, their
+observable behaviour, and the conformance of an execution to a prompt.
+It is minimally sufficient for the language as it stands, and each
+change to the language revises it, together with the
+[specification](../plugins/scena/spec.md). The specification is the
+language reference, written for the author of a prompt, and it governs
+the language: where this document states a rule of the language, it
+interprets the specification.
+
+## Overview
+
+The semantics has five components:
+
+1. **Syntax**: a prompt is a list of routines, each a list of
+   instructions that hold text.
+2. **Dynamic semantics**: the run of a prompt is the sequence of
+   instructions that its control flow gives.
+3. **Executions**: an execution is what an agent does when it is given a
+   prompt to execute.
+4. **Observable behaviour**: the trace of an execution is what the
+   transcript of its session records of it.
+5. **Conformance**: a trace conforms to a prompt when it realizes the
+   prompt's run.
+
+The dynamic semantics is defined on the syntax, and an execution on the
+execution environment, each independently of the other. Conformance
+relates the two, through the trace.
+
+## Execution environment
+
+A prompt is executed by a coding agent, which the semantics models as
+follows:
+
+- An **agent** is a language model, the **model**, in a **harness**: a
+  program, such as Claude Code or Codex, that invokes the model, runs
+  the tool calls that the model makes, and returns their results.
+- A **session** is one conversation with an agent. It is a sequence of
+  **turns**, each of which begins with an **input**, such as a request
+  from the user, and ends when the model generates a response without a
+  tool call. A harness can also deliver an input within a turn.
+- A **response** is what the model generates each time the harness
+  invokes it. It can hold thinking, text and tool calls. The text of a
+  response is a **message**.
+- A **tool call** requests that the harness run a tool, such as one that
+  runs a command or edits a file, and the harness returns a **result**.
+- The **transcript** of a session is the harness's log of the session's
+  inputs, the messages and tool calls of the model's responses, and the
+  results of the tool calls.
+- The **context** is what the model conditions on when it generates a
+  response: the harness's system prompt and the transcript so far.
+- The **external state** is everything outside the context that a tool
+  call can read or write, such as files, repositories and services.
+
+The semantics assumes that:
+
+1. the transcript records every input, message, tool call and result, in
+   the order in which they occur, except that it does not order the tool
+   calls of one response, which the harness can run concurrently;
+2. a result is what the tool returned for the call as made, which need
+   not report every effect of the call;
+3. the effects of a tool call on the external state occur after the call
+   and before its result.
+
+## Syntax
+
+The abstract syntax of a prompt is a list of routines, each with a name,
+and each a list of instructions. Every instruction is a `do` or a `say`
+element, and holds text. The concrete syntax is XML. The specification's
+rules about the XML, such as that a prompt has no document type
+declaration, ensure that the text of a prompt determines its abstract
+syntax.
+
+The static semantics of a prompt are the properties that the
+specification requires of it, such as that no two routines have the same
+name. A prompt that has them all is **valid**, and the checker decides
+validity. The dynamic semantics is defined only for valid prompts, and
+the semantics places no requirement on the execution of any other
+prompt.
+
+## Dynamic semantics
+
+The **run** of a valid prompt is the sequence of the instructions of its
+routine named `main`, in order, or the empty sequence if it has no such
+routine. Each element of the run is an **occurrence** of its
+instruction, and the order of the run is **program order**. An
+occurrence of a `do` element requests the work that its text states, and
+an occurrence of a `say` element requests a message that says what its
+text describes.
+
+For the language as it stands, an abstract machine that computed the run
+would hold nothing but the instructions that remain, so the run is
+defined directly. The run depends on the prompt alone, and not on
+anything that the agent does. This is the precise sense in which Scena
+makes control flow explicit and leaves the rest as prose: the prompt
+determines which occurrences there are and their order, and the agent's
+judgement determines only how each is realized.
+
+## Executions
+
+An **execution** of a prompt is what an agent does from the input that
+requests it, such as one that invokes `scena:play`, until the end of
+that turn, or of the session if that is sooner. The prompt is as it is
+when the execution begins.
+
+The agent has two roles. It interprets the prompt, determining the run
+and which occurrence comes next, and it carries out each occurrence. No
+other program interprets the prompt. The agent reads the concrete
+syntax, so it can misread the prompt. It also has no program counter:
+each time the model generates a response, it infers from its context
+which occurrences it has carried out. The control flow of a prompt holds
+in an execution only as far as the agent reads the prompt and infers its
+place correctly.
+
+The agent carries out each occurrence with the whole prompt and the
+execution so far in its context, so the text of one instruction can
+refer to another, or to what an earlier occurrence produced: "Fix the
+cause of each failure that you noted" refers to data that exists only in
+the context. Scena's control flow is explicit, but its data flow is
+implicit: through the context, and through the external state, since one
+occurrence can write a file that a later one reads.
+
+## Observable behaviour
+
+The **trace** of an execution is the part of its session's transcript
+that lies within the execution: its inputs, messages, and tool calls
+with their results. The trace is ordered as the transcript is, so it is
+a partial order, in which the tool calls of one response are unordered.
+
+The trace is the execution's **observable behaviour**: conformance
+depends on it, and otherwise only on the prompt and the transcript
+before the execution. Thinking is not in the trace: a harness can record
+it in full, as a summary, encrypted or not at all, and it need not agree
+with what the agent goes on to do, so it can help to diagnose an
+execution, but conformance never depends on it.
+
+The external state is not in the trace. By the assumptions, the effects
+of tool calls occur in the order of the calls, but a result need not
+report them, so a guarantee about the external state follows from a
+guarantee about tool calls only as far as their results report their
+effects.
+
+## Conformance
+
+### Test oracle
+
+Conformance is relative to a **test oracle**: a person, an agent or a
+program that is given the prompt, the transcript before the execution
+and the trace, and makes these judgements:
+
+1. what each occurrence requests, read in the context of the whole
+   prompt and of the transcript;
+2. which occurrences, if any, each event of the trace realizes, as
+   defined below;
+3. whether the events that realize an occurrence do what it requests,
+   and do it once;
+4. for a tool call that realizes two occurrences, whether it does the
+   part of the earlier before the part of the later;
+5. whether an event that realizes no occurrence carries out any part of
+   what an instruction of the prompt requests, or undoes what an event
+   that realizes an occurrence did.
+
+What text requests is not formally defined, so no program makes these
+judgements in general, and test oracles can disagree. Each term below is
+relative to one test oracle.
+
+### Witnesses
+
+A **witness** for a trace divides each message into consecutive
+**segments**, and relates each segment and tool call of the trace to the
+occurrences of the run that it realizes. An event **realizes** an
+occurrence when it does part of what the occurrence requests, or is a
+means to that, such as a test run made while fixing a bug, even if it
+resembles what another instruction requests. A segment realizes at most
+one occurrence, and a tool call can realize several, as when one command
+appends a line for each of two `do` occurrences. The events that realize
+an occurrence are its **realization**, and an event that realizes no
+occurrence is **unmatched**, as every input is, and as a read of the
+prompt, or a message that announces what the agent is about to do,
+usually is.
+
+### Conditions
+
+A trace **conforms** to a prompt when it has a witness under which:
+
+1. **Correctness**: each occurrence has a realization that does what the
+   occurrence requests, and does it once. A realization can be empty
+   only when what its occurrence requests leaves nothing in the trace,
+   such as a decision made wholly in thinking, and then no observable
+   behaviour distinguishes carrying out the occurrence from omitting it.
+2. **Ordering**: for occurrences `o` before `o′` in program order, each
+   event that realizes `o` precedes each event that realizes `o′`, with
+   two exceptions. A segment that realizes a `say` occurrence and a tool
+   call that realizes another occurrence can come in either order. A
+   tool call that realizes both `o` and `o′` does the part of `o` before
+   the part of `o′`.
+3. **Unmatched events**: no unmatched event carries out any part of what
+   an instruction of the prompt requests, or undoes what a realization
+   did.
+
+An execution conforms to a prompt when its trace does. In the
+specification's terms, an instruction is executed when its occurrence is
+realized.
+
+Three consequences follow. The text of an instruction affects only what
+its own occurrence requests: it cannot add or remove an occurrence, or
+change program order, so an execution that skips or repeats an
+instruction because another's text says to does not conform. An
+execution that makes the tool calls of two occurrences in one response
+does not conform, since those calls are unordered. And an execution in
+which the work of a `do` occurrence cannot be done does not conform,
+whether the agent then halts or continues.
+
+### Sequential executions
+
+An execution is **sequential** when it realizes each occurrence in full
+before it begins the next, in program order. A sequential execution
+satisfies the ordering condition, so it conforms when it satisfies the
+other two.
+
+Conformance and sequential execution are two norms, for two audiences.
+Conformance defines the executions that an agent may produce, and so
+what an author can rely on: what every conforming execution exhibits.
+Sequential execution is what an agent aims for. The specification is
+written for authors, and `scena:play` for agents. Where conformance
+admits more than sequential execution, as it does in the order of `say`
+messages and tool calls, it grants the agent a freedom that `scena:play`
+need not encourage it to use.
+
+Nothing enforces conformance: an agent's execution conforms with some
+probability, since the model samples its responses. The evals estimate
+that probability, through a proxy: they test what the external state
+holds after an execution, which a conforming execution can leave the
+same as one that does not conform.
+
+## Design principles
+
+1. **Define each construct in these terms**: its syntax and what makes
+   it valid, what it contributes to the run, and what conformance
+   requires of the events that realize its occurrences.
+2. **Require only what agents conform to reliably.** A requirement that
+   the evals show agents do not meet reliably is relaxed, in the
+   specification and in the semantics.
+
+## Open questions
+
+1. **The failure of a `do` occurrence.** An execution in which the work
+   of a `do` occurrence cannot be done does not conform, whatever the
+   agent then does, and the specification does not say what it should
+   do. Should the language model failure, so that an execution that
+   reports it, and then does what the prompt says to do on failure,
+   conforms?
+2. **The order of `say` messages and tool calls.** The specification
+   relaxes this order because agents do not keep it reliably: in the
+   evals, agents under Claude Code often made the tool calls of a `do`
+   occurrence before they wrote the message of the `say` occurrence
+   before it, and earlier experiments found that instructing them
+   otherwise made no difference. The relaxation has costs. A prompt
+   cannot require a `say` message before the work of the `do` that
+   follows it, as in "warn, then act", except within one `do`. An
+   omitted `say` occurrence cannot be detected until the next `say`
+   occurrence, or the end of the execution. And the agent's place in the
+   prompt is not always one position: after the tool call of a later
+   `do` occurrence, and before the message of an earlier `say`
+   occurrence, the later is realized and the earlier is not. Where the
+   text of a `say` refers to what an earlier `do` produced, correctness
+   already orders the message after the work, so a relaxation that
+   preserves dependencies, as relaxed memory models do, holds in part
+   already. Should the language keep the relaxation, restrict it to
+   occurrences that do not depend on each other, or remove it?
+3. **Unmatched tool calls.** Should conformance restrict unmatched tool
+   calls that write the external state without undoing anything, such as
+   one that writes a scratch file?
+
+## Sources
+
+- ISO/IEC 9899:2011, the C standard, 5.1.2.3: a program's semantics, of
+  which a conforming implementation need reproduce only the observable
+  behaviour.
+- Barr et al., "The oracle problem in software testing: a survey", 2015:
+  the test oracle, which decides whether a behaviour is correct.
+- Adve and Gharachorloo, "Shared memory consistency models: a tutorial",
+  1996: consistency models that relax parts of program order.

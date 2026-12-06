@@ -12,6 +12,31 @@ statement of the language: the schema and the checker implement its
 syntax and its rules, and `scena:author` reads it rather than restating
 it.
 
+[`docs/semantics.md`](semantics.md) defines the semantics in whose terms
+the specification is written: the dynamic semantics of a prompt, its
+executions, and when an execution conforms to it. It is minimally
+sufficient for the language as it stands, so a change to the language
+revises the specification and the semantics together.
+
+The specification is a language reference for the author of a prompt.
+Each statement is in the indicative, and is of one of two kinds: what a
+prompt holds, which the schema and the checker enforce, or what happens
+when a prompt is executed, which the evals test. What the player needs
+beyond the prompt is in `scena:play`, not in the specification.
+
+Four published specifications are its models:
+
+- **XSLT**, for structure and vocabulary. XSLT is an XML language
+  defined element by element. It calls its top-level elements
+  declarations, and the elements that are evaluated in sequence
+  instructions.
+- **The Lua reference manual**, for brevity and voice: "A block is a
+  list of statements, which are executed sequentially."
+- **C**, for the entry point as a fact about startup: "The function
+  called at program startup is named main."
+- **HTML**, for keeping the conformance criteria for documents apart
+  from those for the agents that process them.
+
 ## Schema
 
 `plugins/scena/skills/author/scripts/scena.rng` is a RELAX NG schema, in

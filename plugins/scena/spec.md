@@ -22,6 +22,10 @@ one once.
 ## Instructions
 
 An instruction is an element that states something for the agent to do.
+The agent reads the text of an instruction in the context of the whole
+prompt, so the text can refer to other instructions, and to what they
+produced. The text cannot cause an instruction to be executed, skipped
+or repeated, or change the order in which instructions are executed.
 
 ### Do
 

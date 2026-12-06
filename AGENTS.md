@@ -8,6 +8,7 @@ At the start of every session, read these documents in full:
 - [docs/use-cases.md](docs/use-cases.md)
 - [docs/standard.md](docs/standard.md)
 - [docs/architecture.md](docs/architecture.md)
+- [docs/semantics.md](docs/semantics.md)
 - [plugins/scena/spec.md](plugins/scena/spec.md)
 
 ## Checks
