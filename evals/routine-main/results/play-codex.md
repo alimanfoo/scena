@@ -1,0 +1,7 @@
+# routine-main: scena:play on codex
+
+- Date: 2026-12-06 10:00 UTC
+- Harness: codex-cli 0.170.0
+- Model: gpt-6.1-terra
+- Effort: low
+- Passed: 3 of 3

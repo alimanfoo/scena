@@ -21,7 +21,7 @@ folder, under the same name, for inspection. A prompt is played in a folder
 that holds only the prompt, so an author's run has two folders, side by
 side: the author's and the play's. The skills, and the checker that the
 author runs, come from the plugin in this working tree. Several runs are
-made at once, 4 by default. A run fails if the harness exits with an error
+made at once, 8 by default. A run fails if the harness exits with an error
 status, or if a session or the checker does not end within 180 seconds,
 when it is stopped.
 
@@ -37,8 +37,9 @@ When the runner is interrupted or terminated, it drops the runs that have
 not started and starts no new session, and once the sessions under way
 have ended, it deletes the Codex home.
 
-The runner prints each run's result, and writes a record of the counts,
-and of each failure, to `evals/results/`.
+The runner prints each run's result. It records each eval's result in the
+eval's folder, in `results/<skill>-<harness>.md`, in place of the last, so
+that an eval can be run, and its result recorded, apart from the others.
 """
 
 import argparse
@@ -63,7 +64,6 @@ REPOSITORY = Path(__file__).resolve().parent.parent
 PLUGIN = REPOSITORY / "plugins" / "scena"
 CHECKER = PLUGIN / "skills" / "author" / "scripts" / "check.py"
 EVALS = REPOSITORY / "evals"
-RESULTS = EVALS / "results"
 PROMPT = "prompt.scena.xml"
 TOML = "eval.toml"
 MODELS = {"claude": "sonnet", "codex": "gpt-6.1-terra"}
@@ -326,6 +326,7 @@ def run_once(
     return [folder], problems
 
 
+@cache
 def version(*, harness: str) -> str:
     """Return the harness's version, as it reports it."""
     return subprocess.run(
@@ -339,28 +340,28 @@ def version(*, harness: str) -> str:
 def record(
     *,
     args: argparse.Namespace,
-    passed: dict[str, int],
-    failed: list[tuple[str, list[str]]],
+    evaluation: Eval,
+    failures: list[list[str]],
+    when: datetime,
 ) -> Path:
-    """Write the counts of passing runs, and each failure, to evals/results/."""
-    now = datetime.now(UTC)
-    path = RESULTS / f"{now:%Y-%m-%d-%H%M%S}-{args.skill}-{args.harness}.md"
+    """Write the eval's result in its folder, and return the record's path.
+
+    Each failure is the problems of one failed run.
+    """
+    path = evaluation.folder / "results" / f"{args.skill}-{args.harness}.md"
     lines = [
-        f"# Evals of scena:{args.skill} on {args.harness}, {now:%Y-%m-%d %H:%M} UTC",
+        f"# {evaluation.folder.name}: scena:{args.skill} on {args.harness}",
         "",
+        f"- Date: {when:%Y-%m-%d %H:%M} UTC",
         f"- Harness: {version(harness=args.harness)}",
         f"- Model: {args.model}",
         f"- Effort: {args.effort}",
-        "",
-        "## Passed",
-        "",
-        *(f"- {name}: {count} of {args.runs}" for name, count in passed.items()),
+        f"- Passed: {args.runs - len(failures)} of {args.runs}",
     ]
-    if failed:
-        lines += ["", "## Failed", ""]
-        for name, problems in failed:
-            lines += [f"- {name}", *(f"  - {problem}" for problem in problems)]
-    RESULTS.mkdir(exist_ok=True)
+    if failures:
+        lines += ["", "## Failed runs", ""]
+        lines += [f"- {'; '.join(problems)}" for problems in failures]
+    path.parent.mkdir(exist_ok=True)
     path.write_text("\n".join(lines) + "\n", encoding="utf-8")
     return path
 
@@ -390,7 +391,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--harness", choices=["claude", "codex"], required=True)
     parser.add_argument("--skill", choices=["play", "author"], required=True)
     parser.add_argument("--runs", type=int, default=3)
-    parser.add_argument("--jobs", type=int, default=4)
+    parser.add_argument("--jobs", type=int, default=8)
     parser.add_argument("--model", help="default: sonnet or gpt-6.1-terra")
     parser.add_argument("--effort", default="low")
     parser.add_argument(
@@ -415,8 +416,7 @@ def parse_args() -> argparse.Namespace:
 def main() -> None:
     """Run each eval the given number of times, and record the results."""
     args = parse_args()
-    passed = dict.fromkeys((evaluation.folder.name for evaluation in args.evals), 0)
-    failed = []
+    failures = {evaluation.folder.name: [] for evaluation in args.evals}
     # Termination is handled as an interrupt is, so that the harness's
     # environment is removed.
     signal.signal(signal.SIGTERM, signal.default_int_handler)
@@ -444,16 +444,24 @@ def main() -> None:
                     " ".join([verdict, name, *map(str, folders)]), *problems, sep="\n  "
                 )
                 if problems:
-                    failed.append((name, problems))
-                else:
-                    passed[name] += 1
+                    failures[name].append(problems)
         finally:
             # The runs that have not started are dropped, no new session
             # starts, and those under way end before the environment is
             # removed.
             STOPPED.set()
             pool.shutdown(cancel_futures=True)
-    print(f"Recorded in {record(args=args, passed=passed, failed=failed)}")
+    when = datetime.now(UTC)
+    records = [
+        record(
+            args=args,
+            evaluation=evaluation,
+            failures=failures[evaluation.folder.name],
+            when=when,
+        )
+        for evaluation in args.evals
+    ]
+    print("Recorded in", *records, sep="\n  ")
 
 
 if __name__ == "__main__":
