@@ -50,3 +50,7 @@ Each run of an eval starts agent sessions, which take time and cost
 money, so ask the maintainer before running every eval. To try an eval
 that is new or has changed, name it, as in
 `uv run evals/run.py --harness claude --skill play evals/routine-main`.
+
+## Releases
+
+To make a release, follow [docs/releasing.md](docs/releasing.md).

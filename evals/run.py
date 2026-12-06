@@ -1,7 +1,7 @@
 """Run evals of the scena plugin's skills under Claude Code or Codex.
 
     uv run evals/run.py --harness claude --skill play [--runs N] [--jobs N]
-        [--model M] [--effort E] [EVAL...]
+        [--model M] [--effort E] [--out DIR] [EVAL...]
 
 Each eval is a folder that holds `prompt.scena.xml`, a prompt, and
 `eval.toml`, which states the eval's purpose and the lines that each file
@@ -31,8 +31,10 @@ checker with `uv run`: under Claude Code, the author may use Bash, and
 under Codex, the author's sandbox allows network access and writes to uv's
 cache, which `uv run` needs.
 
-Under Codex, the plugin is installed in a temporary Codex home, which
-holds a copy of the user's `auth.json` and is deleted after the evals.
+Under Codex, the plugin is installed in a temporary Codex home, from a
+marketplace that holds a copy of the plugin in this working tree, since
+the repository's marketplace names a release. The home holds a copy of
+the user's `auth.json`, and is deleted after the evals.
 When the runner is interrupted or terminated, it drops the runs that have
 not started and starts no new session, and once the sessions under way
 have ended, it deletes the Codex home.
@@ -170,13 +172,30 @@ def command(*, args: argparse.Namespace, skill: str, arguments: str) -> list[str
 
 @contextmanager
 def codex_home() -> Generator[dict[str, str]]:
-    """Yield an environment whose Codex home has the plugin installed."""
+    """Yield an environment whose Codex home has the working tree's plugin installed."""
     user_home = Path(os.environ.get("CODEX_HOME", Path.home() / ".codex"))
     with tempfile.TemporaryDirectory() as home:
         shutil.copy(user_home / "auth.json", home)
+        marketplace = Path(home) / "marketplace"
+        shutil.copytree(
+            PLUGIN,
+            marketplace / "plugins" / "scena",
+            ignore=shutil.ignore_patterns("__pycache__"),
+        )
+        manifest = json.loads(
+            (REPOSITORY / ".claude-plugin" / "marketplace.json").read_text(
+                encoding="utf-8"
+            )
+        )
+        for entry in manifest["plugins"]:
+            entry["source"] = "./plugins/scena"
+        (marketplace / ".claude-plugin").mkdir()
+        (marketplace / ".claude-plugin" / "marketplace.json").write_text(
+            json.dumps(manifest), encoding="utf-8"
+        )
         env = {**os.environ, "CODEX_HOME": home}
         for step in (
-            ["marketplace", "add", str(REPOSITORY)],
+            ["marketplace", "add", str(marketplace)],
             ["add", "scena@scena"],
         ):
             subprocess.run(

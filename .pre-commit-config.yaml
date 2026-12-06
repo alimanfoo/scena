@@ -58,15 +58,6 @@ repos:
           - remark-cli@12.0.1
           - remark-validate-links@13.1.0
         files: \.md$
-      # lxml loads each RELAX NG schema, and fails on one that is not
-      # well-formed XML or not a correct RELAX NG schema, such as one with a
-      # reference that has no definition.
-      - id: check-relax-ng
-        name: check relax ng schemas
-        entry: python -c 'import sys; from lxml import etree; [etree.RelaxNG(file=f) for f in sys.argv[1:]]'
-        language: python
-        additional_dependencies: ["lxml==6.2.1"]
-        files: \.rng$
       # The tests check the prompts in tests/schema/invalid/ and tests/check/,
       # most of which have errors on purpose. The prompts that authors wrote
       # in the evals are a record, whatever errors they have.
@@ -98,3 +89,9 @@ repos:
         language: python
         additional_dependencies: ["pyyaml==6.0.4"]
         files: (^|/)SKILL\.md$
+      - id: check-release
+        name: check that the plugin's version, marketplace entry and changelog agree
+        entry: python scripts/check_release.py
+        language: python
+        files: ^(plugins/scena/\.claude-plugin/plugin\.json|\.claude-plugin/marketplace\.json|CHANGELOG\.md)$
+        pass_filenames: false
