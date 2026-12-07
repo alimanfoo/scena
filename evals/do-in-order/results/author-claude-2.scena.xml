@@ -1,7 +1,7 @@
 <prompt>
   <routine name="main">
     <do>Write the line "draft" to the file notes.txt.</do>
-    <do>Copy the file notes.txt to notes.bak.</do>
+    <do>Copy the file notes.txt to the file notes.bak.</do>
     <do>Append the line "done" to the file notes.txt.</do>
   </routine>
 </prompt>
