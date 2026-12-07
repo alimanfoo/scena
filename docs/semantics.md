@@ -88,11 +88,10 @@ that it names. No routine of a valid prompt calls itself, so each
 expansion is finite. The **run** of a valid prompt is the expansion of
 its routine named `main`, or the empty sequence if it has no such
 routine. Each element of the run is an **occurrence** of a `do` or a
-`say` element, and an element of a routine that is called more than once
-has an occurrence for each call. The order of the run is **program
-order**. An occurrence of a `do` element requests the work that its text
-states, and an occurrence of a `say` element requests a message that
-says what its text describes.
+`say` element. The order of the run is **program order**. An occurrence
+of a `do` element requests the work that its text states, and an
+occurrence of a `say` element requests a message that says what its text
+describes.
 
 For the language as it stands, the run is finite, and depends on the
 prompt alone and not on anything that the agent does, so it is defined
