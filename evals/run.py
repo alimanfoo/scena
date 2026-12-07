@@ -6,15 +6,19 @@
 Each eval is a folder that holds `prompt.scena.xml`, a prompt, and
 `eval.toml`, which states the eval's purpose and the lines that each file
 should hold after the prompt is played. A file that does not exist holds
-no lines. `eval.toml` may also state lines that the agent should say, in
-order, in its own messages, and a description of the prompt, as a user
-would give it to `scena:author`.
+no lines. `eval.toml` may also state an order of events, and a
+description of the prompt, as a user would give it to `scena:author`. An
+order is a list of items, each either a line that the agent says in its
+own messages, as `{ say = "heron" }`, or a word in the input of one of its
+tool calls, as `{ call = "one" }`.
 
 An eval of `scena:play` plays the eval's prompt. An eval of `scena:author`
 has the author write a prompt from the eval's description, checks that the
 checker finds no error in it, then plays it. In each case the run passes if
-the files then hold the expected lines, and the agent that played the
-prompt said the expected lines, each after the one before. When no eval is
+the files then hold the expected lines, and the session that played the
+prompt has events that match the items of the order, each after the one
+before, with no two matched tool calls in one response, since a harness
+can run those concurrently. When no eval is
 named, every eval of the skill is run: for `scena:author`, every eval with
 a description.
 
@@ -55,6 +59,7 @@ run.
 import argparse
 import json
 import os
+import re
 import secrets
 import shutil
 import signal
@@ -91,14 +96,14 @@ STOPPED = threading.Event()
 class Eval:
     """An eval's folder, the lines it expects, and its description.
 
-    The eval expects each file to hold its lines, and the agent to say the
-    lines in `said`, in order. The description is None for an eval that has
-    none.
+    The eval expects each file to hold its lines, and the session to have
+    events that match the items of `order`, in order. The description is
+    None for an eval that has none.
     """
 
     folder: Path
     files: dict[str, list[str]]
-    said: list[str]
+    order: list[dict[str, str]]
     description: str | None
 
 
@@ -234,50 +239,107 @@ def differences(*, expected: dict[str, list[str]], folder: Path) -> list[str]:
     return problems
 
 
-def messages(*, stream: Path) -> list[str]:
-    """Return the agent's own messages in a session's output, in order.
+@dataclass(frozen=True)
+class Event:
+    """A line of one of the agent's messages, or one of its tool calls.
 
-    Its thinking and its tool calls are not messages. Claude Code ends its
-    output with the turn's result, which repeats the last message, so only
-    its assistant events are read. Lines that are not JSON, such as
-    warnings, are skipped.
+    The text is the line, or the tool call's input as JSON. The response
+    identifies the response that holds the event.
+    """
+
+    kind: str
+    text: str
+    response: str
+
+
+def lines(*, text: str, response: str) -> list[Event]:
+    """Return the lines of a message as events."""
+    return [
+        Event(kind="say", text=line.strip(), response=response)
+        for line in text.splitlines()
+    ]
+
+
+def claude_events(*, event: dict) -> list[Event]:
+    """Return the events in one of Claude Code's output events.
+
+    Only its assistant events are read, since its output ends with the
+    turn's result, which repeats the last message. A response is identified
+    by its message's id.
+    """
+    if event.get("type") != "assistant":
+        return []
+    response = event["message"]["id"]
+    found = []
+    for block in event["message"]["content"]:
+        if block["type"] == "text":
+            found += lines(text=block["text"], response=response)
+        elif block["type"] == "tool_use":
+            found.append(
+                Event(kind="call", text=json.dumps(block["input"]), response=response)
+            )
+    return found
+
+
+def codex_events(*, event: dict, response: str) -> list[Event]:
+    """Return the events in one of Codex's output events.
+
+    Codex reports each item apart, so each item is a response of its own.
+    """
+    if event.get("type") != "item.completed" or event["item"]["type"] == "reasoning":
+        return []
+    item = event["item"]
+    if item["type"] == "agent_message":
+        return lines(text=item["text"], response=response)
+    return [Event(kind="call", text=json.dumps(item), response=response)]
+
+
+def events(*, stream: Path) -> list[Event]:
+    """Return the lines of the agent's messages and its tool calls, in order.
+
+    Its thinking is not an event. Lines of the output that are not JSON,
+    such as warnings, are skipped.
     """
     found = []
-    for line in stream.read_text(encoding="utf-8").splitlines():
+    for number, line in enumerate(stream.read_text(encoding="utf-8").splitlines()):
         try:
             event = json.loads(line)
         except json.JSONDecodeError:
             continue
-        if event.get("type") == "assistant":
-            found += [
-                block["text"]
-                for block in event["message"]["content"]
-                if block["type"] == "text"
-            ]
-        elif (
-            event.get("type") == "item.completed"
-            and event["item"]["type"] == "agent_message"
-        ):
-            found.append(event["item"]["text"])
+        found += claude_events(event=event) + codex_events(
+            event=event, response=str(number)
+        )
     return found
 
 
-def unsaid(*, expected: list[str], stream: Path) -> list[str]:
-    """Return a problem if the agent did not say the expected lines in order.
+def matches(*, item: dict[str, str], event: Event) -> bool:
+    """Return whether an event matches an item of an eval's order."""
+    if "say" in item:
+        return event.kind == "say" and event.text == item["say"]
+    pattern = rf"\b{re.escape(item['call'])}\b"
+    return event.kind == "call" and re.search(pattern, event.text) is not None
 
-    Each expected line must be a line of the agent's messages, apart from
-    white space at its ends, and come after the one before it.
+
+def disorder(*, order: list[dict[str, str]], stream: Path) -> list[str]:
+    """Return a problem if the session's events do not match the order.
+
+    Each item is matched by the first event that matches it after the event
+    that matched the item before. No two matched tool calls may be in one
+    response.
     """
-    lines = iter(
-        line.strip()
-        for message in messages(stream=stream)
-        for line in message.splitlines()
-    )
-    # Each test of membership consumes the iterator up to the line it finds,
-    # so the next is looked for only after it.
-    if all(line in lines for line in expected):
-        return []
-    return [f"the agent did not say {expected}, each on a line, in that order"]
+    remaining = iter(events(stream=stream))
+    calls = []
+    for item in order:
+        event = next(
+            (event for event in remaining if matches(item=item, event=event)), None
+        )
+        if event is None:
+            return [f"the session's events do not match the order {order}"]
+        if event.kind == "call":
+            calls.append(event.response)
+    if len(set(calls)) < len(calls):
+        return [f"two tool calls of the order {order} are in one response"]
+    return []
 
 
 def checker_errors(*, folder: Path) -> list[str]:
@@ -314,13 +376,19 @@ def load(*, folder: Path) -> Eval:
         raise ValueError(f"{path} does not state [expect.files]") from error
     if not all(isinstance(lines, list) for lines in files.values()):
         raise ValueError(f"{path} must give each file's lines as a list")
-    said = fields["expect"].get("said", [])
-    if not isinstance(said, list):
-        raise ValueError(f"{path} must give the lines said as a list")
+    order = fields["expect"].get("order", [])
+    if not all(
+        isinstance(item, dict)
+        and len(item) == 1
+        and next(iter(item)) in ("say", "call")
+        and isinstance(next(iter(item.values())), str)
+        for item in order
+    ):
+        raise ValueError(f"{path} must give each item of the order as say or call")
     description = fields.get("description")
     if description is not None and not isinstance(description, str):
         raise ValueError(f"{path} must give its description as a string")
-    return Eval(folder=folder, files=files, said=said, description=description)
+    return Eval(folder=folder, files=files, order=order, description=description)
 
 
 def session(*, command: list[str], folder: Path, env: dict[str, str]) -> list[str]:
@@ -373,7 +441,7 @@ def play_once(
     return folder, [
         *problems,
         *differences(expected=evaluation.files, folder=folder),
-        *unsaid(expected=evaluation.said, stream=folder.with_suffix(".jsonl")),
+        *disorder(order=evaluation.order, stream=folder.with_suffix(".jsonl")),
     ]
 
 
