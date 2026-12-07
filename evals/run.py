@@ -51,11 +51,13 @@ have ended, it deletes the Codex home.
 The runner prints each run's result. It records each eval's result in the
 eval's folder, in `results/<skill>-<harness>.md`, in place of the last, so
 that an eval can be run, and its result recorded, apart from the others.
-The record lists each run with its problems, numbered in the order in
-which the runs were made. For an eval of `scena:author`, the prompt that
-the author wrote in run n, if any, is copied beside the record, as
-`results/author-<harness>-<n>.scena.xml`, in place of those of the last
-run.
+The record gives the commit that was checked out when the runs began,
+and whether the working tree, apart from the evals' records, had changes
+that were not committed. It lists each run with its problems, numbered
+in the order in which the runs were made. For an eval of `scena:author`,
+the prompt that the author wrote in run n, if any, is copied beside the
+record, as `results/author-<harness>-<n>.scena.xml`, in place of those
+of the last run.
 """
 
 import argparse
@@ -531,9 +533,33 @@ def version(*, harness: str) -> str:
     ).stdout.strip()
 
 
+def commit() -> str:
+    """Return the commit that is checked out, and whether it has changes.
+
+    A change counts only if it is not committed, and is outside the evals'
+    records.
+    """
+    head = subprocess.run(
+        ["git", "rev-parse", "--short", "HEAD"],
+        cwd=REPOSITORY,
+        capture_output=True,
+        text=True,
+        check=True,
+    ).stdout.strip()
+    changes = subprocess.run(
+        ["git", "status", "--porcelain", "--", ".", ":(exclude)evals/*/results"],
+        cwd=REPOSITORY,
+        capture_output=True,
+        text=True,
+        check=True,
+    ).stdout.strip()
+    return f"{head}, with uncommitted changes" if changes else head
+
+
 def record(
     *,
     args: argparse.Namespace,
+    checkout: str,
     evaluation: Eval,
     outcomes: list[Outcome],
     when: datetime,
@@ -549,6 +575,7 @@ def record(
         f"# {evaluation.folder.name}: scena:{args.skill} on {args.harness}",
         "",
         f"- Date: {when:%Y-%m-%d %H:%M} UTC",
+        f"- Commit: {checkout}",
         f"- Harness: {version(harness=args.harness)}",
         f"- Model: {args.model}",
         f"- Effort: {args.effort}",
@@ -621,6 +648,7 @@ def parse_args() -> argparse.Namespace:
 def main() -> None:
     """Run each eval the given number of times, and record the results."""
     args = parse_args()
+    checkout = commit()
     outcomes = {evaluation.folder.name: [] for evaluation in args.evals}
     # Termination is handled as an interrupt is, so that the harness's
     # environment is removed.
@@ -664,6 +692,7 @@ def main() -> None:
     records = [
         record(
             args=args,
+            checkout=checkout,
             evaluation=evaluation,
             outcomes=outcomes[evaluation.folder.name],
             when=when,
