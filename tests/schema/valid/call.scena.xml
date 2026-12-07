@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<prompt>
+  <routine name="main">
+    <do>Append the line A to log.txt.</do>
+    <call routine="helper"/>
+    <call routine="helper"></call>
+  </routine>
+  <routine name="helper">
+    <say>Tell the user that the helper is running.</say>
+  </routine>
+</prompt>

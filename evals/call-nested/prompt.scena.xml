@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<prompt>
+  <routine name="birch">
+    <do>Append the line thimble to log.txt.</do>
+  </routine>
+  <routine name="willow">
+    <do>Append the line ribbon to log.txt.</do>
+    <call routine="birch"/>
+    <do>Append the line glacier to log.txt.</do>
+  </routine>
+  <routine name="main">
+    <do>Append the line lantern to log.txt.</do>
+    <call routine="willow"/>
+    <do>Append the line walnut to log.txt.</do>
+  </routine>
+</prompt>

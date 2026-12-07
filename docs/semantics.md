@@ -15,7 +15,7 @@ interprets the specification.
 The semantics has five components:
 
 1. **Syntax**: a prompt is a list of routines, each a list of
-   instructions that hold text.
+   instructions, which hold text or call a routine.
 2. **Dynamic semantics**: the run of a prompt is the sequence of
    instructions that its control flow gives.
 3. **Executions**: an execution is what an agent does when it is given a
@@ -68,35 +68,37 @@ The semantics assumes that:
 
 The abstract syntax of a prompt is a list of routines, each with a name,
 and each a list of instructions. Every instruction is a `do` or a `say`
-element, and holds text. The concrete syntax is XML. The specification's
-rules about the XML, such as that a prompt has no document type
-declaration, ensure that the text of a prompt determines its abstract
-syntax.
+element, which holds text, or a `call` element, which names a routine.
+The concrete syntax is XML. The specification's rules about the XML,
+such as that a prompt has no document type declaration, ensure that the
+text of a prompt determines its abstract syntax.
 
 The static semantics of a prompt are the properties that the
 specification requires of it, such as that no two routines have the same
-name. A prompt that has them all is **valid**, and the checker decides
-validity. The dynamic semantics is defined only for valid prompts, and
-the semantics places no requirement on the execution of any other
-prompt.
+name, and that no routine calls itself. A prompt that has them all is
+**valid**, and the checker decides validity. The dynamic semantics is
+defined only for valid prompts, and the semantics places no requirement
+on the execution of any other prompt.
 
 ## Dynamic semantics
 
-The **run** of a valid prompt is the sequence of the instructions of its
-routine named `main`, in order, or the empty sequence if it has no such
-routine. Each element of the run is an **occurrence** of its
-instruction, and the order of the run is **program order**. An
-occurrence of a `do` element requests the work that its text states, and
-an occurrence of a `say` element requests a message that says what its
-text describes.
+The **expansion** of a routine is the sequence of its instructions, in
+order, with each `call` element replaced by the expansion of the routine
+that it names. No routine of a valid prompt calls itself, so each
+expansion is finite. The **run** of a valid prompt is the expansion of
+its routine named `main`, or the empty sequence if it has no such
+routine. Each element of the run is an **occurrence** of a `do` or a
+`say` element. The order of the run is **program order**. An occurrence
+of a `do` element requests the work that its text states, and an
+occurrence of a `say` element requests a message that says what its text
+describes.
 
-For the language as it stands, an abstract machine that computed the run
-would hold nothing but the instructions that remain, so the run is
-defined directly. The run depends on the prompt alone, and not on
-anything that the agent does. This is the precise sense in which Scena
-makes control flow explicit and leaves the rest as prose: the prompt
-determines which occurrences there are and their order, and the agent's
-judgement determines only how each is realized.
+For the language as it stands, the run is finite, and depends on the
+prompt alone and not on anything that the agent does, so it is defined
+directly, without an abstract machine. This is the precise sense in
+which Scena makes control flow explicit and leaves the rest as prose:
+the prompt determines which occurrences there are and their order, and
+the agent's judgement determines only how each is realized.
 
 ## Executions
 
@@ -199,8 +201,10 @@ A trace **conforms** to a prompt when it has a witness under which:
    did.
 
 An execution conforms to a prompt when its trace does. In the
-specification's terms, an instruction is executed when its occurrence is
-realized.
+specification's terms, a `do` or a `say` element is executed when an
+occurrence of it is realized. A routine is executed when the occurrences
+of an expansion of it in the run are realized, and a `call` element when
+those of the expansion that replaces it are.
 
 Three consequences follow. The text of an instruction affects only what
 its own occurrence requests: it cannot add or remove an occurrence, or
