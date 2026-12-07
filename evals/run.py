@@ -41,7 +41,9 @@ cache, which `uv run` needs.
 Under Codex, the plugin is installed in a temporary Codex home, from a
 marketplace that holds a copy of the plugin in this working tree, since
 the repository's marketplace names a release. The home holds a copy of
-the user's `auth.json`, and is deleted after the evals.
+the user's `auth.json`, and is deleted after the evals. Codex's output
+omits some tool calls, so each session's log, from the home, is copied
+beside its folder, and events are read from the log.
 When the runner is interrupted or terminated, it drops the runs that have
 not started and starts no new session, and once the sessions under way
 have ended, it deletes the Codex home.
@@ -281,24 +283,28 @@ def claude_events(*, event: dict) -> list[Event]:
     return found
 
 
-def codex_events(*, event: dict, response: str) -> list[Event]:
-    """Return the events in one of Codex's output events.
+def codex_events(*, entry: dict, response: str) -> list[Event]:
+    """Return the events in one entry of Codex's session log.
 
-    Codex reports each item apart, so each item is a response of its own.
+    The log records each item of a response apart, so each item is a
+    response of its own.
     """
-    if event.get("type") != "item.completed" or event["item"]["type"] == "reasoning":
+    if entry.get("type") != "response_item":
         return []
-    item = event["item"]
-    if item["type"] == "agent_message":
-        return lines(text=item["text"], response=response)
-    return [Event(kind="call", text=json.dumps(item), response=response)]
+    item = entry["payload"]
+    if item["type"] == "message" and item["role"] == "assistant":
+        text = "".join(part.get("text", "") for part in item["content"])
+        return lines(text=text, response=response)
+    if item["type"].endswith("_call"):
+        return [Event(kind="call", text=json.dumps(item), response=response)]
+    return []
 
 
 def events(*, stream: Path) -> list[Event]:
     """Return the lines of the agent's messages and its tool calls, in order.
 
-    Its thinking is not an event. Lines of the output that are not JSON,
-    such as warnings, are skipped.
+    The stream is Claude Code's output, or Codex's session log. Thinking is
+    not an event. Lines that are not JSON, such as warnings, are skipped.
     """
     found = []
     for number, line in enumerate(stream.read_text(encoding="utf-8").splitlines()):
@@ -307,7 +313,7 @@ def events(*, stream: Path) -> list[Event]:
         except json.JSONDecodeError:
             continue
         found += claude_events(event=event) + codex_events(
-            event=event, response=str(number)
+            entry=event, response=str(number)
         )
     return found
 
@@ -391,10 +397,34 @@ def load(*, folder: Path) -> Eval:
     return Eval(folder=folder, files=files, order=order, description=description)
 
 
+def keep_codex_log(*, folder: Path, env: dict[str, str]) -> None:
+    """Copy Codex's session log for the session in a folder beside the folder.
+
+    Codex's output names the session's thread, and its log, under the Codex
+    home, is named after the thread. A session that wrote no log is skipped.
+    """
+    output = folder.with_suffix(".jsonl").read_text(encoding="utf-8")
+    found = re.search(r'"thread_id":"([^"]+)"', output)
+    home = Path(env["CODEX_HOME"])
+    for log in home.glob(f"sessions/**/rollout-*{found[1]}.jsonl") if found else []:
+        shutil.copy(log, folder.with_suffix(".log.jsonl"))
+
+
+def trace(*, folder: Path) -> Path:
+    """Return the file that records the events of the session in a folder.
+
+    Under Codex it is the session log, since Codex's output omits some tool
+    calls, and under Claude Code it is the harness's output.
+    """
+    log = folder.with_suffix(".log.jsonl")
+    return log if log.exists() else folder.with_suffix(".jsonl")
+
+
 def session(*, command: list[str], folder: Path, env: dict[str, str]) -> list[str]:
     """Run a harness session in a folder, and return its problems.
 
-    The harness's output is kept beside the folder, under the same name.
+    The harness's output is kept beside the folder, under the same name, and
+    so is Codex's session log.
     """
     if STOPPED.is_set():
         return ["the runner was interrupted"]
@@ -412,6 +442,8 @@ def session(*, command: list[str], folder: Path, env: dict[str, str]) -> list[st
             ).returncode
         except subprocess.TimeoutExpired:
             return [f"the session did not end within {TIMEOUT} seconds"]
+    if command[0] == "codex":
+        keep_codex_log(folder=folder, env=env)
     return [f"the harness exited with status {status}"] if status else []
 
 
@@ -441,7 +473,7 @@ def play_once(
     return folder, [
         *problems,
         *differences(expected=evaluation.files, folder=folder),
-        *disorder(order=evaluation.order, stream=folder.with_suffix(".jsonl")),
+        *disorder(order=evaluation.order, stream=trace(folder=folder)),
     ]
 
 
