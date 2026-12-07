@@ -230,8 +230,8 @@ realizes two occurrences, it grants the agent a freedom that
 Nothing enforces conformance: an agent's execution conforms with some
 probability, since the model samples its responses. The evals estimate
 that probability, through a proxy: they test what the external state
-holds after an execution, which a conforming execution can leave the
-same as one that does not conform.
+holds after an execution, and the order of some of its messages and tool
+calls, both of which an execution that does not conform can get right.
 
 ## Design principles
 
