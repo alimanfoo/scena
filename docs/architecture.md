@@ -19,9 +19,10 @@ sufficient for the language as it stands, so a change to the language
 revises the specification and the semantics together.
 
 The specification is a language reference for the author of a prompt.
-Each statement is in the indicative, and is of one of two kinds: what a
-prompt holds, which the schema and the checker enforce, or what happens
-when a prompt is executed, which the evals test. What the player needs
+Each statement is in the indicative, and is of one of three kinds: what
+a prompt holds, which the schema and the checker enforce; what happens
+when a prompt is executed, which the evals test; or a convention, such
+as a prompt's file name, which nothing enforces. What the player needs
 beyond the prompt is in `scena:play`, not in the specification.
 
 Four published specifications are its models:
