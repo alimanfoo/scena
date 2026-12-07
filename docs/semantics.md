@@ -240,7 +240,9 @@ same as one that does not conform.
    requires of the events that realize its occurrences.
 2. **Require only what agents conform to reliably.** A requirement that
    the evals show agents do not meet reliably is relaxed, in the
-   specification and in the semantics.
+   specification and in the semantics, unless authors need what it
+   guarantees more than agents need the relaxation. Then it stands, and
+   the evals record how often agents meet it.
 
 ## Open questions
 
