@@ -38,7 +38,4 @@ its judgement as to how.
 A `say` element is an instruction that holds text describing something
 to say. When a `say` element is executed, the agent says what the text
 describes in the text of the response that it is generating, not in its
-thinking or in a tool call. A prompt can rely on its `say` elements
-being executed in the order in which it calls for them, but not on
-whether each is executed before or after the tool calls of the
-instructions around it.
+thinking or in a tool call.

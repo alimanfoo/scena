@@ -191,11 +191,9 @@ A trace **conforms** to a prompt when it has a witness under which:
    such as a decision made wholly in thinking, and then no observable
    behaviour distinguishes carrying out the occurrence from omitting it.
 2. **Ordering**: for occurrences `o` before `o′` in program order, each
-   event that realizes `o` precedes each event that realizes `o′`, with
-   two exceptions. A segment that realizes a `say` occurrence and a tool
-   call that realizes another occurrence can come in either order. A
-   tool call that realizes both `o` and `o′` does the part of `o` before
-   the part of `o′`.
+   event that realizes `o` precedes each event that realizes `o′`,
+   except that a tool call that realizes both does the part of `o`
+   before the part of `o′`.
 3. **Unmatched events**: no unmatched event carries out any part of what
    an instruction of the prompt requests, or undoes what a realization
    did.
@@ -225,9 +223,9 @@ Conformance defines the executions that an agent may produce, and so
 what an author can rely on: what every conforming execution exhibits.
 Sequential execution is what an agent aims for. The specification is
 written for authors, and `scena:play` for agents. Where conformance
-admits more than sequential execution, as it does in the order of `say`
-messages and tool calls, it grants the agent a freedom that `scena:play`
-need not encourage it to use.
+admits more than sequential execution, as it does when one tool call
+realizes two occurrences, it grants the agent a freedom that
+`scena:play` need not encourage it to use.
 
 Nothing enforces conformance: an agent's execution conforms with some
 probability, since the model samples its responses. The evals estimate
@@ -252,25 +250,7 @@ same as one that does not conform.
    do. Should the language model failure, so that an execution that
    reports it, and then does what the prompt says to do on failure,
    conforms?
-2. **The order of `say` messages and tool calls.** The specification
-   relaxes this order because agents do not keep it reliably: in the
-   evals, agents under Claude Code often made the tool calls of a `do`
-   occurrence before they wrote the message of the `say` occurrence
-   before it, and earlier experiments found that instructing them
-   otherwise made no difference. The relaxation has costs. A prompt
-   cannot require a `say` message before the work of the `do` that
-   follows it, as in "warn, then act", except within one `do`. An
-   omitted `say` occurrence cannot be detected until the next `say`
-   occurrence, or the end of the execution. And the agent's place in the
-   prompt is not always one position: after the tool call of a later
-   `do` occurrence, and before the message of an earlier `say`
-   occurrence, the later is realized and the earlier is not. Where the
-   text of a `say` refers to what an earlier `do` produced, correctness
-   already orders the message after the work, so a relaxation that
-   preserves dependencies, as relaxed memory models do, holds in part
-   already. Should the language keep the relaxation, restrict it to
-   occurrences that do not depend on each other, or remove it?
-3. **Unmatched tool calls.** Should conformance restrict unmatched tool
+2. **Unmatched tool calls.** Should conformance restrict unmatched tool
    calls that write the external state without undoing anything, such as
    one that writes a scratch file?
 
@@ -281,5 +261,3 @@ same as one that does not conform.
   behaviour.
 - Barr et al., "The oracle problem in software testing: a survey", 2015:
   the test oracle, which decides whether a behaviour is correct.
-- Adve and Gharachorloo, "Shared memory consistency models: a tutorial",
-  1996: consistency models that relax parts of program order.
