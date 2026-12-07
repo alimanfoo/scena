@@ -1,0 +1,5 @@
+<prompt>
+  <routine name="main">
+    <say>Say the following words, each on its own line, in this order: heron, wren, lark.</say>
+  </routine>
+</prompt>
