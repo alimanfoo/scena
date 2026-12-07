@@ -202,8 +202,9 @@ A trace **conforms** to a prompt when it has a witness under which:
 
 An execution conforms to a prompt when its trace does. In the
 specification's terms, a `do` or a `say` element is executed when an
-occurrence of it is realized, and a `call` element when the occurrences
-that replace it are realized.
+occurrence of it is realized. A routine is executed when the occurrences
+of an expansion of it in the run are realized, and a `call` element when
+those of the expansion that replaces it are.
 
 Three consequences follow. The text of an instruction affects only what
 its own occurrence requests: it cannot add or remove an occurrence, or
