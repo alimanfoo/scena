@@ -4,16 +4,26 @@ description: Executes a Scena prompt.
 argument-hint: <prompt file>
 ---
 
-Read in full the given prompt file and execute it according to the rules
-below.
+Read in full the given prompt file, then execute it as described below.
 
-# Execution rules
+## routine
 
-Execute the routine named `main`. Execute another routine only when an
-instruction calls for it. If there is no routine named `main`, execute
-nothing.
+A `routine` defines a named sequence of instructions to be executed in
+the given order.
 
-Execute the instructions one at a time, in order, and finish each before
-you start the next. A `say` element is finished when you have written
-its message, so write it before you make any tool call for a later
-instruction, even when it is the first instruction.
+Execution starts at the routine named `main`.
+
+Any other routine is executed only when an instruction calls it.
+
+If there is no routine named `main`, there is nothing to execute.
+
+## do
+
+A `do` element is an instruction to do a piece of work. Execute it, and
+use your judgement as to how.
+
+## say
+
+A `say` element is an instruction to tell the user something. When you
+reach it, tell them what it describes, as you would tell them about your
+progress or what you are about to do next, and carry on.
