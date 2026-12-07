@@ -8,14 +8,14 @@ Read in full the given prompt file, then execute it as described below.
 
 ## routine
 
-A `routine` defines a named sequence of instructions to be executed in
-the given order.
+A `routine` element defines a sequence of instructions to be executed in
+order. The order of child elements within the routine defines the
+sequence of execution. Work through the instructions step by step,
+ensuring each is complete before starting the next.
 
-Execution starts at the routine named `main`.
-
-Any other routine is executed only when an instruction calls it.
-
-If there is no routine named `main`, there is nothing to execute.
+Execution of the prompt starts at the routine named `main`. If there is
+no routine named `main`, there is nothing to execute. Any other routine
+is executed only when an instruction calls it.
 
 ## do
 
