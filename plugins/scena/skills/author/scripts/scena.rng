@@ -23,6 +23,7 @@
         <choice>
           <ref name="do"/>
           <ref name="say"/>
+          <ref name="call"/>
         </choice>
       </oneOrMore>
     </element>
@@ -37,6 +38,15 @@
   <define name="say">
     <element name="say">
       <text/>
+    </element>
+  </define>
+
+  <define name="call">
+    <element name="call">
+      <attribute name="routine">
+        <ref name="name"/>
+      </attribute>
+      <empty/>
     </element>
   </define>
 

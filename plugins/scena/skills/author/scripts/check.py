@@ -45,9 +45,9 @@ def logged(*, log: etree._ListErrorLog) -> list[Error]:
     return [Error(line=entry.line, message=entry.message) for entry in log]
 
 
-def series(*, numbers: list[int]) -> str:
-    """Return two or more numbers as a list in prose, such as "3, 7 and 11"."""
-    return f"{', '.join(map(str, numbers[:-1]))} and {numbers[-1]}"
+def series(*, items: list[str]) -> str:
+    """Return two or more items as a list in prose, such as "3, 7 and 11"."""
+    return f"{', '.join(items[:-1])} and {items[-1]}"
 
 
 def same_name_errors(*, root: etree._Element) -> list[Error]:
@@ -58,7 +58,7 @@ def same_name_errors(*, root: etree._Element) -> list[Error]:
     return [
         Error(
             line=found[0],
-            message=f"Routines at lines {series(numbers=found)} "
+            message=f"Routines at lines {series(items=list(map(str, found)))} "
             f'have the same name, "{name}"',
         )
         for name, found in lines.items()
@@ -81,6 +81,63 @@ def text_errors(*, root: etree._Element) -> list[Error]:
         for element in root.iter("do", "say")
         if not element.xpath("string()").strip()
     ]
+
+
+def unknown_routine_errors(*, root: etree._Element) -> list[Error]:
+    """Return an error for each call that names no routine of the prompt."""
+    names = {routine.get("name") for routine in root.iterchildren("routine")}
+    return [
+        Error(
+            line=call.sourceline,
+            message=f'<call> names no routine of the prompt, "{call.get("routine")}"',
+        )
+        for call in root.iter("call")
+        if call.get("routine") not in names
+    ]
+
+
+def cycle_errors(*, root: etree._Element) -> list[Error]:
+    """Return an error for each set of routines that call one another in a cycle.
+
+    Routines are known by name, so routines with the same name are taken
+    together. A routine is in a cycle when it calls itself, directly or
+    through other routines, and two routines are in the same cycle when each
+    calls the other, directly or through other routines. Each error is at
+    the line of the cycle's first routine.
+    """
+    lines = {}
+    calls = defaultdict(set)
+    for routine in root.iterchildren("routine"):
+        name = routine.get("name")
+        lines.setdefault(name, routine.sourceline)
+        calls[name] |= {call.get("routine") for call in routine.iter("call")}
+    reached = defaultdict(set)
+    for name in lines:
+        pending = [name]
+        while pending:
+            for callee in calls[pending.pop()] - reached[name]:
+                reached[name].add(callee)
+                pending.append(callee)
+    # The routines are in the order of their lines, and so is each cycle.
+    cycles = dict.fromkeys(
+        tuple(
+            other
+            for other in lines
+            if other in reached[name] and name in reached[other]
+        )
+        for name in lines
+        if name in reached[name]
+    )
+    errors = []
+    for cycle in cycles:
+        names = [f'"{name}"' for name in cycle]
+        message = (
+            f"Routine {names[0]} calls itself"
+            if len(cycle) == 1
+            else f"Routines {series(items=names)} call one another in a cycle"
+        )
+        errors.append(Error(line=lines[cycle[0]], message=message))
+    return errors
 
 
 def check(*, source: bytes) -> list[Error]:
@@ -109,7 +166,12 @@ def check(*, source: bytes) -> list[Error]:
             Error(line=root.sourceline, message="Prompt does not match the schema")
         ]
     return sorted(
-        [*same_name_errors(root=root), *text_errors(root=root)],
+        [
+            *same_name_errors(root=root),
+            *text_errors(root=root),
+            *unknown_routine_errors(root=root),
+            *cycle_errors(root=root),
+        ],
         key=attrgetter("line"),
     )
 

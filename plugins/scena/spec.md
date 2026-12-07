@@ -10,8 +10,8 @@ digits `0` to `9` and hyphens, in any order. No two routines have the
 same name. By convention, a prompt's file name ends in `.scena.xml`.
 
 When a prompt is executed, its routine named `main` is executed. Any
-other routine is executed only when an instruction calls for it. If the
-prompt has no routine named `main`, nothing is executed.
+other routine is executed only when it is called. If the prompt has no
+routine named `main`, nothing is executed.
 
 ## Routines
 
@@ -39,3 +39,11 @@ A `say` element is an instruction that holds text describing something
 to say. When a `say` element is executed, the agent says what the text
 describes in the text of the response that it is generating, not in its
 thinking or in a tool call.
+
+### Call
+
+A `call` element is an instruction that holds no content, and whose
+`routine` attribute names a routine of the prompt. When a `call` element
+is executed, the instructions of the routine that it names are executed,
+in place of the call. No routine calls itself, either directly or
+through the routines that it calls.

@@ -27,3 +27,9 @@ A `do` element is an instruction to do a piece of work. When you reach a
 A `say` element is an instruction to tell the user something. When you
 reach a `say` instruction, tell the user what it describes immediately,
 then carry on with your work.
+
+## call
+
+A `call` element is an instruction to execute a routine. When you reach
+a `call` instruction, execute the instructions of the routine that it
+names, in order, then carry on with the instruction after the `call`.

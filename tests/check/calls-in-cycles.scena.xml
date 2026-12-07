@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<prompt>
+  <routine name="main">
+    <call routine="first"/>
+    <call routine="last"/>
+    <call routine="again"/>
+  </routine>
+  <routine name="first">
+    <call routine="second"/>
+  </routine>
+  <routine name="second">
+    <call routine="third"/>
+    <call routine="last"/>
+  </routine>
+  <routine name="third">
+    <call routine="first"/>
+  </routine>
+  <routine name="last">
+    <do>Append the line A to log.txt.</do>
+  </routine>
+  <routine name="again">
+    <call routine="again"/>
+  </routine>
+</prompt>

@@ -1,0 +1,5 @@
+purpose = "A call in a called routine is executed in its place, and the outer routine carries on after it: the routines are defined in the reverse of the order in which they are called."
+description = "a prompt that appends the line lantern to log.txt, then calls a routine, then appends the line walnut to log.txt; the routine appends the line ribbon to log.txt, then calls a second routine that appends the line thimble to log.txt, then appends the line glacier to log.txt"
+
+[expect.files]
+"log.txt" = ["lantern", "ribbon", "thimble", "glacier", "walnut"]
