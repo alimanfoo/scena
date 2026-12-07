@@ -97,13 +97,12 @@ def unknown_routine_errors(*, root: etree._Element) -> list[Error]:
 
 
 def cycle_errors(*, root: etree._Element) -> list[Error]:
-    """Return an error for each set of routines that call one another in a cycle.
+    """Return an error for each cycle of routines that call one another.
 
     Routines are known by name, so routines with the same name are taken
-    together. A routine is in a cycle when it calls itself, directly or
-    through other routines, and two routines are in the same cycle when each
-    calls the other, directly or through other routines. Each error is at
-    the line of the cycle's first routine.
+    together. A cycle lists its routines in the order in which they call one
+    another, from the first in the prompt, and its error is at that
+    routine's line. A routine that calls itself is a cycle of one.
     """
     lines = {}
     calls = defaultdict(set)
@@ -111,23 +110,20 @@ def cycle_errors(*, root: etree._Element) -> list[Error]:
         name = routine.get("name")
         lines.setdefault(name, routine.sourceline)
         calls[name] |= {call.get("routine") for call in routine.iter("call")}
-    reached = defaultdict(set)
-    for name in lines:
-        pending = [name]
-        while pending:
-            for callee in calls[pending.pop()] - reached[name]:
-                reached[name].add(callee)
-                pending.append(callee)
-    # The routines are in the order of their lines, and so is each cycle.
-    cycles = dict.fromkeys(
-        tuple(
-            other
-            for other in lines
-            if other in reached[name] and name in reached[other]
-        )
-        for name in lines
-        if name in reached[name]
-    )
+    order = list(lines)
+    cycles = []
+
+    def search(*, path: list[str]) -> None:
+        # Each cycle is found once, from its first routine, by following
+        # calls only to routines after that one.
+        for callee in sorted(calls[path[-1]] & lines.keys(), key=order.index):
+            if callee == path[0]:
+                cycles.append(path)
+            elif order.index(callee) > order.index(path[0]) and callee not in path:
+                search(path=[*path, callee])
+
+    for name in order:
+        search(path=[name])
     errors = []
     for cycle in cycles:
         names = [f'"{name}"' for name in cycle]
