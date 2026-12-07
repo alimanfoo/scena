@@ -3,6 +3,25 @@
 Each release of Scena, newest first, with what it changed for a user.
 [docs/releasing.md](docs/releasing.md) gives the rules for versions.
 
+## 0.2.0 (2026-12-07)
+
+The language gains `say`, and `action` is renamed `do`, so a prompt
+written for 0.1.0 must be changed to use `do`.
+
+In the language, a `say` element is an instruction that describes
+something to say, which the agent says in a message, in order with the
+instructions around it. An instruction's text is read in the context of
+the whole prompt, and cannot cause an instruction to be executed,
+skipped or repeated. A prompt is now said to be executed, not performed.
+([#39](https://github.com/alimanfoo/scena/pull/39))
+
+The checker reports a `do` or `say` element that holds no text.
+([#39](https://github.com/alimanfoo/scena/pull/39))
+
+Under Claude Code, the agent sometimes writes the message of a `say`
+element after work that follows it
+([#40](https://github.com/alimanfoo/scena/issues/40)).
+
 ## 0.1.0 (2026-12-06)
 
 The first release. It defines prompts, routines and actions, and
