@@ -18,7 +18,8 @@ checker finds no error in it, then plays it. In each case the run passes if
 the files then hold the expected lines, and the session that played the
 prompt has events that match the items of the order, each after the one
 before, with no two matched tool calls in one response, since a harness
-can run those concurrently. When no eval is
+can run those concurrently. Codex's log records each item of a response
+apart, so under Codex that last check cannot fail. When no eval is
 named, every eval of the skill is run: for `scena:author`, every eval with
 a description.
 

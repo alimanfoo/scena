@@ -1,8 +1,8 @@
 """Test that the checker reports the errors in the prompts in `tests/check/`.
 
-Beside each prompt in `tests/check/` is a file with the same stem and the
-suffix `.stdout`, which holds what the checker prints for the prompt. It is
-empty for a prompt that has no errors.
+Beside each prompt in `tests/check/` is a file of the same name with
+`.stdout` in place of `.scena.xml`, which holds what the checker prints
+for the prompt. It is empty for a prompt that has no errors.
 """
 
 import runpy
