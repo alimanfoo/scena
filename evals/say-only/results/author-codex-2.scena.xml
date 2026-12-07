@@ -1,7 +1,5 @@
 <prompt>
   <routine name="main">
-    <say>Say the word heron.</say>
-    <say>Say the word wren on a new line.</say>
-    <say>Say the word lark on a new line.</say>
+    <say>Say the following words in order, each on its own line: heron, wren, lark.</say>
   </routine>
 </prompt>

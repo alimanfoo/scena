@@ -1,7 +1,7 @@
 <prompt>
   <routine name="main">
-    <say>The word "heron", on a line of its own.</say>
-    <say>The word "wren", on a line of its own.</say>
-    <say>The word "lark", on a line of its own.</say>
+    <say>The word "heron" on a line of its own.</say>
+    <say>The word "wren" on a line of its own.</say>
+    <say>The word "lark" on a line of its own.</say>
   </routine>
 </prompt>

@@ -1,10 +1,10 @@
 <prompt>
   <routine name="main">
     <do>Append the line kettle to log.txt.</do>
-    <call routine="append-middle" />
+    <call routine="middle"/>
     <do>Append the line pencil to log.txt.</do>
   </routine>
-  <routine name="append-middle">
+  <routine name="middle">
     <do>Append the line violet to log.txt.</do>
     <do>Append the line harbour to log.txt.</do>
   </routine>
