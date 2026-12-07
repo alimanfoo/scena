@@ -1,0 +1,11 @@
+<prompt>
+  <routine name="main">
+    <do>Append the line "kettle" to log.txt.</do>
+    <call routine="write-violet-and-harbour"/>
+    <do>Append the line "pencil" to log.txt.</do>
+  </routine>
+  <routine name="write-violet-and-harbour">
+    <do>Append the line "violet" to log.txt.</do>
+    <do>Append the line "harbour" to log.txt.</do>
+  </routine>
+</prompt>
