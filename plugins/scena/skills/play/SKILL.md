@@ -25,6 +25,5 @@ A `do` element is an instruction to do a piece of work. When you reach a
 ## say
 
 A `say` element is an instruction to tell the user something. When you
-reach a `say` instruction, tell the user what it describes, as you would
-normally talk to them about your progress or what you are about to do
-next, then carry on with your work.
+reach a `say` instruction, tell the user what it describes immediately,
+then carry on with your work.
