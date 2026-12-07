@@ -16,8 +16,8 @@ routine named `main`, nothing is executed.
 ## Routines
 
 A routine is a `routine` element, which holds a sequence of one or more
-instructions. The instructions of a routine are executed in order, each
-one once.
+instructions. Each time a routine is executed, its instructions are
+executed in order, each one once.
 
 ## Instructions
 
