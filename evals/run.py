@@ -547,7 +547,7 @@ def commit() -> str:
         check=True,
     ).stdout.strip()
     changes = subprocess.run(
-        ["git", "status", "--porcelain", "--", ".", ":(exclude)evals/*/results"],
+        ["git", "status", "--porcelain", "--", ".", ":(exclude)evals/*/results/*"],
         cwd=REPOSITORY,
         capture_output=True,
         text=True,
