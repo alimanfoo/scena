@@ -59,9 +59,9 @@ eval does not by itself stop a release.
 ### 3. Review the repository
 
 An agent reviews every file in the repository, apart from `poc/`,
-against [the standard](standard.md). Fix each finding whose fix is small
-enough to review in the release pull request, and file an issue for each
-other.
+`uv.lock` and the evals' records, against [the standard](standard.md).
+Fix each finding whose fix is small enough to review in the release pull
+request, and file an issue for each other.
 
 ### 4. Write the changelog, and set the version
 

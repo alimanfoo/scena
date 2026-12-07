@@ -19,9 +19,10 @@ sufficient for the language as it stands, so a change to the language
 revises the specification and the semantics together.
 
 The specification is a language reference for the author of a prompt.
-Each statement is in the indicative, and is of one of two kinds: what a
-prompt holds, which the schema and the checker enforce, or what happens
-when a prompt is executed, which the evals test. What the player needs
+Each statement is in the indicative, and is of one of three kinds: what
+a prompt holds, which the schema and the checker enforce; what happens
+when a prompt is executed, which the evals test; or a convention, such
+as a prompt's file name, which nothing enforces. What the player needs
 beyond the prompt is in `scena:play`, not in the specification.
 
 Four published specifications are its models:
@@ -81,12 +82,13 @@ should give for it, and the tests check that it does.
 `evals/` holds the evals. Each eval has an agent execute a prompt and
 checks what the agent did. An eval is a folder that holds the prompt and
 `eval.toml`, which states what each file holds once the agent has
-executed it. `eval.toml` may also describe the prompt, as a user would
-describe it to `scena:author`. An eval of `scena:play` plays the eval's
-prompt. An eval of `scena:author` has the author write a prompt from the
-description, runs the checker on it, then plays it. `evals/run.py` runs
-the evals of either skill several times under Claude Code or Codex, with
-the plugin from the working tree, and records each eval's result in the
-eval's folder, in `results/`, with a copy of each prompt that an author
-wrote. Evals are not deterministic, and each one runs an agent session,
-so they run before a release and not in CI.
+executed it. `eval.toml` may also state an order in which some of the
+agent's messages and tool calls occur, and describe the prompt, as a
+user would describe it to `scena:author`. An eval of `scena:play` plays
+the eval's prompt. An eval of `scena:author` has the author write a
+prompt from the description, runs the checker on it, then plays it.
+`evals/run.py` runs the evals of either skill several times under Claude
+Code or Codex, with the plugin from the working tree, and records each
+eval's result in the eval's folder, in `results/`, with a copy of each
+prompt that an author wrote. Evals are not deterministic, and each one
+runs an agent session, so they run before a release and not in CI.
