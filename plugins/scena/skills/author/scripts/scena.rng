@@ -20,13 +20,22 @@
         <ref name="name"/>
       </attribute>
       <oneOrMore>
-        <ref name="action"/>
+        <choice>
+          <ref name="do"/>
+          <ref name="say"/>
+        </choice>
       </oneOrMore>
     </element>
   </define>
 
-  <define name="action">
-    <element name="action">
+  <define name="do">
+    <element name="do">
+      <text/>
+    </element>
+  </define>
+
+  <define name="say">
+    <element name="say">
       <text/>
     </element>
   </define>

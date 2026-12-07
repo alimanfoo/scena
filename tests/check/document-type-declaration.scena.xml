@@ -6,6 +6,6 @@
 ]>
 <prompt>
   <routine name="main">
-    <action>&step;</action>
+    <do>&step;</do>
   </routine>
 </prompt>

@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <prompt>
   <routine name="init">
-    <action>Append the line X to log.txt.</action>
-    <action>Append the line Y to log.txt.</action>
+    <do>Append the line X to log.txt.</do>
+    <do>Append the line Y to log.txt.</do>
   </routine>
   <routine name="main">
-    <action>Append the line A to log.txt.</action>
-    <action>Append the line B to log.txt.</action>
+    <do>Append the line A to log.txt.</do>
+    <do>Append the line B to log.txt.</do>
   </routine>
 </prompt>

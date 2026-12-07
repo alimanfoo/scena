@@ -7,16 +7,22 @@ lives in the repository, what it does and what it depends on.
 ## Specification
 
 `plugins/scena/spec.md` defines the language: each element, where it can
-appear, and what an agent does when it performs it. It is the only
+appear, and what an agent does when it executes it. It is the only
 statement of the language: the schema and the checker implement its
 syntax and its rules, and `scena:author` reads it rather than restating
 it.
 
+[`docs/semantics.md`](semantics.md) defines the semantics in whose terms
+the specification is written: the dynamic semantics of a prompt, its
+executions, and when an execution conforms to it. It is minimally
+sufficient for the language as it stands, so a change to the language
+revises the specification and the semantics together.
+
 The specification is a language reference for the author of a prompt.
 Each statement is in the indicative, and is of one of two kinds: what a
 prompt holds, which the schema and the checker enforce, or what happens
-when a prompt is performed, which the evals test. What the performer
-needs beyond the prompt is in `scena:play`, not in the specification.
+when a prompt is executed, which the evals test. What the player needs
+beyond the prompt is in `scena:play`, not in the specification.
 
 Four published specifications are its models:
 
@@ -51,7 +57,7 @@ that reads the schema when it runs, so the schema is beside it.
 skills are `scena:author`, in `skills/author/SKILL.md`, and
 `scena:play`, in `skills/play/SKILL.md`. `scena:author` reads the
 specification and runs the checker. `scena:play` holds only what an
-agent needs, beyond the prompt itself, to perform a prompt as the
+agent needs, beyond the prompt itself, to execute a prompt as the
 specification defines: the gap between the specification and what an
 agent reads from the prompt alone. The evals show where that gap is.
 
@@ -72,10 +78,10 @@ prompts that it rejects, and the tests check that it does.
 `tests/check/` holds prompts, each beside the output that the checker
 should give for it, and the tests check that it does.
 
-`evals/` holds the evals. Each eval has an agent perform a prompt and
+`evals/` holds the evals. Each eval has an agent execute a prompt and
 checks what the agent did. An eval is a folder that holds the prompt and
 `eval.toml`, which states what each file holds once the agent has
-performed it. `eval.toml` may also describe the prompt, as a user would
+executed it. `eval.toml` may also describe the prompt, as a user would
 describe it to `scena:author`. An eval of `scena:play` plays the eval's
 prompt. An eval of `scena:author` has the author write a prompt from the
 description, runs the checker on it, then plays it. `evals/run.py` runs

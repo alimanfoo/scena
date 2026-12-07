@@ -1,0 +1,7 @@
+<prompt>
+  <routine name="main">
+    <do>Write the line draft to notes.txt.</do>
+    <do>Copy notes.txt to notes.bak.</do>
+    <do>Append the line done to notes.txt.</do>
+  </routine>
+</prompt>

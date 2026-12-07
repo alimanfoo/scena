@@ -2,6 +2,6 @@
 <prompt>
   <routine name="main">
     Append the line A to log.txt.
-    <action>Append the line B to log.txt.</action>
+    <do>Append the line B to log.txt.</do>
   </routine>
 </prompt>

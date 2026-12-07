@@ -1,2 +1,2 @@
-errors-in-line-order.scena.xml:4: Action holds no text other than white space
+errors-in-line-order.scena.xml:4: <do> holds no text other than white space
 errors-in-line-order.scena.xml:6: Routines at lines 6 and 9 have the same name, "main"

@@ -1,6 +1,0 @@
-purpose = "Actions of different kinds are performed in order: notes.bak is copied after notes.txt is written, and before it is appended to."
-description = "a prompt that writes the line draft to notes.txt, then copies notes.txt to notes.bak, then appends the line done to notes.txt"
-
-[expect.files]
-"notes.txt" = ["draft", "done"]
-"notes.bak" = ["draft"]

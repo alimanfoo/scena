@@ -66,20 +66,20 @@ def same_name_errors(*, root: etree._Element) -> list[Error]:
     ]
 
 
-def action_text_errors(*, root: etree._Element) -> list[Error]:
-    """Return an error for each action that holds no text other than white space.
+def text_errors(*, root: etree._Element) -> list[Error]:
+    """Return an error for each do or say element with no text other than white space.
 
-    An action's text is its XPath string value, so a comment in it is not
+    An element's text is its XPath string value, so a comment in it is not
     text. White space is as `str.isspace` defines it, which takes in the
     Unicode spaces as well as XML's four characters.
     """
     return [
         Error(
-            line=action.sourceline,
-            message="Action holds no text other than white space",
+            line=element.sourceline,
+            message=f"<{element.tag}> holds no text other than white space",
         )
-        for action in root.iter("action")
-        if not action.xpath("string()").strip()
+        for element in root.iter("do", "say")
+        if not element.xpath("string()").strip()
     ]
 
 
@@ -109,7 +109,7 @@ def check(*, source: bytes) -> list[Error]:
             Error(line=root.sourceline, message="Prompt does not match the schema")
         ]
     return sorted(
-        [*same_name_errors(root=root), *action_text_errors(root=root)],
+        [*same_name_errors(root=root), *text_errors(root=root)],
         key=attrgetter("line"),
     )
 

@@ -6,14 +6,21 @@
 Each eval is a folder that holds `prompt.scena.xml`, a prompt, and
 `eval.toml`, which states the eval's purpose and the lines that each file
 should hold after the prompt is played. A file that does not exist holds
-no lines. `eval.toml` may also hold a description of the prompt, as a user
-would give it to `scena:author`.
+no lines. `eval.toml` may also state an order of events, and a
+description of the prompt, as a user would give it to `scena:author`. An
+order is a list of items, each either a line that the agent says in its
+own messages, as `{ say = "heron" }`, or a word in the input of one of its
+tool calls, as `{ call = "one" }`.
 
 An eval of `scena:play` plays the eval's prompt. An eval of `scena:author`
 has the author write a prompt from the eval's description, checks that the
 checker finds no error in it, then plays it. In each case the run passes if
-the files then hold the expected lines. When no eval is named, every eval
-of the skill is run: for `scena:author`, every eval with a description.
+the files then hold the expected lines, and the session that played the
+prompt has events that match the items of the order, each after the one
+before, with no two matched tool calls in one response, since a harness
+can run those concurrently. When no eval is
+named, every eval of the skill is run: for `scena:author`, every eval with
+a description.
 
 Each session runs in a new folder with a random name, so that the agent
 takes no hints from the name, and the harness's output is kept beside the
@@ -34,7 +41,9 @@ cache, which `uv run` needs.
 Under Codex, the plugin is installed in a temporary Codex home, from a
 marketplace that holds a copy of the plugin in this working tree, since
 the repository's marketplace names a release. The home holds a copy of
-the user's `auth.json`, and is deleted after the evals.
+the user's `auth.json`, and is deleted after the evals. Codex's output
+omits some tool calls, so each session's log, from the home, is copied
+beside its folder, and events are read from the log.
 When the runner is interrupted or terminated, it drops the runs that have
 not started and starts no new session, and once the sessions under way
 have ended, it deletes the Codex home.
@@ -52,6 +61,7 @@ run.
 import argparse
 import json
 import os
+import re
 import secrets
 import shutil
 import signal
@@ -86,13 +96,16 @@ STOPPED = threading.Event()
 
 @dataclass(frozen=True)
 class Eval:
-    """An eval's folder, the lines it expects each file to hold, and its description.
+    """An eval's folder, the lines it expects, and its description.
 
-    The description is None for an eval that has none.
+    The eval expects each file to hold its lines, and the session to have
+    events that match the items of `order`, in order. The description is
+    None for an eval that has none.
     """
 
     folder: Path
     files: dict[str, list[str]]
+    order: list[dict[str, str]]
     description: str | None
 
 
@@ -228,6 +241,113 @@ def differences(*, expected: dict[str, list[str]], folder: Path) -> list[str]:
     return problems
 
 
+@dataclass(frozen=True)
+class Event:
+    """A line of one of the agent's messages, or one of its tool calls.
+
+    The text is the line, or the tool call's input as JSON. The response
+    identifies the response that holds the event.
+    """
+
+    kind: str
+    text: str
+    response: str
+
+
+def lines(*, text: str, response: str) -> list[Event]:
+    """Return the lines of a message as events."""
+    return [
+        Event(kind="say", text=line.strip(), response=response)
+        for line in text.splitlines()
+    ]
+
+
+def claude_events(*, event: dict) -> list[Event]:
+    """Return the events in one of Claude Code's output events.
+
+    Only its assistant events are read, since its output ends with the
+    turn's result, which repeats the last message. A response is identified
+    by its message's id.
+    """
+    if event.get("type") != "assistant":
+        return []
+    response = event["message"]["id"]
+    found = []
+    for block in event["message"]["content"]:
+        if block["type"] == "text":
+            found += lines(text=block["text"], response=response)
+        elif block["type"] == "tool_use":
+            found.append(
+                Event(kind="call", text=json.dumps(block["input"]), response=response)
+            )
+    return found
+
+
+def codex_events(*, entry: dict, response: str) -> list[Event]:
+    """Return the events in one entry of Codex's session log.
+
+    The log records each item of a response apart, so each item is a
+    response of its own.
+    """
+    if entry.get("type") != "response_item":
+        return []
+    item = entry["payload"]
+    if item["type"] == "message" and item["role"] == "assistant":
+        text = "".join(part.get("text", "") for part in item["content"])
+        return lines(text=text, response=response)
+    if item["type"].endswith("_call"):
+        return [Event(kind="call", text=json.dumps(item), response=response)]
+    return []
+
+
+def events(*, stream: Path) -> list[Event]:
+    """Return the lines of the agent's messages and its tool calls, in order.
+
+    The stream is Claude Code's output, or Codex's session log. Thinking is
+    not an event. Lines that are not JSON, such as warnings, are skipped.
+    """
+    found = []
+    for number, line in enumerate(stream.read_text(encoding="utf-8").splitlines()):
+        try:
+            event = json.loads(line)
+        except json.JSONDecodeError:
+            continue
+        found += claude_events(event=event) + codex_events(
+            entry=event, response=str(number)
+        )
+    return found
+
+
+def matches(*, item: dict[str, str], event: Event) -> bool:
+    """Return whether an event matches an item of an eval's order."""
+    if "say" in item:
+        return event.kind == "say" and event.text == item["say"]
+    pattern = rf"\b{re.escape(item['call'])}\b"
+    return event.kind == "call" and re.search(pattern, event.text) is not None
+
+
+def disorder(*, order: list[dict[str, str]], stream: Path) -> list[str]:
+    """Return a problem if the session's events do not match the order.
+
+    Each item is matched by the first event that matches it after the event
+    that matched the item before. No two matched tool calls may be in one
+    response.
+    """
+    remaining = iter(events(stream=stream))
+    calls = []
+    for item in order:
+        event = next(
+            (event for event in remaining if matches(item=item, event=event)), None
+        )
+        if event is None:
+            return [f"the session's events do not match the order {order}"]
+        if event.kind == "call":
+            calls.append(event.response)
+    if len(set(calls)) < len(calls):
+        return [f"two tool calls of the order {order} are in one response"]
+    return []
+
+
 def checker_errors(*, folder: Path) -> list[str]:
     """Return the errors that the checker reports in the prompt in a folder."""
     try:
@@ -262,16 +382,49 @@ def load(*, folder: Path) -> Eval:
         raise ValueError(f"{path} does not state [expect.files]") from error
     if not all(isinstance(lines, list) for lines in files.values()):
         raise ValueError(f"{path} must give each file's lines as a list")
+    order = fields["expect"].get("order", [])
+    if not all(
+        isinstance(item, dict)
+        and len(item) == 1
+        and next(iter(item)) in ("say", "call")
+        and isinstance(next(iter(item.values())), str)
+        for item in order
+    ):
+        raise ValueError(f"{path} must give each item of the order as say or call")
     description = fields.get("description")
     if description is not None and not isinstance(description, str):
         raise ValueError(f"{path} must give its description as a string")
-    return Eval(folder=folder, files=files, description=description)
+    return Eval(folder=folder, files=files, order=order, description=description)
+
+
+def keep_codex_log(*, folder: Path, env: dict[str, str]) -> None:
+    """Copy Codex's session log for the session in a folder beside the folder.
+
+    Codex's output names the session's thread, and its log, under the Codex
+    home, is named after the thread. A session that wrote no log is skipped.
+    """
+    output = folder.with_suffix(".jsonl").read_text(encoding="utf-8")
+    found = re.search(r'"thread_id":"([^"]+)"', output)
+    home = Path(env["CODEX_HOME"])
+    for log in home.glob(f"sessions/**/rollout-*{found[1]}.jsonl") if found else []:
+        shutil.copy(log, folder.with_suffix(".log.jsonl"))
+
+
+def trace(*, folder: Path) -> Path:
+    """Return the file that records the events of the session in a folder.
+
+    Under Codex it is the session log, since Codex's output omits some tool
+    calls, and under Claude Code it is the harness's output.
+    """
+    log = folder.with_suffix(".log.jsonl")
+    return log if log.exists() else folder.with_suffix(".jsonl")
 
 
 def session(*, command: list[str], folder: Path, env: dict[str, str]) -> list[str]:
     """Run a harness session in a folder, and return its problems.
 
-    The harness's output is kept beside the folder, under the same name.
+    The harness's output is kept beside the folder, under the same name, and
+    so is Codex's session log.
     """
     if STOPPED.is_set():
         return ["the runner was interrupted"]
@@ -289,6 +442,8 @@ def session(*, command: list[str], folder: Path, env: dict[str, str]) -> list[st
             ).returncode
         except subprocess.TimeoutExpired:
             return [f"the session did not end within {TIMEOUT} seconds"]
+    if command[0] == "codex":
+        keep_codex_log(folder=folder, env=env)
     return [f"the harness exited with status {status}"] if status else []
 
 
@@ -315,7 +470,11 @@ def play_once(
         folder=folder,
         env=env,
     )
-    return folder, problems + differences(expected=evaluation.files, folder=folder)
+    return folder, [
+        *problems,
+        *differences(expected=evaluation.files, folder=folder),
+        *disorder(order=evaluation.order, stream=trace(folder=folder)),
+    ]
 
 
 def author_once(
