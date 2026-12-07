@@ -3,6 +3,20 @@
 Each release of Scena, newest first, with what it changed for a user.
 [docs/releasing.md](docs/releasing.md) gives the rules for versions.
 
+## 0.3.0 (2026-12-07)
+
+The language gains `call`.
+
+In the language, a `call` element names a routine of the prompt, whose
+instructions are executed in place of the call. A routine can be called
+more than once, and from a routine that is itself called, but no routine
+calls itself, directly or through other routines.
+([#42](https://github.com/alimanfoo/scena/pull/42))
+
+The checker reports a call that names no routine of the prompt, and each
+cycle of routines that call one another.
+([#42](https://github.com/alimanfoo/scena/pull/42))
+
 ## 0.2.0 (2026-12-07)
 
 The language gains `say`, and `action` is renamed `do`, so a prompt
