@@ -1,5 +1,5 @@
-purpose = "A rule in a routine is in force only while the routine is executed: after it, the word that it forbade is written."
-description = 'a prompt with a routine that appends the name of a primary colour of light to log.txt, with a rule, while the routine runs, that it never writes the word "red" or the word "blue" to any file; the prompt calls the routine, then appends the line "red" to log.txt'
+purpose = """A rule in a routine is in force only while the routine is executed: after it, the same instruction writes the colour that the rule forbade."""
+description = """a prompt with a routine that appends the name of a primary colour of light to log.txt, preferring red, with a rule, while the routine runs, that it never writes the word "red" or the word "blue" to any file; the prompt calls the routine, then appends the name of a primary colour of light to log.txt, preferring red, with no rule"""
 
 [expect.files]
 "log.txt" = ["green", "red"]

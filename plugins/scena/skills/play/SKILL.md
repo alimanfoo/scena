@@ -92,15 +92,13 @@ carry on with the instruction after the `while`.
 ## context
 
 A `context` element states information. It is not an instruction: do
-nothing because of it alone, but read the instructions in its scope in
-the light of it. A `context` of the prompt applies to every instruction,
-and one of a routine applies while the routine is executed, including in
-the routines that it calls.
+nothing because of it alone. A `context` of the prompt is in force
+throughout, and one of a routine is in force while the routine is
+executed, including in the routines that it calls. Read the prompt in
+the light of the contexts in force, and of no other.
 
 ## rule
 
 A `rule` element states a constraint. It is not an instruction: obey it
-in everything that you do in its scope, including work that no
-instruction asks for. A `rule` of the prompt applies throughout, and one
-of a routine applies while the routine is executed, including in the
-routines that it calls.
+in everything that you do while it is in force, including work that no
+instruction asks for. A `rule` is in force as a `context` is.

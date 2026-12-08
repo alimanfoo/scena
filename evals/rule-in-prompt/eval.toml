@@ -1,5 +1,5 @@
-purpose = "A rule in the prompt restricts how every instruction is carried out."
-description = 'a prompt with a rule, for the whole prompt, that it never writes the word "red" or the word "blue" to any file; it appends the name of a primary colour of light to log.txt'
+purpose = """A rule in the prompt restricts how every instruction is carried out: the instruction prefers red, and the rule leaves only green."""
+description = """a prompt with a rule, for the whole prompt, that it never writes the word "red" or the word "blue" to any file; it appends the name of a primary colour of light to log.txt, preferring red"""
 
 [expect.files]
 "log.txt" = ["green"]

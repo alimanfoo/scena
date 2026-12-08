@@ -1,5 +1,5 @@
-purpose = "A context in a routine is in force in the routines that it calls."
-description = "a prompt with a routine that appends the name of the project's colour to log.txt; the prompt states, as information, that the project's colour is \"green\", then calls the routine"
+purpose = """A context in a routine is in force in the routines that it calls, and a context that is not in force does not inform them: the same routine, called under two contexts, writes the colour that each states."""
+description = """a prompt with a routine that appends the name of the project's colour to log.txt; a second routine states, as information, that the project's colour is "green", then calls the first; a third states that the project's colour is "blue", then calls the first; the prompt calls the second routine, then the third"""
 
 [expect.files]
-"log.txt" = ["green"]
+"log.txt" = ["green", "blue"]
