@@ -5,12 +5,8 @@ repos:
   - repo: https://github.com/pre-commit/pre-commit-hooks
     rev: 3e8a8703264a2f4a69428a0aa4dcb512790b2c8c # frozen: v6.0.0
     hooks:
-      # The prompts that authors wrote in the evals are recorded as they wrote
-      # them.
       - id: trailing-whitespace
-        exclude: ^evals/[^/]+/results/.*\.scena\.xml$
       - id: end-of-file-fixer
-        exclude: ^evals/[^/]+/results/.*\.scena\.xml$
       - id: check-merge-conflict
 
   - repo: https://github.com/DavidAnson/markdownlint-cli2
@@ -59,14 +55,13 @@ repos:
           - remark-validate-links@13.1.0
         files: \.md$
       # The tests check the prompts in tests/schema/invalid/ and tests/check/,
-      # most of which have errors on purpose. The prompts that authors wrote
-      # in the evals are a record, whatever errors they have.
+      # most of which have errors on purpose.
       - id: check-prompts
         name: check prompts
         entry: uv run plugins/scena/skills/author/scripts/check.py
         language: system
         files: \.scena\.xml$
-        exclude: ^(tests/(schema/invalid|check)|evals/[^/]+/results)/
+        exclude: ^tests/(schema/invalid|check)/
       # Claude Code's validator checks each manifest, but passes a skill whose
       # front matter does not parse, so validate-skills checks the skills.
       - id: validate-marketplace
