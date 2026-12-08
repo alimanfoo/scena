@@ -1,0 +1,12 @@
+<prompt>
+  <routine name="main">
+    <for-each>
+      <items>The letters "a" and "b", in that order.</items>
+      <for-each>
+        <items>The digits "1" and "2", in that order.</items>
+        <do>Append a line to log.txt consisting of the current letter followed immediately by the current digit, with nothing between them.</do>
+      </for-each>
+    </for-each>
+    <do>Append the line "end" to log.txt.</do>
+  </routine>
+</prompt>

@@ -1,0 +1,10 @@
+<prompt>
+  <routine name="main">
+    <do>Create colours.txt as an empty file.</do>
+    <for-each>
+      <items>The lines of colours.txt, in order.</items>
+      <do>Append this line to log.txt as a line.</do>
+    </for-each>
+    <do>Append the line "end" to log.txt.</do>
+  </routine>
+</prompt>

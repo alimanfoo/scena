@@ -1,0 +1,18 @@
+<prompt>
+  <routine name="main">
+    <for-each>
+      <items>The letters a and b, in that order.</items>
+      <call routine="append-digits">
+        <with-param name="letter">The letter of this pass.</with-param>
+      </call>
+    </for-each>
+    <do>Append the line "end" to log.txt.</do>
+  </routine>
+  <routine name="append-digits">
+    <param name="letter"/>
+    <for-each>
+      <items>The digits 1 and 2, in that order.</items>
+      <do>Append a line to log.txt containing letter followed immediately by the digit of this pass, with nothing between them.</do>
+    </for-each>
+  </routine>
+</prompt>
