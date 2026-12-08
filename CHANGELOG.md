@@ -3,6 +3,31 @@
 Each release of Scena, newest first, with what it changed for a user.
 [docs/releasing.md](docs/releasing.md) gives the rules for versions.
 
+## 0.5.0 (2026-12-08)
+
+The language gains `if` and `choose`.
+
+In the language, an `if` element holds a `test`, then a branch of one or
+more instructions, which is executed if the test holds. A `choose`
+element holds one or more `when` elements, each with a test and a
+branch, then perhaps an `otherwise` element with a branch: the branch of
+the first `when` whose test holds is executed, or, if none holds, that
+of the `otherwise`. A test is decided when it is reached, by finding out
+whether its condition holds, and the agent does nothing to make it hold
+or not hold. ([#51](https://github.com/alimanfoo/scena/pull/51))
+
+The checker reports a `test` that holds no text.
+([#51](https://github.com/alimanfoo/scena/pull/51))
+
+`scena:play` has the player work through the instructions one at a time,
+making no tool call for an instruction until those of the instruction
+before it have returned their results, and finish a branch before the
+instruction after it. It has the player write a `say` element's message
+in the text of its response, before any tool call of the instruction
+after it. ([#48](https://github.com/alimanfoo/scena/pull/48),
+[#49](https://github.com/alimanfoo/scena/pull/49),
+[#51](https://github.com/alimanfoo/scena/pull/51))
+
 ## 0.4.0 (2026-12-08)
 
 The language gains parameters.

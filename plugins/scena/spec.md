@@ -33,10 +33,12 @@ value.
 ## Instructions
 
 An instruction is an element that states something for the agent to do.
-The agent reads the text of an instruction in the context of the whole
-prompt, so the text can refer to other instructions, and to what they
-produced. The text cannot cause an instruction to be executed, skipped
-or repeated, or change the order in which instructions are executed.
+The agent reads the text of an instruction, and of a test, in the
+context of the whole prompt, so the text can refer to other
+instructions, and to what they produced. The text cannot cause an
+instruction to be executed, skipped or repeated, or change the order in
+which instructions are executed, other than through the decision of a
+test.
 
 ### Do
 
@@ -80,6 +82,9 @@ element is executed, the tests of its `when` elements are decided in
 order, until one holds, and the sequence of instructions of that `when`
 element is executed. If none holds, the sequence of instructions of the
 `otherwise` element, if there is one, is executed.
+
+The sequence of instructions of an `if`, a `when` or an `otherwise`
+element is a branch.
 
 ## Tests
 

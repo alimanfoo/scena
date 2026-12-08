@@ -1,4 +1,1 @@
 poc/
-# The eval runner writes these records, and a rewrapped record would differ
-# from what it wrote.
-evals/*/results/

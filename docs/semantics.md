@@ -81,7 +81,7 @@ specification's rules about the XML, such as that a prompt has no
 document type declaration, ensure that the text of a prompt determines
 its abstract syntax.
 
-The static semantics of a prompt are the properties that the
+The static semantics of a prompt is the properties that the
 specification requires of it, such as that no two routines have the same
 name, and that no routine calls itself. A prompt that has them all is
 **valid**, and the checker decides validity. The dynamic semantics is
@@ -259,15 +259,16 @@ instructions when those of its expansion are, and a `call`, an `if` or a
 test is decided when an occurrence of it is realized.
 
 Four consequences follow. The text of an instruction cannot add or
-remove an occurrence, or change program order, so an execution that
-skips or repeats an instruction because another's text says to does not
-conform. A decision need not be stated: the test oracle infers it from
-what the realization of the test found out, and an execution that takes
-the branch that a test selects conforms whether or not it says what it
-decided. An execution that makes the tool calls of two occurrences in
-one response does not conform, since those calls are unordered. And an
-execution in which the work of a `do` occurrence cannot be done does not
-conform, whether the agent then halts or continues.
+remove an occurrence, or change program order, other than through the
+decision of a test, so an execution that skips or repeats an instruction
+because another's text says to does not conform. A decision need not be
+stated: the test oracle infers it from what the realization of the test
+found out, and an execution that takes the branch that a test selects
+conforms whether or not it says what it decided. An execution that makes
+the tool calls of two occurrences in one response does not conform,
+since those calls are unordered. And an execution in which the work of a
+`do` occurrence cannot be done does not conform, whether the agent then
+halts or continues.
 
 ### Sequential executions
 
