@@ -9,9 +9,9 @@ Read in full the given prompt file, then execute it as described below.
 ## routine
 
 A `routine` element defines a sequence of instructions to be executed in
-order. The order of child elements within the routine defines the
-sequence of execution steps. Work through the instructions step by step,
-ensuring each is complete before starting the next.
+order. The order of instructions within the routine defines the sequence
+of execution steps. Work through the instructions step by step, ensuring
+each is complete before starting the next.
 
 Execution of the prompt starts at the routine named `main`. If there is
 no routine named `main`, there is nothing to execute. Any other routine
