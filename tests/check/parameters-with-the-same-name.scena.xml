@@ -2,7 +2,6 @@
 <prompt>
   <routine name="main">
     <call routine="stamp">
-      <with-param name="word">kettle</with-param>
       <with-param name="Word">violet</with-param>
     </call>
   </routine>

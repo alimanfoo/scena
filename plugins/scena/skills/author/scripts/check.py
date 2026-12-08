@@ -154,7 +154,7 @@ def with_param_errors(*, root: etree._Element) -> list[Error]:
                 message=f'<call> gives no value for the parameter "{param}" '
                 f'of the routine "{name}"',
             )
-            for param in params[name]
+            for param in dict.fromkeys(params[name])
             if param not in given
         ]
     return errors
