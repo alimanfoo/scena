@@ -1,0 +1,5 @@
+<prompt>
+  <routine name="main">
+    <do>Append the lines "A", "B", and "C", in that order, to log.txt.</do>
+  </routine>
+</prompt>
