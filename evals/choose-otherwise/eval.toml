@@ -1,0 +1,5 @@
+purpose = "A choose in which no test holds executes the instructions of its otherwise."
+description = 'a prompt that writes the line "amber" to colour.txt; then does one of three things: if colour.txt holds the word "slate", appends the line "slate" to log.txt; otherwise, if colour.txt holds the word "violet", appends the line "violet" to log.txt; otherwise appends the line "other" to log.txt; then appends the line "end" to log.txt'
+
+[expect.files]
+"log.txt" = ["other", "end"]

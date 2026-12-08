@@ -1,0 +1,5 @@
+purpose = "A choose executes the instructions of the first when whose test holds, and no others, even when a later test holds too."
+description = 'a prompt that writes the line "amber" to colour.txt; then does one of three things: if colour.txt holds the word "amber", appends the line "first" to log.txt; otherwise, if colour.txt holds one line, appends the line "second" to log.txt; otherwise appends the line "other" to log.txt; then appends the line "end" to log.txt'
+
+[expect.files]
+"log.txt" = ["first", "end"]

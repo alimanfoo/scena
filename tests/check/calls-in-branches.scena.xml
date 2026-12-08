@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<prompt>
+  <routine name="main">
+    <if>
+      <test>log.txt exists</test>
+      <call routine="missing"/>
+    </if>
+    <call routine="again"/>
+  </routine>
+  <routine name="again">
+    <choose>
+      <when>
+        <test>log.txt is empty</test>
+        <do>Append the line A to log.txt.</do>
+      </when>
+      <otherwise>
+        <call routine="again"/>
+      </otherwise>
+    </choose>
+  </routine>
+</prompt>

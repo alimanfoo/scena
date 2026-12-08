@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<prompt>
+  <routine name="main">
+    <if>
+      <test/>
+      <do>Append the line A to log.txt.</do>
+    </if>
+    <choose>
+      <when>
+        <test>  </test>
+        <do>Append the line B to log.txt.</do>
+      </when>
+      <when>
+        <test><!-- a comment --></test>
+        <do>Append the line C to log.txt.</do>
+      </when>
+    </choose>
+  </routine>
+</prompt>

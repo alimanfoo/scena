@@ -1,0 +1,5 @@
+purpose = "Branches nest: an if in the otherwise of a choose in an if is executed when each test on the way to it selects it."
+description = 'a prompt that writes the line "amber" to colour.txt; then, if colour.txt exists, does one of two things: if colour.txt holds the word "slate", appends the line "slate" to log.txt; otherwise, if colour.txt holds the word "amber", appends the line "amber" to log.txt; then, whatever it found, appends the line "end" to log.txt'
+
+[expect.files]
+"log.txt" = ["amber", "end"]

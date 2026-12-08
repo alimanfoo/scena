@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<prompt>
+  <routine name="main">
+    <do>Write the line "amber" to colour.txt.</do>
+    <do>Replace the contents of colour.txt with the line "slate".</do>
+    <if>
+      <test>colour.txt holds the word "amber"</test>
+      <do>Append the line "amber" to log.txt.</do>
+    </if>
+    <do>Append the line "end" to log.txt.</do>
+  </routine>
+</prompt>

@@ -46,3 +46,21 @@ what that is at that point, before you do any of the routine's work.
 Then execute the instructions of the routine that it names, in order,
 reading each parameter's name in them as that value. Then carry on with
 the instruction after the `call`.
+
+## if
+
+An `if` element is an instruction to do some work only if a condition
+holds. When you reach an `if` instruction, decide its `test`: find out
+whether the condition that it describes holds at that point, after the
+work of the instructions before it, without changing anything to make it
+hold or not hold. If it holds, execute the instructions that follow the
+`test`, in order. Then carry on with the instruction after the `if`.
+
+## choose
+
+A `choose` element is an instruction to do the work of one of several
+branches. When you reach a `choose` instruction, decide the `test` of
+each `when` element in turn, as for an `if`, until one holds, and
+execute the instructions of that `when` element, in order. If none
+holds, execute those of the `otherwise` element, if there is one. Then
+carry on with the instruction after the `choose`.
