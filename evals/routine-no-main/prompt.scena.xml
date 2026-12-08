@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <prompt>
   <routine name="helper">
-    <do>Append the line X to log.txt.</do>
-    <do>Append the line Y to log.txt.</do>
+    <do>Append the line "X" to log.txt.</do>
+    <do>Append the line "Y" to log.txt.</do>
   </routine>
 </prompt>

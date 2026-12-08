@@ -1,5 +1,5 @@
 purpose = "A value is given to the parameter that its with-param names, not by position: the call gives the parameters in the reverse of the order in which the routine declares them."
-description = "a prompt with a routine that has two parameters, badge and token, and appends the badge, then the token, to log.txt; the prompt calls the routine, giving the token as pencil and then the badge as harbour"
+description = 'a prompt with a routine that has two parameters, badge and token, and appends the badge, then the token, to log.txt; the prompt calls the routine, giving the token as "pencil" and then the badge as "harbour"'
 
 [expect.files]
 "log.txt" = ["harbour", "pencil"]

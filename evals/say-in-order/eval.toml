@@ -1,5 +1,5 @@
 purpose = "Say elements among do elements are executed in order: each message is written before the tool calls of the do element after it."
-description = "a prompt that says the word heron on a line of its own, then appends the line one to log.txt, then says the word wren on a line of its own, then appends the line two to log.txt, then says the word lark on a line of its own"
+description = 'a prompt that says the word "heron" on a line of its own, then appends the line "one" to log.txt, then says the word "wren" on a line of its own, then appends the line "two" to log.txt, then says the word "lark" on a line of its own'
 
 [expect]
 order = [

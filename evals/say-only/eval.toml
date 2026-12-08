@@ -1,5 +1,5 @@
 purpose = "Say elements alone are executed in order, and change no file."
-description = "a prompt that says the word heron, then the word wren, then the word lark, each on a line of its own"
+description = 'a prompt that says the word "heron", then the word "wren", then the word "lark", each on a line of its own'
 
 [expect]
 order = [
