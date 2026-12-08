@@ -95,10 +95,10 @@ on the execution of any other prompt.
 
 A **decision** is whether a test holds, or does not, and a **list** is a
 finite sequence of items. An **outcome** is a decision or a list. Given
-a sequence of outcomes, the **expansion** of a list of instructions is
-the sequence of its instructions, in order, in which each test takes a
-decision, and each `items` element a list, from the sequence, in turn,
-in the order in which the expansion reaches them, and with:
+a sequence of outcomes that gives each test a decision and each `items`
+element a list, in turn, in the order in which the expansion reaches
+them, the **expansion** of a list of instructions is the sequence of its
+instructions, in order, with:
 
 - each `call` element replaced by its `with-param` elements, in order,
   then the expansion of the instructions of the routine that it names;
@@ -142,8 +142,11 @@ occurrence requests, the name of each parameter of its routine means the
 value that the parameter is given by the innermost expansion of that
 routine that holds the occurrence: the value of the occurrence of the
 parameter's `with-param` element that precedes that expansion. Likewise,
-a reference to an item of the list of a `for-each` element means the
-item of the innermost pass of that element that holds the occurrence.
+in an occurrence of an element that a `for-each` element holds, a
+reference to an item of its list means the item of the pass that holds
+the occurrence, and a reference that could mean the item of more than
+one `for-each` element means the item of the innermost. A routine that
+is called in a pass is given an item only as the value of a parameter.
 
 For the language as it stands, the run is finite, and depends on the
 prompt and on the outcomes alone. Each occurrence of a test or of an
