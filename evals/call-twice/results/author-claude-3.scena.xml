@@ -1,10 +1,10 @@
 <prompt>
   <routine name="main">
-    <call routine="log-copper-meadow"/>
-    <call routine="log-copper-meadow"/>
-  </routine>
-  <routine name="log-copper-meadow">
-    <do>Append the line "copper" to log.txt.</do>
+    <call routine="append-copper"/>
     <do>Append the line "meadow" to log.txt.</do>
+    <call routine="append-copper"/>
+  </routine>
+  <routine name="append-copper">
+    <do>Append the line "copper" to log.txt.</do>
   </routine>
 </prompt>
