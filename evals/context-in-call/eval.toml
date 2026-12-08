@@ -1,5 +1,5 @@
 purpose = "A context in a routine is in force in the routines that it calls."
-description = 'a prompt with a routine that appends the name of the project's colour to log.txt; the prompt states, as information, that the project's colour is "green", then calls the routine'
+description = "a prompt with a routine that appends the name of the project's colour to log.txt; the prompt states, as information, that the project's colour is \"green\", then calls the routine"
 
 [expect.files]
 "log.txt" = ["green"]

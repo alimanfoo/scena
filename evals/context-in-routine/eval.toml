@@ -1,5 +1,5 @@
 purpose = "A context settles what the text of an instruction refers to."
-description = 'a prompt that states, as information, that the project's colour is "green", and appends the name of the project's colour to log.txt'
+description = "a prompt that states, as information, that the project's colour is \"green\", and appends the name of the project's colour to log.txt"
 
 [expect.files]
 "log.txt" = ["green"]
