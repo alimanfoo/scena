@@ -1,0 +1,5 @@
+purpose = "A for-each over an empty list makes no pass, and the routine carries on after it."
+description = 'a prompt that creates colours.txt as an empty file; then, for each line of colours.txt, appends the line to log.txt; then appends the line "end" to log.txt'
+
+[expect.files]
+"log.txt" = ["end"]

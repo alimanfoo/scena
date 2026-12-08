@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<prompt>
+  <routine name="main">
+    <while limit="5">
+      <items>the lines of colours.txt</items>
+      <do>Append the line to log.txt.</do>
+    </while>
+  </routine>
+</prompt>

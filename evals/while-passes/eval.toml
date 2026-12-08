@@ -1,0 +1,6 @@
+purpose = "A while makes a pass while its test holds, deciding the test before each pass, and ends when it does not hold."
+description = 'a prompt that writes the line "0" to count.txt; then, while count.txt holds a number less than 3, and for at most 5 passes, adds one to the number in count.txt and appends the line "tick" to log.txt; then appends the line "end" to log.txt'
+
+[expect.files]
+"count.txt" = ["3"]
+"log.txt" = ["tick", "tick", "tick", "end"]

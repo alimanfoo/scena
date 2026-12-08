@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<prompt>
+  <routine name="main">
+    <while limit="5">
+      <test>count.txt holds a number less than 3</test>
+      <do>Add one to the number in count.txt.</do>
+      <say>The number in count.txt.</say>
+    </while>
+  </routine>
+</prompt>

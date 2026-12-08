@@ -67,3 +67,26 @@ execute the instructions of that `when` element, in order. If none
 holds, execute those of the `otherwise` element, if there is one. Then,
 once the last of them has returned its results, carry on with the
 instruction after the `choose`.
+
+## for-each
+
+A `for-each` element is an instruction to do some work once for each
+item of a list. When you reach a `for-each` instruction, find out what
+list its `items` describes at that point, once the tool calls of the
+instructions before it have returned their results. Then, for each item
+in turn, in the list's order, execute the instructions that follow the
+`items`, reading any reference to an item of the list as that item, and
+finish each pass before you start the next. What the passes do does not
+change the list. Then carry on with the instruction after the
+`for-each`.
+
+## while
+
+A `while` element is an instruction to repeat some work while a
+condition holds. When you reach a `while` instruction, decide its
+`test`, as for an `if`. If it holds, execute the instructions that
+follow the `test`, in order, then, once the tool calls of the last of
+them have returned their results, decide the test again, and so on. Stop
+when the test does not hold, or when you have executed the instructions
+as many times as the `while` element's `limit`, without deciding the
+test again. Then carry on with the instruction after the `while`.

@@ -38,7 +38,7 @@ context of the whole prompt, so the text can refer to other
 instructions, and to what they produced. The text cannot cause an
 instruction to be executed, skipped or repeated, or change the order in
 which instructions are executed, other than through the decision of a
-test.
+test, or the list that the items of a `for-each` element describe.
 
 ### Do
 
@@ -83,8 +83,29 @@ order, until one holds, and the sequence of instructions of that `when`
 element is executed. If none holds, the sequence of instructions of the
 `otherwise` element, if there is one, is executed.
 
-The sequence of instructions of an `if`, a `when` or an `otherwise`
-element is a branch.
+### For-each
+
+A `for-each` element is an instruction that holds an `items` element,
+then a sequence of one or more instructions. The `items` element holds
+text that describes a list. When a `for-each` element is executed, the
+agent finds out what list the text describes at that point, and the
+sequence of instructions is executed once for each item of the list, in
+the list's order. Each of these executions is a pass. In a pass, a
+reference in the text of the instructions to an item of the list means
+the item of that pass. What the passes do does not change the list.
+
+### While
+
+A `while` element is an instruction that holds a test, then a sequence
+of one or more instructions, and whose `limit` attribute is a positive
+integer. When a `while` element is executed, its sequence of
+instructions is executed repeatedly, and each of these executions is a
+pass. Before each pass, the test is decided, and if it does not hold,
+the execution of the `while` element ends. It also ends after as many
+passes as its limit, without deciding the test again.
+
+The sequence of instructions of an `if`, a `when`, an `otherwise`, a
+`for-each` or a `while` element is a branch.
 
 ## Tests
 

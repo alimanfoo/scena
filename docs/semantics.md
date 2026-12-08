@@ -15,11 +15,11 @@ interprets the specification.
 The semantics has five components:
 
 1. **Syntax**: a prompt is a list of routines, each a list of parameters
-   and a list of instructions, which hold text, call a routine or branch
-   on a test.
+   and a list of instructions, which hold text, call a routine, or
+   branch or repeat on what the agent finds out.
 2. **Dynamic semantics**: the run of a prompt is the sequence of
-   occurrences that its control flow gives, given the decisions of its
-   tests.
+   occurrences that its control flow gives, given what the agent finds
+   out at each test and each list.
 3. **Executions**: an execution is what an agent does when it is given a
    prompt to execute.
 4. **Observable behaviour**: the trace of an execution is what the
@@ -73,10 +73,13 @@ a list of parameters, each with a name, and a list of instructions.
 Every instruction is a `do` or a `say` element, which holds text; a
 `call` element, which names a routine and holds text for each of its
 parameters, in a `with-param` element; an `if` element, which holds a
-test and a list of instructions; or a `choose` element, which holds a
-list of `when` elements, each with a test and a list of instructions,
-and may hold an `otherwise` element, with a list of instructions. A test
-is a `test` element, which holds text. The concrete syntax is XML. The
+test and a list of instructions; a `choose` element, which holds a list
+of `when` elements, each with a test and a list of instructions, and may
+hold an `otherwise` element, with a list of instructions; a `for-each`
+element, which holds an `items` element, which holds text, and a list of
+instructions; or a `while` element, which has a positive integer, its
+limit, and holds a test and a list of instructions. A test is a `test`
+element, which holds text. The concrete syntax is XML. The
 specification's rules about the XML, such as that a prompt has no
 document type declaration, ensure that the text of a prompt determines
 its abstract syntax.
@@ -90,11 +93,12 @@ on the execution of any other prompt.
 
 ## Dynamic semantics
 
-A **decision** is whether a test holds, or does not. Given a sequence of
-decisions, the **expansion** of a list of instructions is the sequence
-of its instructions, in order, in which each test, in the order in which
-the expansion reaches it, takes the next decision of the sequence, and
-with:
+A **decision** is whether a test holds, or does not, and a **list** is a
+finite sequence of items. An **outcome** is a decision or a list. Given
+a sequence of outcomes, the **expansion** of a list of instructions is
+the sequence of its instructions, in order, in which each test takes a
+decision, and each `items` element a list, from the sequence, in turn,
+in the order in which the expansion reaches them, and with:
 
 - each `call` element replaced by its `with-param` elements, in order,
   then the expansion of the instructions of the routine that it names;
@@ -104,40 +108,52 @@ with:
   order, up to and including the first whose decision is that it holds,
   then the expansion of the instructions of that `when` element, or, if
   there is none, the expansion of the instructions of the `otherwise`
-  element, if there is one.
+  element, if there is one;
+- each `for-each` element replaced by its `items` element, then, for
+  each item of its list, in order, the expansion of its instructions, a
+  **pass** for that item;
+- each `while` element replaced by its test, then, if the test's
+  decision is that it holds, the expansion of its instructions, a pass,
+  followed, if its limit is greater than 1, by the replacement of the
+  same `while` element with a limit 1 less.
 
 The expansion of a routine is the expansion of its instructions. No
-routine of a valid prompt calls itself, so each expansion is finite, and
-takes finitely many decisions. Given a sequence of decisions, the
-**run** of a valid prompt is the expansion of its routine named `main`,
-or the empty sequence if it has no such routine. Each element of the run
-is an **occurrence** of a `do`, a `say`, a `with-param` or a `test`
-element. The order of the run is **program order**. An occurrence of a
-`do` element requests the work that its text states, an occurrence of a
-`say` element requests a message that says what its text describes, and
-an occurrence of a `with-param` element requests that the agent find out
-what its text refers to. What the text refers to when the occurrence is
-realized is the **value** that the occurrence gives its parameter. An
-occurrence of a `test` element requests that the agent find out whether
-the condition that its text describes holds, doing nothing to make it
-hold or not hold. The decision that the occurrence takes from the
-sequence is the occurrence's decision.
+routine of a valid prompt calls itself, and each list and each limit is
+finite, so each expansion is finite, and takes finitely many outcomes.
+Given a sequence of outcomes, the **run** of a valid prompt is the
+expansion of its routine named `main`, or the empty sequence if it has
+no such routine. Each element of the run is an **occurrence** of a `do`,
+a `say`, a `with-param`, a `test` or an `items` element. The order of
+the run is **program order**. An occurrence of a `do` element requests
+the work that its text states, an occurrence of a `say` element requests
+a message that says what its text describes, and an occurrence of a
+`with-param` element requests that the agent find out what its text
+refers to. What the text refers to when the occurrence is realized is
+the **value** that the occurrence gives its parameter. An occurrence of
+a `test` element requests that the agent find out whether the condition
+that its text describes holds, doing nothing to make it hold or not
+hold, and an occurrence of an `items` element requests that the agent
+find out what list its text describes. The outcome that an occurrence
+takes from the sequence is the occurrence's outcome.
 
 An occurrence belongs to the routine that holds its element, and a
 `with-param` element to the routine that holds its call. In what an
 occurrence requests, the name of each parameter of its routine means the
 value that the parameter is given by the innermost expansion of that
 routine that holds the occurrence: the value of the occurrence of the
-parameter's `with-param` element that precedes that expansion.
+parameter's `with-param` element that precedes that expansion. Likewise,
+a reference to an item of the list of a `for-each` element means the
+item of the innermost pass of that element that holds the occurrence.
 
 For the language as it stands, the run is finite, and depends on the
-prompt and on the decisions alone. Each occurrence of a test precedes,
-in program order, every occurrence whose presence depends on its
-decision, so the run is defined directly, without an abstract machine.
-This is the precise sense in which Scena makes control flow explicit and
-leaves the rest as prose: the prompt determines which occurrences there
-can be and their order, and the agent's judgement determines how each is
-realized, and so, through the decisions, which of them there are.
+prompt and on the outcomes alone. Each occurrence of a test or of an
+`items` element precedes, in program order, every occurrence whose
+presence depends on its outcome, so the run is defined directly, without
+an abstract machine. This is the precise sense in which Scena makes
+control flow explicit and leaves the rest as prose: the prompt
+determines which occurrences there can be and their order, and the
+agent's judgement determines how each is realized, and so, through the
+outcomes, which of them there are.
 
 ## Executions
 
@@ -198,8 +214,9 @@ and the trace, and makes these judgements:
    defined below;
 3. whether the events that realize an occurrence do what it requests,
    and do it once;
-4. for an occurrence of a test, which decision the trace and the
-   transcript before the execution support at the occurrence's place;
+4. for an occurrence of a test or of an `items` element, which outcome
+   the trace and the transcript before the execution support at the
+   occurrence's place;
 5. for a tool call that realizes two occurrences, whether it does the
    part of the earlier before the part of the later;
 6. whether an event that realizes no occurrence carries out any part of
@@ -212,7 +229,7 @@ relative to one test oracle.
 
 ### Witnesses
 
-A **witness** for a trace chooses a sequence of decisions, and so a run,
+A **witness** for a trace chooses a sequence of outcomes, and so a run,
 divides each message into consecutive **segments**, and relates each
 segment and tool call of the trace to the occurrences of the run that it
 realizes. An event **realizes** an occurrence when it does part of what
@@ -246,29 +263,30 @@ A trace **conforms** to a prompt when it has a witness under which:
 3. **Unmatched events**: no unmatched event carries out any part of what
    an instruction of the prompt requests, or undoes what a realization
    did.
-4. **Decisions**: the decision of each occurrence of a test is the one
-   that the trace and the transcript before the execution support at the
-   occurrence's place.
+4. **Outcomes**: the outcome of each occurrence of a test or of an
+   `items` element is the one that the trace and the transcript before
+   the execution support at the occurrence's place.
 
 An execution conforms to a prompt when its trace does. In the
 specification's terms, a `do` or a `say` element is executed when an
 occurrence of it is realized. A routine is executed when the occurrences
 of an expansion of it in the run are realized, a sequence of
-instructions when those of its expansion are, and a `call`, an `if` or a
-`choose` element when those of the expansion that replaces it are. A
-test is decided when an occurrence of it is realized.
+instructions when those of its expansion are, and a `call`, an `if`, a
+`choose`, a `for-each` or a `while` element when those of the expansion
+that replaces it are. A test is decided when an occurrence of it is
+realized.
 
 Four consequences follow. The text of an instruction cannot add or
-remove an occurrence, or change program order, other than through the
-decision of a test, so an execution that skips or repeats an instruction
-because another's text says to does not conform. A decision need not be
-stated: the test oracle infers it from what the realization of the test
-found out, and an execution that takes the branch that a test selects
-conforms whether or not it says what it decided. An execution that makes
-the tool calls of two occurrences in one response does not conform,
-since those calls are unordered. And an execution in which the work of a
-`do` occurrence cannot be done does not conform, whether the agent then
-halts or continues.
+remove an occurrence, or change program order, other than through an
+outcome, so an execution that skips or repeats an instruction because
+another's text says to does not conform. An outcome need not be stated:
+the test oracle infers it from what the occurrence's realization found
+out, and an execution that takes the branch that a test selects, or
+makes a pass for each item of a list, conforms whether or not it says
+what it found. An execution that makes the tool calls of two occurrences
+in one response does not conform, since those calls are unordered. And
+an execution in which the work of a `do` occurrence cannot be done does
+not conform, whether the agent then halts or continues.
 
 ### Sequential executions
 
