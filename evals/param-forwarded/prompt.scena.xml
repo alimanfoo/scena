@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<prompt>
+  <routine name="main">
+    <do>Write the line "kettle" to topic.txt.</do>
+    <call routine="outer">
+      <with-param name="item">the word in topic.txt</with-param>
+    </call>
+  </routine>
+  <routine name="outer">
+    <param name="item"/>
+    <do>Replace the contents of topic.txt with the line "violet".</do>
+    <call routine="stamp">
+      <with-param name="word">the item</with-param>
+    </call>
+  </routine>
+  <routine name="stamp">
+    <param name="word"/>
+    <do>Append the word to log.txt.</do>
+  </routine>
+</prompt>

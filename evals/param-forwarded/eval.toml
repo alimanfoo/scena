@@ -1,0 +1,6 @@
+purpose = "A value that a routine passes on to another routine is the value that it was given, not the text that gave it: the word in topic.txt before the first routine changes it."
+description = 'a prompt that writes the line "kettle" to topic.txt, then calls a routine, giving it the word in topic.txt as its item; that routine replaces the contents of topic.txt with the line "violet", then calls a second routine, giving it the item as its word; the second routine appends the word to log.txt'
+
+[expect.files]
+"topic.txt" = ["violet"]
+"log.txt" = ["kettle"]
