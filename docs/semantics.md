@@ -219,14 +219,13 @@ occurrence of it is realized. A routine is executed when the occurrences
 of an expansion of it in the run are realized, and a `call` element when
 those of the expansion that replaces it are.
 
-Three consequences follow. The text of an instruction affects only what
-its own occurrence requests: it cannot add or remove an occurrence, or
-change program order, so an execution that skips or repeats an
-instruction because another's text says to does not conform. An
-execution that makes the tool calls of two occurrences in one response
-does not conform, since those calls are unordered. And an execution in
-which the work of a `do` occurrence cannot be done does not conform,
-whether the agent then halts or continues.
+Three consequences follow. The text of an instruction cannot add or
+remove an occurrence, or change program order, so an execution that
+skips or repeats an instruction because another's text says to does not
+conform. An execution that makes the tool calls of two occurrences in
+one response does not conform, since those calls are unordered. And an
+execution in which the work of a `do` occurrence cannot be done does not
+conform, whether the agent then halts or continues.
 
 ### Sequential executions
 
