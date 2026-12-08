@@ -1,8 +1,0 @@
-<prompt>
-  <routine name="main">
-    <say>Say exactly the following three words, each on its own line, with no other text:
-heron
-wren
-lark</say>
-  </routine>
-</prompt>
