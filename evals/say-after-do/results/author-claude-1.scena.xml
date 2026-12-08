@@ -1,9 +1,9 @@
 <prompt>
   <routine name="main">
-    <do>Append the line "one" to log.txt.</do>
+    <do>Append the line "one" to the file log.txt.</do>
     <say>Say the word "heron" on a line of its own.</say>
-    <do>Append the line "two" to log.txt.</do>
+    <do>Append the line "two" to the file log.txt.</do>
     <say>Say the word "wren" on a line of its own.</say>
-    <do>Append the line "three" to log.txt.</do>
+    <do>Append the line "three" to the file log.txt.</do>
   </routine>
 </prompt>

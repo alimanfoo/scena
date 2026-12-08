@@ -1,0 +1,20 @@
+<prompt>
+  <routine name="append-word">
+    <param name="word"/>
+    <do>Append word to log.txt.</do>
+  </routine>
+  <routine name="handle-item">
+    <param name="item"/>
+    <call routine="append-word">
+      <with-param name="word">item</with-param>
+    </call>
+  </routine>
+  <routine name="main">
+    <call routine="handle-item">
+      <with-param name="item">kettle</with-param>
+    </call>
+    <call routine="handle-item">
+      <with-param name="item">violet</with-param>
+    </call>
+  </routine>
+</prompt>

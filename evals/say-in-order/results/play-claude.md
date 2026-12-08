@@ -1,14 +1,14 @@
 # say-in-order: scena:play on claude
 
-- Date: 2026-12-07 23:18 UTC
-- Commit: bc44c44
+- Date: 2026-12-08 07:47 UTC
+- Commit: 2d36561
 - Harness: 2.1.339 (Claude Code)
 - Model: sonnet
 - Effort: low
-- Passed: 3 of 3
+- Passed: 1 of 3
 
 ## Runs
 
-1. passed
-2. passed
+1. the session's events do not match the order [{'say': 'heron'}, {'call': 'one'}, {'say': 'wren'}, {'call': 'two'}, {'say': 'lark'}]
+2. the session's events do not match the order [{'say': 'heron'}, {'call': 'one'}, {'say': 'wren'}, {'call': 'two'}, {'say': 'lark'}]
 3. passed
