@@ -5,14 +5,21 @@
       <test>colour.txt exists</test>
       <choose>
         <when>
-          <test>colour.txt holds the word "slate"</test>
-          <do>Append the line "slate" to log.txt.</do>
-        </when>
-        <when>
           <test>colour.txt holds the word "amber"</test>
           <do>Append the line "amber" to log.txt.</do>
         </when>
+        <when>
+          <test>colour.txt holds one line</test>
+          <do>Append the line "line" to log.txt.</do>
+        </when>
       </choose>
+    </if>
+    <if>
+      <test>colour.txt holds the word "slate"</test>
+      <if>
+        <test>colour.txt exists</test>
+        <do>Append the line "slate" to log.txt.</do>
+      </if>
     </if>
     <do>Append the line "end" to log.txt.</do>
   </routine>
