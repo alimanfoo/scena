@@ -14,8 +14,8 @@ interprets the specification.
 
 The semantics has five components:
 
-1. **Syntax**: a prompt is a list of routines, each a list of
-   instructions, which hold text or call a routine.
+1. **Syntax**: a prompt is a list of routines, each a list of parameters
+   and a list of instructions, which hold text or call a routine.
 2. **Dynamic semantics**: the run of a prompt is the sequence of
    instructions that its control flow gives.
 3. **Executions**: an execution is what an agent does when it is given a
@@ -67,11 +67,13 @@ The semantics assumes that:
 ## Syntax
 
 The abstract syntax of a prompt is a list of routines, each with a name,
-and each a list of instructions. Every instruction is a `do` or a `say`
-element, which holds text, or a `call` element, which names a routine.
-The concrete syntax is XML. The specification's rules about the XML,
-such as that a prompt has no document type declaration, ensure that the
-text of a prompt determines its abstract syntax.
+a list of parameters, each with a name, and a list of instructions.
+Every instruction is a `do` or a `say` element, which holds text, or a
+`call` element, which names a routine and holds text for each of its
+parameters, in a `with-param` element. The concrete syntax is XML. The
+specification's rules about the XML, such as that a prompt has no
+document type declaration, ensure that the text of a prompt determines
+its abstract syntax.
 
 The static semantics of a prompt are the properties that the
 specification requires of it, such as that no two routines have the same
@@ -92,6 +94,15 @@ routine. Each element of the run is an **occurrence** of a `do` or a
 of a `do` element requests the work that its text states, and an
 occurrence of a `say` element requests a message that says what its text
 describes.
+
+An occurrence in the expansion that replaces a `call` element is
+**bound** by that call, and by each call whose expansion holds that
+expansion. In what an occurrence requests, the name of each parameter of
+its routine means the **value** that the innermost of the calls that
+bind it gives the parameter. The value that a call gives a parameter is
+what the text of its `with-param` element refers to when the call is
+executed, read in the context of the call, in which the name of each
+parameter of the calling routine means its value in turn.
 
 For the language as it stands, the run is finite, and depends on the
 prompt alone and not on anything that the agent does, so it is defined
@@ -120,9 +131,10 @@ The agent carries out each occurrence with the whole prompt and the
 execution so far in its context, so the text of one instruction can
 refer to another, or to what an earlier occurrence produced: "Fix the
 cause of each failure that you noted" refers to data that exists only in
-the context. Scena's control flow is explicit, but its data flow is
-implicit: through the context, and through the external state, since one
-occurrence can write a file that a later one reads.
+the context. Scena's control flow is explicit, but most of its data flow
+is implicit: through the context, and through the external state, since
+one occurrence can write a file that a later one reads. A call makes
+explicit only what a routine is given, as the values of its parameters.
 
 ## Observable behaviour
 
@@ -153,7 +165,9 @@ program that is given the prompt, the transcript before the execution
 and the trace, and makes these judgements:
 
 1. what each occurrence requests, read in the context of the whole
-   prompt and of the transcript;
+   prompt and of the transcript, with each value that a call gives read
+   at the point of the trace after every event that realizes an
+   occurrence before the call's expansion in program order;
 2. which occurrences, if any, each event of the trace realizes, as
    defined below;
 3. whether the events that realize an occurrence do what it requests,

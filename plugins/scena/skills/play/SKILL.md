@@ -31,5 +31,7 @@ then carry on with your work.
 ## call
 
 A `call` element is an instruction to execute a routine. When you reach
-a `call` instruction, execute the instructions of the routine that it
-names, in order, then carry on with the instruction after the `call`.
+a `call` instruction, first work out what the text of each `with-param`
+refers to at that point. Then execute the instructions of the routine
+that it names, in order, reading each parameter's name in them as that
+value. Then carry on with the instruction after the `call`.

@@ -1,0 +1,5 @@
+purpose = "Each call gives its routine's parameter the value that it states, and a value passes through a second call, in which it is named by the calling routine's parameter."
+description = "a prompt with a routine that appends a given word to log.txt, and a second routine that is given an item and calls the first, giving it the item as its word; the prompt calls the second routine with the item kettle, then with the item violet"
+
+[expect.files]
+"log.txt" = ["kettle", "violet"]

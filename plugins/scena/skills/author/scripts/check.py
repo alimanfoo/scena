@@ -50,15 +50,18 @@ def series(*, items: list[str]) -> str:
     return f"{', '.join(items[:-1])} and {items[-1]}"
 
 
-def same_name_errors(*, root: etree._Element) -> list[Error]:
-    """Return an error for each name that more than one routine has."""
+def duplicate_errors(*, elements: list[etree._Element], what: str) -> list[Error]:
+    """Return an error for each name that more than one of the elements has.
+
+    What the elements are, such as "Routines", opens each error's message.
+    """
     lines = defaultdict(list)
-    for routine in root.iterchildren("routine"):
-        lines[routine.get("name")].append(routine.sourceline)
+    for element in elements:
+        lines[element.get("name")].append(element.sourceline)
     return [
         Error(
             line=found[0],
-            message=f"Routines at lines {series(items=list(map(str, found)))} "
+            message=f"{what} at lines {series(items=list(map(str, found)))} "
             f'have the same name, "{name}"',
         )
         for name, found in lines.items()
@@ -66,8 +69,30 @@ def same_name_errors(*, root: etree._Element) -> list[Error]:
     ]
 
 
+def same_name_errors(*, root: etree._Element) -> list[Error]:
+    """Return an error for each name that more than one element has, where it must not.
+
+    No two routines have the same name, nor do two parameters of a routine,
+    nor two with-params of a call.
+    """
+    errors = duplicate_errors(
+        elements=list(root.iterchildren("routine")), what="Routines"
+    )
+    for routine in root.iterchildren("routine"):
+        errors += duplicate_errors(
+            elements=list(routine.iterchildren("param")), what="Parameters"
+        )
+    for call in root.iter("call"):
+        errors += duplicate_errors(
+            elements=list(call.iterchildren("with-param")), what="<with-param> elements"
+        )
+    return errors
+
+
 def text_errors(*, root: etree._Element) -> list[Error]:
-    """Return an error for each do or say element with no text other than white space.
+    """Return an error for each element with no text other than white space.
+
+    The elements are those that hold text: do, say and with-param.
 
     An element's text is its XPath string value, so a comment in it is not
     text. White space is as `str.isspace` defines it, which takes in the
@@ -78,9 +103,61 @@ def text_errors(*, root: etree._Element) -> list[Error]:
             line=element.sourceline,
             message=f"<{element.tag}> holds no text other than white space",
         )
-        for element in root.iter("do", "say")
+        for element in root.iter("do", "say", "with-param")
         if not element.xpath("string()").strip()
     ]
+
+
+def main_parameter_errors(*, root: etree._Element) -> list[Error]:
+    """Return an error for each parameter of a routine named main."""
+    return [
+        Error(
+            line=param.sourceline,
+            message=f'The routine named "main" has a parameter, "{param.get("name")}"',
+        )
+        for param in root.xpath("routine[@name='main']/param")
+    ]
+
+
+def with_param_errors(*, root: etree._Element) -> list[Error]:
+    """Return an error for each with-param and parameter that do not match.
+
+    A with-param that names no parameter of the routine that its call names
+    is an error, as is a parameter of that routine that the call gives no
+    value for. A call that names no routine has no such error. Of routines
+    with the same name, the first is taken.
+    """
+    params = {}
+    for routine in root.iterchildren("routine"):
+        params.setdefault(
+            routine.get("name"),
+            [param.get("name") for param in routine.iterchildren("param")],
+        )
+    errors = []
+    for call in root.iter("call"):
+        name = call.get("routine")
+        if name not in params:
+            continue
+        given = [each.get("name") for each in call.iterchildren("with-param")]
+        errors += [
+            Error(
+                line=each.sourceline,
+                message=f'<with-param> names no parameter of the routine "{name}", '
+                f'"{each.get("name")}"',
+            )
+            for each in call.iterchildren("with-param")
+            if each.get("name") not in params[name]
+        ]
+        errors += [
+            Error(
+                line=call.sourceline,
+                message=f'<call> gives no value for the parameter "{param}" '
+                f'of the routine "{name}"',
+            )
+            for param in params[name]
+            if param not in given
+        ]
+    return errors
 
 
 def unknown_routine_errors(*, root: etree._Element) -> list[Error]:
@@ -165,7 +242,9 @@ def check(*, source: bytes) -> list[Error]:
         [
             *same_name_errors(root=root),
             *text_errors(root=root),
+            *main_parameter_errors(root=root),
             *unknown_routine_errors(root=root),
+            *with_param_errors(root=root),
             *cycle_errors(root=root),
         ],
         key=attrgetter("line"),

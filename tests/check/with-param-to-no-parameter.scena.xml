@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<prompt>
+  <routine name="main">
+    <call routine="stamp">
+      <with-param name="word">kettle</with-param>
+      <with-param name="colour">violet</with-param>
+    </call>
+    <call routine="stamp">
+      <with-param name="word">harbour</with-param>
+      <with-param name="Word">pencil</with-param>
+    </call>
+  </routine>
+  <routine name="stamp">
+    <param name="word"/>
+    <do>Append the word to log.txt.</do>
+  </routine>
+</prompt>

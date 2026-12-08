@@ -1,0 +1,6 @@
+purpose = "A value is what its text refers to when the call is executed: the word in current.txt before the called routine changes it."
+description = "a prompt that writes the line amber to current.txt, then calls a routine, giving it the word in current.txt as its label; the routine replaces the contents of current.txt with the line slate, then appends the label to log.txt"
+
+[expect.files]
+"current.txt" = ["slate"]
+"log.txt" = ["amber"]
