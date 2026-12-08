@@ -52,6 +52,16 @@ money, so ask the maintainer before running every eval. To try an eval
 that is new or has changed, name it, as in
 `uv run evals/run.py --harness claude --skill play evals/routine-main`.
 
+The runner writes each eval's record to `.eval-results/`, a worktree of
+the branch `eval-results`. To keep the records, commit them there,
+naming the commit of main that they measured, and push the branch:
+
+```sh
+git -C .eval-results add -A
+PRE_COMMIT_ALLOW_NO_CONFIG=1 git -C .eval-results commit -m "Record ..."
+git -C .eval-results push
+```
+
 ## Releases
 
 To make a release, follow [docs/releasing.md](docs/releasing.md).

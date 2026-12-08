@@ -52,9 +52,10 @@ git log --first-parent --oneline v<last>..HEAD
 ### 2. Run every eval
 
 Run the evals of each skill under each harness, as
-[the evals](../AGENTS.md#evals) describe, and commit the records. The
-maintainer reads the results and decides whether to release: a failing
-eval does not by itself stop a release.
+[the evals](../AGENTS.md#evals) describe, commit the records to the
+branch `eval-results`, and link to that commit from the release pull
+request. The maintainer reads the results and decides whether to
+release: a failing eval does not by itself stop a release.
 
 ### 3. Review the repository
 

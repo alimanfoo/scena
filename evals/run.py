@@ -49,16 +49,18 @@ When the runner is interrupted or terminated, it drops the runs that have
 not started and starts no new session, and once the sessions under way
 have ended, it deletes the Codex home.
 
-The runner prints each run's result. It records each eval's result in the
-eval's folder, in `results/<skill>-<harness>.md`, in place of the last, so
-that an eval can be run, and its result recorded, apart from the others.
-The record gives the commit that was checked out when the runs began,
-and whether the working tree, apart from the evals' records, had changes
-that were not committed. It lists each run with its problems, numbered
-in the order in which the runs were made. For an eval of `scena:author`,
-the prompt that the author wrote in run n, if any, is copied beside the
-record, as `results/author-<harness>-<n>.scena.xml`, in place of those
-of the last run.
+The runner prints each run's result. It records each eval's result on the
+branch `eval-results`, in `.eval-results/`, a worktree of the branch that
+it adds if there is none. The record is `<eval>/<skill>-<harness>.md`, in
+place of the last, so that an eval can be run, and its result recorded,
+apart from the others. The runner does not commit the records. A record
+gives the commit that was checked out when the runs began, and whether
+the working tree had changes that were not committed. It lists each run
+with its problems, numbered in the order in which the runs were made.
+For an eval of `scena:author`, the prompt that the author wrote in run n,
+if any, is copied beside the record, as
+`<eval>/author-<harness>-<n>.scena.xml`, in place of those of the last
+run.
 """
 
 import argparse
@@ -84,6 +86,7 @@ REPOSITORY = Path(__file__).resolve().parent.parent
 PLUGIN = REPOSITORY / "plugins" / "scena"
 CHECKER = PLUGIN / "skills" / "author" / "scripts" / "check.py"
 EVALS = REPOSITORY / "evals"
+RECORDS = REPOSITORY / ".eval-results"
 PROMPT = "prompt.scena.xml"
 TOML = "eval.toml"
 MODELS = {"claude": "sonnet", "codex": "gpt-6.1-terra"}
@@ -535,11 +538,7 @@ def version(*, harness: str) -> str:
 
 
 def commit() -> str:
-    """Return the commit that is checked out, and whether it has changes.
-
-    A change counts only if it is not committed, and is outside the evals'
-    records.
-    """
+    """Return the commit that is checked out, and whether it has changes."""
     head = subprocess.run(
         ["git", "rev-parse", "--short", "HEAD"],
         cwd=REPOSITORY,
@@ -548,13 +547,23 @@ def commit() -> str:
         check=True,
     ).stdout.strip()
     changes = subprocess.run(
-        ["git", "status", "--porcelain", "--", ".", ":(exclude)evals/*/results/*"],
+        ["git", "status", "--porcelain"],
         cwd=REPOSITORY,
         capture_output=True,
         text=True,
         check=True,
     ).stdout.strip()
     return f"{head}, with uncommitted changes" if changes else head
+
+
+def add_worktree() -> None:
+    """Add the worktree of the branch eval-results, if there is none."""
+    if not RECORDS.is_dir():
+        subprocess.run(
+            ["git", "worktree", "add", "--quiet", str(RECORDS), "eval-results"],
+            cwd=REPOSITORY,
+            check=True,
+        )
 
 
 def record(
@@ -565,12 +574,12 @@ def record(
     outcomes: list[Outcome],
     when: datetime,
 ) -> Path:
-    """Write the eval's result in its folder, and return the record's path.
+    """Write the eval's record, and return its path.
 
     The outcomes are those of the eval's runs, in order, and the prompt of
     each is copied beside the record.
     """
-    path = evaluation.folder / "results" / f"{args.skill}-{args.harness}.md"
+    path = RECORDS / evaluation.folder.name / f"{args.skill}-{args.harness}.md"
     passed = sum(not outcome.problems for outcome in outcomes)
     lines = [
         f"# {evaluation.folder.name}: scena:{args.skill} on {args.harness}",
@@ -650,6 +659,7 @@ def main() -> None:
     """Run each eval the given number of times, and record the results."""
     args = parse_args()
     checkout = commit()
+    add_worktree()
     outcomes = {evaluation.folder.name: [] for evaluation in args.evals}
     # Termination is handled as an interrupt is, so that the harness's
     # environment is removed.

@@ -89,6 +89,7 @@ the eval's prompt. An eval of `scena:author` has the author write a
 prompt from the description, runs the checker on it, then plays it.
 `evals/run.py` runs the evals of either skill several times under Claude
 Code or Codex, with the plugin from the working tree, and records each
-eval's result in the eval's folder, in `results/`, with a copy of each
-prompt that an author wrote. Evals are not deterministic, and each one
-runs an agent session, so they run before a release and not in CI.
+eval's result, with a copy of each prompt that an author wrote, on the
+branch `eval-results`, so that the records stay out of main's history.
+Evals are not deterministic, and each one runs an agent session, so they
+run before a release and not in CI.
