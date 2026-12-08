@@ -1,7 +1,0 @@
-<prompt>
-  <routine name="main">
-    <do>Append the line "A" to log.txt.</do>
-    <do>Append the line "B" to log.txt.</do>
-    <do>Append the line "C" to log.txt.</do>
-  </routine>
-</prompt>
