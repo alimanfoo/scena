@@ -10,8 +10,12 @@ Read in full the given prompt file, then execute it as described below.
 
 A `routine` element defines a sequence of instructions to be executed in
 order. The order of instructions within the routine defines the sequence
-of execution steps. Work through the instructions step by step, ensuring
-each is complete before starting the next.
+of execution steps. Work through the instructions one at a time. Do not
+make a tool call for an instruction until those of the instruction
+before it have returned their results, and never do the work of two
+instructions in one tool call. A later instruction can depend on what an
+earlier one produced, so a plan made in advance for several instructions
+can be wrong.
 
 Execution of the prompt starts at the routine named `main`. If there is
 no routine named `main`, there is nothing to execute. Any other routine
