@@ -1,7 +1,7 @@
 # call-nested: scena:author on claude
 
-- Date: 2026-12-08 07:48 UTC
-- Commit: 2d36561
+- Date: 2026-12-08 15:20 UTC
+- Commit: c24e9a3
 - Harness: 2.1.339 (Claude Code)
 - Model: sonnet
 - Effort: low

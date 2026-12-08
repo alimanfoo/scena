@@ -1,14 +1,14 @@
 # param-by-value: scena:author on claude
 
-- Date: 2026-12-08 07:48 UTC
-- Commit: 2d36561
+- Date: 2026-12-08 15:20 UTC
+- Commit: c24e9a3
 - Harness: 2.1.339 (Claude Code)
 - Model: sonnet
 - Effort: low
-- Passed: 3 of 3
+- Passed: 2 of 3
 
 ## Runs
 
-1. passed
+1. playing: log.txt holds ['slate'], not ['amber']
 2. passed
 3. passed
