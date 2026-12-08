@@ -56,7 +56,8 @@ routine of the prompt, and which holds one `with-param` element for each
 parameter of that routine, and nothing else. A `with-param` element's
 `name` attribute names one of the routine's parameters, and it holds
 text, which gives the parameter's value: what the text refers to when
-the call is executed, read in the context of the call. When a `call`
-element is executed, the instructions of the routine that it names are
-executed in place of the call, with those values. No routine calls
-itself, either directly or through the routines that it calls.
+the call is executed, before any of the routine's instructions are, read
+in the context of the call. When a `call` element is executed, the
+instructions of the routine that it names are executed in place of the
+call, with those values. No routine calls itself, either directly or
+through the routines that it calls.
