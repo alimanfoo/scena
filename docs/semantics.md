@@ -85,24 +85,25 @@ on the execution of any other prompt.
 ## Dynamic semantics
 
 The **expansion** of a routine is the sequence of its instructions, in
-order, with each `call` element replaced by the expansion of the routine
-that it names. No routine of a valid prompt calls itself, so each
-expansion is finite. The **run** of a valid prompt is the expansion of
-its routine named `main`, or the empty sequence if it has no such
-routine. Each element of the run is an **occurrence** of a `do` or a
-`say` element. The order of the run is **program order**. An occurrence
-of a `do` element requests the work that its text states, and an
-occurrence of a `say` element requests a message that says what its text
-describes.
+order, with each `call` element replaced by its `with-param` elements,
+in order, then the expansion of the routine that it names. No routine of
+a valid prompt calls itself, so each expansion is finite. The **run** of
+a valid prompt is the expansion of its routine named `main`, or the
+empty sequence if it has no such routine. Each element of the run is an
+**occurrence** of a `do`, a `say` or a `with-param` element. The order
+of the run is **program order**. An occurrence of a `do` element
+requests the work that its text states, an occurrence of a `say` element
+requests a message that says what its text describes, and an occurrence
+of a `with-param` element requests that the agent find out what its text
+refers to. What the text refers to when the occurrence is realized is
+the **value** that the occurrence gives its parameter.
 
-An occurrence in the expansion that replaces a `call` element is
-**bound** by that call, and by each call whose expansion holds that
-expansion. In what an occurrence requests, the name of each parameter of
-its routine means the **value** that the innermost of the calls that
-bind it gives the parameter. The value that a call gives a parameter is
-what the text of its `with-param` element refers to when the call is
-executed, read in the context of the call, in which the name of each
-parameter of the calling routine means its value in turn.
+An occurrence belongs to the routine that holds its element, and a
+`with-param` element to the routine that holds its call. In what an
+occurrence requests, the name of each parameter of its routine means the
+value that the parameter is given by the innermost expansion of that
+routine that holds the occurrence: the value of the occurrence of the
+parameter's `with-param` element that precedes that expansion.
 
 For the language as it stands, the run is finite, and depends on the
 prompt alone and not on anything that the agent does, so it is defined
@@ -165,9 +166,7 @@ program that is given the prompt, the transcript before the execution
 and the trace, and makes these judgements:
 
 1. what each occurrence requests, read in the context of the whole
-   prompt and of the transcript, with each value that a call gives read
-   at the point of the trace after every event that realizes an
-   occurrence before the call's expansion in program order;
+   prompt and of the transcript;
 2. which occurrences, if any, each event of the trace realizes, as
    defined below;
 3. whether the events that realize an occurrence do what it requests,
