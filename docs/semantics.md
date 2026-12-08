@@ -15,11 +15,12 @@ interprets the specification.
 The semantics has five components:
 
 1. **Syntax**: a prompt is a list of routines, each a list of parameters
-   and a list of instructions, which hold text, call a routine, or
-   branch or repeat on what the agent finds out.
+   and a list of instructions, which hold text, call a routine, branch
+   on a test, or repeat a branch for each item of a list or while a test
+   holds.
 2. **Dynamic semantics**: the run of a prompt is the sequence of
-   occurrences that its control flow gives, given what the agent finds
-   out at each test and each list.
+   occurrences that its control flow gives, given the outcome of each
+   test and each `items` element: a decision or a list.
 3. **Executions**: an execution is what an agent does when it is given a
    prompt to execute.
 4. **Observable behaviour**: the trace of an execution is what the
