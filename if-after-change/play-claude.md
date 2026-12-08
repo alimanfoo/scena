@@ -1,7 +1,7 @@
 # if-after-change: scena:play on claude
 
-- Date: 2026-12-08 19:27 UTC
-- Commit: 50b9270
+- Date: 2026-12-08 20:44 UTC
+- Commit: 6a4c2fc
 - Harness: 2.1.339 (Claude Code)
 - Model: sonnet
 - Effort: low

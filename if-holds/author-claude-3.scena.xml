@@ -2,7 +2,7 @@
   <routine name="main">
     <do>Write the line "amber" to colour.txt.</do>
     <if>
-      <test>colour.txt holds the word "amber".</test>
+      <test>colour.txt holds the word "amber"</test>
       <do>Append the line "match" to log.txt.</do>
     </if>
     <do>Append the line "end" to log.txt.</do>

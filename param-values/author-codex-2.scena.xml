@@ -3,17 +3,17 @@
     <param name="word"/>
     <do>Append word to log.txt.</do>
   </routine>
-  <routine name="append-item">
+  <routine name="process-item">
     <param name="item"/>
     <call routine="append-word">
       <with-param name="word">item</with-param>
     </call>
   </routine>
   <routine name="main">
-    <call routine="append-item">
+    <call routine="process-item">
       <with-param name="item">kettle</with-param>
     </call>
-    <call routine="append-item">
+    <call routine="process-item">
       <with-param name="item">violet</with-param>
     </call>
   </routine>

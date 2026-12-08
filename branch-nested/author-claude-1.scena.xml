@@ -8,10 +8,12 @@
           <test>colour.txt holds the word "amber"</test>
           <do>Append the line "amber" to log.txt.</do>
         </when>
-        <when>
-          <test>colour.txt holds one line</test>
-          <do>Append the line "line" to log.txt.</do>
-        </when>
+        <otherwise>
+          <if>
+            <test>colour.txt holds one line</test>
+            <do>Append the line "line" to log.txt.</do>
+          </if>
+        </otherwise>
       </choose>
     </if>
     <if>

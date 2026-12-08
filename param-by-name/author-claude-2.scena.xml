@@ -1,13 +1,14 @@
 <prompt>
   <routine name="main">
-    <call routine="record">
-      <with-param name="token">pencil</with-param>
-      <with-param name="badge">harbour</with-param>
+    <call routine="log-entry">
+      <with-param name="token">"pencil"</with-param>
+      <with-param name="badge">"harbour"</with-param>
     </call>
   </routine>
-  <routine name="record">
+  <routine name="log-entry">
     <param name="badge"/>
     <param name="token"/>
-    <do>Append the badge to log.txt, then append the token to log.txt.</do>
+    <do>Append the badge to log.txt.</do>
+    <do>Append the token to log.txt, after the badge.</do>
   </routine>
 </prompt>
