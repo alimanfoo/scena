@@ -47,6 +47,18 @@ serves a clear purpose.
 - **Bar:** zero.
 - **Check:** review.
 
+#### Small skills
+
+Each skill's `SKILL.md` is small enough that a harness keeps all of it
+when it compacts the context: Claude Code keeps the first 5,000 tokens
+of each skill that has been invoked.
+
+- **Measure:** the size in bytes of each `SKILL.md` in
+  `plugins/scena/skills/`.
+- **Bar:** at most 10,000 bytes. A skill that is larger is flagged, and
+  an issue is filed to reduce it.
+- **Check:** review.
+
 ### Clarity
 
 #### Precise register
