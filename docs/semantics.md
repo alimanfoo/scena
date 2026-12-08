@@ -205,10 +205,10 @@ and which occurrence comes next, and it carries out each occurrence. No
 other program interprets the prompt.
 
 The control flow of a prompt holds in an execution only as far as the
-agent interprets it correctly. The agent reads the concrete syntax, so
-it can misread the prompt. It also has no program counter: each time the
-model generates a response, it infers from its context which occurrences
-it has carried out, and so its place in the run.
+agent reads the prompt and infers its place correctly. The agent reads
+the concrete syntax, so it can misread the prompt. It also has no
+program counter: each time the model generates a response, it infers
+from its context which occurrences it has carried out.
 
 The agent carries out each occurrence with the whole prompt and the
 execution so far in its context, so the text of one instruction can
@@ -217,9 +217,10 @@ cause of each failure that you noted" refers to data that exists only in
 the context.
 
 Scena's control flow is explicit, but most of its data flow is implicit.
-Data flows through the context, and through the external state, since
-one occurrence can write a file that a later one reads. A call makes
-explicit only what a routine is given, as the values of its parameters.
+That implicit data flow runs through the context, and through the
+external state, since one occurrence can write a file that a later one
+reads. A call makes explicit only what a routine is given, as the values
+of its parameters.
 
 ## Observable behaviour
 
