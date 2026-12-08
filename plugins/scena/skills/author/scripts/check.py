@@ -124,20 +124,20 @@ def with_param_errors(*, root: etree._Element) -> list[Error]:
 
     A with-param that names no parameter of the routine that its call names
     is an error, as is a parameter of that routine that the call gives no
-    value for. A call that names no routine has no such error. Of routines
-    with the same name, the first is taken.
+    value for. A call has no such error if it names no routine, or a name
+    that more than one routine has, since another error reports that.
     """
-    params = {}
+    params = defaultdict(list)
     for routine in root.iterchildren("routine"):
-        params.setdefault(
-            routine.get("name"),
-            [param.get("name") for param in routine.iterchildren("param")],
+        params[routine.get("name")].append(
+            [param.get("name") for param in routine.iterchildren("param")]
         )
     errors = []
     for call in root.iter("call"):
         name = call.get("routine")
-        if name not in params:
+        if len(params.get(name, [])) != 1:
             continue
+        [declared] = params[name]
         given = [each.get("name") for each in call.iterchildren("with-param")]
         errors += [
             Error(
@@ -146,7 +146,7 @@ def with_param_errors(*, root: etree._Element) -> list[Error]:
                 f'"{each.get("name")}"',
             )
             for each in call.iterchildren("with-param")
-            if each.get("name") not in params[name]
+            if each.get("name") not in declared
         ]
         errors += [
             Error(
@@ -154,7 +154,7 @@ def with_param_errors(*, root: etree._Element) -> list[Error]:
                 message=f'<call> gives no value for the parameter "{param}" '
                 f'of the routine "{name}"',
             )
-            for param in dict.fromkeys(params[name])
+            for param in dict.fromkeys(declared)
             if param not in given
         ]
     return errors
