@@ -14,8 +14,8 @@ interprets the specification.
 
 The semantics has five components:
 
-1. **Syntax**: a prompt is a list of routines, each a list of
-   instructions, which hold text or call a routine.
+1. **Syntax**: a prompt is a list of routines, each a list of parameters
+   and a list of instructions, which hold text or call a routine.
 2. **Dynamic semantics**: the run of a prompt is the sequence of
    instructions that its control flow gives.
 3. **Executions**: an execution is what an agent does when it is given a
@@ -67,11 +67,13 @@ The semantics assumes that:
 ## Syntax
 
 The abstract syntax of a prompt is a list of routines, each with a name,
-and each a list of instructions. Every instruction is a `do` or a `say`
-element, which holds text, or a `call` element, which names a routine.
-The concrete syntax is XML. The specification's rules about the XML,
-such as that a prompt has no document type declaration, ensure that the
-text of a prompt determines its abstract syntax.
+a list of parameters, each with a name, and a list of instructions.
+Every instruction is a `do` or a `say` element, which holds text, or a
+`call` element, which names a routine and holds text for each of its
+parameters, in a `with-param` element. The concrete syntax is XML. The
+specification's rules about the XML, such as that a prompt has no
+document type declaration, ensure that the text of a prompt determines
+its abstract syntax.
 
 The static semantics of a prompt are the properties that the
 specification requires of it, such as that no two routines have the same
@@ -83,15 +85,25 @@ on the execution of any other prompt.
 ## Dynamic semantics
 
 The **expansion** of a routine is the sequence of its instructions, in
-order, with each `call` element replaced by the expansion of the routine
-that it names. No routine of a valid prompt calls itself, so each
-expansion is finite. The **run** of a valid prompt is the expansion of
-its routine named `main`, or the empty sequence if it has no such
-routine. Each element of the run is an **occurrence** of a `do` or a
-`say` element. The order of the run is **program order**. An occurrence
-of a `do` element requests the work that its text states, and an
-occurrence of a `say` element requests a message that says what its text
-describes.
+order, with each `call` element replaced by its `with-param` elements,
+in order, then the expansion of the routine that it names. No routine of
+a valid prompt calls itself, so each expansion is finite. The **run** of
+a valid prompt is the expansion of its routine named `main`, or the
+empty sequence if it has no such routine. Each element of the run is an
+**occurrence** of a `do`, a `say` or a `with-param` element. The order
+of the run is **program order**. An occurrence of a `do` element
+requests the work that its text states, an occurrence of a `say` element
+requests a message that says what its text describes, and an occurrence
+of a `with-param` element requests that the agent find out what its text
+refers to. What the text refers to when the occurrence is realized is
+the **value** that the occurrence gives its parameter.
+
+An occurrence belongs to the routine that holds its element, and a
+`with-param` element to the routine that holds its call. In what an
+occurrence requests, the name of each parameter of its routine means the
+value that the parameter is given by the innermost expansion of that
+routine that holds the occurrence: the value of the occurrence of the
+parameter's `with-param` element that precedes that expansion.
 
 For the language as it stands, the run is finite, and depends on the
 prompt alone and not on anything that the agent does, so it is defined
@@ -120,9 +132,10 @@ The agent carries out each occurrence with the whole prompt and the
 execution so far in its context, so the text of one instruction can
 refer to another, or to what an earlier occurrence produced: "Fix the
 cause of each failure that you noted" refers to data that exists only in
-the context. Scena's control flow is explicit, but its data flow is
-implicit: through the context, and through the external state, since one
-occurrence can write a file that a later one reads.
+the context. Scena's control flow is explicit, but most of its data flow
+is implicit: through the context, and through the external state, since
+one occurrence can write a file that a later one reads. A call makes
+explicit only what a routine is given, as the values of its parameters.
 
 ## Observable behaviour
 

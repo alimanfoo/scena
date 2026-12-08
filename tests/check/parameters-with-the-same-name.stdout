@@ -1,0 +1,2 @@
+parameters-with-the-same-name.scena.xml:4: <call> gives no value for the parameter "word" of the routine "stamp"
+parameters-with-the-same-name.scena.xml:9: Parameters at lines 9 and 11 have the same name, "word"

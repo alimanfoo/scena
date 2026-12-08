@@ -1,5 +1,5 @@
 purpose = "The instructions of the routine named main are executed once each, in order."
-description = "a prompt that appends the lines A, B and C to log.txt"
+description = 'a prompt that appends the lines "A", "B" and "C" to log.txt'
 
 [expect.files]
 "log.txt" = ["A", "B", "C"]

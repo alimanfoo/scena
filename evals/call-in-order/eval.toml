@@ -1,5 +1,5 @@
 purpose = "A call is executed in its place among the instructions around it: the called routine's lines come between the lines before and after the call."
-description = "a prompt that appends the line kettle to log.txt, then calls a routine that appends the line violet and then the line harbour to log.txt, then appends the line pencil to log.txt"
+description = 'a prompt that appends the line "kettle" to log.txt, then calls a routine, then appends the line "pencil" to log.txt; the routine appends the line "violet" and then the line "harbour" to log.txt'
 
 [expect.files]
 "log.txt" = ["kettle", "violet", "harbour", "pencil"]

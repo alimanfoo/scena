@@ -1,0 +1,3 @@
+call-without-a-value.scena.xml:4: <call> gives no value for the parameter "file-name" of the routine "stamp"
+call-without-a-value.scena.xml:7: <call> gives no value for the parameter "word" of the routine "stamp"
+call-without-a-value.scena.xml:7: <call> gives no value for the parameter "file-name" of the routine "stamp"

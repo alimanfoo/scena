@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<prompt>
+  <routine name="stamp">
+    <param/>
+    <do>Append the word to log.txt.</do>
+  </routine>
+</prompt>

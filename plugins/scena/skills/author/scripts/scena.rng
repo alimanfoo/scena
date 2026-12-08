@@ -19,6 +19,9 @@
       <attribute name="name">
         <ref name="name"/>
       </attribute>
+      <zeroOrMore>
+        <ref name="param"/>
+      </zeroOrMore>
       <oneOrMore>
         <choice>
           <ref name="do"/>
@@ -46,7 +49,27 @@
       <attribute name="routine">
         <ref name="name"/>
       </attribute>
+      <zeroOrMore>
+        <ref name="with-param"/>
+      </zeroOrMore>
+    </element>
+  </define>
+
+  <define name="param">
+    <element name="param">
+      <attribute name="name">
+        <ref name="name"/>
+      </attribute>
       <empty/>
+    </element>
+  </define>
+
+  <define name="with-param">
+    <element name="with-param">
+      <attribute name="name">
+        <ref name="name"/>
+      </attribute>
+      <text/>
     </element>
   </define>
 

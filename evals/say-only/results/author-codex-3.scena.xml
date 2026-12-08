@@ -1,5 +1,8 @@
 <prompt>
   <routine name="main">
-    <say>Say the words heron, wren, and lark in that order, each on a line of its own, with no other text.</say>
+    <say>Say exactly the following three words, each on its own line, in this order:
+heron
+wren
+lark</say>
   </routine>
 </prompt>

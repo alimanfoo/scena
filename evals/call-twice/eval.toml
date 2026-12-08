@@ -1,5 +1,5 @@
 purpose = "A routine that is called twice is executed once for each call."
-description = "a prompt that calls a routine that appends the line copper to log.txt, then appends the line meadow to log.txt, then calls the same routine again"
+description = 'a prompt that calls a routine, then appends the line "meadow" to log.txt, then calls the same routine again; the routine appends the line "copper" to log.txt'
 
 [expect.files]
 "log.txt" = ["copper", "meadow", "copper"]

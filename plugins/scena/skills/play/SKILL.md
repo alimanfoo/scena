@@ -9,9 +9,9 @@ Read in full the given prompt file, then execute it as described below.
 ## routine
 
 A `routine` element defines a sequence of instructions to be executed in
-order. The order of child elements within the routine defines the
-sequence of execution steps. Work through the instructions step by step,
-ensuring each is complete before starting the next.
+order. The order of instructions within the routine defines the sequence
+of execution steps. Work through the instructions step by step, ensuring
+each is complete before starting the next.
 
 Execution of the prompt starts at the routine named `main`. If there is
 no routine named `main`, there is nothing to execute. Any other routine
@@ -31,5 +31,10 @@ then carry on with your work.
 ## call
 
 A `call` element is an instruction to execute a routine. When you reach
-a `call` instruction, execute the instructions of the routine that it
-names, in order, then carry on with the instruction after the `call`.
+a `call` instruction, first work out the value of each parameter. The
+text of a `with-param` describes the value, which need not be the text
+itself: if it refers to something, such as what a file holds, find out
+what that is at that point, before you do any of the routine's work.
+Then execute the instructions of the routine that it names, in order,
+reading each parameter's name in them as that value. Then carry on with
+the instruction after the `call`.
