@@ -1,0 +1,5 @@
+purpose = "A for-each executes its instructions once for each item of its list, in the list's order: the lines of a file that an earlier instruction wrote."
+description = 'a prompt that writes the lines "red", "green" and "blue", in that order, to colours.txt; then, for each line of colours.txt, appends the line to log.txt; then appends the line "end" to log.txt'
+
+[expect.files]
+"log.txt" = ["red", "green", "blue", "end"]

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<prompt>
+  <routine name="main">
+    <while limit="5">
+      <do>Append the line A to log.txt.</do>
+    </while>
+  </routine>
+</prompt>

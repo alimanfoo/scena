@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<prompt>
+  <routine name="main">
+    <for-each>
+      <items/>
+      <do>Append the line to log.txt.</do>
+    </for-each>
+    <for-each>
+      <items>  <!-- a comment --> </items>
+      <while limit="2">
+        <test> </test>
+        <do>Append the line to log.txt.</do>
+      </while>
+    </for-each>
+  </routine>
+</prompt>

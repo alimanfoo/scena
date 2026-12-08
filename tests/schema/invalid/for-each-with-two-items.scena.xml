@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<prompt>
+  <routine name="main">
+    <for-each>
+      <items>the lines of colours.txt</items>
+      <items>the lines of notes.txt</items>
+      <do>Append the line to log.txt.</do>
+    </for-each>
+  </routine>
+</prompt>

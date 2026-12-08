@@ -34,6 +34,8 @@
         <ref name="call"/>
         <ref name="if"/>
         <ref name="choose"/>
+        <ref name="for-each"/>
+        <ref name="while"/>
       </choice>
     </oneOrMore>
   </define>
@@ -81,6 +83,27 @@
           <ref name="instructions"/>
         </element>
       </optional>
+    </element>
+  </define>
+
+  <define name="for-each">
+    <element name="for-each">
+      <element name="items">
+        <text/>
+      </element>
+      <ref name="instructions"/>
+    </element>
+  </define>
+
+  <define name="while">
+    <element name="while">
+      <attribute name="limit">
+        <data type="string">
+          <param name="pattern">[1-9][0-9]*</param>
+        </data>
+      </attribute>
+      <ref name="test"/>
+      <ref name="instructions"/>
     </element>
   </define>
 

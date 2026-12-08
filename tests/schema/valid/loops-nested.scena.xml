@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<prompt>
+  <routine name="main">
+    <for-each>
+      <items>the files in docs/</items>
+      <while limit="1">
+        <test>the file is empty</test>
+        <for-each>
+          <items>the lines of notes.txt</items>
+          <if>
+            <test>the line is not empty</test>
+            <do>Append the line to the file.</do>
+          </if>
+        </for-each>
+      </while>
+    </for-each>
+  </routine>
+</prompt>
