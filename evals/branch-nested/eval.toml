@@ -1,5 +1,5 @@
-purpose = "Branches nest: an if in the otherwise of a choose in an if is executed when each test on the way to it selects it."
-description = 'a prompt that writes the line "amber" to colour.txt; then, if colour.txt exists, does one of two things: if colour.txt holds the word "slate", appends the line "slate" to log.txt; otherwise, if colour.txt holds the word "amber", appends the line "amber" to log.txt; then, whatever it found, appends the line "end" to log.txt'
+purpose = "Branches nest: an instruction in a branch is executed only when each test on the way to it selects it, so an if whose own test holds is not executed in an otherwise that is not, or in an if whose test does not hold."
+description = 'a prompt that writes the line "amber" to colour.txt; then, if colour.txt exists, does one of two things: if colour.txt holds the word "amber", appends the line "amber" to log.txt; otherwise, if colour.txt holds one line, appends the line "line" to log.txt; then, if colour.txt holds the word "slate", and then only if colour.txt exists, appends the line "slate" to log.txt; then appends the line "end" to log.txt'
 
 [expect.files]
 "log.txt" = ["amber", "end"]

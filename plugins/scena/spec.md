@@ -36,9 +36,7 @@ An instruction is an element that states something for the agent to do.
 The agent reads the text of an instruction in the context of the whole
 prompt, so the text can refer to other instructions, and to what they
 produced. The text cannot cause an instruction to be executed, skipped
-or repeated, or change the order in which instructions are executed:
-only the decision on a test determines whether instructions are
-executed, as `if` and `choose` define.
+or repeated, or change the order in which instructions are executed.
 
 ### Do
 
@@ -87,5 +85,5 @@ element is executed. If none holds, the sequence of instructions of the
 
 A test is a `test` element, which holds text that describes a condition.
 When a test is decided, the agent finds out whether the condition holds
-at that point, and uses its judgement as to how. Deciding a test changes
-nothing: the agent does nothing to make the condition hold, or not hold.
+at that point, and uses its judgement as to how, but does nothing to
+make the condition hold, or not hold.

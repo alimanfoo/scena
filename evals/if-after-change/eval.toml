@@ -1,5 +1,5 @@
 purpose = "A test is decided when it is reached: colour.txt holds \"slate\" by then, though it held \"amber\" before."
-description = 'a prompt that writes the line "amber" to colour.txt, then replaces the contents of colour.txt with the line "slate"; then, if colour.txt holds the word "amber", appends the line "amber" to log.txt; then appends the line "end" to log.txt'
+description = 'a prompt that writes the line "amber" to colour.txt, then replaces the contents of colour.txt with the line "slate"; then, if colour.txt holds the word "slate", appends the line "slate" to log.txt; then appends the line "end" to log.txt'
 
 [expect.files]
-"log.txt" = ["end"]
+"log.txt" = ["slate", "end"]
