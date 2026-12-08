@@ -55,8 +55,8 @@ holds. When you reach an `if` instruction, decide its `test`: find out
 whether the condition that it describes holds at that point, once the
 instructions before it have returned their results, doing nothing to
 make it hold or not hold. If it holds, execute the instructions that
-follow the `test`, in order. Then carry on with the instruction after
-the `if`.
+follow the `test`, in order. Then, once the last of them has returned
+its results, carry on with the instruction after the `if`.
 
 ## choose
 
@@ -64,5 +64,6 @@ A `choose` element is an instruction to do the work of one of several
 branches. When you reach a `choose` instruction, decide the `test` of
 each `when` element in turn, as for an `if`, until one holds, and
 execute the instructions of that `when` element, in order. If none
-holds, execute those of the `otherwise` element, if there is one. Then
-carry on with the instruction after the `choose`.
+holds, execute those of the `otherwise` element, if there is one. Then,
+once the last of them has returned its results, carry on with the
+instruction after the `choose`.
