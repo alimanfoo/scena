@@ -34,7 +34,8 @@ response, not in a tool call, before any tool call for the instruction
 after it, then carry on with your work. This holds when the `say` comes
 before any work, as the first instruction of a routine: say it before
 you start the work that follows it, even though that work is what you
-are ready to do.
+are ready to do. A message can describe what has been done or what is
+about to be done, so said at another point it can be untrue.
 
 ## call
 
