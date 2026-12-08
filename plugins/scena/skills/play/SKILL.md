@@ -88,3 +88,19 @@ follow the `test`, in order, and finish each pass before you decide the
 test again. Stop when the test does not hold, or after as many passes as
 the `while` element's `limit`, without deciding the test again. Then
 carry on with the instruction after the `while`.
+
+## context
+
+A `context` element states information. It is not an instruction: do
+nothing because of it alone, but read the instructions in its scope in
+the light of it. A `context` of the prompt applies to every instruction,
+and one of a routine applies while the routine is executed, including in
+the routines that it calls.
+
+## rule
+
+A `rule` element states a constraint. It is not an instruction: obey it
+in everything that you do in its scope, including work that no
+instruction asks for. A `rule` of the prompt applies throughout, and one
+of a routine applies while the routine is executed, including in the
+routines that it calls.

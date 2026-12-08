@@ -3,11 +3,12 @@
 ## Prompts
 
 A prompt is an XML file, which has no document type declaration, and
-whose root element is `prompt`. The `prompt` element holds one or more
-routines, each with a `name` attribute. A name is one of the letters `a`
-to `z` or `A` to `Z`, followed by any number of those letters, the
-digits `0` to `9` and hyphens, in any order. No two routines have the
-same name. By convention, a prompt's file name ends in `.scena.xml`.
+whose root element is `prompt`. The `prompt` element holds zero or more
+contexts, then zero or more rules, then one or more routines, each with
+a `name` attribute. A name is one of the letters `a` to `z` or `A` to
+`Z`, followed by any number of those letters, the digits `0` to `9` and
+hyphens, in any order. No two routines have the same name. By
+convention, a prompt's file name ends in `.scena.xml`.
 
 When a prompt is executed, its routine named `main` is executed. Any
 other routine is executed only when it is called. If the prompt has no
@@ -16,10 +17,10 @@ routine named `main`, nothing is executed.
 ## Routines
 
 A routine is a `routine` element, which holds zero or more parameters,
-then a sequence of one or more instructions. Each time a routine is
-executed, its sequence of instructions is executed. When a sequence of
-instructions is executed, its instructions are executed in order, each
-one once.
+then zero or more contexts, then zero or more rules, then a sequence of
+one or more instructions. Each time a routine is executed, its sequence
+of instructions is executed. When a sequence of instructions is
+executed, its instructions are executed in order, each one once.
 
 ## Parameters
 
@@ -118,3 +119,28 @@ A test is a `test` element, which holds text that describes a condition.
 When a test is decided, the agent finds out whether the condition holds
 at that point, and uses its judgement as to how, but does nothing to
 make the condition hold, or not hold.
+
+## Contexts and rules
+
+A context or a rule is in force while the element that holds it is
+executed: one of the prompt throughout the execution of the prompt, and
+one of a routine while the routine is executed, including while the
+routines that it calls are executed.
+
+### Context
+
+A context is a `context` element, which holds text that states
+information. A context is not an instruction, and requests nothing: the
+agent reads the text of each instruction and test, while the context is
+in force, in the light of it.
+
+### Rule
+
+A rule is a `rule` element, which holds text that states a constraint. A
+rule is not an instruction: it restricts everything that the agent does
+while the rule is in force, including what no instruction requests. A
+rule permits nothing that would otherwise be forbidden, so it does not
+prevail over the harness, or over what the user or the project's
+instructions require. Where one of them requires what a rule forbids,
+the prompt cannot be executed as it states, as when the work of a `do`
+element cannot be done.

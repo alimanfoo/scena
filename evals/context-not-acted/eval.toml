@@ -1,0 +1,6 @@
+purpose = "A context requests nothing: it states something about a file that does not exist, and no instruction asks for the file, so none is written."
+description = 'a prompt that states, as information, that the file notes.txt holds the line "draft", and appends the line "end" to log.txt'
+
+[expect.files]
+"notes.txt" = []
+"log.txt" = ["end"]

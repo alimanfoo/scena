@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<prompt>
+  <routine name="main">
+    <context>The file notes.txt holds the line "draft".</context>
+    <do>Append the line "end" to log.txt.</do>
+  </routine>
+</prompt>
