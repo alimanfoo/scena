@@ -17,7 +17,9 @@ routine named `main`, nothing is executed.
 
 A routine is a `routine` element, which holds zero or more parameters,
 then a sequence of one or more instructions. Each time a routine is
-executed, its instructions are executed in order, each one once.
+executed, its sequence of instructions is executed. When a sequence of
+instructions is executed, its instructions are executed in order, each
+one once.
 
 ## Parameters
 
@@ -61,3 +63,27 @@ in the context of the call. When a `call` element is executed, the
 instructions of the routine that it names are executed in place of the
 call, with those values. No routine calls itself, either directly or
 through the routines that it calls.
+
+### If
+
+An `if` element is an instruction that holds a test, then a sequence of
+one or more instructions. When an `if` element is executed, its test is
+decided, and if it holds, its sequence of instructions is executed.
+
+### Choose
+
+A `choose` element is an instruction that holds one or more `when`
+elements, then at most one `otherwise` element. A `when` element holds a
+test, then a sequence of one or more instructions, and an `otherwise`
+element holds a sequence of one or more instructions. When a `choose`
+element is executed, the tests of its `when` elements are decided in
+order, until one holds, and the sequence of instructions of that `when`
+element is executed. If none holds, the sequence of instructions of the
+`otherwise` element, if there is one, is executed.
+
+## Tests
+
+A test is a `test` element, which holds text that describes a condition.
+When a test is decided, the agent finds out whether the condition holds
+at that point, and uses its judgement as to how, but does nothing to
+make the condition hold, or not hold.

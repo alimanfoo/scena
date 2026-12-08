@@ -92,7 +92,7 @@ def same_name_errors(*, root: etree._Element) -> list[Error]:
 def text_errors(*, root: etree._Element) -> list[Error]:
     """Return an error for each element with no text other than white space.
 
-    The elements are those that hold text: do, say and with-param.
+    The elements are those that hold text: do, say, test and with-param.
 
     An element's text is its XPath string value, so a comment in it is not
     text. White space is as `str.isspace` defines it, which takes in the
@@ -103,7 +103,7 @@ def text_errors(*, root: etree._Element) -> list[Error]:
             line=element.sourceline,
             message=f"<{element.tag}> holds no text other than white space",
         )
-        for element in root.iter("do", "say", "with-param")
+        for element in root.iter("do", "say", "test", "with-param")
         if not element.xpath("string()").strip()
     ]
 

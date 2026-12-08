@@ -22,14 +22,20 @@
       <zeroOrMore>
         <ref name="param"/>
       </zeroOrMore>
-      <oneOrMore>
-        <choice>
-          <ref name="do"/>
-          <ref name="say"/>
-          <ref name="call"/>
-        </choice>
-      </oneOrMore>
+      <ref name="instructions"/>
     </element>
+  </define>
+
+  <define name="instructions">
+    <oneOrMore>
+      <choice>
+        <ref name="do"/>
+        <ref name="say"/>
+        <ref name="call"/>
+        <ref name="if"/>
+        <ref name="choose"/>
+      </choice>
+    </oneOrMore>
   </define>
 
   <define name="do">
@@ -52,6 +58,35 @@
       <zeroOrMore>
         <ref name="with-param"/>
       </zeroOrMore>
+    </element>
+  </define>
+
+  <define name="if">
+    <element name="if">
+      <ref name="test"/>
+      <ref name="instructions"/>
+    </element>
+  </define>
+
+  <define name="choose">
+    <element name="choose">
+      <oneOrMore>
+        <element name="when">
+          <ref name="test"/>
+          <ref name="instructions"/>
+        </element>
+      </oneOrMore>
+      <optional>
+        <element name="otherwise">
+          <ref name="instructions"/>
+        </element>
+      </optional>
+    </element>
+  </define>
+
+  <define name="test">
+    <element name="test">
+      <text/>
     </element>
   </define>
 

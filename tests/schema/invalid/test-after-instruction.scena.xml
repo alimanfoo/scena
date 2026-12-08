@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<prompt>
+  <routine name="main">
+    <if>
+      <do>Append the line A to log.txt.</do>
+      <test>log.txt exists</test>
+    </if>
+  </routine>
+</prompt>
