@@ -61,6 +61,7 @@
         <ref name="do"/>
         <ref name="say"/>
         <ref name="call"/>
+        <ref name="subagent"/>
         <ref name="if"/>
         <ref name="choose"/>
         <ref name="for-each"/>
@@ -96,6 +97,19 @@
     <element name="call">
       <attribute name="routine">
         <ref name="name"/>
+      </attribute>
+      <zeroOrMore>
+        <ref name="with-param"/>
+      </zeroOrMore>
+    </element>
+  </define>
+
+  <define name="subagent">
+    <element name="subagent">
+      <attribute name="from">
+        <data type="string">
+          <param name="minLength">1</param>
+        </data>
       </attribute>
       <zeroOrMore>
         <ref name="with-param"/>

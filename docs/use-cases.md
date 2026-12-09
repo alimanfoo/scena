@@ -27,18 +27,18 @@ network and write to its cache.
 1. The user runs `scena:author`, names the prompt's file and describes
    the prompt.
 2. The author writes the prompt to the file, and any file that it
-   includes, and runs the checker on it, fixing each error that the
-   checker reports until it reports none.
+   includes or that its subagents execute, and runs the checker on it,
+   fixing each error that the checker reports until it reports none.
 3. The author reviews the prompt against the specification and against
    the user's description, and fixes each error it finds.
-4. The user reads the prompt's file, and the files that it includes, to
-   confirm that it matches their intent.
+4. The user reads the prompt's file, and the files that it includes or
+   that its subagents execute, to confirm that it matches their intent.
 5. The user asks for changes, and steps 2 to 4 repeat until the user
    accepts the prompt.
 
 **Success guarantee:** the user has accepted the prompt, which is in the
-file that they named and the files that it includes, and in which the
-checker finds no error.
+file that they named and the files that it includes or that its
+subagents execute, and in which the checker finds no error.
 
 ## Play a prompt
 
@@ -47,7 +47,8 @@ checker finds no error.
 **Preconditions:** the `scena` plugin is installed in Claude Code or
 Codex, and the checker finds no error in the prompt.
 
-1. The user runs `scena:play` on the prompt's file.
+1. The user runs `scena:play` on the prompt's file, with an argument for
+   each parameter of its routine named `main`.
 2. The player reads the file in full, and each file that it includes,
    and executes the prompt.
 
@@ -64,6 +65,13 @@ Codex, and the checker finds no error in the prompt.
   the `yield`, and the instructions that follow can refer to the reply.
   If the user does not reply, the player has executed the prompt as far
   as the `yield`.
+- **2d. The player reaches a `subagent`.** The player launches a
+  subagent, which starts with none of the player's conversation, to play
+  the prompt that the `subagent` names, with the arguments that it
+  gives, and waits until the subagent has finished. The instructions
+  that follow can refer to the subagent's last message.
+- **2e. An argument is missing for a parameter of `main`, or names
+  none.** The player says so, and executes nothing.
 
 **Success guarantee:** the player has executed the prompt, as the
 specification defines, which includes ending it with a report when a

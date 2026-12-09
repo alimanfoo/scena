@@ -20,11 +20,12 @@ The semantics has five components:
    instructions, and each instruction holds text, calls a routine,
    branches on a test, repeats a list of instructions for each item of a
    list or while a test holds, catches a failure, ends its routine or
-   the run, or suspends the execution until the next input.
+   the run, suspends the execution until the next input, or has a
+   subagent execute another prompt.
 2. **Dynamic semantics**: the run of a prompt is the sequence of
-   occurrences that its control flow gives, given the outcome of each
-   occurrence that takes one: a truth value, a list, success, a failure,
-   or an input or none.
+   occurrences that its control flow gives, given the values of its
+   arguments and the outcome of each occurrence that takes one: a truth
+   value, a list, success, a failure, a message, or an input or none.
 3. **Executions**: an execution is what an agent does when it is given a
    prompt to execute.
 4. **Observable behaviour**: the trace of an execution is what the
@@ -54,6 +55,11 @@ follows:
   response is a **message**.
 - A **tool call** requests that the harness run a tool, such as one that
   runs a command or edits a file, and the harness returns a **result**.
+- A **subagent** is an agent that the harness starts at a tool call, in
+  a session of its own, which begins with an input that the tool call
+  gives. The harness returns the subagent's last message to the session
+  that made the tool call, as the result of a tool call or as an input
+  within the turn.
 - The **transcript** of a session is the harness's log of the session's
   inputs, the messages and tool calls of the model's responses, and the
   results of the tool calls.
@@ -88,6 +94,9 @@ Every instruction is one of these elements:
 - a `return`, an `exit` or a `yield` element, which holds nothing;
 - a `call` element, which names a routine and holds text for each of its
   parameters, in a `with-param` element;
+- a `subagent` element, which names another prompt's file and holds text
+  for each parameter of that prompt's routine named `main`, in a
+  `with-param` element;
 - an `if` element, which holds a test and a list of instructions;
 - a `choose` element, which holds a list of `when` elements, each with a
   test and a list of instructions, and may hold an `otherwise` element,
@@ -107,7 +116,9 @@ file. The abstract syntax of a prompt with includes is that of the
 prompt without them, with the contexts, rules and routines of each
 prompt that it includes, directly or through other prompts, each file
 once. So includes add nothing to the abstract syntax, and nothing below
-refers to them, other than to the files that they name.
+refers to them, other than to the files that they name. The prompt that
+a `subagent` element names is not part of the abstract syntax of the
+prompt that holds the element: it is a prompt of its own.
 
 The concrete syntax is XML. The specification's requirements of the XML,
 such as that a prompt has no document type declaration, ensure that the
@@ -115,8 +126,9 @@ text of a prompt determines its abstract syntax.
 
 The static semantics of a prompt is the properties that the
 specification requires of it, such as that no two routines have the same
-name, and that no routine calls itself. A prompt that has them all is
-**valid**, and the checker decides validity.
+name, that no routine calls itself, and that no prompt runs itself as a
+subagent. A prompt that has them all is **valid**, and the checker
+decides validity.
 
 The dynamic semantics is defined only for valid prompts, and the
 semantics places no requirement on the execution of any other prompt.
@@ -136,6 +148,8 @@ occurrence, other than one of a `say` element, the occurrence takes an
   sequence of items that its text describes;
 - an occurrence of a `do`, a `with-param` or an `assert` element takes
   **success**: that what it requests is achieved;
+- an occurrence of a `subagent` element takes a **message**: the last
+  message of the subagent's execution;
 - any of these occurrences takes a **failure** instead, when what it
   requests is not achieved;
 - an occurrence of a `yield` element takes an **input**: the input that
@@ -151,6 +165,8 @@ sequence of its instructions, in order, with:
 
 - each `call` element replaced by its `with-param` elements, in order,
   then the expansion of the instructions of the routine that it names;
+- each `subagent` element replaced by its `with-param` elements, in
+  order, then the `subagent` element itself;
 - each `if` element replaced by its test, then, if the test's truth
   value is true, the expansion of its instructions;
 - each `choose` element replaced by the tests of its `when` elements, in
@@ -206,13 +222,14 @@ finite, so each expansion is finite, and takes finitely many outcomes.
 
 ### Run
 
-Given a sequence of outcomes, the **run** of a valid prompt is the
-expansion of its routine named `main`, or the empty sequence if it has
-no such routine. The run **fails** if that expansion fails, and the
-run's failing occurrence is then that expansion's. Each element of the
-run is an **occurrence** of a `do`, a `say`, an `assert`, a
-`with-param`, a `test`, an `items` or a `yield` element. The order of
-the run is **program order**.
+Given a value for each parameter of its routine named `main`, its
+**arguments**, and a sequence of outcomes, the **run** of a valid prompt
+is the expansion of its routine named `main`, or the empty sequence if
+it has no such routine. The run **fails** if that expansion fails, and
+the run's failing occurrence is then that expansion's. Each element of
+the run is an **occurrence** of a `do`, a `say`, an `assert`, a
+`with-param`, a `test`, an `items`, a `yield` or a `subagent` element.
+The order of the run is **program order**.
 
 Each occurrence requests something of the agent:
 
@@ -232,15 +249,23 @@ Each occurrence requests something of the agent:
   that the condition that its text describes holds, doing nothing to
   make it hold;
 - an occurrence of a `yield` element requests that the agent end its
-  turn, and carry on with the run when an input begins the next.
+  turn, and carry on with the run when an input begins the next;
+- an occurrence of a `subagent` element requests that the agent have a
+  subagent execute the prompt that the element names, with the values of
+  the occurrences of its `with-param` elements as the arguments, without
+  a failure that no `try` element catches, and wait until that execution
+  has ended.
 
-An occurrence of a `do`, a test, an `items`, a `with-param` or an
-`assert` element takes a failure when what it requests is not achieved,
-judged against that occurrence alone: for a `do` element, when the state
-that its text asks for does not hold after the agent has attempted the
-work; for a test, an `items` or a `with-param` element, when the agent
-cannot establish what it asks for; and for an `assert` element, when its
-condition does not hold, or cannot be established. A `do` occurrence
+An occurrence of a `do`, a test, an `items`, a `with-param`, an `assert`
+or a `subagent` element takes a failure when what it requests is not
+achieved, judged against that occurrence alone: for a `do` element, when
+the state that its text asks for does not hold after the agent has
+attempted the work; for a test, an `items` or a `with-param` element,
+when the agent cannot establish what it asks for; for an `assert`
+element, when its condition does not hold, or cannot be established; and
+for a `subagent` element, when the run of the subagent's execution
+fails, when the agent cannot have a subagent execute the prompt, or when
+the subagent's execution ends with no last message. A `do` occurrence
 whose work the agent does not attempt, because a rule in force forbids
 it, does not take a failure: what it requests is in conflict with the
 prompt's rules, and no execution conforms to such a prompt.
@@ -253,12 +278,13 @@ outcome.
 ### Parameters and items
 
 An occurrence belongs to the routine that holds its element, and a
-`with-param` element to the routine that holds its call. In what an
-occurrence requests, the name of each parameter of its routine means the
-value that the parameter is given by the expansion of that routine that
-holds the occurrence, of which there is at most one, since no routine
-calls itself: the value of the occurrence of the parameter's
-`with-param` element that precedes that expansion.
+`with-param` element to the routine that holds its `call` or `subagent`
+element. In what an occurrence requests, the name of each parameter of
+its routine means the value that the parameter is given by the expansion
+of that routine that holds the occurrence, of which there is at most
+one, since no routine calls itself: the value of the occurrence of the
+parameter's `with-param` element that precedes that expansion, or, for
+the routine named `main`, the parameter's argument.
 
 Likewise, in an occurrence of an element that a `for-each` element
 holds, a reference to an item of its list means the item of the
@@ -288,9 +314,9 @@ event.
 ### Explicit control flow
 
 For the language as it stands, the run is finite, and depends on the
-prompt and on the outcomes alone. Each occurrence precedes, in program
-order, every occurrence whose presence depends on its outcome, so the
-run is defined directly, without an abstract machine.
+prompt, its arguments and the outcomes alone. Each occurrence precedes,
+in program order, every occurrence whose presence depends on its
+outcome, so the run is defined directly, without an abstract machine.
 
 This is the precise sense in which Scena makes control flow explicit and
 leaves the rest as prose. The prompt determines which occurrences there
@@ -301,12 +327,13 @@ execution, which of them there are.
 ## Executions
 
 An **execution** of a prompt is what an agent does from the input that
-requests it, such as one that invokes `scena:play`, until the end of the
-first turn that the agent does not end at a `yield` element, or of the
-session if that is sooner. A turn that ends at a `yield` suspends the
-execution, and the input that begins the next turn resumes it, so an
-execution can span several turns. The prompt is as it is when the
-execution begins, and so is each file that it includes.
+requests it, such as one that invokes `scena:play`, and gives its
+arguments, until the end of the first turn that the agent does not end
+at a `yield` element, or of the session if that is sooner. A turn that
+ends at a `yield` suspends the execution, and the input that begins the
+next turn resumes it, so an execution can span several turns. The prompt
+is as it is when the execution begins, and so is each file that it
+includes.
 
 The agent has two roles. It interprets the prompt, determining the run
 and which occurrence comes next, and it carries out each occurrence. No
@@ -325,11 +352,25 @@ input that resumed the execution after a `yield`: "Fix the cause of each
 error that you noted" refers to data that exists only in the context
 window.
 
+A `subagent` occurrence is carried out through another execution, the
+**subagent's execution**: an execution of the prompt that its element
+names, by a subagent, in a session of its own. The input that begins
+that session requests the execution and gives its arguments, and the
+subagent's context window holds nothing else of the calling session. The
+calling agent gives the subagent no input but that one, so the
+subagent's execution ends at the end of its first turn. It is an
+execution in its own right, to which everything below applies: the
+contexts and rules of the calling prompt have no part in it, and a
+`return` or an `exit` in it ends it alone.
+
 Scena's control flow is explicit, but most of its data flow is implicit.
 That implicit data flow runs through the context window, and through the
 external state, since one occurrence can write a file that a later one
 reads. A call makes explicit only what a routine is given, as the values
-of its parameters.
+of its parameters, and a `subagent` element only what a subagent is
+given, as the arguments of its execution. Between agents, data flows
+only through those arguments, the subagent's last message and the
+external state.
 
 ## Observable behaviour
 
@@ -337,6 +378,10 @@ The **trace** of an execution is the part of its session's transcript
 that lies within the execution: its inputs, messages, and tool calls
 with their results. The trace is ordered as the transcript is, so it is
 a partial order, in which the tool calls of one response are unordered.
+
+The events of a subagent's session are in the trace of the subagent's
+execution, not of the execution that called it, even where the harness
+records them in one log.
 
 The trace is the execution's **observable behaviour**: conformance
 depends on it, and otherwise only on the prompt and the transcript
@@ -359,7 +404,8 @@ effects.
 
 Conformance is relative to a **test oracle**: a person, an agent or a
 program that is given the prompt and the transcript of the session, and
-makes these judgements:
+the prompt and the transcript of each subagent's session, and makes
+these judgements:
 
 1. which turns the agent ends at a `yield` element, and so where the
    execution, and its trace, end;
@@ -446,7 +492,9 @@ A trace **conforms** to a prompt when it has a witness under which:
    a routine, whether it realizes an occurrence or is unmatched, or the
    part of a tool call in the span, respects the rules of the routine,
    and every message and tool call of the trace respects the rules of
-   the prompt.
+   the prompt. A tool call that realizes a `subagent` occurrence is
+   judged against the rules by its own arguments, and not by what the
+   subagent's execution does.
 6. **Failure**: if the run fails, the last message of the trace reports
    its failing occurrence: which element failed, and why.
 7. **Yields**: each turn of the trace but the last ends at the place of
@@ -454,13 +502,22 @@ A trace **conforms** to a prompt when it has a witness under which:
    program order, and that outcome is the input that begins the next
    turn. If a `yield` occurrence's outcome is none, the last turn ends
    at its place.
+8. **Subagents**: the realization of each `subagent` occurrence starts
+   one subagent, and waits, in one or more tool calls, until the
+   subagent's execution has ended, and the calling session gives the
+   subagent no input after the first. The subagent's session begins with
+   an input that requests the execution of the prompt that the element
+   names, with the values of the occurrence's `with-param` occurrences
+   as its arguments, and its context window holds nothing else of the
+   calling session. The subagent's execution conforms to that prompt,
+   given those arguments.
 
 An execution conforms to a prompt when its trace does.
 
 In the specification's terms:
 
-- a `do`, a `say` or an `assert` element is executed when an occurrence
-  of it is realized;
+- a `do`, a `say`, an `assert` or a `subagent` element is executed when
+  an occurrence of it is realized;
 - a test is decided when an occurrence of it is realized;
 - a routine is executed when the occurrences of an expansion of it in
   the run are realized, and a sequence of instructions when those of its
@@ -480,7 +537,7 @@ In the specification's terms:
   executed: for the occurrences of an expansion of the routine, and, for
   a rule, in its span.
 
-Seven consequences follow:
+Eight consequences follow:
 
 1. The text of an instruction cannot add or remove an occurrence, or
    change program order, other than through an outcome, so an execution
@@ -512,13 +569,21 @@ Seven consequences follow:
    input is outside the prompt, as what the user requires is in
    consequence 5. One that no input resumes can conform, since the run
    then ends at the `yield`.
+8. An execution that does the work of a subagent's prompt itself, or
+   gives the subagent its own context, does not conform, by the
+   condition on subagents. Nor does one that carries on, or ends its
+   turn, before the subagent's execution has ended: the first breaks the
+   condition on ordering, since a tool call that waits for that end
+   realizes the occurrence, or, if it never waits, the condition on
+   subagents, and so does the second, since the execution ends with that
+   turn. Nor does one that answers a question that the subagent asks.
 
 ### Sequential executions
 
 An execution is **sequential** when it realizes each occurrence in full
 before it begins the next, in program order. A sequential execution
 satisfies the ordering condition, so it conforms when it satisfies the
-other six.
+other seven.
 
 Conformance and sequential execution are two norms, for two audiences.
 Conformance defines the executions that an agent may produce, and so

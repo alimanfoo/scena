@@ -13,7 +13,10 @@ name ends in `.scena.xml`.
 
 When a prompt is executed, its routine named `main` is executed. Any
 other routine is executed only when it is called. If the prompt has no
-routine named `main`, nothing is executed.
+routine named `main`, nothing is executed. A request to execute a prompt
+gives an argument for each parameter of its routine named `main`: text
+that states the parameter's value. A request that lacks one of them, or
+gives any other argument, cannot be executed as it states.
 
 ## Includes
 
@@ -45,11 +48,12 @@ element ends the execution early; or the execution is suspended at a
 
 A parameter is a `param` element, which holds no content, and whose
 `name` attribute is a name, as a routine's is. No two parameters of a
-routine have the same name, and the routine named `main` has none. Each
-time a routine is executed, each of its parameters has a value, and the
-parameter's name, in the text of the routine's instructions, contexts
-and rules, means that value, including while one of those contexts or
-rules is in force in a routine that it calls.
+routine have the same name. Each time a routine is executed, each of its
+parameters has a value, which, for the routine named `main`, is what the
+parameter's argument states, and the parameter's name, in the text of
+the routine's instructions, contexts and rules, means that value,
+including while one of those contexts or rules is in force in a routine
+that it calls.
 
 ## Instructions
 
@@ -88,6 +92,38 @@ at the call. When a `call` element is executed, the instructions of the
 routine that it names are executed in place of the call, with those
 values. No routine calls itself, either directly or through the routines
 that it calls.
+
+### Subagent
+
+A `subagent` element is an instruction whose `from` attribute is the
+path of another prompt's file, relative to the directory of the file
+that holds the `subagent` element if it is not absolute. That prompt has
+a routine named `main`, and the `subagent` element holds one
+`with-param` element for each parameter of that routine, and nothing
+else. A `with-param` element gives the parameter's value as it does in a
+`call` element, and the agent states that value, as the argument, in
+text that the subagent can read without the agent's context: "pull
+request 42", for instance, rather than "this pull request".
+
+When a `subagent` element is executed, the agent has another agent, a
+subagent, which starts with nothing of the agent's conversation, execute
+that prompt, with those values as its arguments, and waits until the
+subagent's execution has ended. The subagent's last message is what the
+`subagent` element produced, and the text of later instructions can
+refer to it. Nothing else of the subagent's conversation reaches the
+agent, so, by convention, a prompt that a subagent executes ends with a
+`say` element that states what its caller needs. What the subagent
+changes, such as files, stays changed.
+
+Only the values of the `with-param` elements pass to the subagent. The
+routines of the prompt that holds the `subagent` element are not part of
+the prompt that the subagent executes, its contexts and rules are not in
+force in the subagent's execution, and its rules do not restrict what
+the subagent does. A `return` or an `exit` element in the subagent's
+prompt ends only the subagent's execution. The agent gives the subagent
+no input but the request, so a `yield` element there ends the subagent's
+execution. No prompt runs itself as a subagent, directly or through the
+prompts that its subagents run.
 
 ### If
 
@@ -198,16 +234,20 @@ make the condition hold, or not hold.
 
 ## Failure
 
-A `do`, a test, an `items`, a `with-param` or an `assert` element fails
-when what it asks of the agent is not achieved, judged against that
-element alone:
+A `do`, a test, an `items`, a `with-param`, an `assert` or a `subagent`
+element fails when what it asks of the agent is not achieved, judged
+against that element alone:
 
 - a `do` element, when its work is not achieved: when the state that it
   asks for does not hold after it, whatever a command reported;
 - a test, an `items` element or a `with-param` element, when the agent
   cannot establish what it asks for;
 - an `assert` element, when its condition does not hold, or cannot be
-  established.
+  established;
+- a `subagent` element, when the subagent's execution is terminated by a
+  failure that no `try` element catches, when the agent cannot have a
+  subagent execute the prompt, or when the subagent's execution ends
+  with no last message.
 
 A `say` element does not fail. Nor does a `do` element whose work the
 agent does not attempt because a rule in force forbids it: such a prompt

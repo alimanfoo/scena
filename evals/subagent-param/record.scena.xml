@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<prompt>
+  <routine name="main">
+    <param name="colour"/>
+    <do>Append the colour to log.txt, as a line of its own.</do>
+    <say>Say which colour you appended.</say>
+  </routine>
+</prompt>

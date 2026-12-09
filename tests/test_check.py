@@ -3,8 +3,9 @@
 Beside each prompt in `tests/check/` is a file of the same name with
 `.stdout` in place of `.scena.xml`, which holds what the checker prints
 for the prompt. It is empty for a prompt that has no errors. The other
-prompts that they include are in `tests/check/includes/`, and have no
-output of their own.
+prompts that they include are in `tests/check/includes/`, and those that
+their subagents run in `tests/check/subagents/`, and these have no output
+of their own.
 """
 
 import runpy

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<prompt>
+  <routine name="main">
+    <do>Append the line start to log.txt.</do>
+    <subagent from="subagents/word.scena.xml">
+      <with-param name="word">the word teal</with-param>
+    </subagent>
+    <call routine="stamp"/>
+  </routine>
+  <routine name="stamp">
+    <do>Append the line end to log.txt.</do>
+  </routine>
+</prompt>

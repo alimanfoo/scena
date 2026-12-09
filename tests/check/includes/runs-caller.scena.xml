@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<prompt>
+  <routine name="delegate">
+    <subagent from="../subagent-cycle-through-include.scena.xml"/>
+  </routine>
+</prompt>

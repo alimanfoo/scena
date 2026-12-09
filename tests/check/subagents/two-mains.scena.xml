@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<prompt>
+  <routine name="main">
+    <param name="word"/>
+    <do>Append the word to log.txt.</do>
+  </routine>
+  <routine name="main">
+    <do>Append the line two to log.txt.</do>
+  </routine>
+</prompt>

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<prompt>
+  <routine name="main">
+    <param name="word"/>
+    <call routine="stamp">
+      <with-param name="line">the word</with-param>
+    </call>
+  </routine>
+  <routine name="stamp">
+    <param name="line"/>
+    <do>Append the line to log.txt.</do>
+  </routine>
+</prompt>

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<prompt>
+  <include from="../includes/dup-b.scena.xml"/>
+  <include from="../includes/dup-a.scena.xml"/>
+  <routine name="main">
+    <call routine="dup"/>
+  </routine>
+</prompt>

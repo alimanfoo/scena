@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<prompt>
+  <include from="includes/runs-caller.scena.xml"/>
+  <routine name="main">
+    <call routine="delegate"/>
+  </routine>
+</prompt>

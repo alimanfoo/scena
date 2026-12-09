@@ -1,0 +1,8 @@
+purpose = "The last message of a subagent is what the subagent element produced, and a later instruction can refer to it."
+description = """a prompt that has a subagent execute the prompt in spot.scena.xml, then appends the bird that the subagent named to log.txt, in lower case, as a line of its own; spot.scena.xml appends the line "spotted" to log.txt, then says that the bird is a heron"""
+
+[expect]
+subagents = 1
+
+[expect.files]
+"log.txt" = ["spotted", "heron"]

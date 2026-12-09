@@ -1,7 +1,7 @@
 ---
 name: play
 description: Executes a Scena prompt.
-argument-hint: <prompt file>
+argument-hint: <prompt file> [--<name> <value>]...
 ---
 
 Read in full the given prompt file, and each file that it includes, then
@@ -21,7 +21,11 @@ made in advance for several instructions can be wrong.
 
 Execution of the prompt starts at the routine named `main`. If there is
 no routine named `main`, there is nothing to execute. Any other routine
-is executed only when an instruction calls it.
+is executed only when an instruction calls it. The arguments after the
+prompt file, each `--<name> <value>`, give the values of the parameters
+of `main`: read each parameter's name as its value, as for a `call`. If
+an argument is missing for a parameter of `main`, or names none, say so,
+and execute nothing.
 
 ## do
 
@@ -51,6 +55,28 @@ Then execute the instructions of the routine that it names, in order,
 reading each parameter's name in them, and in the routine's contexts and
 rules, as that value. Then carry on with the instruction after the
 `call`.
+
+## subagent
+
+A `subagent` element is an instruction to have a subagent execute
+another prompt, and wait for it. When you reach a `subagent`
+instruction, work out the value of each `with-param` as for a `call`,
+and state it so that it can be read without your context, such as "pull
+request 42" rather than "this pull request". Then launch one subagent,
+with none of your conversation, whose whole task is to invoke this skill
+on the absolute path of the file that `from` names, which is relative to
+the directory of the file that holds the `subagent` unless it is
+absolute, with `--<name> "<value>"` for each `with-param`:
+`/scena:play <path> --<name> "<value>"` under Claude Code, and
+`$scena:play <path> --<name> "<value>"` under Codex. Under Claude Code,
+launch it with the Agent tool, in the foreground, as a `general-purpose`
+agent, never a `fork`. Under Codex, launch it with `spawn_agent`, with
+`fork_turns` set to `none`, then call `wait_agent`, and again whenever
+it returns before the subagent has finished. Send the subagent no other
+input, and do not sleep, poll or end your turn to wait. The subagent's
+last message is what the `subagent` produced. If that message reports
+that the subagent's execution failed, the `subagent` has failed. Then
+carry on with the instruction after the `subagent`.
 
 ## if
 
@@ -135,12 +161,14 @@ and read a reference to the user's reply as that input.
 
 A `do` fails when its work is not achieved, and a `test`, an `items` or
 a `with-param` fails when you cannot establish what it asks for: do not
-guess. Do not count work that a `rule` forbids as failed: do not do it,
-and say so. When one fails, do nothing more of the instructions that
-hold it, and propagate the failure outward, through the routines that
-called its routine, to the nearest `try` whose instructions before its
-`catch` elements hold it. If no `try` catches it, stop executing the
-prompt, and say which element failed, and why.
+guess. A `subagent` fails when its subagent cannot be launched, ends
+with no last message, or reports that its execution failed. Do not count
+work that a `rule` forbids as failed: do not do it, and say so. When one
+fails, do nothing more of the instructions that hold it, and propagate
+the failure outward, through the routines that called its routine, to
+the nearest `try` whose instructions before its `catch` elements hold
+it. If no `try` catches it, stop executing the prompt, and say which
+element failed, and why.
 
 ## context
 

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<prompt>
+  <routine name="main">
+    <subagent from="main-with-param.scena.xml">
+      <with-param name="pull-request">pull request 42</with-param>
+    </subagent>
+    <subagent from="main-only.scena.xml"/>
+    <do>Act on each finding that the review reported.</do>
+  </routine>
+</prompt>
