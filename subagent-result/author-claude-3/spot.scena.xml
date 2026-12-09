@@ -1,0 +1,6 @@
+<prompt>
+  <context>The bird is a heron.</context>
+  <routine name="main">
+    <say>Name the bird, in a message that states nothing but the bird's name.</say>
+  </routine>
+</prompt>

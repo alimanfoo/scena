@@ -1,0 +1,7 @@
+<prompt>
+  <routine name="main">
+    <assert>The file ready.txt exists.</assert>
+    <do>Append the line "ready" to the file log.txt.</do>
+    <say>Say that ready.txt exists and that the line "ready" was appended to log.txt.</say>
+  </routine>
+</prompt>

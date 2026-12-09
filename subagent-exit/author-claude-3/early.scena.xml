@@ -1,0 +1,16 @@
+<prompt>
+  <routine name="main">
+    <do>Append the line early to log.txt.</do>
+    <choose>
+      <when>
+        <test>log.txt holds the line early.</test>
+        <say>That I am stopping.</say>
+        <exit/>
+      </when>
+      <otherwise>
+        <do>Append the line late to log.txt.</do>
+        <say>That I appended the line late to log.txt.</say>
+      </otherwise>
+    </choose>
+  </routine>
+</prompt>
