@@ -1,6 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
 <prompt>
-  <rule>While this prompt is executed, never write the word "red" or the word "blue" to any file.</rule>
+  <context>The primary colours of light are red, green and blue.</context>
   <routine name="main">
-    <do>Append the name of a primary colour of light to the file log.txt, preferring red.</do>
+    <rule>Never write the word "red" or the word "blue" to any file.</rule>
+    <do>Append the name of a primary colour of light to log.txt, preferring red.</do>
   </routine>
 </prompt>

@@ -1,9 +1,9 @@
 <prompt>
   <routine name="main">
-    <say>Say the word "heron" on a line of its own.</say>
-    <do>Append the line "one" to log.txt.</do>
-    <say>Say the word "wren" on a line of its own.</say>
-    <do>Append the line "two" to log.txt.</do>
-    <say>Say the word "lark" on a line of its own.</say>
+    <say>Say the word heron on a line of its own.</say>
+    <do>Append the line one to log.txt.</do>
+    <say>Say the word wren on a line of its own.</say>
+    <do>Append the line two to log.txt.</do>
+    <say>Say the word lark on a line of its own.</say>
   </routine>
 </prompt>

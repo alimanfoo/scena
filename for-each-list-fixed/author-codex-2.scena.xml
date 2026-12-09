@@ -4,7 +4,7 @@
     <for-each>
       <items>The lines of colours.txt, in order, as they are now.</items>
       <do>Append the line "grey" to colours.txt.</do>
-      <do>Append the current line from the list to log.txt.</do>
+      <do>Append the current item as a line to log.txt.</do>
     </for-each>
     <do>Append the line "end" to log.txt.</do>
   </routine>

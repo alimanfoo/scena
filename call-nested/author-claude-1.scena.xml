@@ -1,15 +1,15 @@
 <prompt>
   <routine name="main">
     <do>Append the line "lantern" to log.txt.</do>
-    <call routine="first-routine"/>
+    <call routine="ribbon-then-thimble"/>
     <do>Append the line "walnut" to log.txt.</do>
   </routine>
-  <routine name="first-routine">
+  <routine name="ribbon-then-thimble">
     <do>Append the line "ribbon" to log.txt.</do>
-    <call routine="second-routine"/>
+    <call routine="thimble-routine"/>
     <do>Append the line "glacier" to log.txt.</do>
   </routine>
-  <routine name="second-routine">
+  <routine name="thimble-routine">
     <do>Append the line "thimble" to log.txt.</do>
   </routine>
 </prompt>

@@ -14,6 +14,6 @@
   </routine>
   <routine name="append-word">
     <param name="word"/>
-    <do>Append word as a line to log.txt.</do>
+    <do>Append word to log.txt.</do>
   </routine>
 </prompt>

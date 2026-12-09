@@ -1,12 +1,13 @@
+<?xml version="1.0"?>
 <prompt>
-  <routine name="append-word">
+  <routine name="log-word">
     <param name="word"/>
-    <do>Append word to the file log.txt, on a line of its own.</do>
+    <do>Append the word to the file log.txt.</do>
   </routine>
   <routine name="log-item">
     <param name="item"/>
-    <call routine="append-word">
-      <with-param name="word">item</with-param>
+    <call routine="log-word">
+      <with-param name="word">The item.</with-param>
     </call>
   </routine>
   <routine name="main">

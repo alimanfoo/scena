@@ -1,7 +1,7 @@
 # context-in-call: scena:play on claude
 
-- Date: 2026-12-09 00:00 UTC
-- Commit: cdedc0b
+- Date: 2026-12-09 00:14 UTC
+- Commit: d6260d1
 - Harness: 2.1.340 (Claude Code)
 - Model: sonnet
 - Effort: low
