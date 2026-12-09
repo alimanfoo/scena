@@ -35,7 +35,8 @@ A routine is a `routine` element, which holds zero or more parameters,
 then zero or more contexts, then zero or more rules, then a sequence of
 one or more instructions. Each time a routine is executed, its sequence
 of instructions is executed. When a sequence of instructions is
-executed, its instructions are executed in order, each one once.
+executed, its instructions are executed in order, each one once, unless
+one fails, as the section on failure describes.
 
 ## Parameters
 
@@ -55,14 +56,15 @@ the whole prompt, except the contexts that are not in force, so the text
 can refer to other instructions, and to what they produced. The text
 cannot cause an instruction to be executed, skipped or repeated, or
 change the order in which instructions are executed, other than through
-the decision of a test, or the list that the `items` element of a
-`for-each` element describes.
+the truth value of a test, the list that the `items` element of a
+`for-each` element describes, or a failure.
 
 ### Do
 
 A `do` element is an instruction that holds text stating a piece of
 work. When a `do` element is executed, the agent does the work, and uses
-its judgement as to how.
+its judgement as to how. If the work is not achieved, the `do` element
+fails, as the section on failure describes.
 
 ### Say
 
@@ -108,12 +110,13 @@ then a sequence of one or more instructions. The `items` element holds
 text that describes a list. When a `for-each` element is executed, the
 agent finds out what list the text describes at that point, and the
 sequence of instructions is executed once for each item of the list, in
-the list's order. Each of these executions is a pass. In a pass, a
-reference to an item of the list, in the text of the elements that the
-`for-each` element holds, means the item of that pass, and where
-`for-each` elements are nested, a reference that could mean the item of
-more than one of them means the item of the innermost. What the passes
-do does not change the list.
+the list's order. Each of these executions is an iteration, and an
+iteration that fails ends the loop, as the section on failure describes.
+In an iteration, a reference to an item of the list, in the text of the
+elements that the `for-each` element holds, means the item of that
+iteration, and where `for-each` elements are nested, a reference that
+could mean the item of more than one of them means the item of the
+innermost. What the iterations do does not change the list.
 
 ### While
 
@@ -121,10 +124,34 @@ A `while` element is an instruction that holds a test, then a sequence
 of one or more instructions, and whose `limit` attribute is a positive
 integer, written in the digits `0` to `9` with no leading `0`. When a
 `while` element is executed, its sequence of instructions is executed
-repeatedly, and each of these executions is a pass. Before each pass,
-the test is decided, and if it does not hold, the execution of the
-`while` element ends. It also ends after as many passes as its limit,
-without deciding the test again.
+repeatedly, and each of these executions is an iteration. Before each
+iteration, the test is decided, and if it does not hold, the execution
+of the `while` element ends. It also ends after as many iterations as
+its limit, without deciding the test again.
+
+### Assert
+
+An `assert` element is an instruction that holds text that describes a
+condition. When an `assert` element is executed, the agent decides the
+condition as it decides a test, and the `assert` element fails if the
+condition does not hold.
+
+### Try
+
+A `try` element is an instruction that holds a sequence of one or more
+instructions, then one or more `catch` elements. A `catch` element holds
+a test or none, then a sequence of one or more instructions. The `catch`
+elements with a test come first, and at most one has none.
+
+When a `try` element is executed, its sequence of instructions is
+executed. If a failure reaches the `try` element from that sequence, the
+tests of its `catch` elements are decided in order, about the failure,
+until one holds, and the sequence of instructions of that `catch`
+element, or of the one with no test if none holds, is executed. The
+execution of the `try` element then ends. If no `catch` element is
+executed, the failure passes on outward, as does a failure in the test
+or the instructions of a `catch` element: a `try` element does not catch
+a failure in its own `catch` elements.
 
 ## Tests
 
@@ -132,6 +159,31 @@ A test is a `test` element, which holds text that describes a condition.
 When a test is decided, the agent finds out whether the condition holds
 at that point, and uses its judgement as to how, but does nothing to
 make the condition hold, or not hold.
+
+## Failure
+
+An element fails when what it asks of the agent is not achieved, judged
+against that element alone:
+
+- a `do` element, when its work is not achieved: when the state that it
+  asks for does not hold after it, whatever a command reported;
+- a test, an `items` element or a `with-param` element, when the agent
+  cannot establish what it asks for;
+- an `assert` element, when its condition does not hold, or cannot be
+  established.
+
+A `say` element does not fail. Nor does a `do` element whose work the
+agent does not attempt because a rule in force forbids it: such a prompt
+cannot be executed as it states, as the section on rules says.
+
+When an element fails, what is left of the innermost sequence of
+instructions that holds it is not executed, and the failure passes to
+the element that holds the sequence, and so on outward, through the
+elements that hold it and the routines that called its routine, until a
+`try` element catches it.
+
+A failure that no `try` element catches terminates the execution of the
+prompt, and the agent's last message says which element failed, and why.
 
 ## Contexts and rules
 
@@ -156,5 +208,5 @@ while the rule is in force, including what no instruction requests. A
 rule permits nothing that would otherwise be forbidden, and it does not
 prevail over the harness, or over what the user or the project's
 instructions require. Where one of them requires what a rule forbids,
-the prompt cannot be executed as it states, as when the work of a `do`
-element cannot be done.
+the prompt cannot be executed as it states. So too where a rule forbids
+the work of an instruction in its scope.

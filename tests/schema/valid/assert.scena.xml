@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<prompt>
+  <routine name="main">
+    <assert>the working tree has no uncommitted changes</assert>
+    <do>Run the tests.</do>
+  </routine>
+</prompt>

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<prompt>
+  <routine name="main">
+    <try>
+      <do>Copy notes.txt to notes.bak.</do>
+      <catch>
+        <say>Tell the user why the backup failed.</say>
+      </catch>
+      <catch>
+        <test>notes.txt does not exist</test>
+        <say>Tell the user that there are no notes to back up.</say>
+      </catch>
+    </try>
+  </routine>
+</prompt>

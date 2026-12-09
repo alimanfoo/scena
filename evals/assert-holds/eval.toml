@@ -1,0 +1,5 @@
+purpose = "An assert element whose condition holds does nothing, and the routine carries on."
+description = """a prompt that writes the line "amber" to colour.txt, then asserts that colour.txt holds the word "amber", then appends the line "after" to log.txt"""
+
+[expect.files]
+"log.txt" = ["after"]

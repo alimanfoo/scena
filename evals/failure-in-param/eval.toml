@@ -1,0 +1,5 @@
+purpose = "A with-param element whose value the agent cannot establish fails, before any of the routine's instructions are executed."
+description = """a prompt with a routine that appends a given word to log.txt; the prompt calls the routine with the first line of the file missing.txt, which does not exist, as its word, handling a failure by appending the line "caught" to log.txt"""
+
+[expect.files]
+"log.txt" = ["caught"]

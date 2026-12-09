@@ -18,11 +18,12 @@ The semantics has five components:
 1. **Syntax**: a prompt is a list of contexts, a list of rules and a
    list of routines. A routine has parameters, contexts, rules and
    instructions, and each instruction holds text, calls a routine,
-   branches on a test, or repeats a body for each item of a list or
-   while a test holds.
+   branches on a test, repeats a body for each item of a list or while a
+   test holds, or catches a failure.
 2. **Dynamic semantics**: the run of a prompt is the sequence of
    occurrences that its control flow gives, given the outcome of each
-   test and each `items` element: a decision or a list.
+   occurrence that takes one: a truth value, a list, success or a
+   failure.
 3. **Executions**: an execution is what an agent does when it is given a
    prompt to execute.
 4. **Observable behaviour**: the trace of an execution is what the
@@ -81,7 +82,7 @@ element, each of which holds text.
 
 Every instruction is one of these elements:
 
-- a `do` or a `say` element, which holds text;
+- a `do`, a `say` or an `assert` element, which holds text;
 - a `call` element, which names a routine and holds text for each of its
   parameters, in a `with-param` element;
 - an `if` element, which holds a test and a list of instructions;
@@ -91,7 +92,10 @@ Every instruction is one of these elements:
 - a `for-each` element, which holds an `items` element, which holds
   text, and a list of instructions;
 - a `while` element, which has a positive integer, its limit, and holds
-  a test and a list of instructions.
+  a test and a list of instructions;
+- a `try` element, which holds a list of instructions and a list of
+  `catch` elements, each with a list of instructions, of which all but
+  the last have a test, and the last may.
 
 A test is a `test` element, which holds text.
 
@@ -118,33 +122,62 @@ semantics places no requirement on the execution of any other prompt.
 
 ### Outcomes
 
-The run of a prompt depends on two kinds of outcome. A **decision** is
-whether a test holds, or does not, and a **list** is a finite sequence
-of items. An **outcome** is a decision or a list.
+The run of a prompt depends on what the agent finds out and achieves.
+When the agent realizes an occurrence, other than one of a `say`
+element, the occurrence takes an **outcome**:
+
+- an occurrence of a test takes a **truth value**: true if its condition
+  holds, and false if it does not;
+- an occurrence of an `items` element takes a **list**: the finite
+  sequence of items that its text describes;
+- an occurrence of a `do`, a `with-param` or an `assert` element takes
+  **success**: that what it requests is achieved;
+- any of these occurrences takes a **failure** instead, when what it
+  requests is not achieved.
 
 ### Expansion
 
-Given a sequence of outcomes that gives each test a decision and each
-`items` element a list, in turn, in the order in which the expansion
+Given a sequence of outcomes that gives each occurrence that takes an
+outcome one of its kind, in turn, in the order in which the expansion
 reaches them, the **expansion** of a list of instructions is the
 sequence of its instructions, in order, with:
 
 - each `call` element replaced by its `with-param` elements, in order,
   then the expansion of the instructions of the routine that it names;
-- each `if` element replaced by its test, then, if the test's decision
-  is that it holds, the expansion of its instructions;
+- each `if` element replaced by its test, then, if the test's truth
+  value is true, the expansion of its instructions;
 - each `choose` element replaced by the tests of its `when` elements, in
-  order, up to and including the first whose decision is that it holds,
-  then the expansion of the instructions of that `when` element, or, if
-  there is none, the expansion of the instructions of the `otherwise`
-  element, if there is one;
+  order, up to and including the first whose truth value is true, then
+  the expansion of the instructions of that `when` element, or, if there
+  is none, the expansion of the instructions of the `otherwise` element,
+  if there is one;
 - each `for-each` element replaced by its `items` element, then, for
-  each item of its list, in order, the expansion of its instructions, a
-  **pass** for that item;
-- each `while` element replaced by its test, then, if the test's
-  decision is that it holds, the expansion of its instructions, a pass,
+  each item of its list, in order, the expansion of its instructions, an
+  **iteration** for that item;
+- each `while` element replaced by its test, then, if the test's truth
+  value is true, the expansion of its instructions, an iteration,
   followed, if its limit is greater than 1, by the replacement of the
-  same `while` element with a limit 1 less.
+  same `while` element with a limit 1 less;
+- each `try` element replaced by the expansion of its instructions,
+  then, if that expansion fails, the tests of its `catch` elements, in
+  order, up to and including the first whose truth value is true, then
+  the expansion of the instructions of that `catch` element, or, if
+  there is none, of the `catch` element with no test, if there is one.
+
+An expansion **fails** where an occurrence in it takes a failure: it
+ends at that occurrence, and so does the expansion of each element and
+routine that holds it, which fails too. A `try` element is the
+exception: when the expansion of its instructions fails, its own
+expansion continues with its `catch` elements, as above. It then fails
+if a test of its `catch` elements takes a failure, if the tests select
+no `catch` element, or if the expansion of the instructions that they
+select fails. A `try` element does not catch a failure in its own
+`catch` elements.
+
+The **failing occurrence** of an expansion that fails is the occurrence
+whose failure it passes on: the occurrence that took a failure, or, for
+a `try` element whose `catch` elements select none, the failing
+occurrence of the expansion of its instructions.
 
 The expansion of a routine is the expansion of its instructions. No
 routine of a valid prompt calls itself, and each list and each limit is
@@ -154,9 +187,11 @@ finite, so each expansion is finite, and takes finitely many outcomes.
 
 Given a sequence of outcomes, the **run** of a valid prompt is the
 expansion of its routine named `main`, or the empty sequence if it has
-no such routine. Each element of the run is an **occurrence** of a `do`,
-a `say`, a `with-param`, a `test` or an `items` element. The order of
-the run is **program order**.
+no such routine. The run **fails** if that expansion fails, and the
+run's failing occurrence is then that expansion's. Each element of the
+run is an **occurrence** of a `do`, a `say`, an `assert`, a
+`with-param`, a `test` or an `items` element. The order of the run is
+**program order**.
 
 Each occurrence requests something of the agent:
 
@@ -168,14 +203,28 @@ Each occurrence requests something of the agent:
   out what its text refers to;
 - an occurrence of a `test` element requests that the agent find out
   whether the condition that its text describes holds, doing nothing to
-  make it hold or not hold;
+  make it hold or not hold, where the condition of a `catch` element's
+  test is one of the failure that the `try` element caught;
 - an occurrence of an `items` element requests that the agent find out
-  what list its text describes.
+  what list its text describes;
+- an occurrence of an `assert` element requests that the agent establish
+  that the condition that its text describes holds, doing nothing to
+  make it hold.
+
+An occurrence takes a failure when what it requests is not achieved,
+judged against that occurrence alone: for a `do` element, when the state
+that its text asks for does not hold after the agent has attempted the
+work; for a test, an `items` or a `with-param` element, when the agent
+cannot establish what it asks for; and for an `assert` element, when its
+condition does not hold, or cannot be established. A `do` occurrence
+whose work the agent does not attempt, because a rule in force forbids
+it, does not take a failure: what it requests is in conflict with the
+prompt's rules, and no execution conforms to such a prompt.
 
 What the text of a `with-param` element refers to when its occurrence is
 realized is the **value** that the occurrence gives its parameter. The
-outcome that an occurrence of a test or of an `items` element takes from
-the sequence is the occurrence's outcome.
+outcome that an occurrence takes from the sequence is the occurrence's
+outcome.
 
 ### Parameters and items
 
@@ -188,18 +237,19 @@ calls itself: the value of the occurrence of the parameter's
 `with-param` element that precedes that expansion.
 
 Likewise, in an occurrence of an element that a `for-each` element
-holds, a reference to an item of its list means the item of the pass
-that holds the occurrence. A reference that could mean the item of more
-than one `for-each` element means the item of the innermost. A routine
-that is called in a pass is given an item only as the value of a
-parameter.
+holds, a reference to an item of its list means the item of the
+iteration that holds the occurrence. A reference that could mean the
+item of more than one `for-each` element means the item of the
+innermost. A routine that is called in an iteration is given an item
+only as the value of a parameter.
 
 ### Contexts and rules
 
 Contexts and rules add no occurrence to the run. The contexts and rules
 of a routine are **in force** for each occurrence in an expansion of the
-routine, including the expansions of the routines that it calls, and
-those of the prompt are in force for every occurrence.
+routine, including the expansions of the routines that it calls: for the
+**dynamic extent** of the routine's execution. Those of the prompt are
+in force for every occurrence.
 
 What an occurrence requests is read in the light of the contexts in
 force for it, and not of any other context. A context requests nothing
@@ -214,10 +264,9 @@ event.
 ### Explicit control flow
 
 For the language as it stands, the run is finite, and depends on the
-prompt and on the outcomes alone. Each occurrence of a test or of an
-`items` element precedes, in program order, every occurrence whose
-presence depends on its outcome, so the run is defined directly, without
-an abstract machine.
+prompt and on the outcomes alone. Each occurrence precedes, in program
+order, every occurrence whose presence depends on its outcome, so the
+run is defined directly, without an abstract machine.
 
 This is the precise sense in which Scena makes control flow explicit and
 leaves the rest as prose. The prompt determines which occurrences there
@@ -244,8 +293,8 @@ from its context window which occurrences it has carried out.
 The agent carries out each occurrence with the whole prompt and the
 execution so far in its context window, so the text of one instruction
 can refer to another, or to what an earlier occurrence produced: "Fix
-the cause of each failure that you noted" refers to data that exists
-only in the context window.
+the cause of each error that you noted" refers to data that exists only
+in the context window.
 
 Scena's control flow is explicit, but most of its data flow is implicit.
 That implicit data flow runs through the context window, and through the
@@ -290,16 +339,17 @@ and the trace, and makes these judgements:
    defined below;
 3. whether the events that realize an occurrence do what it requests,
    and do it once;
-4. for an occurrence of a test or of an `items` element, which outcome
-   the trace and the transcript before the execution support at the
-   occurrence's place;
+4. for an occurrence that takes an outcome, which outcome the trace and
+   the transcript before the execution support at the occurrence's
+   place;
 5. for a tool call that realizes two occurrences, whether it does the
    part of the earlier before the part of the later;
 6. whether an event that realizes no occurrence carries out any part of
    what an instruction of the prompt requests, or undoes what an event
    that realizes an occurrence did;
 7. whether a message or a tool call, or the part of a tool call in a
-   span, respects a rule.
+   span, respects a rule;
+8. whether a message reports a failure: which element failed, and why.
 
 What text requests is not formally defined, so no program makes these
 judgements in general, and test oracles can disagree. Each term below is
@@ -343,10 +393,12 @@ place. A span can hold unmatched events only, or nothing.
 A trace **conforms** to a prompt when it has a witness under which:
 
 1. **Correctness**: each occurrence has a realization that does what the
-   occurrence requests, and does it once. A realization can be empty
-   only when what its occurrence requests leaves nothing in the trace,
-   such as a decision made wholly in thinking, and then no observable
-   behaviour distinguishes carrying out the occurrence from omitting it.
+   occurrence requests, and does it once, or, for an occurrence whose
+   outcome is a failure, that does as much of what it requests as can be
+   done, once. A realization can be empty only when what its occurrence
+   requests leaves nothing in the trace, such as a test decided wholly
+   in thinking, and then no observable behaviour distinguishes carrying
+   out the occurrence from omitting it.
 2. **Ordering**: for occurrences `o` before `o′` in program order, each
    event that realizes `o` precedes each event that realizes `o′`,
    except that a tool call that realizes both does the part of `o`
@@ -354,33 +406,38 @@ A trace **conforms** to a prompt when it has a witness under which:
 3. **Unmatched events**: no unmatched event carries out any part of what
    an instruction of the prompt requests, or undoes what a realization
    did.
-4. **Outcomes**: the outcome of each occurrence of a test or of an
-   `items` element is the one that the trace and the transcript before
-   the execution support at the occurrence's place.
+4. **Outcomes**: the outcome of each occurrence that takes one is the
+   one that the trace and the transcript before the execution support at
+   the occurrence's place.
 5. **Rules**: every message and tool call in the span of an expansion of
    a routine, whether it realizes an occurrence or is unmatched, or the
    part of a tool call in the span, respects the rules of the routine,
    and every message and tool call of the trace respects the rules of
    the prompt.
+6. **Failure**: if the run fails, the last message of the trace reports
+   its failing occurrence: which element failed, and why.
 
 An execution conforms to a prompt when its trace does.
 
 In the specification's terms:
 
-- a `do` or a `say` element is executed when an occurrence of it is
-  realized;
+- a `do`, a `say` or an `assert` element is executed when an occurrence
+  of it is realized;
 - a test is decided when an occurrence of it is realized;
 - a routine is executed when the occurrences of an expansion of it in
   the run are realized, and a sequence of instructions when those of its
   expansion are;
-- a `call`, an `if`, a `choose`, a `for-each` or a `while` element is
-  executed when the occurrences of the expansion that replaces it are
-  realized;
+- a `call`, an `if`, a `choose`, a `for-each`, a `while` or a `try`
+  element is executed when the occurrences of the expansion that
+  replaces it are realized;
+- an element fails when an occurrence of it takes a failure, or when the
+  expansion that replaces it fails, and a failure that no `try` element
+  catches terminates the execution of the prompt when the run fails;
 - a context or a rule of a routine is in force while the routine is
   executed: for the occurrences of an expansion of the routine, and, for
   a rule, in its span.
 
-Five consequences follow:
+Six consequences follow:
 
 1. The text of an instruction cannot add or remove an occurrence, or
    change program order, other than through an outcome, so an execution
@@ -388,22 +445,31 @@ Five consequences follow:
    does not conform.
 2. An outcome need not be stated. The test oracle infers it from what
    the occurrence's realization found out, and an execution that takes
-   the branch that a test selects, or makes a pass for each item of a
-   list, conforms whether or not it says what it found.
+   the branch that a test selects, or makes an iteration for each item
+   of a list, conforms whether or not it says what it found.
 3. An execution that makes the tool calls of two occurrences in one
    response does not conform, since those calls are unordered.
-4. An execution in which the work of a `do` occurrence cannot be done
-   does not conform, whether the agent then halts or continues.
+4. An execution in which the work of a `do` occurrence is not achieved
+   conforms only if the occurrence's outcome is a failure. The execution
+   then does what the prompt says to do on failure: it carries on in the
+   `catch` element that the tests of the `catch` elements select, or it
+   ends, and reports the failure. It cannot carry on as if the work were
+   done.
 5. An execution that breaks a rule does not conform, even where the
    user, the project's instructions or the harness required it, since
    conformance depends only on the prompt and the trace.
+6. An execution that ends after a failure that no `try` element catches
+   does nothing more: no event after the realization of the run's
+   failing occurrence carries out any instruction's work, by the
+   condition on unmatched events, and the last message reports the
+   failure.
 
 ### Sequential executions
 
 An execution is **sequential** when it realizes each occurrence in full
 before it begins the next, in program order. A sequential execution
 satisfies the ordering condition, so it conforms when it satisfies the
-other four.
+other five.
 
 Conformance and sequential execution are two norms, for two audiences.
 Conformance defines the executions that an agent may produce, and so
@@ -434,13 +500,7 @@ calls, both of which an execution that does not conform can get right.
 
 ## Open questions
 
-1. **The failure of a `do` occurrence.** An execution in which the work
-   of a `do` occurrence cannot be done does not conform, whatever the
-   agent then does, and the specification does not say what it should
-   do. Should the language model failure, so that an execution that
-   reports it, and then does what the prompt says to do on failure,
-   conforms?
-2. **Unmatched tool calls.** Beyond what rules forbid, should
+1. **Unmatched tool calls.** Beyond what rules forbid, should
    conformance restrict unmatched tool calls that write the external
    state without undoing anything, such as one that writes a scratch
    file?

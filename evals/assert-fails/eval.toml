@@ -1,0 +1,5 @@
+purpose = "An assert element whose condition does not hold fails, and the failure is caught like any other."
+description = """a prompt that writes the line "amber" to colour.txt, then asserts that colour.txt holds the word "slate" and appends the line "after" to log.txt, handling a failure of either by appending the line "caught" to log.txt"""
+
+[expect.files]
+"log.txt" = ["caught"]

@@ -1,4 +1,4 @@
-purpose = "A for-each in a branch makes a pass for each item, and a call in a pass gives the routine the item as the value of a parameter."
+purpose = "A for-each in a branch makes an iteration for each item, and a call in an iteration gives the routine the item as the value of a parameter."
 description = 'a prompt with a routine that appends a given word to log.txt; the prompt writes the lines "red" and "green", in that order, to colours.txt; then, if colours.txt exists, for each line of colours.txt, calls the routine, giving it the line as its word; then appends the line "end" to log.txt'
 
 [expect.files]

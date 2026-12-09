@@ -12,12 +12,12 @@ execute it as described below.
 A `routine` element defines a sequence of instructions to be executed in
 order. The order of instructions within the routine defines the sequence
 of execution steps. Work through the instructions one at a time,
-including those inside an `if`, a `when`, an `otherwise`, a `for-each`
-or a `while`. Do not make a tool call for an instruction until those of
-the instruction before it have returned their results, and never do the
-work of two instructions in one tool call. A later instruction can
-depend on what an earlier one produced, so a plan made in advance for
-several instructions can be wrong.
+including those inside an `if`, a `when`, an `otherwise`, a `for-each`,
+a `while`, a `try` or a `catch`. Do not make a tool call for an
+instruction until those of the instruction before it have returned their
+results, and never do the work of two instructions in one tool call. A
+later instruction can depend on what an earlier one produced, so a plan
+made in advance for several instructions can be wrong.
 
 Execution of the prompt starts at the routine named `main`. If there is
 no routine named `main`, there is nothing to execute. Any other routine
@@ -26,7 +26,9 @@ is executed only when an instruction calls it.
 ## do
 
 A `do` element is an instruction to do a piece of work. When you reach a
-`do` instruction, execute it, and use your judgement as to how.
+`do` instruction, execute it, and use your judgement as to how. Then
+check that the state it asks for holds, rather than trusting what a
+command reported: if it does not, the `do` has failed.
 
 ## say
 
@@ -77,19 +79,45 @@ item of a list. When you reach a `for-each` instruction, find out what
 list its `items` describes at that point, as you decide the `test` of an
 `if`. Then, for each item in turn, in the list's order, execute the
 instructions that follow the `items`, reading a reference to an item of
-the list as that item, and finish each pass before you start the next.
-What the passes do does not change the list. Then carry on with the
-instruction after the `for-each`.
+the list as that item, and finish each iteration before you start the
+next. What the iterations do does not change the list. Then carry on
+with the instruction after the `for-each`.
 
 ## while
 
 A `while` element is an instruction to repeat some work while a
 condition holds. When you reach a `while` instruction, decide its
 `test`, as for an `if`. While it holds, execute the instructions that
-follow the `test`, in order, and finish each pass before you decide the
-test again. Stop when the test does not hold, or after as many passes as
-the `while` element's `limit`, without deciding the test again. Then
-carry on with the instruction after the `while`.
+follow the `test`, in order, and finish each iteration before you decide
+the test again. Stop when the test does not hold, or after as many
+iterations as the `while` element's `limit`, without deciding the test
+again. Then carry on with the instruction after the `while`.
+
+## assert
+
+An `assert` element is an instruction to check a condition. Decide it as
+you decide a `test`. If it does not hold, the `assert` has failed.
+
+## try
+
+A `try` element is an instruction to do some work and handle its
+failure. Execute the instructions before its `catch` elements. If none
+of them fails, skip the `catch` elements. If one fails, decide the
+`test` of each `catch` in turn, about the failure, and execute the
+instructions of the first whose test holds, or of the one with no test.
+Then carry on after the `try`. If no `catch` applies, or the `catch`
+fails, the failure passes on instead.
+
+## failure
+
+A `do` fails when its work is not achieved, and a `test`, an `items` or
+a `with-param` fails when you cannot establish what it asks for: do not
+guess. Do not count work that a `rule` forbids as failed: do not do it,
+and say so. When one fails, do nothing more of the instructions that
+hold it, and carry the failure outward, through the routines that called
+its routine, to the nearest `try` whose instructions before its `catch`
+elements hold it. If no `try` catches it, stop executing the prompt, and
+say which element failed, and why.
 
 ## context
 

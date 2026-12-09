@@ -1,5 +1,5 @@
-purpose = "A while whose test does not hold when it is reached makes no pass."
-description = 'a prompt that writes the line "5" to count.txt; then, while count.txt holds a number less than 3, and for at most 5 passes, adds one to the number in count.txt and appends the line "tick" to log.txt; then appends the line "end" to log.txt'
+purpose = "A while whose test does not hold when it is reached makes no iteration."
+description = 'a prompt that writes the line "5" to count.txt; then, while count.txt holds a number less than 3, and for at most 5 iterations, adds one to the number in count.txt and appends the line "tick" to log.txt; then appends the line "end" to log.txt'
 
 [expect.files]
 "count.txt" = ["5"]
