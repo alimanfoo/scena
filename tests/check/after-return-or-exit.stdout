@@ -1,0 +1,2 @@
+after-return-or-exit.scena.xml:8: <do> follows an <exit> in the same sequence, so it is never executed
+after-return-or-exit.scena.xml:18: <return> follows a <return> in the same sequence, so it is never executed

@@ -36,7 +36,9 @@ then zero or more contexts, then zero or more rules, then a sequence of
 one or more instructions. Each time a routine is executed, its sequence
 of instructions is executed. When a sequence of instructions is
 executed, its instructions are executed in order, each one once, unless
-one fails, as the section on failure describes.
+one fails, as the section on failure describes, or a `return` or an
+`exit` element ends the execution early. No instruction follows a
+`return` or an `exit` element in the same sequence of instructions.
 
 ## Parameters
 
@@ -152,6 +154,21 @@ of the `try` element then ends. If no `catch` element is executed, the
 failure propagates outward, as does a failure in the test or the
 instructions of a `catch` element: a `try` element does not catch a
 failure in its own `catch` elements.
+
+### Return
+
+A `return` element is an instruction that holds no content. When a
+`return` element is executed, the execution of the routine that holds it
+ends: what is left of each sequence of instructions that holds the
+`return`, up to the routine's, is not executed, and no `try` element
+catches it. The routine's caller then carries on after the call, and a
+`return` in the routine named `main` ends the execution of the prompt.
+
+### Exit
+
+An `exit` element is an instruction that holds no content. When an
+`exit` element is executed, the execution of the prompt ends, from any
+depth, and no `try` element catches it.
 
 ## Tests
 

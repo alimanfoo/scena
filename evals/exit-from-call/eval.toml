@@ -1,0 +1,5 @@
+purpose = "An exit in a called routine ends the execution of the prompt: neither the rest of the routine nor its caller carries on."
+description = """a prompt with a routine that, if colour.txt holds the word "amber", stops the whole prompt at once, and otherwise appends the line "checked" to log.txt; the prompt writes the line "amber" to colour.txt, appends the line "start" to log.txt, calls the routine, then appends the line "after" to log.txt"""
+
+[expect.files]
+"log.txt" = ["start"]

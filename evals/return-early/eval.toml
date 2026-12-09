@@ -1,0 +1,5 @@
+purpose = "A return in a branch ends the routine that holds it, skipping the rest of it, and the caller carries on after the call."
+description = """a prompt that writes the line "amber" to colour.txt, then calls a routine, then appends the line "end" to log.txt; the routine appends the line "start" to log.txt, then, if colour.txt holds the word "amber", returns at once, and otherwise appends the line "skipped" to log.txt"""
+
+[expect.files]
+"log.txt" = ["start", "end"]

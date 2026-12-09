@@ -67,6 +67,12 @@
         <ref name="while"/>
         <ref name="try"/>
         <ref name="assert"/>
+        <element name="return">
+          <empty/>
+        </element>
+        <element name="exit">
+          <empty/>
+        </element>
       </choice>
     </oneOrMore>
   </define>

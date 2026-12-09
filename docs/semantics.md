@@ -83,6 +83,7 @@ element, each of which holds text.
 Every instruction is one of these elements:
 
 - a `do`, a `say` or an `assert` element, which holds text;
+- a `return` or an `exit` element, which holds nothing;
 - a `call` element, which names a routine and holds text for each of its
   parameters, in a `with-param` element;
 - an `if` element, which holds a test and a list of instructions;
@@ -175,6 +176,13 @@ element's expansion then fails if a test of its `catch` elements takes a
 failure, if no `catch` element is selected, or if the expansion of the
 selected one's instructions fails. A `try` element does not catch a
 failure in its own `catch` elements.
+
+A `return` or an `exit` element adds no occurrence. A `return` ends the
+expansion of the routine that holds it, and an `exit` ends the run: the
+expansion of each list of instructions and element that holds it ends
+there, up to the routine's for a `return` and up to the run for an
+`exit`, and none of them fails. A `try` element's `catch` elements are
+not expanded for either.
 
 The **failing occurrence** of an expansion that fails is the occurrence
 whose failure the expansion propagates: the occurrence that took a
@@ -432,6 +440,8 @@ In the specification's terms:
 - a `call`, an `if`, a `choose`, a `for-each`, a `while` or a `try`
   element is executed when the occurrences of the expansion that
   replaces it are realized;
+- a `return` or an `exit` element is executed when the expansion reaches
+  it, and the execution of what it ends then ends;
 - an element fails when an occurrence of it takes a failure, or when the
   expansion that replaces it fails, and a failure that no `try` element
   catches terminates the execution of the prompt when the run fails;

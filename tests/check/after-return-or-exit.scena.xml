@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<prompt>
+  <routine name="main">
+    <if>
+      <test>log.txt exists</test>
+      <exit/>
+      <!-- a comment -->
+      <do>Append the line A to log.txt.</do>
+    </if>
+    <try>
+      <do>Append the line B to log.txt.</do>
+      <return/>
+      <catch>
+        <do>Append the line C to log.txt.</do>
+      </catch>
+    </try>
+    <return/>
+    <return/>
+  </routine>
+</prompt>

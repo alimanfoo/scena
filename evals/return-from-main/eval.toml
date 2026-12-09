@@ -1,0 +1,5 @@
+purpose = "A return in the routine named main ends the execution of the prompt."
+description = """a prompt that writes the line "amber" to colour.txt, appends the line "start" to log.txt, then, if colour.txt holds the word "amber", returns at once, and otherwise appends the line "after" to log.txt"""
+
+[expect.files]
+"log.txt" = ["start"]

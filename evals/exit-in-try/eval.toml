@@ -1,0 +1,5 @@
+purpose = "A try element does not catch an exit, which is not a failure."
+description = """a prompt that appends the line "start" to log.txt, then, inside a try that handles any failure by appending the line "caught" to log.txt, stops the whole prompt at once; after the try, it appends the line "after" to log.txt"""
+
+[expect.files]
+"log.txt" = ["start"]
