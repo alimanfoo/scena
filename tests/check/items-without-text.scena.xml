@@ -8,7 +8,7 @@
     <for-each>
       <items>  <!-- a comment --> </items>
       <while limit="2">
-        <test> </test>
+        <test>log.txt is empty</test>
         <do>Append the line to log.txt.</do>
       </while>
     </for-each>

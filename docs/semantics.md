@@ -9,7 +9,7 @@ change to the language revises it, together with the
 
 The specification governs the language. It is the language reference,
 written for the author of a prompt, and where this document states a
-rule of the language, it interprets the specification.
+requirement of the language, it interprets the specification.
 
 ## Overview
 
@@ -18,7 +18,7 @@ The semantics has five components:
 1. **Syntax**: a prompt is a list of contexts, a list of rules and a
    list of routines. A routine has parameters, contexts, rules and
    instructions, and each instruction holds text, calls a routine,
-   branches on a test, or repeats a branch for each item of a list or
+   branches on a test, or repeats a body for each item of a list or
    while a test holds.
 2. **Dynamic semantics**: the run of a prompt is the sequence of
    occurrences that its control flow gives, given the outcome of each
@@ -28,7 +28,7 @@ The semantics has five components:
 4. **Observable behaviour**: the trace of an execution is what the
    transcript of its session records of it.
 5. **Conformance**: a trace conforms to a prompt when it realizes the
-   prompt's run.
+   prompt's run and respects its rules.
 
 The dynamic semantics is defined on the syntax, and an execution on the
 execution environment, each independently of the other. Conformance
@@ -55,8 +55,9 @@ follows:
   inputs, the messages and tool calls of the model's responses, and the
   results of the tool calls.
 - The **context window** is what the model conditions on when it
-  generates a response: the harness's system prompt and the transcript
-  so far.
+  generates a response: the harness's system prompt, and what the
+  harness keeps of the transcript so far, with any of the model's
+  thinking that it keeps.
 - The **external state** is everything outside the context window that a
   tool call can read or write, such as files, repositories and services.
 
@@ -94,7 +95,7 @@ Every instruction is one of these elements:
 
 A test is a `test` element, which holds text.
 
-The concrete syntax is XML. The specification's rules about the XML,
+The concrete syntax is XML. The specification's requirements of the XML,
 such as that a prompt has no document type declaration, ensure that the
 text of a prompt determines its abstract syntax.
 

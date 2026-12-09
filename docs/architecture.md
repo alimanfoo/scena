@@ -9,8 +9,8 @@ lives in the repository, what it does and what it depends on.
 `plugins/scena/spec.md` defines the language: each element, where it can
 appear, and what an agent does when it executes it, or while it is in
 force. It is the only statement of the language: the schema and the
-checker implement its syntax and its rules, and `scena:author` reads it
-rather than restating it.
+checker implement its syntax and its requirements, and `scena:author`
+reads it rather than restating it.
 
 [`docs/semantics.md`](semantics.md) defines the semantics in whose terms
 the specification is written: the dynamic semantics of a prompt, its
@@ -49,8 +49,9 @@ The checker is `plugins/scena/skills/author/scripts/check.py`, a Python
 script that is run with `uv run`. It declares its dependency on lxml in
 inline script metadata, so uv installs lxml in an environment of the
 script's own. It validates a prompt against the schema, and applies the
-rules that the schema cannot express. The checker is the only component
-that reads the schema when it runs, so the schema is beside it.
+requirements that the schema cannot express. The checker is the only
+component that reads the schema when it runs, so the schema is beside
+it.
 
 ## Plugin
 
