@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<prompt>
+  <routine name="main">
+    <call routine="careful">
+      <with-param name="banned">red</with-param>
+    </call>
+  </routine>
+  <routine name="careful">
+    <param name="banned"/>
+    <rule>Never write the banned word to any file.</rule>
+    <call routine="record"/>
+  </routine>
+  <routine name="record">
+    <do>Append the name of a primary colour of light to log.txt, preferring red, then blue.</do>
+  </routine>
+</prompt>

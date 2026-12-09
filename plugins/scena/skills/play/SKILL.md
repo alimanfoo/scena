@@ -46,8 +46,9 @@ text of a `with-param` describes the value, which need not be the text
 itself: if it refers to something, such as what a file holds, find out
 what that is at that point, before you do any of the routine's work.
 Then execute the instructions of the routine that it names, in order,
-reading each parameter's name in them as that value. Then carry on with
-the instruction after the `call`.
+reading each parameter's name in them, and in the routine's contexts and
+rules, as that value. Then carry on with the instruction after the
+`call`.
 
 ## if
 
