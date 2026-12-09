@@ -1,5 +1,5 @@
 purpose = "A path in an include is relative to the directory of the file that holds it: lib/outer.scena.xml includes lib/inner.scena.xml, not the file of the same name beside the prompt."
-description = 'a prompt that includes the file lib/outer.scena.xml; lib/outer.scena.xml includes the file inner.scena.xml beside it, lib/inner.scena.xml, which defines a routine that appends the line "right" to log.txt, and defines a routine that calls that one; the prompt calls the routine of lib/outer.scena.xml'
+description = 'a prompt that includes the file lib/outer.scena.xml; lib/outer.scena.xml includes the file inner.scena.xml beside it, lib/inner.scena.xml, which defines a routine that appends the line "right" to log.txt; lib/outer.scena.xml also defines a routine that calls that one; the prompt calls the routine of lib/outer.scena.xml'
 
 [expect.files]
 "log.txt" = ["right"]

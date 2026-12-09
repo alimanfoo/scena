@@ -9,7 +9,8 @@ error with no known line, such as a file that cannot be read. The exit
 status is 1 if any prompt has an error, and 0 if none has.
 
 A prompt is checked with the prompts that it includes, and each error is
-reported in the file where it is, named by its path from the prompt's.
+reported in the file where it is, named by the path that leads to it
+from the prompt's, through the includes.
 Each file is parsed as XML, then validated against the schema, scena.rng,
 and its includes are followed. Only if every file passes are they checked
 against the requirements of the specification that the schema cannot

@@ -8,8 +8,8 @@ includes, then zero or more contexts, then zero or more rules, then zero
 or more routines, each with a `name` attribute. A name is one of the
 letters `a` to `z` or `A` to `Z`, followed by any number of those
 letters, the digits `0` to `9` and hyphens, in any order. No two
-routines of a prompt, and of the prompts that it includes, have the same
-name. By convention, a prompt's file name ends in `.scena.xml`.
+routines of a prompt have the same name. By convention, a prompt's file
+name ends in `.scena.xml`.
 
 When a prompt is executed, its routine named `main` is executed. Any
 other routine is executed only when it is called. If the prompt has no

@@ -3,6 +3,35 @@
 Each release of Scena, newest first, with what it changed for a user.
 [docs/releasing.md](docs/releasing.md) gives the rules for versions.
 
+## 0.7.0 (2026-12-09)
+
+The language gains `include`.
+
+In the language, an `include` element, at the start of a prompt, names
+another prompt's file, by a path relative to the file that holds it. The
+contexts, rules and routines of the included prompt, and of the prompts
+that it includes, are the including prompt's too, and a file that more
+than one include names is included once. An included prompt has no
+routine named `main`, and each call in a file names a routine of that
+file or of the files that it includes. A prompt need no longer hold a
+routine, so that a file can hold only contexts and rules for other
+prompts to include. ([#65](https://github.com/alimanfoo/scena/pull/65))
+
+In the language, a parameter named in a routine's context or rule means
+the value that the routine is given, also while the context or rule is
+in force in a routine that it calls.
+([#66](https://github.com/alimanfoo/scena/pull/66))
+
+The checker checks a prompt with the files that it includes, and reports
+each error in the file where it is: an include of a file that cannot be
+read, a cycle of includes, an included prompt with a routine named
+`main`, two routines of one name in different files, and a call that
+names no routine of its file or of the files that it includes.
+([#65](https://github.com/alimanfoo/scena/pull/65))
+
+`scena:play` reads the files that a prompt includes, and `scena:author`
+writes them. ([#65](https://github.com/alimanfoo/scena/pull/65))
+
 ## 0.6.0 (2026-12-09)
 
 The language gains loops, and contexts and rules.

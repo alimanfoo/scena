@@ -110,4 +110,4 @@ instruction asks for. A `rule` is in force as a `context` is.
 An `include` element names another prompt's file, by its path, which is
 relative to the directory of the file that holds the `include` unless it
 is absolute. The contexts, rules and routines of that file, and of the
-files that it includes, are part of the prompt.
+files that it includes, are the including prompt's too.
