@@ -1,4 +1,4 @@
-purpose = "A failure in a catch element passes outward, not to the catch elements of its own try: the inner catch fails, and the outer try catches it."
+purpose = "A failure in a catch element propagates outward, not to the catch elements of its own try: the inner catch fails, and the outer try catches it."
 description = """a prompt that tries to copy the file missing.txt, which does not exist, to copy.txt, handling a failure by copying the file absent.txt, which does not exist either, to copy.txt and then appending the line "inner" to log.txt; around all of that, it handles a failure by appending the line "outer" to log.txt"""
 
 [expect.files]

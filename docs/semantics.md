@@ -162,7 +162,8 @@ sequence of its instructions, in order, with:
   then, if that expansion fails, the tests of its `catch` elements, in
   order, up to and including the first whose truth value is true, then
   the expansion of the instructions of that `catch` element, or, if
-  there is none, of the `catch` element with no test, if there is one.
+  there is none, of the `catch` element with no test, the **catch-all**,
+  if there is one.
 
 An expansion **fails** where an occurrence in it takes a failure: it
 ends at that occurrence, and so does the expansion of each element and

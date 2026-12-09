@@ -14,7 +14,7 @@ calls, as `{ call = "one" }`.
 
 An eval of `scena:play` plays the eval's prompt. An eval of `scena:author`
 has the author write a prompt from the eval's description, checks that the
-checker finds no error in it, then plays it. In each case the run passes if
+checker finds no error in it, then plays it. In each case the eval's run passes if
 the files then hold the expected lines, and the session that played the
 prompt has events that match the items of the order, each after the one
 before, with no two matched tool calls in one response, since a harness
@@ -31,7 +31,7 @@ author's: each file whose name ends in `.scena.xml`, at the same path,
 so that the files that the prompt includes are there. An author's run
 therefore has two folders, side by side: the author's and the play's. The
 skills, and the checker that the author runs, come from the plugin in this
-working tree. Several runs are made at once, 8 by default. A run fails if
+working tree. Several runs are made at once, 8 by default. An eval's run fails if
 the harness exits with an error status, or if a session or the checker
 does not end within 180 seconds, when it is stopped.
 
