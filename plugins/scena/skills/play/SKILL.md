@@ -114,7 +114,8 @@ applies, or the `catch` fails, the failure propagates instead.
 A `return` element is an instruction to stop executing the routine that
 holds it: skip the rest of the routine's instructions, from wherever the
 `return` is, and carry on after the `call` that called the routine. A
-`return` in `main` ends the prompt. A `try` does not catch it.
+`return` in `main` stops executing the prompt. A `try` does not catch
+it.
 
 ## exit
 

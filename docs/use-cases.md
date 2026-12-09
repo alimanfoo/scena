@@ -2,7 +2,7 @@
 
 These use cases specify Scena's behaviour as the user sees it. Each one
 states the user's goal, its preconditions, a main success scenario in
-numbered steps, its extensions and its success guarantee. An extension
+numbered steps, any extensions, and its success guarantee. An extension
 is numbered by the step it branches from. A bug is behaviour that
 contradicts a use case, including its extensions.
 

@@ -36,8 +36,8 @@ then zero or more contexts, then zero or more rules, then a sequence of
 one or more instructions. Each time a routine is executed, its sequence
 of instructions is executed. When a sequence of instructions is
 executed, its instructions are executed in order, each one once, unless
-one fails, as the section on failure describes, a `return` or an `exit`
-element ends the execution early, or the execution is suspended at a
+one fails, as the section on failure describes; a `return` or an `exit`
+element ends the execution early; or the execution is suspended at a
 `yield` element and not resumed. No instruction follows a `return` or an
 `exit` element in the same sequence of instructions.
 
@@ -162,15 +162,17 @@ A `return` element is an instruction that holds no content. When a
 `return` element is executed, the execution of the routine that holds it
 ends: what is left of the execution of each sequence of instructions and
 element that holds the `return`, up to the routine, is not executed, and
-no `try` element catches it. The routine's caller then carries on after
-the call, and a `return` in the routine named `main` ends the execution
-of the prompt.
+no `try` element catches it. The execution then carries on after the
+`call` element that called the routine, and a `return` in the routine
+named `main` ends the execution of the prompt.
 
 ### Exit
 
 An `exit` element is an instruction that holds no content. When an
-`exit` element is executed, the execution of the prompt ends, from any
-depth, and no `try` element catches it.
+`exit` element is executed, the execution of the prompt ends: what is
+left of the execution of each sequence of instructions, element and
+routine that holds the `exit`, and of each routine whose call led to it,
+is not executed, and no `try` element catches it.
 
 ### Yield
 

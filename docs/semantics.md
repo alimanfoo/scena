@@ -18,9 +18,9 @@ The semantics has five components:
 1. **Syntax**: a prompt is a list of contexts, a list of rules and a
    list of routines. A routine has parameters, contexts, rules and
    instructions, and each instruction holds text, calls a routine,
-   branches on a test, repeats a body for each item of a list or while a
-   test holds, catches a failure, ends its routine or the run, or
-   suspends the execution until the next input.
+   branches on a test, repeats a list of instructions for each item of a
+   list or while a test holds, catches a failure, ends its routine or
+   the run, or suspends the execution until the next input.
 2. **Dynamic semantics**: the run of a prompt is the sequence of
    occurrences that its control flow gives, given the outcome of each
    occurrence that takes one: a truth value, a list, success, a failure,
@@ -234,7 +234,8 @@ Each occurrence requests something of the agent:
 - an occurrence of a `yield` element requests that the agent end its
   turn, and carry on with the run when an input begins the next.
 
-An occurrence takes a failure when what it requests is not achieved,
+An occurrence of a `do`, a test, an `items`, a `with-param` or an
+`assert` element takes a failure when what it requests is not achieved,
 judged against that occurrence alone: for a `do` element, when the state
 that its text asks for does not hold after the agent has attempted the
 work; for a test, an `items` or a `with-param` element, when the agent
@@ -427,7 +428,7 @@ A trace **conforms** to a prompt when it has a witness under which:
    outcome is a failure, that does as much of what it requests as can be
    done, once. A realization can be empty only when what its occurrence
    requests leaves no event in the trace. For a test decided wholly in
-   thinking, no observable behaviour then distinguishes carrying out the
+   thinking, no observable behaviour distinguishes carrying out the
    occurrence from omitting it. The realization of a `yield` occurrence
    is always empty, since the end of a turn is not an event, and the
    condition on yields requires the end of the turn that it requests.
@@ -498,7 +499,7 @@ Seven consequences follow:
    and reports the failure. It cannot carry on as if the work were done.
 5. An execution that breaks a rule does not conform, even where the
    user, the project's instructions or the harness required it, since
-   conformance depends only on the prompt and the trace.
+   the condition on rules admits no exception.
 6. An execution that ends after a failure that no `try` element catches
    does nothing more: no event after the realization of the run's
    failing occurrence carries out any instruction's work, by the
