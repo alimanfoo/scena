@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<prompt>
+  <include from="lib.scena.xml"/>
+  <routine name="main">
+    <call routine="stamp">
+      <with-param name="word">kettle</with-param>
+    </call>
+  </routine>
+</prompt>

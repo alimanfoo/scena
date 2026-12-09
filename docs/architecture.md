@@ -78,19 +78,20 @@ main. They fail unless they run every line and every branch of the
 checker. `tests/schema/` holds prompts that the schema accepts and
 prompts that it rejects, and the tests check that it does.
 `tests/check/` holds prompts, each beside the output that the checker
-should give for it, and the tests check that it does.
+should give for it, and the tests check that it does; the prompts that
+they include are in `tests/check/includes/`.
 
 `evals/` holds the evals. Each eval has an agent execute a prompt and
-checks what the agent did. An eval is a folder that holds the prompt and
-`eval.toml`, which states what each file holds once the agent has
-executed it. `eval.toml` may also state an order in which some of the
-agent's messages and tool calls occur, and describe the prompt, as a
-user would describe it to `scena:author`. An eval of `scena:play` plays
-the eval's prompt. An eval of `scena:author` has the author write a
-prompt from the description, runs the checker on it, then plays it.
-`evals/run.py` runs the evals of either skill several times under Claude
-Code or Codex, with the plugin from the working tree, and records each
-eval's result, with a copy of each prompt that an author wrote, on the
-branch `eval-results`, so that the records stay out of main's history.
-Evals are not deterministic, and each one runs an agent session, so they
-run before a release and not in CI.
+checks what the agent did. An eval is a folder that holds the prompt,
+any prompts that it includes, and `eval.toml`, which states what each
+file holds once the agent has executed it. `eval.toml` may also state an
+order in which some of the agent's messages and tool calls occur, and
+describe the prompt, as a user would describe it to `scena:author`. An
+eval of `scena:play` plays the eval's prompt. An eval of `scena:author`
+has the author write a prompt from the description, runs the checker on
+it, then plays it. `evals/run.py` runs the evals of either skill several
+times under Claude Code or Codex, with the plugin from the working tree,
+and records each eval's result, with a copy of each prompt that an
+author wrote, on the branch `eval-results`, so that the records stay out
+of main's history. Evals are not deterministic, and each one runs an
+agent session, so they run before a release and not in CI.

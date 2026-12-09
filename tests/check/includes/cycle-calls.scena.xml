@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<prompt>
+  <routine name="ping">
+    <call routine="pong"/>
+  </routine>
+  <routine name="pong">
+    <call routine="ping"/>
+  </routine>
+</prompt>

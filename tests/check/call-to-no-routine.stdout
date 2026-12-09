@@ -1,2 +1,2 @@
-call-to-no-routine.scena.xml:4: <call> names no routine of the prompt, "helper"
-call-to-no-routine.scena.xml:5: <call> names no routine of the prompt, "Main"
+call-to-no-routine.scena.xml:4: <call> names no routine of its file or of the files that it includes, "helper"
+call-to-no-routine.scena.xml:5: <call> names no routine of its file or of the files that it includes, "Main"

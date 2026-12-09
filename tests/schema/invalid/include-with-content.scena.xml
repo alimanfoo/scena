@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<prompt>
+  <include from="project.scena.xml">project</include>
+  <routine name="main">
+    <do>Run the tests.</do>
+  </routine>
+</prompt>

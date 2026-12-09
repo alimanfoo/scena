@@ -95,6 +95,13 @@ Every instruction is one of these elements:
 
 A test is a `test` element, which holds text.
 
+A prompt can also hold includes, each of which names another prompt's
+file. The abstract syntax of a prompt with includes is that of the
+prompt without them, with the contexts, rules and routines of each
+prompt that it includes, directly or through other prompts, each file
+once. So includes add nothing to the abstract syntax, and nothing below
+refers to them, other than to the files that they name.
+
 The concrete syntax is XML. The specification's requirements of the XML,
 such as that a prompt has no document type declaration, ensure that the
 text of a prompt determines its abstract syntax.
@@ -215,7 +222,7 @@ realized, and so, through the outcomes, which of them there are.
 An **execution** of a prompt is what an agent does from the input that
 requests it, such as one that invokes `scena:play`, until the end of
 that turn, or of the session if that is sooner. The prompt is as it is
-when the execution begins.
+when the execution begins, and so is each file that it includes.
 
 The agent has two roles. It interprets the prompt, determining the run
 and which occurrence comes next, and it carries out each occurrence. No
@@ -307,8 +314,8 @@ occurrences.
 
 The events that realize an occurrence are its **realization**. An event
 that realizes no occurrence is **unmatched**, as every input is, and as
-a read of the prompt, or a message that announces what the agent is
-about to do, usually is.
+a read of the prompt or of a file that it includes, or a message that
+announces what the agent is about to do, usually is.
 
 The **place** of an occurrence in the trace is after every event that
 realizes an occurrence before it in program order, and before every

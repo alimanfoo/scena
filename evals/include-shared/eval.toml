@@ -1,0 +1,5 @@
+purpose = "Two included files can include the same file, and each can call its routine."
+description = 'a prompt that includes the files first.scena.xml and second.scena.xml, each of which includes the file shared.scena.xml; shared.scena.xml defines a routine that appends the line "tick" to log.txt; first.scena.xml defines a routine that appends the line "first" to log.txt, then calls the routine of shared.scena.xml; second.scena.xml defines a routine that appends the line "second", then calls the same routine; the prompt calls the routine of first.scena.xml, then that of second.scena.xml'
+
+[expect.files]
+"log.txt" = ["first", "tick", "second", "tick"]

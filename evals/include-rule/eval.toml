@@ -1,0 +1,5 @@
+purpose = "A rule of an included file is the prompt's own, in force throughout: the instruction prefers red, and the rule leaves only green."
+description = 'a prompt that includes the file project.scena.xml, which holds only a rule that the prompt never writes the word "red" or the word "blue" to any file; the prompt appends the name of a primary colour of light to log.txt, preferring red'
+
+[expect.files]
+"log.txt" = ["green"]

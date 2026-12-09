@@ -4,15 +4,30 @@
 
 A prompt is an XML file, which has no document type declaration, and
 whose root element is `prompt`. The `prompt` element holds zero or more
-contexts, then zero or more rules, then one or more routines, each with
-a `name` attribute. A name is one of the letters `a` to `z` or `A` to
-`Z`, followed by any number of those letters, the digits `0` to `9` and
-hyphens, in any order. No two routines have the same name. By
-convention, a prompt's file name ends in `.scena.xml`.
+includes, then zero or more contexts, then zero or more rules, then zero
+or more routines, each with a `name` attribute. A name is one of the
+letters `a` to `z` or `A` to `Z`, followed by any number of those
+letters, the digits `0` to `9` and hyphens, in any order. No two
+routines of a prompt, and of the prompts that it includes, have the same
+name. By convention, a prompt's file name ends in `.scena.xml`.
 
 When a prompt is executed, its routine named `main` is executed. Any
 other routine is executed only when it is called. If the prompt has no
 routine named `main`, nothing is executed.
+
+## Includes
+
+An include is an `include` element, which holds no content, and whose
+`from` attribute is the path of another prompt's file, relative to the
+directory of the file that holds the include if it is not absolute. The
+contexts, rules and routines of the prompt that an include names, and of
+the prompts that it includes, are the including prompt's too. A file
+that more than one include names is included once.
+
+No prompt includes itself, directly or through the prompts that it
+includes, and a prompt that is included has no routine named `main`.
+Each call in a prompt's file names a routine of that file, or of a file
+that it includes, directly or through other files.
 
 ## Routines
 

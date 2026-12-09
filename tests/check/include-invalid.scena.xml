@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<prompt>
+  <include from="includes/invalid.scena.xml"/>
+  <include from="includes/invalid.scena.xml"/>
+  <routine name="main">
+    <do>Run the tests.</do>
+  </routine>
+</prompt>

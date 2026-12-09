@@ -6,11 +6,11 @@
 Each eval is a folder that holds `prompt.scena.xml`, a prompt, and
 `eval.toml`, which states the eval's purpose and the lines that each file
 should hold after the prompt is played. A file that does not exist holds
-no lines. `eval.toml` may also state an order of events, and a
-description of the prompt, as a user would give it to `scena:author`. An
-order is a list of items, each either a line that the agent says in its
-own messages, as `{ say = "heron" }`, or a word in the arguments of one of its
-tool calls, as `{ call = "one" }`.
+no lines. `eval.toml` may also state an order of events, and a description
+of the prompt, as a user would give it to `scena:author`. An order is a
+list of items, each either a line that the agent says in its own messages,
+as `{ say = "heron" }`, or a word in the arguments of one of its tool
+calls, as `{ call = "one" }`.
 
 An eval of `scena:play` plays the eval's prompt. An eval of `scena:author`
 has the author write a prompt from the eval's description, checks that the
@@ -25,13 +25,15 @@ a description.
 
 Each session runs in a new folder with a random name, so that the agent
 takes no hints from the name, and the harness's output is kept beside the
-folder, under the same name, for inspection. A prompt is played in a folder
-that holds only the prompt, so an author's run has two folders, side by
-side: the author's and the play's. The skills, and the checker that the
-author runs, come from the plugin in this working tree. Several runs are
-made at once, 8 by default. A run fails if the harness exits with an error
-status, or if a session or the checker does not end within 180 seconds,
-when it is stopped.
+folder, under the same name, for inspection. A prompt is played in a
+folder that holds only the prompt files of the eval's folder, or of the
+author's: each file whose name ends in `.scena.xml`, at the same path,
+so that the files that the prompt includes are there. An author's run
+therefore has two folders, side by side: the author's and the play's. The
+skills, and the checker that the author runs, come from the plugin in this
+working tree. Several runs are made at once, 8 by default. A run fails if
+the harness exits with an error status, or if a session or the checker
+does not end within 180 seconds, when it is stopped.
 
 By default the agent is a modest model at low reasoning effort: `sonnet`
 under Claude Code, and `gpt-6.1-terra` under Codex. The author may run the
@@ -54,13 +56,14 @@ branch `eval-results`, in `.eval-results/`, a worktree of the branch that
 it adds if there is none. The record is `<eval>/<skill>-<harness>.md`, in
 place of the last, so that an eval can be run, and its result recorded,
 apart from the others. The runner does not commit the records. A record
-gives the commit that was checked out when the runs began, and whether
-the working tree had changes that were not committed. It lists each run
-with its problems, numbered in the order in which the runs were made.
-For an eval of `scena:author`, the prompt that the author wrote in run n,
-if any, is copied beside the record, as
-`<eval>/author-<harness>-<n>.scena.xml`, in place of those of the last
-run.
+gives the commit that was checked out when the runs began, and whether the
+working tree had changes that were not committed. It lists each run with
+its problems, numbered in the order in which the runs were made. For an
+eval of `scena:author`, the prompt that the author wrote in run n, if any,
+is copied beside the record, as `<eval>/author-<harness>-<n>.scena.xml`,
+and each other prompt file that the author wrote, such as one that the
+prompt includes, into the folder `<eval>/author-<harness>-<n>/`, at the
+same path, in place of those of the last run.
 """
 
 import argparse
@@ -87,7 +90,8 @@ PLUGIN = REPOSITORY / "plugins" / "scena"
 CHECKER = PLUGIN / "skills" / "author" / "scripts" / "check.py"
 EVALS = REPOSITORY / "evals"
 RECORDS = REPOSITORY / ".eval-results"
-PROMPT = "prompt.scena.xml"
+SUFFIX = ".scena.xml"
+PROMPT = f"prompt{SUFFIX}"
 TOML = "eval.toml"
 MODELS = {"claude": "sonnet", "codex": "gpt-6.1-terra"}
 # The tools that each skill uses under Claude Code.
@@ -460,17 +464,31 @@ def new_folder(*, parent: Path) -> Path:
     return folder
 
 
+def copy_prompts(*, source: Path, folder: Path) -> None:
+    """Copy each prompt file in a folder into another, at the same path.
+
+    A prompt file is one whose name ends in `.scena.xml`.
+    """
+    for file in source.rglob(f"*{SUFFIX}"):
+        target = folder / file.relative_to(source)
+        target.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy(file, target)
+
+
 def play_once(
     *,
-    prompt: Path,
+    source: Path,
     evaluation: Eval,
     out: Path,
     args: argparse.Namespace,
     env: dict[str, str],
 ) -> tuple[Path, list[str]]:
-    """Play the prompt once, and return the run's folder and its problems."""
+    """Play the prompt in a folder once, and return the run's folder and its problems.
+
+    The prompt's files are copied from the source folder.
+    """
     folder = new_folder(parent=out)
-    shutil.copy(prompt, folder / PROMPT)
+    copy_prompts(source=source, folder=folder)
     problems = session(
         command=command(args=args, skill="play", arguments=PROMPT),
         folder=folder,
@@ -505,7 +523,7 @@ def author_once(
     if errors := checker_errors(folder=folder):
         return [folder], [f"checking: {error}" for error in errors]
     played, problems = play_once(
-        prompt=folder / PROMPT, evaluation=evaluation, out=out, args=args, env=env
+        source=folder, evaluation=evaluation, out=out, args=args, env=env
     )
     return [folder, played], [f"playing: {problem}" for problem in problems]
 
@@ -517,7 +535,7 @@ def run_once(
     if args.skill == "author":
         return author_once(evaluation=evaluation, out=out, args=args, env=env)
     folder, problems = play_once(
-        prompt=evaluation.folder / PROMPT,
+        source=evaluation.folder,
         evaluation=evaluation,
         out=out,
         args=args,
@@ -577,7 +595,8 @@ def record(
     """Write the eval's record, and return its path.
 
     The run results are those of the eval's runs, in order, and the prompt of
-    each is copied beside the record.
+    each is copied beside the record, with the other prompt files that its
+    author wrote in a folder of their own.
     """
     path = RECORDS / evaluation.folder.name / f"{args.skill}-{args.harness}.md"
     passed = sum(not run_result.problems for run_result in run_results)
@@ -599,13 +618,21 @@ def record(
         for number, run_result in enumerate(run_results, start=1)
     ]
     path.parent.mkdir(exist_ok=True)
-    for copy in path.parent.glob(f"{path.stem}-*.scena.xml"):
-        copy.unlink()
+    for copy in path.parent.glob(f"{path.stem}-*"):
+        if copy.is_dir():
+            shutil.rmtree(copy)
+        else:
+            copy.unlink()
     for number, run_result in enumerate(run_results, start=1):
         if run_result.prompt:
             shutil.copy(
-                run_result.prompt, path.parent / f"{path.stem}-{number}.scena.xml"
+                run_result.prompt, path.parent / f"{path.stem}-{number}{SUFFIX}"
             )
+            others = path.parent / f"{path.stem}-{number}"
+            copy_prompts(source=run_result.prompt.parent, folder=others)
+            (others / PROMPT).unlink()
+            if not any(others.iterdir()):
+                others.rmdir()
     path.write_text("\n".join(lines) + "\n", encoding="utf-8")
     return path
 

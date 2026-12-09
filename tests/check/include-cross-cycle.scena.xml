@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<prompt>
+  <include from="includes/calls-back.scena.xml"/>
+  <routine name="main">
+    <call routine="ping"/>
+  </routine>
+  <routine name="ping">
+    <call routine="pong"/>
+  </routine>
+</prompt>

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<prompt>
+  <routine name="twice">
+    <call routine="nowhere"/>
+  </routine>
+  <routine name="twice">
+    <do>Run the tests.</do>
+  </routine>
+</prompt>
