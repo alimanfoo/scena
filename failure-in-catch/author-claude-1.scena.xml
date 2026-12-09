@@ -1,0 +1,17 @@
+<?xml version="1.0"?>
+<prompt>
+  <routine name="main">
+    <try>
+      <try>
+        <do>Copy the file missing.txt, which does not exist, to copy.txt.</do>
+        <catch>
+          <do>Copy the file absent.txt, which does not exist either, to copy.txt.</do>
+          <do>Append the line "inner" to log.txt.</do>
+        </catch>
+      </try>
+      <catch>
+        <do>Append the line "outer" to log.txt.</do>
+      </catch>
+    </try>
+  </routine>
+</prompt>

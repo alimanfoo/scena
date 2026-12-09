@@ -1,0 +1,21 @@
+<prompt>
+  <routine name="careful-copy">
+    <try>
+      <do>Copy missing.txt to copy.txt.</do>
+      <catch>
+        <test>The failure was caused by the disk being full.</test>
+        <do>Append the line "inner" to log.txt.</do>
+      </catch>
+    </try>
+    <do>Append the line "careful" to log.txt.</do>
+  </routine>
+  <routine name="main">
+    <try>
+      <call routine="careful-copy" />
+      <catch>
+        <do>Append the line "outer" to log.txt.</do>
+      </catch>
+    </try>
+    <do>Append the line "end" to log.txt.</do>
+  </routine>
+</prompt>
