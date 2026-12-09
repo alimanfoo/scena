@@ -56,7 +56,7 @@ the whole prompt, except the contexts that are not in force, so the text
 can refer to other instructions, and to what they produced. The text
 cannot cause an instruction to be executed, skipped or repeated, or
 change the order in which instructions are executed, other than through
-the decision of a test, the list that the `items` element of a
+the truth value of a test, the list that the `items` element of a
 `for-each` element describes, or a failure.
 
 ### Do
@@ -110,13 +110,13 @@ then a sequence of one or more instructions. The `items` element holds
 text that describes a list. When a `for-each` element is executed, the
 agent finds out what list the text describes at that point, and the
 sequence of instructions is executed once for each item of the list, in
-the list's order. Each of these executions is a pass, and a pass that
-fails ends the loop, as the section on failure describes. In a pass, a
-reference to an item of the list, in the text of the elements that the
-`for-each` element holds, means the item of that pass, and where
-`for-each` elements are nested, a reference that could mean the item of
-more than one of them means the item of the innermost. What the passes
-do does not change the list.
+the list's order. Each of these executions is an iteration, and an
+iteration that fails ends the loop, as the section on failure describes.
+In an iteration, a reference to an item of the list, in the text of the
+elements that the `for-each` element holds, means the item of that
+iteration, and where `for-each` elements are nested, a reference that
+could mean the item of more than one of them means the item of the
+innermost. What the iterations do does not change the list.
 
 ### While
 
@@ -124,10 +124,10 @@ A `while` element is an instruction that holds a test, then a sequence
 of one or more instructions, and whose `limit` attribute is a positive
 integer, written in the digits `0` to `9` with no leading `0`. When a
 `while` element is executed, its sequence of instructions is executed
-repeatedly, and each of these executions is a pass. Before each pass,
-the test is decided, and if it does not hold, the execution of the
-`while` element ends. It also ends after as many passes as its limit,
-without deciding the test again.
+repeatedly, and each of these executions is an iteration. Before each
+iteration, the test is decided, and if it does not hold, the execution
+of the `while` element ends. It also ends after as many iterations as
+its limit, without deciding the test again.
 
 ### Assert
 

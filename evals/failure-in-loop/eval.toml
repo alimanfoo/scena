@@ -1,4 +1,4 @@
-purpose = "A failure in a pass of a for-each element abandons the loop: no later pass is made."
+purpose = "A failure in an iteration of a for-each element abandons the loop: no later iteration is made."
 description = """a prompt that writes the line "alpha" to a.txt and the line "gamma" to c.txt, then writes the lines "a.txt", "missing.txt" and "c.txt" to files.txt; then, for each line of files.txt, it appends the first line of the file that the line names to log.txt, handling a failure of the loop by appending the line "stopped" to log.txt"""
 
 [expect.files]

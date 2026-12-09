@@ -1,4 +1,4 @@
-purpose = "A for-each's list is found out once, when it is reached: lines that its passes add to the file that the list came from do not add passes."
+purpose = "A for-each's list is found out once, when it is reached: lines that its iterations add to the file that the list came from do not add iterations."
 description = 'a prompt that writes the lines "red" and "green", in that order, to colours.txt; then, for each line of colours.txt as it is at that point, appends the line "grey" to colours.txt and then appends the line to log.txt; then appends the line "end" to log.txt'
 
 [expect.files]

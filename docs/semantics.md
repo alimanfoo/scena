@@ -22,7 +22,8 @@ The semantics has five components:
    test holds, or catches a failure.
 2. **Dynamic semantics**: the run of a prompt is the sequence of
    occurrences that its control flow gives, given the outcome of each
-   occurrence that takes one: a decision, a list, success or a failure.
+   occurrence that takes one: a truth value, a list, success or a
+   failure.
 3. **Executions**: an execution is what an agent does when it is given a
    prompt to execute.
 4. **Observable behaviour**: the trace of an execution is what the
@@ -125,8 +126,8 @@ The run of a prompt depends on what the agent finds out and achieves.
 When the agent realizes an occurrence, other than one of a `say`
 element, the occurrence takes an **outcome**:
 
-- an occurrence of a test takes a **decision**: that its condition
-  holds, or that it does not;
+- an occurrence of a test takes a **truth value**: true if its condition
+  holds, and false if it does not;
 - an occurrence of an `items` element takes a **list**: the finite
   sequence of items that its text describes;
 - an occurrence of a `do`, a `with-param` or an `assert` element takes
@@ -143,24 +144,24 @@ sequence of its instructions, in order, with:
 
 - each `call` element replaced by its `with-param` elements, in order,
   then the expansion of the instructions of the routine that it names;
-- each `if` element replaced by its test, then, if the test's decision
-  is that it holds, the expansion of its instructions;
+- each `if` element replaced by its test, then, if the test's truth
+  value is true, the expansion of its instructions;
 - each `choose` element replaced by the tests of its `when` elements, in
-  order, up to and including the first whose decision is that it holds,
-  then the expansion of the instructions of that `when` element, or, if
-  there is none, the expansion of the instructions of the `otherwise`
-  element, if there is one;
+  order, up to and including the first whose truth value is true, then
+  the expansion of the instructions of that `when` element, or, if there
+  is none, the expansion of the instructions of the `otherwise` element,
+  if there is one;
 - each `for-each` element replaced by its `items` element, then, for
-  each item of its list, in order, the expansion of its instructions, a
-  **pass** for that item;
-- each `while` element replaced by its test, then, if the test's
-  decision is that it holds, the expansion of its instructions, a pass,
+  each item of its list, in order, the expansion of its instructions, an
+  **iteration** for that item;
+- each `while` element replaced by its test, then, if the test's truth
+  value is true, the expansion of its instructions, an iteration,
   followed, if its limit is greater than 1, by the replacement of the
   same `while` element with a limit 1 less;
 - each `try` element replaced by the expansion of its instructions,
   then, if that expansion fails, the tests of its `catch` elements, in
-  order, up to and including the first whose decision is that it holds,
-  then the expansion of the instructions of that `catch` element, or, if
+  order, up to and including the first whose truth value is true, then
+  the expansion of the instructions of that `catch` element, or, if
   there is none, of the `catch` element with no test, if there is one.
 
 An expansion **fails** where an occurrence in it takes a failure: it
@@ -236,18 +237,19 @@ calls itself: the value of the occurrence of the parameter's
 `with-param` element that precedes that expansion.
 
 Likewise, in an occurrence of an element that a `for-each` element
-holds, a reference to an item of its list means the item of the pass
-that holds the occurrence. A reference that could mean the item of more
-than one `for-each` element means the item of the innermost. A routine
-that is called in a pass is given an item only as the value of a
-parameter.
+holds, a reference to an item of its list means the item of the
+iteration that holds the occurrence. A reference that could mean the
+item of more than one `for-each` element means the item of the
+innermost. A routine that is called in an iteration is given an item
+only as the value of a parameter.
 
 ### Contexts and rules
 
 Contexts and rules add no occurrence to the run. The contexts and rules
 of a routine are **in force** for each occurrence in an expansion of the
-routine, including the expansions of the routines that it calls, and
-those of the prompt are in force for every occurrence.
+routine, including the expansions of the routines that it calls: for the
+**dynamic extent** of the routine's execution. Those of the prompt are
+in force for every occurrence.
 
 What an occurrence requests is read in the light of the contexts in
 force for it, and not of any other context. A context requests nothing
@@ -394,7 +396,7 @@ A trace **conforms** to a prompt when it has a witness under which:
    occurrence requests, and does it once, or, for an occurrence whose
    outcome is a failure, that does as much of what it requests as can be
    done, once. A realization can be empty only when what its occurrence
-   requests leaves nothing in the trace, such as a decision made wholly
+   requests leaves nothing in the trace, such as a test decided wholly
    in thinking, and then no observable behaviour distinguishes carrying
    out the occurrence from omitting it.
 2. **Ordering**: for occurrences `o` before `o′` in program order, each
@@ -443,8 +445,8 @@ Six consequences follow:
    does not conform.
 2. An outcome need not be stated. The test oracle infers it from what
    the occurrence's realization found out, and an execution that takes
-   the branch that a test selects, or makes a pass for each item of a
-   list, conforms whether or not it says what it found.
+   the branch that a test selects, or makes an iteration for each item
+   of a list, conforms whether or not it says what it found.
 3. An execution that makes the tool calls of two occurrences in one
    response does not conform, since those calls are unordered.
 4. An execution in which the work of a `do` occurrence is not achieved

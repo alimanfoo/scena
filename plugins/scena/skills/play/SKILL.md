@@ -79,19 +79,19 @@ item of a list. When you reach a `for-each` instruction, find out what
 list its `items` describes at that point, as you decide the `test` of an
 `if`. Then, for each item in turn, in the list's order, execute the
 instructions that follow the `items`, reading a reference to an item of
-the list as that item, and finish each pass before you start the next.
-What the passes do does not change the list. Then carry on with the
-instruction after the `for-each`.
+the list as that item, and finish each iteration before you start the
+next. What the iterations do does not change the list. Then carry on
+with the instruction after the `for-each`.
 
 ## while
 
 A `while` element is an instruction to repeat some work while a
 condition holds. When you reach a `while` instruction, decide its
 `test`, as for an `if`. While it holds, execute the instructions that
-follow the `test`, in order, and finish each pass before you decide the
-test again. Stop when the test does not hold, or after as many passes as
-the `while` element's `limit`, without deciding the test again. Then
-carry on with the instruction after the `while`.
+follow the `test`, in order, and finish each iteration before you decide
+the test again. Stop when the test does not hold, or after as many
+iterations as the `while` element's `limit`, without deciding the test
+again. Then carry on with the instruction after the `while`.
 
 ## assert
 

@@ -1,4 +1,4 @@
-purpose = "A for-each in the branch of another makes all its passes in each pass of the outer one."
+purpose = "A for-each in the branch of another makes all its iterations in each iteration of the outer one."
 description = 'a prompt that, for each of the letters "a" and "b", in that order, and then for each of the digits "1" and "2", in that order, appends a line to log.txt that holds the letter then the digit, with nothing between them; then appends the line "end" to log.txt'
 
 [expect.files]
