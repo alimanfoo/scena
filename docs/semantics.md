@@ -121,14 +121,19 @@ semantics places no requirement on the execution of any other prompt.
 
 ### Outcomes
 
-The run of a prompt depends on what the agent achieves and finds out,
-its outcomes. A **decision** is whether a test holds, or does not, a
-**list** is a finite sequence of items, **success** is that what an
-occurrence requests is achieved, and a **failure** that it is not. An
-**outcome** is one of these. An occurrence of a test takes a decision or
-a failure, one of an `items` element a list or a failure, and one of a
-`do`, a `with-param` or an `assert` element success or a failure. An
-occurrence of a `say` element takes no outcome.
+The run of a prompt depends on the **outcome** of each occurrence: what
+the agent achieves or finds out when it realizes the occurrence. An
+outcome is one of:
+
+- a **decision**: that a test's condition holds, or that it does not;
+- a **list**: a finite sequence of items;
+- **success**: that what the occurrence requests is achieved;
+- a **failure**: that it is not.
+
+An occurrence of a test takes a decision or a failure; one of an `items`
+element, a list or a failure; and one of a `do`, a `with-param` or an
+`assert` element, success or a failure. An occurrence of a `say` element
+takes no outcome.
 
 ### Expansion
 
