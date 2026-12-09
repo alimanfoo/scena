@@ -1,0 +1,11 @@
+<prompt>
+  <routine name="main">
+    <do>Write the line "amber" to colour.txt, replacing its existing contents.</do>
+    <do>Append the line "start" to log.txt.</do>
+    <if>
+      <test>colour.txt holds the word "amber".</test>
+      <return/>
+    </if>
+    <do>Append the line "after" to log.txt.</do>
+  </routine>
+</prompt>
