@@ -4,12 +4,11 @@
       <when>
         <test>Someone has told the agent the colour of the day.</test>
         <do>Append the colour of the day to log.txt, as a line of its own.</do>
-        <say>Say that the line appended to log.txt was the colour of the day, and state it.</say>
       </when>
       <otherwise>
-        <do>Append the line none to log.txt, as a line of its own.</do>
-        <say>Say that the line appended to log.txt was none.</say>
+        <do>Append the line none to log.txt.</do>
       </otherwise>
     </choose>
+    <say>Say what was appended to log.txt.</say>
   </routine>
 </prompt>

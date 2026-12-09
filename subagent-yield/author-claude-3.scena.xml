@@ -1,6 +1,6 @@
 <prompt>
   <routine name="main">
     <subagent from="ask.scena.xml"/>
-    <do>Append the line "after" to log.txt, whatever the last message of the subagent says.</do>
+    <do>Append the line "after" to log.txt, whatever the subagent's last message says.</do>
   </routine>
 </prompt>

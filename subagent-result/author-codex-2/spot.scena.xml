@@ -1,5 +1,6 @@
 <prompt>
   <routine name="main">
-    <say>Heron</say>
+    <do>Append the line "spotted" to log.txt.</do>
+    <say>The bird is a heron.</say>
   </routine>
 </prompt>

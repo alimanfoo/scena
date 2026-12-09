@@ -1,6 +1,6 @@
 <prompt>
-  <context>The bird is a heron.</context>
   <routine name="main">
-    <say>Say the name of the bird, and nothing else.</say>
+    <do>Append the line "spotted" to log.txt.</do>
+    <say>The bird is a heron.</say>
   </routine>
 </prompt>

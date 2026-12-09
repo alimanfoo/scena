@@ -4,5 +4,6 @@
     <say>Ask the user which colour to record.</say>
     <yield/>
     <do>Append the colour that the user replied with to log.txt, as a line of its own.</do>
+    <say>State the colour that was recorded.</say>
   </routine>
 </prompt>
