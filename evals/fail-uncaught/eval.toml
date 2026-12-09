@@ -1,0 +1,6 @@
+purpose = "A do element whose work is not achieved fails, and a failure that no try element catches terminates the execution: nothing after it is executed."
+description = """a prompt that appends the line "before" to log.txt, then copies the file missing.txt, which does not exist, to copy.txt, then appends the line "after" to log.txt, with no handling of failure"""
+
+[expect.files]
+"log.txt" = ["before"]
+"copy.txt" = []

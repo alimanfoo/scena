@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<prompt>
+  <routine name="main">
+    <assert/>
+    <try>
+      <do>Run the tests.</do>
+      <catch>
+        <test> </test>
+        <say>Tell the user.</say>
+      </catch>
+    </try>
+  </routine>
+</prompt>

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<prompt>
+  <routine name="main">
+    <try>
+      <do>Copy notes.txt to notes.bak.</do>
+      <catch>
+        <test>notes.txt does not exist</test>
+      </catch>
+    </try>
+  </routine>
+</prompt>

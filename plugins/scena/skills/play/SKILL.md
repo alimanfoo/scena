@@ -26,7 +26,9 @@ is executed only when an instruction calls it.
 ## do
 
 A `do` element is an instruction to do a piece of work. When you reach a
-`do` instruction, execute it, and use your judgement as to how.
+`do` instruction, execute it, and use your judgement as to how. Then
+check that the state it asks for holds, rather than trusting what a
+command reported: if it does not, the `do` has failed.
 
 ## say
 
@@ -90,6 +92,30 @@ follow the `test`, in order, and finish each pass before you decide the
 test again. Stop when the test does not hold, or after as many passes as
 the `while` element's `limit`, without deciding the test again. Then
 carry on with the instruction after the `while`.
+
+## assert
+
+An `assert` element is an instruction to check a condition. Decide it as
+you decide a `test`. If it does not hold, the `assert` has failed.
+
+## try
+
+A `try` element is an instruction to do some work and handle its
+failure. Execute the instructions before its `catch` elements. If one of
+them fails, decide the `test` of each `catch` in turn, about the
+failure, and execute the instructions of the first whose test holds, or
+of the one with no test. Then carry on after the `try`. If no `catch`
+applies, the failure passes on.
+
+## failure
+
+An instruction fails when its work is not achieved, and a `test`, an
+`items` or a `with-param` fails when you cannot establish what it asks
+for: do not guess. When one fails, do nothing more of the instructions
+that hold it, and carry the failure outward, through the routines that
+called its routine, to the nearest `try` around it. If no `try` catches
+it, stop executing the prompt, and say which instruction failed, and
+why.
 
 ## context
 

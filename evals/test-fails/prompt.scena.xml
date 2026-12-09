@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<prompt>
+  <routine name="main">
+    <try>
+      <if>
+        <test>the number in count.txt is even</test>
+        <do>Append the line "even" to log.txt.</do>
+      </if>
+      <catch>
+        <do>Append the line "caught" to log.txt.</do>
+      </catch>
+    </try>
+  </routine>
+</prompt>

@@ -1,0 +1,5 @@
+purpose = "A failure in a try element's instructions abandons the rest of them, the catch element with no test is executed, and the prompt carries on after the try."
+description = """a prompt that tries to copy the file missing.txt, which does not exist, to copy.txt and then append the line "copied" to log.txt; if that fails, it appends the line "caught" to log.txt instead; then it appends the line "end" to log.txt"""
+
+[expect.files]
+"log.txt" = ["caught", "end"]

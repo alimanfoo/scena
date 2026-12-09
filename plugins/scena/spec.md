@@ -55,14 +55,15 @@ the whole prompt, except the contexts that are not in force, so the text
 can refer to other instructions, and to what they produced. The text
 cannot cause an instruction to be executed, skipped or repeated, or
 change the order in which instructions are executed, other than through
-the decision of a test, or the list that the `items` element of a
-`for-each` element describes.
+the decision of a test, the list that the `items` element of a
+`for-each` element describes, or a failure.
 
 ### Do
 
 A `do` element is an instruction that holds text stating a piece of
 work. When a `do` element is executed, the agent does the work, and uses
-its judgement as to how.
+its judgement as to how. If the work is not achieved, the `do` element
+fails, as the section on failure describes.
 
 ### Say
 
@@ -126,12 +127,58 @@ the test is decided, and if it does not hold, the execution of the
 `while` element ends. It also ends after as many passes as its limit,
 without deciding the test again.
 
+### Assert
+
+An `assert` element is an instruction that holds text that describes a
+condition. When an `assert` element is executed, the agent decides the
+condition as it decides a test, and the `assert` element fails if the
+condition does not hold.
+
+### Try
+
+A `try` element is an instruction that holds a sequence of one or more
+instructions, then one or more `catch` elements. A `catch` element holds
+a test or none, then a sequence of one or more instructions. The `catch`
+elements with a test come first, and at most one has none.
+
+When a `try` element is executed, its sequence of instructions is
+executed. If a failure reaches the `try` element from that sequence, the
+tests of its `catch` elements are decided in order, about the failure,
+until one holds, and the sequence of instructions of that `catch`
+element, or of the one with no test if none holds, is executed. The
+execution of the `try` element then ends. If no `catch` element is
+executed, the failure passes on outward, as does a failure in the
+sequence of instructions of a `catch` element.
+
 ## Tests
 
 A test is a `test` element, which holds text that describes a condition.
 When a test is decided, the agent finds out whether the condition holds
 at that point, and uses its judgement as to how, but does nothing to
 make the condition hold, or not hold.
+
+## Failure
+
+An element fails when what it asks of the agent is not achieved, judged
+against that element alone:
+
+- a `do` element, when its work is not achieved: when the state that it
+  asks for does not hold after it, whatever a command reported;
+- a test, an `items` element or a `with-param` element, when the agent
+  cannot establish what it asks for;
+- an `assert` element, when its condition does not hold, or cannot be
+  established.
+
+A `say` element does not fail.
+
+When an element fails, what is left of the sequence of instructions that
+holds it is not executed, and the failure passes to the element that
+holds the sequence, and so on outward, through the elements that hold it
+and the routines that called its routine, until a `try` element catches
+it.
+
+A failure that no `try` element catches terminates the execution of the
+prompt, and the agent's last message says which element failed, and why.
 
 ## Contexts and rules
 

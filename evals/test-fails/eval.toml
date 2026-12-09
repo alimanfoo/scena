@@ -1,0 +1,5 @@
+purpose = "A test that the agent cannot establish fails, rather than being decided by a guess: count.txt does not exist."
+description = """a prompt that, if the number in count.txt, which does not exist, is even, appends the line "even" to log.txt, handling a failure by appending the line "caught" to log.txt"""
+
+[expect.files]
+"log.txt" = ["caught"]

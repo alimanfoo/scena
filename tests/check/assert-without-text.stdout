@@ -1,0 +1,2 @@
+assert-without-text.scena.xml:4: <assert> holds no text other than white space
+assert-without-text.scena.xml:8: <test> holds no text other than white space

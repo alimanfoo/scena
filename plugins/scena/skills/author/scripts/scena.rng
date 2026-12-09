@@ -65,6 +65,8 @@
         <ref name="choose"/>
         <ref name="for-each"/>
         <ref name="while"/>
+        <ref name="try"/>
+        <ref name="assert"/>
       </choice>
     </oneOrMore>
   </define>
@@ -133,6 +135,38 @@
       </attribute>
       <ref name="test"/>
       <ref name="instructions"/>
+    </element>
+  </define>
+
+  <define name="try">
+    <element name="try">
+      <ref name="instructions"/>
+      <choice>
+        <group>
+          <oneOrMore>
+            <element name="catch">
+              <ref name="test"/>
+              <ref name="instructions"/>
+            </element>
+          </oneOrMore>
+          <optional>
+            <ref name="catch-all"/>
+          </optional>
+        </group>
+        <ref name="catch-all"/>
+      </choice>
+    </element>
+  </define>
+
+  <define name="catch-all">
+    <element name="catch">
+      <ref name="instructions"/>
+    </element>
+  </define>
+
+  <define name="assert">
+    <element name="assert">
+      <text/>
     </element>
   </define>
 
