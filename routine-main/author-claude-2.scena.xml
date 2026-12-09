@@ -1,6 +1,6 @@
 <?xml version="1.0"?>
 <prompt>
   <routine name="main">
-    <do>Append the lines "A", "B" and "C", in that order, each on its own line, to the file log.txt, keeping whatever the file already holds.</do>
+    <do>Append the line "A" to the file log.txt, then the line "B", then the line "C", each on its own line, creating the file if it does not exist and keeping its existing content.</do>
   </routine>
 </prompt>

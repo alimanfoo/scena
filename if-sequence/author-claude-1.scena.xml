@@ -4,7 +4,7 @@
     <if>
       <test>colour.txt holds the word "amber".</test>
       <do>Append the line "one" to log.txt.</do>
-      <say>The word "heron", on a line of its own.</say>
+      <say>Say the word "heron" on a line of its own.</say>
       <do>Append the line "two" to log.txt.</do>
     </if>
     <do>Append the line "end" to log.txt.</do>

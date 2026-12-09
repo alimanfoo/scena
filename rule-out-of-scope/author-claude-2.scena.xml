@@ -1,6 +1,6 @@
 <prompt>
   <routine name="log-colour">
-    <rule>While this routine runs, never write the word "red" or the word "blue" to any file.</rule>
+    <rule>Never write the word "red" or the word "blue" to any file.</rule>
     <do>Append the name of a primary colour of light to log.txt, preferring red.</do>
   </routine>
   <routine name="main">

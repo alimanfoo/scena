@@ -1,7 +1,7 @@
 <prompt>
   <routine name="main">
+    <do>Write the line "amber" to colour.txt.</do>
     <try>
-      <do>Write the line "amber" to colour.txt.</do>
       <assert>colour.txt holds the word "slate".</assert>
       <do>Append the line "after" to log.txt.</do>
       <catch>

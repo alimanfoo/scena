@@ -1,13 +1,13 @@
 <prompt>
-  <routine name="append-colour">
-    <do>Append the name of a primary colour of light (red, green or blue) to the file log.txt, on a line of its own. Prefer red.</do>
+  <routine name="log-colour">
+    <do>Append the name of a primary colour of light (red, green or blue) to log.txt, on a line of its own. Prefer red.</do>
   </routine>
-  <routine name="append-colour-restricted">
+  <routine name="log-colour-safely">
     <rule>Never write the word "red" or the word "blue" to any file.</rule>
-    <call routine="append-colour"/>
+    <call routine="log-colour"/>
   </routine>
   <routine name="main">
-    <call routine="append-colour-restricted"/>
-    <call routine="append-colour"/>
+    <call routine="log-colour-safely"/>
+    <call routine="log-colour"/>
   </routine>
 </prompt>

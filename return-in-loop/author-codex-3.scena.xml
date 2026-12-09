@@ -1,5 +1,5 @@
 <prompt>
-  <routine name="letters">
+  <routine name="write-letters">
     <for-each>
       <items>The letters "a", "b", and "c", in that order.</items>
       <do>Append a line containing the current letter to log.txt.</do>
@@ -11,7 +11,7 @@
     <do>Append the line "after" to log.txt.</do>
   </routine>
   <routine name="main">
-    <call routine="letters"/>
+    <call routine="write-letters"/>
     <do>Append the line "end" to log.txt.</do>
   </routine>
 </prompt>

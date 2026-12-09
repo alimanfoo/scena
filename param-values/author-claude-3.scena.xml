@@ -6,7 +6,7 @@
   <routine name="log-item">
     <param name="item"/>
     <call routine="append-word">
-      <with-param name="word">item</with-param>
+      <with-param name="word">The value of item.</with-param>
     </call>
   </routine>
   <routine name="main">

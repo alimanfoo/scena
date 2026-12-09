@@ -1,14 +1,14 @@
 <prompt>
   <routine name="main">
-    <say>Ask the user: “Record the colour teal? Yes or no?”</say>
-    <yield />
+    <say>Ask the user: "Would you like to record the colour teal? Please reply yes or no."</say>
+    <yield/>
     <choose>
       <when>
-        <test>The user's reply is yes.</test>
-        <do>Append the line "teal" to log.txt.</do>
+        <test>The user's reply to the question is yes.</test>
+        <do>Append the line "teal" to log.txt, creating the file if it does not exist.</do>
       </when>
       <otherwise>
-        <do>Append the line "none" to log.txt.</do>
+        <do>Append the line "none" to log.txt, creating the file if it does not exist.</do>
       </otherwise>
     </choose>
   </routine>

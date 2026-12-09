@@ -1,8 +1,7 @@
-<?xml version="1.0"?>
 <prompt>
   <routine name="append-word">
     <param name="word"/>
-    <do>Append the word word as a new line to the file log.txt.</do>
+    <do>Append the line consisting of the word word to the file log.txt.</do>
   </routine>
   <routine name="main">
     <try>

@@ -1,10 +1,10 @@
 <prompt>
-  <routine name="restricted-colour">
+  <routine name="append-colour">
     <rule>Never write the word "red" or the word "blue" to any file.</rule>
-    <do>Append the name of a primary colour of light to log.txt, preferring red.</do>
+    <do>Append the name of a primary colour of light to log.txt, preferring red if possible.</do>
   </routine>
   <routine name="main">
-    <call routine="restricted-colour"/>
-    <do>Append the name of a primary colour of light to log.txt, preferring red.</do>
+    <call routine="append-colour" />
+    <do>Append the name of a primary colour of light to log.txt, preferring red if possible.</do>
   </routine>
 </prompt>

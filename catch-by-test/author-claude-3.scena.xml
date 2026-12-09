@@ -3,17 +3,17 @@
     <try>
       <do>Copy the file missing.txt to copy.txt.</do>
       <catch>
-        <test>The copy failed because colour.txt does not exist.</test>
-        <do>Append the line "colour" to log.txt.</do>
+        <test>The failure is because the file colour.txt does not exist.</test>
+        <do>Append the line "colour" to the file log.txt.</do>
       </catch>
       <catch>
-        <test>The copy failed because missing.txt does not exist.</test>
-        <do>Append the line "missing" to log.txt.</do>
+        <test>The failure is because the file missing.txt does not exist.</test>
+        <do>Append the line "missing" to the file log.txt.</do>
       </catch>
       <catch>
-        <do>Append the line "other" to log.txt.</do>
+        <do>Append the line "other" to the file log.txt.</do>
       </catch>
     </try>
-    <do>Append the line "end" to log.txt.</do>
+    <do>Append the line "end" to the file log.txt.</do>
   </routine>
 </prompt>

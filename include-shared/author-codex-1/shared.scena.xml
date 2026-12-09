@@ -1,5 +1,5 @@
 <prompt>
-  <routine name="shared">
+  <routine name="tick">
     <do>Append the line "tick" to log.txt.</do>
   </routine>
 </prompt>

@@ -1,7 +1,7 @@
 # routine-main: scena:play on claude
 
-- Date: 2026-12-09 19:48 UTC
-- Commit: 11ac764
+- Date: 2026-12-09 20:06 UTC
+- Commit: 9d7dc0f
 - Harness: 2.1.340 (Claude Code)
 - Model: sonnet
 - Effort: low

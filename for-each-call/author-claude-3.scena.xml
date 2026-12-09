@@ -1,12 +1,12 @@
 <prompt>
   <routine name="append-word">
     <param name="word"/>
-    <do>Append the line that is the value of word to log.txt.</do>
+    <do>Append word to the file log.txt.</do>
   </routine>
   <routine name="main">
-    <do>Write the lines "red" and "green", in that order, to colours.txt.</do>
+    <do>Write the lines "red" and "green", in that order, to the file colours.txt.</do>
     <if>
-      <test>colours.txt exists.</test>
+      <test>The file colours.txt exists.</test>
       <for-each>
         <items>The lines of colours.txt, in order.</items>
         <call routine="append-word">
@@ -14,6 +14,6 @@
         </call>
       </for-each>
     </if>
-    <do>Append the line "end" to log.txt.</do>
+    <do>Append the line "end" to the file log.txt.</do>
   </routine>
 </prompt>

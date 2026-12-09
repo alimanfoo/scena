@@ -4,10 +4,10 @@
   </routine>
   <routine name="restricted-append">
     <rule>Never write the word "red" or the word "blue" to any file.</rule>
-    <call routine="append-colour" />
+    <call routine="append-colour"/>
   </routine>
   <routine name="main">
-    <call routine="restricted-append" />
-    <call routine="append-colour" />
+    <call routine="restricted-append"/>
+    <call routine="append-colour"/>
   </routine>
 </prompt>

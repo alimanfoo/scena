@@ -1,3 +1,4 @@
+<?xml version="1.0"?>
 <prompt>
   <routine name="main">
     <do>Append the line "before" to the file log.txt.</do>

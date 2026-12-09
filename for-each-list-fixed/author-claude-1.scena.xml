@@ -2,7 +2,7 @@
   <routine name="main">
     <do>Write the lines "red" and "green", in that order, to colours.txt.</do>
     <for-each>
-      <items>The lines of colours.txt as it is after the first instruction, which are "red" and "green"</items>
+      <items>The lines of colours.txt as it is after "red" and "green" are written to it, before any "grey" line is appended</items>
       <do>Append the line "grey" to colours.txt.</do>
       <do>Append the line of this iteration, the item itself and not "grey", to log.txt.</do>
     </for-each>

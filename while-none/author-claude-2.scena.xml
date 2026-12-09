@@ -1,9 +1,9 @@
 <prompt>
   <routine name="main">
-    <do>Write the line "5" to count.txt.</do>
+    <do>Write the line "5" to count.txt, replacing any content that the file holds.</do>
     <while limit="5">
       <test>count.txt holds a number less than 3</test>
-      <do>Add one to the number in count.txt.</do>
+      <do>Add one to the number in count.txt, so that the file holds the new number.</do>
       <do>Append the line "tick" to log.txt.</do>
     </while>
     <do>Append the line "end" to log.txt.</do>

@@ -1,6 +1,6 @@
 <prompt>
   <routine name="main">
-    <do>Write the line "amber" to colour.txt, replacing its contents.</do>
+    <do>Write the line "amber" to colour.txt, replacing its existing contents.</do>
     <do>Append the line "start" to log.txt.</do>
     <call routine="check-colour" />
     <do>Append the line "after" to log.txt.</do>

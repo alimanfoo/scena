@@ -6,14 +6,14 @@
     </call>
   </routine>
   <routine name="replace-topic">
-    <param name="item"/>
+    <param name="item" />
     <do>Replace the contents of topic.txt with the line "violet".</do>
     <call routine="append-word">
       <with-param name="word">item</with-param>
     </call>
   </routine>
   <routine name="append-word">
-    <param name="word"/>
+    <param name="word" />
     <do>Append word as a line to log.txt.</do>
   </routine>
 </prompt>

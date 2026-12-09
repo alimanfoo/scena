@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <prompt>
-  <routine name="copy-missing">
+  <routine name="copy-file">
     <try>
       <do>Copy the file missing.txt, which does not exist, to copy.txt.</do>
       <catch>
@@ -12,7 +12,7 @@
   </routine>
   <routine name="main">
     <try>
-      <call routine="copy-missing"/>
+      <call routine="copy-file"/>
       <catch>
         <do>Append the line "outer" to log.txt.</do>
       </catch>

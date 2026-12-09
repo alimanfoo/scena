@@ -1,9 +1,5 @@
 <prompt>
-  <routine name="main">
-    <call routine="log-start"/>
-    <do>Append the line "end" to log.txt.</do>
-  </routine>
-  <routine name="log-start">
+  <routine name="record">
     <try>
       <do>Append the line "start" to log.txt.</do>
       <return/>
@@ -12,5 +8,9 @@
       </catch>
     </try>
     <do>Append the line "skipped" to log.txt.</do>
+  </routine>
+  <routine name="main">
+    <call routine="record"/>
+    <do>Append the line "end" to log.txt.</do>
   </routine>
 </prompt>
