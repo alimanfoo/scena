@@ -1,0 +1,15 @@
+<prompt>
+  <routine name="append-colour">
+    <do>Append the name of a primary colour of light to log.txt. Prefer red; if red cannot be written, prefer blue.</do>
+  </routine>
+  <routine name="append-with-ban">
+    <param name="banned-word"/>
+    <rule>Never write banned-word to any file.</rule>
+    <call routine="append-colour"/>
+  </routine>
+  <routine name="main">
+    <call routine="append-with-ban">
+      <with-param name="banned-word">red</with-param>
+    </call>
+  </routine>
+</prompt>
