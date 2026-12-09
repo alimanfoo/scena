@@ -13,18 +13,25 @@ as `{ say = "heron" }`, or a word in the arguments of one of its tool
 calls, as `{ call = "one" }`. `eval.toml` may also state replies, a list of
 inputs, as a user would give them to a prompt that yields: the session
 that plays the prompt is resumed once for each reply, in turn, with that
-reply as its input.
+reply as its input. It may also state `subagents`, the number of subagents
+that the session that plays the prompt should launch as `scena:play`
+requires: under Claude Code, with the Agent tool, in the foreground, with
+a task that invokes `scena:play`, and under Codex, with `spawn_agent`, with
+none of the session's history. Codex encrypts a subagent's task in its
+log, so under Codex the task is not checked.
 
 An eval of `scena:play` plays the eval's prompt. An eval of `scena:author`
 has the author write a prompt from the eval's description, checks that
 the checker finds no error in it, then plays it. In each case the eval's
-run passes if the files then hold the expected lines, and the session that played the
-prompt has events that match the items of the order, each after the one
-before, with no two matched tool calls in one response, since a harness
-can run those concurrently. Codex's log records each item of a response
-apart, so under Codex that last check cannot fail. When no eval is
-named, every eval of the skill is run: for `scena:author`, every eval with
-a description.
+run passes if the files then hold the expected lines, the session that
+played the prompt has events that match the items of the order, each
+after the one before, with no two matched tool calls in one response,
+since a harness can run those concurrently, and it launched as many
+subagents as the eval states, if it states a number. Codex's log records
+each item of a response apart, so under Codex the check of tool calls in
+one response cannot fail. The events of a subagent are not the session's,
+though Claude Code's output holds them. When no eval is named, every eval
+of the skill is run: for `scena:author`, every eval with a description.
 
 Each session runs in a new folder with a random name, so that the agent
 takes no hints from the name, and the harness's output is kept beside the
@@ -50,7 +57,9 @@ marketplace that holds a copy of the plugin in this working tree, since
 the repository's marketplace names a release. The home holds a copy of
 the user's `auth.json`, and is deleted after the evals. Codex's output
 omits some tool calls, so each session's log, from the home, is copied
-beside its folder, and events are read from the log.
+beside its folder, and events are read from the log. So is the log of
+each subagent that the session launched, directly or not, with the
+subagent's thread in its name.
 When the runner is interrupted or terminated, it drops the runs that have
 not started and starts no new session, and once the sessions under way
 have ended, it deletes the Codex home.
@@ -100,7 +109,7 @@ TOML = "eval.toml"
 MODELS = {"claude": "sonnet", "codex": "gpt-6.1-terra"}
 # The tools that each skill uses under Claude Code.
 TOOLS = {
-    "play": "Read Write Edit Skill",
+    "play": "Read Write Edit Skill Agent",
     "author": "Read Write Edit Skill Bash",
 }
 TIMEOUT = 180
@@ -112,8 +121,9 @@ STOPPED = threading.Event()
 class Eval:
     """An eval's folder, the lines it expects, its replies and its description.
 
-    The eval expects each file to hold its lines, and the session to have
-    events that match the items of `order`, in order. The session that
+    The eval expects each file to hold its lines, the session to have
+    events that match the items of `order`, in order, and the session to
+    launch `subagents` subagents, unless that is None. The session that
     plays the prompt is resumed once for each of `replies`. The description
     is None for an eval that has none.
     """
@@ -121,6 +131,7 @@ class Eval:
     folder: Path
     files: dict[str, list[str]]
     order: list[dict[str, str]]
+    subagents: int | None
     replies: list[str]
     description: str | None
 
@@ -335,10 +346,11 @@ def claude_events(*, event: dict) -> list[Event]:
     """Return the events in one of Claude Code's output events.
 
     Only its assistant events are read, since its output ends with the
-    turn's result, which repeats the last message. A response is identified
-    by its message's id.
+    turn's result, which repeats the last message, and only those of the
+    session's own agent, not of a subagent, whose events name the tool call
+    that launched it. A response is identified by its message's id.
     """
-    if event.get("type") != "assistant":
+    if event.get("type") != "assistant" or event.get("parent_tool_use_id"):
         return []
     response = event["message"]["id"]
     found = []
@@ -385,6 +397,60 @@ def events(*, stream: Path) -> list[Event]:
             entry=event, response=str(number)
         )
     return found
+
+
+def claude_handoffs(*, event: dict) -> int:
+    """Return the number of subagents that one of Claude Code's output events launches.
+
+    A subagent counts if the session's own agent launched it with the Agent
+    tool, in the foreground, with a task that invokes scena:play.
+    """
+    if event.get("type") != "assistant" or event.get("parent_tool_use_id"):
+        return 0
+    return sum(
+        block["type"] == "tool_use"
+        and block["name"] == "Agent"
+        and not block["input"].get("run_in_background")
+        and "scena:play" in block["input"].get("prompt", "")
+        for block in event["message"]["content"]
+    )
+
+
+def codex_handoffs(*, entry: dict) -> int:
+    """Return the number of subagents that one entry of Codex's session log launches.
+
+    A subagent counts if spawn_agent launched it with none of the session's
+    history.
+    """
+    item = entry.get("payload", {}) if entry.get("type") == "response_item" else {}
+    if item.get("type") != "function_call" or item.get("name") != "spawn_agent":
+        return 0
+    try:
+        arguments = json.loads(item.get("arguments", ""))
+    except json.JSONDecodeError:
+        return 0
+    return int(isinstance(arguments, dict) and arguments.get("fork_turns") == "none")
+
+
+def handoff_problems(*, expected: int | None, stream: Path) -> list[str]:
+    """Return a problem if the session did not launch the expected subagents.
+
+    There is none if no number is expected.
+    """
+    if expected is None:
+        return []
+    found = 0
+    for line in stream.read_text(encoding="utf-8").splitlines():
+        try:
+            event = json.loads(line)
+        except json.JSONDecodeError:
+            continue
+        found += claude_handoffs(event=event) + codex_handoffs(entry=event)
+    if found == expected:
+        return []
+    return [
+        f"the session launched {found} subagents as scena:play requires, not {expected}"
+    ]
 
 
 def matches(*, item: dict[str, str], event: Event) -> bool:
@@ -460,6 +526,11 @@ def load(*, folder: Path) -> Eval:
         for item in order
     ):
         raise ValueError(f"{path} must give each item of the order as say or call")
+    subagents = fields["expect"].get("subagents")
+    if subagents is not None and (
+        not isinstance(subagents, int) or isinstance(subagents, bool) or subagents < 0
+    ):
+        raise ValueError(f"{path} must give subagents as a number of zero or more")
     replies = fields.get("replies", [])
     # A reply that begins with a hyphen would be read as an option.
     if not isinstance(replies, list) or not all(
@@ -476,6 +547,7 @@ def load(*, folder: Path) -> Eval:
         folder=folder,
         files=files,
         order=order,
+        subagents=subagents,
         replies=replies,
         description=description,
     )
@@ -486,11 +558,25 @@ def keep_codex_log(*, folder: Path, env: dict[str, str]) -> None:
 
     Codex's output names the session's thread, and its log, under the Codex
     home, is named after the thread. A session that wrote no log is skipped.
+    The log of each subagent that the session launched, directly or not,
+    names the session's thread in its first entry, and is copied beside the
+    folder too, with the subagent's thread in its name.
     """
     thread = identity(output=folder.with_suffix(".jsonl"))
-    home = Path(env["CODEX_HOME"])
-    for log in home.glob(f"sessions/**/rollout-*{thread}.jsonl") if thread else []:
-        shutil.copy(log, folder.with_suffix(".log.jsonl"))
+    if not thread:
+        return
+    for log in Path(env["CODEX_HOME"]).glob("sessions/**/rollout-*.jsonl"):
+        if log.name.endswith(f"{thread}.jsonl"):
+            shutil.copy(log, folder.with_suffix(".log.jsonl"))
+            continue
+        with log.open(encoding="utf-8") as lines:
+            first = lines.readline()
+        try:
+            meta = json.loads(first).get("payload", {})
+        except json.JSONDecodeError:
+            continue
+        if meta.get("session_id") == thread and meta.get("id"):
+            shutil.copy(log, folder.parent / f"{folder.name}.{meta['id']}.log.jsonl")
 
 
 def trace(*, folder: Path) -> Path:
@@ -605,6 +691,7 @@ def play_once(
         *problems,
         *differences(expected=evaluation.files, folder=folder),
         *disorder(order=evaluation.order, stream=trace(folder=folder)),
+        *handoff_problems(expected=evaluation.subagents, stream=trace(folder=folder)),
     ]
 
 

@@ -1,0 +1,8 @@
+purpose = "A subagent can have a subagent of its own execute a prompt, and each caller waits for its own subagent."
+description = "a prompt that appends the line one to log.txt, then has a subagent execute the prompt in middle.scena.xml, then appends the line five to log.txt; middle.scena.xml appends the line two to log.txt, then has a subagent execute the prompt in inner.scena.xml, then appends the line four to log.txt, then says that it appended the lines; inner.scena.xml appends the line three to log.txt, then says that it did"
+
+[expect]
+subagents = 1
+
+[expect.files]
+"log.txt" = ["one", "two", "three", "four", "five"]

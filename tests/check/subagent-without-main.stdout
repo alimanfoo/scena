@@ -1,0 +1,1 @@
+subagent-without-main.scena.xml:4: <subagent> names a prompt with no routine named "main", "subagents/no-main.scena.xml"

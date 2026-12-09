@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<prompt>
+  <include from="includes/same-names.scena.xml"/>
+  <routine name="main">
+    <call routine="tick"/>
+    <subagent from="subagents/includes-shared.scena.xml"/>
+  </routine>
+</prompt>

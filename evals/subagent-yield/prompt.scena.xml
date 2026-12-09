@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<prompt>
+  <routine name="main">
+    <subagent from="ask.scena.xml"/>
+    <do>Append the line after to log.txt.</do>
+  </routine>
+</prompt>

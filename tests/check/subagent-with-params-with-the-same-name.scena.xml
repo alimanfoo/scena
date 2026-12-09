@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<prompt>
+  <routine name="main">
+    <subagent from="subagents/word.scena.xml">
+      <with-param name="word">teal</with-param>
+      <with-param name="word">amber</with-param>
+    </subagent>
+  </routine>
+</prompt>

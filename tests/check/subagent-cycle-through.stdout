@@ -1,0 +1,2 @@
+subagent-cycle-through.scena.xml:4: <subagent> makes a cycle of subagents, "subagents/back.scena.xml"
+subagents/back.scena.xml:4: <subagent> makes a cycle of subagents, "../subagent-cycle-through.scena.xml"

@@ -1,0 +1,2 @@
+subagent-with-params-that-do-not-match.scena.xml:4: <subagent> gives no value for the parameter "word" of the routine "main" of "subagents/word.scena.xml"
+subagent-with-params-that-do-not-match.scena.xml:5: <with-param> names no parameter of the routine "main" of "subagents/word.scena.xml", "colour"

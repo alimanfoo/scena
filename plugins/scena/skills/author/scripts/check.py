@@ -8,11 +8,12 @@ Each error is reported as FILE:LINE: MESSAGE, or as FILE: MESSAGE for an
 error with no known line, such as a file that cannot be read. The exit
 status is 1 if any prompt has an error, and 0 if none has.
 
-A prompt is checked with the prompts that it includes, and each error is
-reported in the file where it is, named by the path that leads to it
-from the prompt's, through the includes.
-Each file is parsed as XML, then validated against the schema, scena.rng,
-and its includes are followed. Only if every file passes are they checked
+A prompt is checked with the prompts that it includes and the prompts
+that its subagents run, and theirs, and each error is reported in the
+file where it is, named by the path that leads to it from the prompt's,
+through the includes and subagents. Each file is parsed as XML, then
+validated against the schema, scena.rng, and its includes and subagents
+are followed. Only if every file passes are they checked
 against the requirements of the specification that the schema cannot
 express, since those requirements concern the files together. The
 requirement that a prompt has no document type declaration is applied
@@ -80,14 +81,16 @@ def duplicate_errors(*, elements: list[etree._Element], what: str) -> list[Error
 class Prompt:
     """A prompt's file that the checker has read and validated.
 
-    The name is the file's path as the checker reports it, and the includes
-    are each include element of the prompt with the identity of the file
-    that it names, for each file that is valid.
+    The name is the file's path as the checker reports it. The includes are
+    each include element of the prompt with the identity of the file that
+    it names, and the subagents each subagent element, for each file that
+    is valid.
     """
 
     name: str
     root: etree._Element
     includes: list[tuple[etree._Element, FileId]]
+    subagents: list[tuple[etree._Element, FileId]]
 
 
 def routine_errors(*, prompts: list[Prompt]) -> dict[str, list[Error]]:
@@ -119,14 +122,14 @@ def same_name_errors(*, root: etree._Element) -> list[Error]:
     """Return an error for each name that more than one element has, where it must not.
 
     No two parameters of a routine have the same name, nor do two
-    with-params of a call.
+    with-params of a call or of a subagent.
     """
     errors = []
     for routine in root.iterchildren("routine"):
         errors += duplicate_errors(
             elements=list(routine.iterchildren("param")), what="Parameters"
         )
-    for call in root.iter("call"):
+    for call in root.iter("call", "subagent"):
         errors += duplicate_errors(
             elements=list(call.iterchildren("with-param")), what="<with-param> elements"
         )
@@ -184,17 +187,6 @@ def unreachable_errors(*, root: etree._Element) -> list[Error]:
     return errors
 
 
-def main_parameter_errors(*, root: etree._Element) -> list[Error]:
-    """Return an error for each parameter of a routine named main."""
-    return [
-        Error(
-            line=param.sourceline,
-            message=f'The routine named "main" has a parameter, "{param.get("name")}"',
-        )
-        for param in root.xpath("routine[@name='main']/param")
-    ]
-
-
 def included_main_errors(
     *, prompt: Prompt, prompts: dict[FileId, Prompt]
 ) -> list[Error]:
@@ -210,47 +202,130 @@ def included_main_errors(
     ]
 
 
-def with_param_errors(
-    *, root: etree._Element, routines: list[etree._Element]
+def parameter_names(*, routine: etree._Element) -> list[str]:
+    """Return the names of a routine's parameters."""
+    return [param.get("name") for param in routine.iterchildren("param")]
+
+
+def mismatch_errors(
+    *, element: etree._Element, declared: list[str], routine: str
 ) -> list[Error]:
     """Return an error for each with-param and parameter that do not match.
 
-    A with-param that names no parameter of the routine that its call names
-    is an error, as is a parameter of that routine that the call gives no
-    value for. The routines are those that the prompt's calls can name. A
-    call has no such error if it names no routine, or a name that more than
-    one routine has, since another error reports that.
+    The element is a call or a subagent, and the declared names are the
+    parameters of the routine that it runs, which the routine's description,
+    such as `the routine "tick"`, names in each error. A with-param that
+    names none of them is an error, as is one that the element gives no
+    value for.
+    """
+    given = [each.get("name") for each in element.iterchildren("with-param")]
+    return [
+        *(
+            Error(
+                line=each.sourceline,
+                message=f"<with-param> names no parameter of {routine}, "
+                f'"{each.get("name")}"',
+            )
+            for each in element.iterchildren("with-param")
+            if each.get("name") not in declared
+        ),
+        *(
+            Error(
+                line=element.sourceline,
+                message=f'<{element.tag}> gives no value for the parameter "{param}" '
+                f"of {routine}",
+            )
+            for param in dict.fromkeys(declared)
+            if param not in given
+        ),
+    ]
+
+
+def with_param_errors(
+    *, root: etree._Element, routines: list[etree._Element]
+) -> list[Error]:
+    """Return an error for each with-param of a call and parameter that do not match.
+
+    The routines are those that the prompt's calls can name. A call has no
+    such error if it names no routine, or a name that more than one routine
+    has, since another error reports that.
     """
     params = defaultdict(list)
     for routine in routines:
-        params[routine.get("name")].append(
-            [param.get("name") for param in routine.iterchildren("param")]
-        )
+        params[routine.get("name")].append(parameter_names(routine=routine))
     errors = []
     for call in root.iter("call"):
         name = call.get("routine")
         if len(params.get(name, [])) != 1:
             continue
         [declared] = params[name]
-        given = [each.get("name") for each in call.iterchildren("with-param")]
-        errors += [
-            Error(
-                line=each.sourceline,
-                message=f'<with-param> names no parameter of the routine "{name}", '
-                f'"{each.get("name")}"',
+        errors += mismatch_errors(
+            element=call, declared=declared, routine=f'the routine "{name}"'
+        )
+    return errors
+
+
+def subagent_errors(*, prompt: Prompt, prompts: dict[FileId, Prompt]) -> list[Error]:
+    """Return an error for each subagent that does not match the prompt it runs.
+
+    A subagent that names a prompt with no routine named main is an error,
+    as is each with-param and parameter of that routine that do not match.
+    A subagent has no error of the second kind if the prompt has more than
+    one routine named main, since another error reports that.
+    """
+    errors = []
+    for element, file in prompt.subagents:
+        given = element.get("from")
+        mains = prompts[file].root.xpath("routine[@name='main']")
+        if not mains:
+            errors.append(
+                Error(
+                    line=element.sourceline,
+                    message="<subagent> names a prompt with no routine named "
+                    f'"main", "{given}"',
+                )
             )
-            for each in call.iterchildren("with-param")
-            if each.get("name") not in declared
-        ]
-        errors += [
-            Error(
-                line=call.sourceline,
-                message=f'<call> gives no value for the parameter "{param}" '
-                f'of the routine "{name}"',
+        elif len(mains) == 1:
+            errors += mismatch_errors(
+                element=element,
+                declared=parameter_names(routine=mains[0]),
+                routine=f'the routine "main" of "{given}"',
             )
-            for param in dict.fromkeys(declared)
-            if param not in given
-        ]
+    return errors
+
+
+def subagent_cycle_errors(*, prompts: dict[FileId, Prompt]) -> dict[str, list[Error]]:
+    """Return an error for each subagent that runs a prompt that leads back to it.
+
+    A file leads to the files that it includes and to the prompts that its
+    subagents run, and to those that they lead to. A subagent makes a cycle
+    when the prompt that it runs leads to the file that holds it, which is
+    then run, as a subagent, by a prompt that it runs.
+    """
+    leads = {
+        file: {target for _, target in [*prompt.includes, *prompt.subagents]}
+        for file, prompt in prompts.items()
+    }
+
+    def reached(*, start: FileId) -> set[FileId]:
+        found = {start}
+        pending = [start]
+        while pending:
+            for target in leads[pending.pop()] - found:
+                found.add(target)
+                pending.append(target)
+        return found
+
+    errors = defaultdict(list)
+    for file, prompt in prompts.items():
+        for element, target in prompt.subagents:
+            if file in reached(start=target):
+                message = (
+                    f'<subagent> makes a cycle of subagents, "{element.get("from")}"'
+                )
+                errors[prompt.name].append(
+                    Error(line=element.sourceline, message=message)
+                )
     return errors
 
 
@@ -377,13 +452,13 @@ def identity(*, path: Path) -> FileId:
 
 
 class Reader:
-    """Reads a prompt's file and the files that it includes.
+    """Reads a prompt's file, the files that it includes and those its subagents run.
 
     It reads each file by the path that leads to it, as an agent would, and
     names the file by that path. It keeps each file that is valid, by its
-    identity, in the order in which an include first reaches it, and the
-    errors in each file that it reads, by its name. A file that more than
-    one include names is read once.
+    identity, in the order in which an include or a subagent first reaches
+    it, and the errors in each file that it reads, by its name. A file that
+    more than one include or subagent names is read once.
     """
 
     def __init__(self) -> None:
@@ -405,7 +480,7 @@ class Reader:
     def visit(
         self, *, file: FileId, path: Path, source: bytes, stack: list[FileId]
     ) -> None:
-        """Parse and validate a file, then read the files that it includes.
+        """Parse and validate a file, then read the files that it names.
 
         The stack holds the files whose includes lead to this one.
         """
@@ -414,27 +489,33 @@ class Reader:
         root, self.errors[name] = parse(source=source)
         if root is None:
             return
-        prompt = Prompt(name=name, root=root, includes=[])
+        prompt = Prompt(name=name, root=root, includes=[], subagents=[])
         self.prompts[file] = prompt
         for element in root.iterchildren("include"):
-            target = self.include(element=element, file=file, path=path, stack=stack)
+            target = self.follow(element=element, path=path, stack=[*stack, file])
             if target in self.prompts:
                 prompt.includes.append((element, target))
+        for element in root.iter("subagent"):
+            target = self.follow(element=element, path=path, stack=None)
+            if target in self.prompts:
+                prompt.subagents.append((element, target))
 
-    def include(
-        self, *, element: etree._Element, file: FileId, path: Path, stack: list[FileId]
+    def follow(
+        self, *, element: etree._Element, path: Path, stack: list[FileId] | None
     ) -> FileId | None:
-        """Read the file that an include names, if it is not read already.
+        """Read the file that an include or a subagent names, if it is not read already.
 
-        Return the file's identity, or None if the file cannot be read or
-        the include makes a cycle, which is an error in the file that holds
-        the include.
+        For an include, the stack holds its own file and the files whose
+        includes lead to it. A subagent's prompt starts a stack of its own,
+        so its stack is None. Return the file's identity, or None if the
+        file cannot be read or the include makes a cycle, which is an error
+        in the file that holds the element.
         """
         given = element.get("from")
         target_path = path.parent / given
         try:
             target = identity(path=target_path)
-            if target in [*stack, file]:
+            if stack is not None and target in stack:
                 message = f'<include> makes a cycle of includes, "{given}"'
                 self.errors[str(path)].append(
                     Error(line=element.sourceline, message=message)
@@ -445,14 +526,14 @@ class Reader:
             source = target_path.read_bytes()
         except OSError as failure:
             message = (
-                "<include> names a file that cannot be read, "
+                f"<{element.tag}> names a file that cannot be read, "
                 f'"{given}": {failure.strerror}'
             )
             self.errors[str(path)].append(
                 Error(line=element.sourceline, message=message)
             )
             return None
-        self.visit(file=target, path=target_path, source=source, stack=[*stack, file])
+        self.visit(file=target, path=target_path, source=source, stack=stack or [])
         return target
 
 
@@ -469,13 +550,26 @@ def closure(*, prompt: Prompt, prompts: dict[FileId, Prompt]) -> list[Prompt]:
 
 
 def check(*, path: Path) -> dict[str, list[Error]]:
-    """Return the errors in a prompt and the prompts that it includes, by file."""
+    """Return the errors in a prompt and the prompts that it reaches, by file.
+
+    The prompts that it reaches are those that it includes and those that
+    its subagents run, and theirs. The routines of a prompt and of the
+    prompts that it includes are checked together, for each prompt that is
+    run: the prompt itself and each that a subagent runs. A file that more
+    than one of those prompts includes reports each error once.
+    """
     reader = Reader()
     reader.read(path=path)
     prompts = reader.prompts
     if any(reader.errors.values()):
         return reader.errors
     ordered = list(prompts.values())
+    run = {target for prompt in ordered for _, target in prompt.subagents}
+    units = [
+        closure(prompt=prompt, prompts=prompts)
+        for file, prompt in prompts.items()
+        if prompt is ordered[0] or file in run
+    ]
     routines = {
         prompt.name: [
             routine
@@ -489,10 +583,11 @@ def check(*, path: Path) -> dict[str, list[Error]]:
         for name, found in routines.items()
     }
     found = defaultdict(list)
-    joints = (
-        routine_errors(prompts=ordered),
-        cycle_errors(prompts=ordered, visible=visible),
-    )
+    joints = [
+        *(routine_errors(prompts=unit) for unit in units),
+        *(cycle_errors(prompts=unit, visible=visible) for unit in units),
+        subagent_cycle_errors(prompts=prompts),
+    ]
     for joint in joints:
         for name, more in joint.items():
             found[name] += more
@@ -500,14 +595,14 @@ def check(*, path: Path) -> dict[str, list[Error]]:
         found[prompt.name] += [
             *same_name_errors(root=prompt.root),
             *text_errors(root=prompt.root),
-            *main_parameter_errors(root=prompt.root),
             *unreachable_errors(root=prompt.root),
             *included_main_errors(prompt=prompt, prompts=prompts),
             *unknown_routine_errors(root=prompt.root, routines=routines[prompt.name]),
             *with_param_errors(root=prompt.root, routines=routines[prompt.name]),
+            *subagent_errors(prompt=prompt, prompts=prompts),
         ]
     return {
-        prompt.name: sorted(found[prompt.name], key=attrgetter("line"))
+        prompt.name: sorted(dict.fromkeys(found[prompt.name]), key=attrgetter("line"))
         for prompt in ordered
     }
 
