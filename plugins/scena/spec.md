@@ -34,10 +34,10 @@ value.
 ## Instructions
 
 An instruction is an element that states something for the agent to do.
-The agent reads the text of an instruction, and of a test, in the light
-of the whole prompt, except the contexts that are not in force, so the
-text can refer to other instructions, and to what they produced. The
-text cannot cause an instruction to be executed, skipped or repeated, or
+The agent reads the text of each element of the prompt in the light of
+the whole prompt, except the contexts that are not in force, so the text
+can refer to other instructions, and to what they produced. The text
+cannot cause an instruction to be executed, skipped or repeated, or
 change the order in which instructions are executed, other than through
 the decision of a test, or the list that the `items` element of a
 `for-each` element describes.
@@ -110,9 +110,6 @@ the test is decided, and if it does not hold, the execution of the
 `while` element ends. It also ends after as many passes as its limit,
 without deciding the test again.
 
-The sequence of instructions of an `if`, a `when`, an `otherwise`, a
-`for-each` or a `while` element is a branch.
-
 ## Tests
 
 A test is a `test` element, which holds text that describes a condition.
@@ -140,7 +137,7 @@ text means.
 A rule is a `rule` element, which holds text that states a constraint. A
 rule is not an instruction: it restricts everything that the agent does
 while the rule is in force, including what no instruction requests. A
-rule permits nothing that would otherwise be forbidden, so it does not
+rule permits nothing that would otherwise be forbidden, and it does not
 prevail over the harness, or over what the user or the project's
 instructions require. Where one of them requires what a rule forbids,
 the prompt cannot be executed as it states, as when the work of a `do`
