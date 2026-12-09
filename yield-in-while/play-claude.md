@@ -1,7 +1,7 @@
 # yield-in-while: scena:play on claude
 
-- Date: 2026-12-09 20:06 UTC
-- Commit: 9d7dc0f
+- Date: 2026-12-09 20:11 UTC
+- Commit: f3b9eaf
 - Harness: 2.1.340 (Claude Code)
 - Model: sonnet
 - Effort: low

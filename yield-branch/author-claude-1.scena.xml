@@ -1,11 +1,15 @@
 <prompt>
   <routine name="main">
-    <say>Ask the user whether to record the colour teal, yes or no.</say>
+    <say>Ask the user which colour to record, teal or amber.</say>
     <yield/>
     <choose>
       <when>
-        <test>The user's reply is yes.</test>
+        <test>The user replied teal.</test>
         <do>Append the line "teal" to log.txt.</do>
+      </when>
+      <when>
+        <test>The user replied amber.</test>
+        <do>Append the line "amber" to log.txt.</do>
       </when>
       <otherwise>
         <do>Append the line "none" to log.txt.</do>
