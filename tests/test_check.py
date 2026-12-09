@@ -2,7 +2,9 @@
 
 Beside each prompt in `tests/check/` is a file of the same name with
 `.stdout` in place of `.scena.xml`, which holds what the checker prints
-for the prompt. It is empty for a prompt that has no errors.
+for the prompt. It is empty for a prompt that has no errors. The prompts
+that they include are in `tests/check/includes/`, and have no output of
+their own.
 """
 
 import runpy
@@ -81,3 +83,50 @@ def test_check_runs_as_a_script(*, monkeypatch, capsys):
         runpy.run_path(check.__file__, run_name="__main__")
     assert capsys.readouterr().out == expected(name="errors-in-line-order.scena.xml")
     assert exit_.value.code == 1
+
+
+def prompt(*, body):
+    return f'<?xml version="1.0" encoding="UTF-8"?>\n<prompt>\n{body}\n</prompt>\n'
+
+
+def test_check_follows_an_absolute_include(*, tmp_path, monkeypatch, capsys):
+    library = tmp_path / "library.scena.xml"
+    library.write_text(prompt(body='  <routine name="tick"><do>Tick.</do></routine>'))
+    (tmp_path / "main.scena.xml").write_text(
+        prompt(
+            body=f'  <include from="{library}"/>\n'
+            '  <routine name="main"><call routine="tick"/></routine>'
+        )
+    )
+    monkeypatch.chdir(tmp_path)
+    assert check.main(argv=["main.scena.xml"]) == 0
+    assert capsys.readouterr().out == ""
+
+
+def test_check_counts_a_file_once_however_its_path_is_spelled(
+    *, tmp_path, monkeypatch, capsys
+):
+    (tmp_path / "lib").mkdir()
+    (tmp_path / "lib" / "tick.scena.xml").write_text(
+        prompt(body='  <routine name="tick"><do>Tick.</do></routine>')
+    )
+    (tmp_path / "main.scena.xml").write_text(
+        prompt(
+            body='  <include from="lib/tick.scena.xml"/>\n'
+            '  <include from="./lib/../lib/tick.scena.xml"/>\n'
+            '  <routine name="main"><call routine="tick"/></routine>'
+        )
+    )
+    monkeypatch.chdir(tmp_path)
+    assert check.main(argv=["main.scena.xml"]) == 0
+    assert capsys.readouterr().out == ""
+
+
+def test_check_reports_an_error_in_a_file_that_two_prompts_include_once(
+    *, monkeypatch, capsys
+):
+    monkeypatch.chdir(CASES)
+    names = ["include-nested-errors.scena.xml", "include-nested-errors.scena.xml"]
+    status = check.main(argv=names)
+    assert capsys.readouterr().out == expected(name=names[0])
+    assert status == 1

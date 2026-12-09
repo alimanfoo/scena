@@ -26,8 +26,9 @@ network and write to its cache.
 
 1. The user runs `scena:author`, names the prompt's file and describes
    the prompt.
-2. The author writes the prompt to the file and runs the checker on it,
-   fixing each error that the checker reports until it reports none.
+2. The author writes the prompt to the file, and any file that it
+   includes, and runs the checker on it, fixing each error that the
+   checker reports until it reports none.
 3. The author reviews the prompt against the specification and against
    the user's description, and fixes each error it finds.
 4. The user reads the prompt's file to confirm that it matches their
@@ -46,7 +47,8 @@ file that they named and in which the checker finds no error.
 Codex, and the checker finds no error in the prompt.
 
 1. The user runs `scena:play` on the prompt's file.
-2. The player reads the file in full and executes the prompt.
+2. The player reads the file in full, and each file that it includes,
+   and executes the prompt.
 
 **Extensions:**
 

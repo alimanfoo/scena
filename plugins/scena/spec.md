@@ -19,11 +19,10 @@ routine named `main`, nothing is executed.
 
 An include is an `include` element, which holds no content, and whose
 `from` attribute is the path of another prompt's file, relative to the
-directory of the file that holds the include if it is not absolute. A
-prompt holds, in place of each include, the includes, contexts, rules
-and routines of the prompt that it names, as if they were written there.
-A file that more than one include names is held once, in place of the
-first.
+directory of the file that holds the include if it is not absolute. The
+contexts, rules and routines of the prompt that an include names, and of
+the prompts that it includes, are the including prompt's too. A file
+that more than one include names is included once.
 
 No prompt includes itself, directly or through the prompts that it
 includes, and a prompt that is included has no routine named `main`.

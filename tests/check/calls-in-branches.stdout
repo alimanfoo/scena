@@ -1,2 +1,2 @@
-calls-in-branches.scena.xml:6: <call> names no routine of the prompt, "missing"
+calls-in-branches.scena.xml:6: <call> names no routine of its file or of the files that it includes, "missing"
 calls-in-branches.scena.xml:10: Routine "again" calls itself

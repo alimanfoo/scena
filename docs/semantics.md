@@ -98,8 +98,9 @@ A test is a `test` element, which holds text.
 A prompt can also hold includes, each of which names another prompt's
 file. The abstract syntax of a prompt with includes is that of the
 prompt without them, with the contexts, rules and routines of each
-included prompt in place of its include, each file once. So includes add
-nothing to the abstract syntax, and nothing below refers to them.
+prompt that it includes, directly or through other prompts, each file
+once. So includes add nothing to the abstract syntax, and nothing below
+refers to them, other than to the files that they name.
 
 The concrete syntax is XML. The specification's requirements of the XML,
 such as that a prompt has no document type declaration, ensure that the

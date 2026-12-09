@@ -106,7 +106,7 @@ instruction asks for. A `rule` is in force as a `context` is.
 
 ## include
 
-An `include` element names another prompt's file, by a path relative to
-the directory of the file that holds the `include`. Read that file in
-full before you execute anything: its contexts, rules and routines are
-part of the prompt, as if written in place of the `include`.
+An `include` element names another prompt's file, by its path, which is
+relative to the directory of the file that holds the `include` unless it
+is absolute. The contexts, rules and routines of that file, and of the
+files that it includes, are part of the prompt.

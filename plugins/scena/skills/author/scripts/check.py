@@ -20,7 +20,6 @@ hide content from the schema.
 """
 
 import argparse
-import os
 import sys
 from collections import defaultdict
 from collections.abc import Sequence
@@ -29,6 +28,9 @@ from operator import attrgetter
 from pathlib import Path
 
 from lxml import etree
+
+# A file's device and inode.
+type FileId = tuple[int, int]
 
 SCHEMA = etree.RelaxNG(file=str(Path(__file__).with_name("scena.rng")))
 
@@ -78,13 +80,13 @@ class Prompt:
     """A prompt's file that the checker has read and validated.
 
     The name is the file's path as the checker reports it, and the includes
-    are each include element of the prompt with the resolved path of the
-    file that it names, for each file that is valid.
+    are each include element of the prompt with the identity of the file
+    that it names, for each file that is valid.
     """
 
     name: str
     root: etree._Element
-    includes: list[tuple[etree._Element, Path]]
+    includes: list[tuple[etree._Element, FileId]]
 
 
 def routine_errors(*, prompts: list[Prompt]) -> dict[str, list[Error]]:
@@ -163,7 +165,9 @@ def main_parameter_errors(*, root: etree._Element) -> list[Error]:
     ]
 
 
-def included_main_errors(*, prompt: Prompt, prompts: dict[Path, Prompt]) -> list[Error]:
+def included_main_errors(
+    *, prompt: Prompt, prompts: dict[FileId, Prompt]
+) -> list[Error]:
     """Return an error for each include of a prompt with a routine named main."""
     return [
         Error(
@@ -171,8 +175,8 @@ def included_main_errors(*, prompt: Prompt, prompts: dict[Path, Prompt]) -> list
             message='<include> names a prompt with a routine named "main", '
             f'"{element.get("from")}"',
         )
-        for element, path in prompt.includes
-        if prompts[path].root.xpath("routine[@name='main']")
+        for element, file in prompt.includes
+        if prompts[file].root.xpath("routine[@name='main']")
     ]
 
 
@@ -231,7 +235,8 @@ def unknown_routine_errors(
     return [
         Error(
             line=call.sourceline,
-            message=f'<call> names no routine of the prompt, "{call.get("routine")}"',
+            message="<call> names no routine of its file or of the files that it "
+            f'includes, "{call.get("routine")}"',
         )
         for call in root.iter("call")
         if call.get("routine") not in names
@@ -239,12 +244,14 @@ def unknown_routine_errors(
 
 
 def call_graph(
-    *, prompts: list[Prompt]
+    *, prompts: list[Prompt], visible: dict[str, set[str]]
 ) -> tuple[dict[str, tuple[str, int]], dict[str, set[str]]]:
     """Return where each routine is, and the routines that each calls, by name.
 
     A routine is where the first routine with its name is: its file's name
-    and its line. Routines with the same name are taken together.
+    and its line. Routines with the same name are taken together. A call
+    counts only if it names a routine that its file can call: one of the
+    names that are visible to the file, by the file's name.
     """
     lines = {}
     calls = defaultdict(set)
@@ -252,11 +259,17 @@ def call_graph(
         for routine in prompt.root.iterchildren("routine"):
             name = routine.get("name")
             lines.setdefault(name, (prompt.name, routine.sourceline))
-            calls[name] |= {call.get("routine") for call in routine.iter("call")}
+            calls[name] |= {
+                call.get("routine")
+                for call in routine.iter("call")
+                if call.get("routine") in visible[prompt.name]
+            }
     return lines, calls
 
 
-def cycle_errors(*, prompts: list[Prompt]) -> dict[str, list[Error]]:
+def cycle_errors(
+    *, prompts: list[Prompt], visible: dict[str, set[str]]
+) -> dict[str, list[Error]]:
     """Return an error for each cycle of routines that call one another.
 
     The routines are those of all the prompts. Routines are known by name,
@@ -265,7 +278,7 @@ def cycle_errors(*, prompts: list[Prompt]) -> dict[str, list[Error]]:
     the prompts, and its error is at that routine's line in its file. A
     routine that calls itself is a cycle of one.
     """
-    lines, calls = call_graph(prompts=prompts)
+    lines, calls = call_graph(prompts=prompts, visible=visible)
     order = list(lines)
     cycles = []
 
@@ -327,82 +340,93 @@ def parse(*, source: bytes) -> tuple[etree._Element | None, list[Error]]:
     return root, []
 
 
+def identity(*, path: Path) -> FileId:
+    """Return a file's device and inode, which identify it however it is named."""
+    status = path.stat()
+    return status.st_dev, status.st_ino
+
+
 class Reader:
     """Reads a prompt's file and the files that it includes.
 
-    It keeps each file that is valid, by its resolved path, in the order in
-    which an include first reaches it, and the errors in each file that it
-    reads, by its name. A file that more than one include names is read
-    once.
+    It reads each file by the path that leads to it, as an agent would, and
+    names the file by that path. It keeps each file that is valid, by its
+    identity, in the order in which an include first reaches it, and the
+    errors in each file that it reads, by its name. A file that more than
+    one include names is read once.
     """
 
     def __init__(self) -> None:
         """Start with no file read."""
-        self.prompts: dict[Path, Prompt] = {}
+        self.prompts: dict[FileId, Prompt] = {}
         self.errors: dict[str, list[Error]] = {}
-        self.seen: set[Path] = set()
+        self.seen: set[FileId] = set()
 
     def read(self, *, path: Path) -> None:
         """Read a prompt's file, as named on the command line."""
         try:
+            file = identity(path=path)
             source = path.read_bytes()
         except OSError as failure:
             self.errors[str(path)] = [Error(line=None, message=failure.strerror)]
             return
-        self.visit(file=path.resolve(), name=str(path), source=source, stack=[])
+        self.visit(file=file, path=path, source=source, stack=[])
 
-    def visit(self, *, file: Path, name: str, source: bytes, stack: list[Path]) -> None:
+    def visit(
+        self, *, file: FileId, path: Path, source: bytes, stack: list[FileId]
+    ) -> None:
         """Parse and validate a file, then read the files that it includes.
 
         The stack holds the files whose includes lead to this one.
         """
         self.seen.add(file)
+        name = str(path)
         root, self.errors[name] = parse(source=source)
         if root is None:
             return
         prompt = Prompt(name=name, root=root, includes=[])
         self.prompts[file] = prompt
         for element in root.iterchildren("include"):
-            target = self.include(element=element, file=file, name=name, stack=stack)
+            target = self.include(element=element, file=file, path=path, stack=stack)
             if target in self.prompts:
                 prompt.includes.append((element, target))
 
     def include(
-        self, *, element: etree._Element, file: Path, name: str, stack: list[Path]
-    ) -> Path | None:
+        self, *, element: etree._Element, file: FileId, path: Path, stack: list[FileId]
+    ) -> FileId | None:
         """Read the file that an include names, if it is not read already.
 
-        Return the file's resolved path, or None if the include makes a
-        cycle or the file cannot be read, which is an error in the file
-        that holds the include.
+        Return the file's identity, or None if the file cannot be read or
+        the include makes a cycle, which is an error in the file that holds
+        the include.
         """
         given = element.get("from")
-        target = (file.parent / given).resolve()
-        if target in [*stack, file]:
-            message = f'<include> makes a cycle of includes, "{given}"'
-            self.errors[name].append(Error(line=element.sourceline, message=message))
-            return None
-        if target in self.seen:
-            return target
+        target_path = path.parent / given
         try:
-            source = target.read_bytes()
+            target = identity(path=target_path)
+            if target in [*stack, file]:
+                message = f'<include> makes a cycle of includes, "{given}"'
+                self.errors[str(path)].append(
+                    Error(line=element.sourceline, message=message)
+                )
+                return None
+            if target in self.seen:
+                return target
+            source = target_path.read_bytes()
         except OSError as failure:
             message = (
                 "<include> names a file that cannot be read, "
                 f'"{given}": {failure.strerror}'
             )
-            self.errors[name].append(Error(line=element.sourceline, message=message))
+            self.errors[str(path)].append(
+                Error(line=element.sourceline, message=message)
+            )
             return None
-        self.visit(
-            file=target,
-            name=os.path.normpath(Path(name).parent / given),
-            source=source,
-            stack=[*stack, file],
-        )
+        self.visit(file=target, path=target_path, source=source, stack=[*stack, file])
         return target
 
 
-def closure(*, prompt: Prompt, prompts: dict[Path, Prompt]) -> list[Prompt]:
+def closure(*, prompt: Prompt, prompts: dict[FileId, Prompt]) -> list[Prompt]:
     """Return a prompt and the prompts that it includes, directly or not."""
     reached = [prompt]
     pending = [prompt]
@@ -422,23 +446,34 @@ def check(*, path: Path) -> dict[str, list[Error]]:
     if any(reader.errors.values()):
         return reader.errors
     ordered = list(prompts.values())
-    found = defaultdict(list)
-    for joint in (routine_errors(prompts=ordered), cycle_errors(prompts=ordered)):
-        for name, more in joint.items():
-            found[name] += more
-    for prompt in ordered:
-        routines = [
+    routines = {
+        prompt.name: [
             routine
             for each in closure(prompt=prompt, prompts=prompts)
             for routine in each.root.iterchildren("routine")
         ]
+        for prompt in ordered
+    }
+    visible = {
+        name: {routine.get("name") for routine in found}
+        for name, found in routines.items()
+    }
+    found = defaultdict(list)
+    joints = (
+        routine_errors(prompts=ordered),
+        cycle_errors(prompts=ordered, visible=visible),
+    )
+    for joint in joints:
+        for name, more in joint.items():
+            found[name] += more
+    for prompt in ordered:
         found[prompt.name] += [
             *same_name_errors(root=prompt.root),
             *text_errors(root=prompt.root),
             *main_parameter_errors(root=prompt.root),
             *included_main_errors(prompt=prompt, prompts=prompts),
-            *unknown_routine_errors(root=prompt.root, routines=routines),
-            *with_param_errors(root=prompt.root, routines=routines),
+            *unknown_routine_errors(root=prompt.root, routines=routines[prompt.name]),
+            *with_param_errors(root=prompt.root, routines=routines[prompt.name]),
         ]
     return {
         prompt.name: sorted(found[prompt.name], key=attrgetter("line"))
@@ -468,9 +503,12 @@ def main(*, argv: Sequence[str] | None = None) -> int:
         description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
     )
     parser.add_argument("files", nargs="+", type=Path, metavar="FILE")
-    found = [
-        line for path in parser.parse_args(argv).files for line in report(path=path)
-    ]
+    # Prompts that include one file report its errors once.
+    found = list(
+        dict.fromkeys(
+            line for path in parser.parse_args(argv).files for line in report(path=path)
+        )
+    )
     for line in found:
         print(line)
     return 1 if found else 0

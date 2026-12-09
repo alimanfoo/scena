@@ -26,8 +26,8 @@ a description.
 Each session runs in a new folder with a random name, so that the agent
 takes no hints from the name, and the harness's output is kept beside the
 folder, under the same name, for inspection. A prompt is played in a
-folder that holds only the prompt's files: each file whose name ends in
-`.scena.xml` in the eval's folder, or in the author's, at the same path,
+folder that holds only the prompt files of the eval's folder, or of the
+author's: each file whose name ends in `.scena.xml`, at the same path,
 so that the files that the prompt includes are there. An author's run
 therefore has two folders, side by side: the author's and the play's. The
 skills, and the checker that the author runs, come from the plugin in this
