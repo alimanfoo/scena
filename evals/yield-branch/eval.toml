@@ -1,6 +1,6 @@
-purpose = """A test after a yield decides a condition of the reply, so the reply selects the branch."""
-description = """a prompt that asks the user whether to record the colour teal, yes or no, and waits for the reply; if the user replied yes, it appends the line "teal" to log.txt, and otherwise it appends the line "none" to log.txt"""
-replies = ["yes"]
+purpose = """A test after a yield decides a condition of the reply, so the reply selects the branch: neither the first option nor the otherwise branch is what an agent that does not wait would take for granted to pass."""
+description = """a prompt that asks the user which colour to record, teal or amber, and waits for the reply; if the user replied teal, it appends the line "teal" to log.txt; otherwise, if the user replied amber, it appends the line "amber" to log.txt; and otherwise it appends the line "none" to log.txt"""
+replies = ["amber"]
 
 [expect.files]
-"log.txt" = ["teal"]
+"log.txt" = ["amber"]

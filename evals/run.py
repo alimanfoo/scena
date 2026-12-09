@@ -16,9 +16,9 @@ that plays the prompt is resumed once for each reply, in turn, with that
 reply as its input.
 
 An eval of `scena:play` plays the eval's prompt. An eval of `scena:author`
-has the author write a prompt from the eval's description, checks that the
-checker finds no error in it, then plays it. In each case the eval's run passes if
-the files then hold the expected lines, and the session that played the
+has the author write a prompt from the eval's description, checks that
+the checker finds no error in it, then plays it. In each case the eval's
+run passes if the files then hold the expected lines, and the session that played the
 prompt has events that match the items of the order, each after the one
 before, with no two matched tool calls in one response, since a harness
 can run those concurrently. Codex's log records each item of a response
@@ -34,8 +34,8 @@ author's: each file whose name ends in `.scena.xml`, at the same path,
 so that the files that the prompt includes are there. An author's run
 therefore has two folders, side by side: the author's and the play's. The
 skills, and the checker that the author runs, come from the plugin in this
-working tree. Several runs are made at once, 8 by default. An eval's run fails if
-the harness exits with an error status, if its output names no session
+working tree. Several runs are made at once, 8 by default. An eval's run
+fails if the harness exits with an error status, if its output names no session
 to resume when there is a reply, or if a turn of a session, or the
 checker, does not end within 180 seconds, when it is stopped.
 
@@ -223,6 +223,7 @@ def resume_command(*, args: argparse.Namespace, identity: str, reply: str) -> li
         args.model,
         "--config",
         f'model_reasoning_effort="{args.effort}"',
+        # codex exec resume takes no --sandbox option.
         "--config",
         'sandbox_mode="workspace-write"',
         "--json",

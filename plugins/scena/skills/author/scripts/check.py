@@ -164,8 +164,8 @@ def unreachable_errors(*, root: etree._Element) -> list[Error]:
 
     The error is at the first instruction after the return or the exit in
     the same sequence, since none of them is ever executed. Every element
-    after it is an instruction, by the schema, but a catch element, which
-    is not an instruction of the sequence that it follows.
+    after it is an instruction, by the schema, except a catch element,
+    which is not an instruction of the sequence that it follows.
     """
     errors = []
     for stop in root.iter("return", "exit"):
