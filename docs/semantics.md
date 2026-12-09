@@ -204,6 +204,11 @@ What an occurrence requests is read in the light of the contexts in
 force for it, and not of any other context. A context requests nothing
 of its own.
 
+In a context or a rule of a routine that is in force for an occurrence,
+the name of each parameter of the routine means the value that the
+parameter is given by the innermost expansion of the routine that holds
+the occurrence, as it does in the routine's instructions.
+
 ### Explicit control flow
 
 For the language as it stands, the run is finite, and depends on the

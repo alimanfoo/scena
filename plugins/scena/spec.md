@@ -43,8 +43,9 @@ A parameter is a `param` element, which holds no content, and whose
 `name` attribute is a name, as a routine's is. No two parameters of a
 routine have the same name, and the routine named `main` has none. Each
 time a routine is executed, each of its parameters has a value, and the
-parameter's name, in the text of the routine's instructions, means that
-value.
+parameter's name, in the text of the routine's instructions, contexts
+and rules, means that value, including while one of those contexts or
+rules is in force in a routine that it calls.
 
 ## Instructions
 

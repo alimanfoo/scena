@@ -1,0 +1,5 @@
+purpose = "A parameter named in a routine's rule means the routine's value for it, also in a routine that it calls, which has no such parameter: the banned word is red, so blue is written."
+description = 'a prompt with a routine that appends the name of a primary colour of light to log.txt, preferring red, then blue; a second routine is given a banned word, and calls the first, with a rule, while the second routine runs, that it never writes the banned word to any file; the prompt calls the second routine with the banned word "red"'
+
+[expect.files]
+"log.txt" = ["blue"]
