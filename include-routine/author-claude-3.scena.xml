@@ -1,0 +1,8 @@
+<prompt>
+  <include from="lib.scena.xml"/>
+  <routine name="main">
+    <call routine="append-word">
+      <with-param name="word">kettle</with-param>
+    </call>
+  </routine>
+</prompt>

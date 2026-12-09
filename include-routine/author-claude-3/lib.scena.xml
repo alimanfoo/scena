@@ -1,0 +1,6 @@
+<prompt>
+  <routine name="append-word">
+    <param name="word"/>
+    <do>Append word, on a line of its own, to the file log.txt.</do>
+  </routine>
+</prompt>
