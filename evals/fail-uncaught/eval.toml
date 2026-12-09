@@ -3,4 +3,3 @@ description = """a prompt that appends the line "before" to log.txt, then copies
 
 [expect.files]
 "log.txt" = ["before"]
-"copy.txt" = []

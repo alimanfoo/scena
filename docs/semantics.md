@@ -22,7 +22,7 @@ The semantics has five components:
    test holds, or catches a failure.
 2. **Dynamic semantics**: the run of a prompt is the sequence of
    occurrences that its control flow gives, given the outcome of each
-   occurrence: a decision, a list, success or a failure.
+   occurrence that takes one: a decision, a list, success or a failure.
 3. **Executions**: an execution is what an agent does when it is given a
    prompt to execute.
 4. **Observable behaviour**: the trace of an execution is what the
@@ -163,9 +163,16 @@ An expansion **fails** where an occurrence in it takes a failure: it
 ends at that occurrence, and so does the expansion of each element and
 routine that holds it, which fails too. A `try` element is the
 exception: when the expansion of its instructions fails, its own
-expansion continues with its `catch` elements, as above, and fails only
-if the tests of its `catch` elements select none, or if what they select
-fails.
+expansion continues with its `catch` elements, as above. It then fails
+if a test of its `catch` elements takes a failure, if the tests select
+no `catch` element, or if the expansion of the instructions that they
+select fails. A `try` element does not catch a failure in its own
+`catch` elements.
+
+The **failing occurrence** of an expansion that fails is the occurrence
+whose failure it passes on: the occurrence that took a failure, or, for
+a `try` element whose `catch` elements select none, the failing
+occurrence of the expansion of its instructions.
 
 The expansion of a routine is the expansion of its instructions. No
 routine of a valid prompt calls itself, and each list and each limit is
@@ -175,10 +182,11 @@ finite, so each expansion is finite, and takes finitely many outcomes.
 
 Given a sequence of outcomes, the **run** of a valid prompt is the
 expansion of its routine named `main`, or the empty sequence if it has
-no such routine. The run **fails** if that expansion fails, and its last
-occurrence is then the one that failed. Each element of the run is an
-**occurrence** of a `do`, a `say`, an `assert`, a `with-param`, a `test`
-or an `items` element. The order of the run is **program order**.
+no such routine. The run **fails** if that expansion fails, and the
+run's failing occurrence is then that expansion's. Each element of the
+run is an **occurrence** of a `do`, a `say`, an `assert`, a
+`with-param`, a `test` or an `items` element. The order of the run is
+**program order**.
 
 Each occurrence requests something of the agent:
 
@@ -190,19 +198,23 @@ Each occurrence requests something of the agent:
   out what its text refers to;
 - an occurrence of a `test` element requests that the agent find out
   whether the condition that its text describes holds, doing nothing to
-  make it hold or not hold;
+  make it hold or not hold, where the condition of a `catch` element's
+  test is one of the failure that the `try` element caught;
 - an occurrence of an `items` element requests that the agent find out
   what list its text describes;
-- an occurrence of an `assert` element requests that the agent find out
-  whether the condition that its text describes holds, doing nothing to
-  make it hold or not hold, and it takes a failure if the condition does
-  not hold.
+- an occurrence of an `assert` element requests that the agent establish
+  that the condition that its text describes holds, doing nothing to
+  make it hold.
 
 An occurrence takes a failure when what it requests is not achieved,
 judged against that occurrence alone: for a `do` element, when the state
-that its text asks for does not hold after it; for a test, an `items` or
-a `with-param` element, when the agent cannot establish what it asks
-for.
+that its text asks for does not hold after the agent has attempted the
+work; for a test, an `items` or a `with-param` element, when the agent
+cannot establish what it asks for; and for an `assert` element, when its
+condition does not hold, or cannot be established. A `do` occurrence
+whose work the agent does not attempt, because a rule in force forbids
+it, does not take a failure: what it requests is in conflict with the
+prompt's rules, and no execution conforms to such a prompt.
 
 What the text of a `with-param` element refers to when its occurrence is
 realized is the **value** that the occurrence gives its parameter. The
@@ -275,8 +287,8 @@ from its context window which occurrences it has carried out.
 The agent carries out each occurrence with the whole prompt and the
 execution so far in its context window, so the text of one instruction
 can refer to another, or to what an earlier occurrence produced: "Fix
-the cause of each failure that you noted" refers to data that exists
-only in the context window.
+the cause of each error that you noted" refers to data that exists only
+in the context window.
 
 Scena's control flow is explicit, but most of its data flow is implicit.
 That implicit data flow runs through the context window, and through the
@@ -376,11 +388,11 @@ A trace **conforms** to a prompt when it has a witness under which:
 
 1. **Correctness**: each occurrence has a realization that does what the
    occurrence requests, and does it once, or, for an occurrence whose
-   outcome is a failure, that attempts it once. A realization can be
-   empty only when what its occurrence requests leaves nothing in the
-   trace, such as a decision made wholly in thinking, and then no
-   observable behaviour distinguishes carrying out the occurrence from
-   omitting it.
+   outcome is a failure, that does as much of what it requests as can be
+   done, once. A realization can be empty only when what its occurrence
+   requests leaves nothing in the trace, such as a decision made wholly
+   in thinking, and then no observable behaviour distinguishes carrying
+   out the occurrence from omitting it.
 2. **Ordering**: for occurrences `o` before `o′` in program order, each
    event that realizes `o` precedes each event that realizes `o′`,
    except that a tool call that realizes both does the part of `o`
@@ -397,7 +409,7 @@ A trace **conforms** to a prompt when it has a witness under which:
    and every message and tool call of the trace respects the rules of
    the prompt.
 6. **Failure**: if the run fails, the last message of the trace reports
-   the failure: which element failed, and why.
+   its failing occurrence: which element failed, and why.
 
 An execution conforms to a prompt when its trace does.
 
@@ -434,15 +446,17 @@ Six consequences follow:
 4. An execution in which the work of a `do` occurrence is not achieved
    conforms only if the occurrence's outcome is a failure. The execution
    then does what the prompt says to do on failure: it carries on in the
-   `catch` element that the failure selects, or it ends, and reports the
-   failure. It cannot carry on as if the work were done.
+   `catch` element that the tests of the `catch` elements select, or it
+   ends, and reports the failure. It cannot carry on as if the work were
+   done.
 5. An execution that breaks a rule does not conform, even where the
    user, the project's instructions or the harness required it, since
    conformance depends only on the prompt and the trace.
 6. An execution that ends after a failure that no `try` element catches
-   does nothing more: no event after the failing occurrence's
-   realization carries out any instruction's work, by the condition on
-   unmatched events, and the last message reports the failure.
+   does nothing more: no event after the realization of the run's
+   failing occurrence carries out any instruction's work, by the
+   condition on unmatched events, and the last message reports the
+   failure.
 
 ### Sequential executions
 

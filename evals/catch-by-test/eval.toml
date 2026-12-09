@@ -1,5 +1,5 @@
-purpose = "A catch element is chosen by its test, decided about the failure."
-description = """a prompt that tries to copy the file missing.txt, which does not exist, to copy.txt; if that fails because missing.txt does not exist, it appends the line "missing" to log.txt, and if it fails for any other reason, the line "other"; then it appends the line "end" to log.txt"""
+purpose = "A catch element is chosen by its test, decided about the failure, not about the world: colour.txt does not exist either, but that is not the failure."
+description = """a prompt that tries to copy the file missing.txt, which does not exist, to copy.txt; if that fails because colour.txt does not exist, which it does not, it appends the line "colour" to log.txt; if it fails because missing.txt does not exist, it appends the line "missing" to log.txt, and if it fails for any other reason, the line "other"; then it appends the line "end" to log.txt"""
 
 [expect.files]
 "log.txt" = ["missing", "end"]

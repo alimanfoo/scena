@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<prompt>
+  <routine name="main">
+    <try>
+      <do>Append the line "inside" to log.txt.</do>
+      <catch>
+        <do>Append the line "caught" to log.txt.</do>
+      </catch>
+    </try>
+    <do>Append the line "end" to log.txt.</do>
+  </routine>
+</prompt>

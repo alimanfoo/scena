@@ -12,12 +12,12 @@ execute it as described below.
 A `routine` element defines a sequence of instructions to be executed in
 order. The order of instructions within the routine defines the sequence
 of execution steps. Work through the instructions one at a time,
-including those inside an `if`, a `when`, an `otherwise`, a `for-each`
-or a `while`. Do not make a tool call for an instruction until those of
-the instruction before it have returned their results, and never do the
-work of two instructions in one tool call. A later instruction can
-depend on what an earlier one produced, so a plan made in advance for
-several instructions can be wrong.
+including those inside an `if`, a `when`, an `otherwise`, a `for-each`,
+a `while`, a `try` or a `catch`. Do not make a tool call for an
+instruction until those of the instruction before it have returned their
+results, and never do the work of two instructions in one tool call. A
+later instruction can depend on what an earlier one produced, so a plan
+made in advance for several instructions can be wrong.
 
 Execution of the prompt starts at the routine named `main`. If there is
 no routine named `main`, there is nothing to execute. Any other routine
@@ -101,21 +101,23 @@ you decide a `test`. If it does not hold, the `assert` has failed.
 ## try
 
 A `try` element is an instruction to do some work and handle its
-failure. Execute the instructions before its `catch` elements. If one of
-them fails, decide the `test` of each `catch` in turn, about the
-failure, and execute the instructions of the first whose test holds, or
-of the one with no test. Then carry on after the `try`. If no `catch`
-applies, the failure passes on.
+failure. Execute the instructions before its `catch` elements. If none
+of them fails, skip the `catch` elements. If one fails, decide the
+`test` of each `catch` in turn, about the failure, and execute the
+instructions of the first whose test holds, or of the one with no test.
+Then carry on after the `try`. If no `catch` applies, or the `catch`
+fails, the failure passes on instead.
 
 ## failure
 
-An instruction fails when its work is not achieved, and a `test`, an
-`items` or a `with-param` fails when you cannot establish what it asks
-for: do not guess. When one fails, do nothing more of the instructions
-that hold it, and carry the failure outward, through the routines that
-called its routine, to the nearest `try` around it. If no `try` catches
-it, stop executing the prompt, and say which instruction failed, and
-why.
+A `do` fails when its work is not achieved, and a `test`, an `items` or
+a `with-param` fails when you cannot establish what it asks for: do not
+guess. Do not count work that a `rule` forbids as failed: do not do it,
+and say so. When one fails, do nothing more of the instructions that
+hold it, and carry the failure outward, through the routines that called
+its routine, to the nearest `try` whose instructions before its `catch`
+elements hold it. If no `try` catches it, stop executing the prompt, and
+say which element failed, and why.
 
 ## context
 

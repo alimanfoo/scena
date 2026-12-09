@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<prompt>
+  <routine name="main">
+    <try>
+      <call routine="record">
+        <with-param name="word">the first line of the file missing.txt</with-param>
+      </call>
+      <catch>
+        <do>Append the line "caught" to log.txt.</do>
+      </catch>
+    </try>
+  </routine>
+  <routine name="record">
+    <param name="word"/>
+    <do>Append the word to log.txt.</do>
+  </routine>
+</prompt>

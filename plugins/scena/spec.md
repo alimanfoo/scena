@@ -35,7 +35,8 @@ A routine is a `routine` element, which holds zero or more parameters,
 then zero or more contexts, then zero or more rules, then a sequence of
 one or more instructions. Each time a routine is executed, its sequence
 of instructions is executed. When a sequence of instructions is
-executed, its instructions are executed in order, each one once.
+executed, its instructions are executed in order, each one once, unless
+one fails, as the section on failure describes.
 
 ## Parameters
 
@@ -109,7 +110,8 @@ then a sequence of one or more instructions. The `items` element holds
 text that describes a list. When a `for-each` element is executed, the
 agent finds out what list the text describes at that point, and the
 sequence of instructions is executed once for each item of the list, in
-the list's order. Each of these executions is a pass. In a pass, a
+the list's order. Each of these executions is a pass, and a pass that
+fails ends the loop, as the section on failure describes. In a pass, a
 reference to an item of the list, in the text of the elements that the
 `for-each` element holds, means the item of that pass, and where
 `for-each` elements are nested, a reference that could mean the item of
@@ -147,8 +149,9 @@ tests of its `catch` elements are decided in order, about the failure,
 until one holds, and the sequence of instructions of that `catch`
 element, or of the one with no test if none holds, is executed. The
 execution of the `try` element then ends. If no `catch` element is
-executed, the failure passes on outward, as does a failure in the
-sequence of instructions of a `catch` element.
+executed, the failure passes on outward, as does a failure in the test
+or the instructions of a `catch` element: a `try` element does not catch
+a failure in its own `catch` elements.
 
 ## Tests
 
@@ -169,13 +172,15 @@ against that element alone:
 - an `assert` element, when its condition does not hold, or cannot be
   established.
 
-A `say` element does not fail.
+A `say` element does not fail. Nor does a `do` element whose work the
+agent does not attempt because a rule in force forbids it: such a prompt
+cannot be executed as it states, as the section on rules says.
 
-When an element fails, what is left of the sequence of instructions that
-holds it is not executed, and the failure passes to the element that
-holds the sequence, and so on outward, through the elements that hold it
-and the routines that called its routine, until a `try` element catches
-it.
+When an element fails, what is left of the innermost sequence of
+instructions that holds it is not executed, and the failure passes to
+the element that holds the sequence, and so on outward, through the
+elements that hold it and the routines that called its routine, until a
+`try` element catches it.
 
 A failure that no `try` element catches terminates the execution of the
 prompt, and the agent's last message says which element failed, and why.
@@ -203,5 +208,5 @@ while the rule is in force, including what no instruction requests. A
 rule permits nothing that would otherwise be forbidden, and it does not
 prevail over the harness, or over what the user or the project's
 instructions require. Where one of them requires what a rule forbids,
-the prompt cannot be executed as it states, as when the work of a `do`
-element cannot be done.
+the prompt cannot be executed as it states. So too where a rule forbids
+the work of an instruction in its scope.

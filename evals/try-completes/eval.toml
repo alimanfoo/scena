@@ -1,0 +1,5 @@
+purpose = "A try element whose instructions do not fail executes none of its catch elements."
+description = """a prompt that tries to append the line "inside" to log.txt, handling a failure by appending the line "caught" to log.txt; then it appends the line "end" to log.txt"""
+
+[expect.files]
+"log.txt" = ["inside", "end"]
