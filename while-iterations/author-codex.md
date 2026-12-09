@@ -1,4 +1,4 @@
-# while-passes: scena:author on codex
+# while-iterations: scena:author on codex
 
 - Date: 2026-12-09 14:53 UTC
 - Commit: 42484dd

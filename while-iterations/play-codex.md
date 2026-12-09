@@ -1,4 +1,4 @@
-# while-passes: scena:play on codex
+# while-iterations: scena:play on codex
 
 - Date: 2026-12-09 14:36 UTC
 - Commit: e4d3c13

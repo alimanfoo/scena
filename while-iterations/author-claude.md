@@ -1,6 +1,6 @@
-# while-passes: scena:play on claude
+# while-iterations: scena:author on claude
 
-- Date: 2026-12-09 14:25 UTC
+- Date: 2026-12-09 14:29 UTC
 - Commit: e4d3c13
 - Harness: 2.1.340 (Claude Code)
 - Model: sonnet
