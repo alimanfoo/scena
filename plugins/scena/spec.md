@@ -159,10 +159,11 @@ failure in its own `catch` elements.
 
 A `return` element is an instruction that holds no content. When a
 `return` element is executed, the execution of the routine that holds it
-ends: what is left of each sequence of instructions that holds the
-`return`, up to the routine's, is not executed, and no `try` element
-catches it. The routine's caller then carries on after the call, and a
-`return` in the routine named `main` ends the execution of the prompt.
+ends: what is left of the execution of each sequence of instructions and
+element that holds the `return`, up to the routine, is not executed, and
+no `try` element catches it. The routine's caller then carries on after
+the call, and a `return` in the routine named `main` ends the execution
+of the prompt.
 
 ### Exit
 

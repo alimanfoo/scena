@@ -19,7 +19,7 @@ The semantics has five components:
    list of routines. A routine has parameters, contexts, rules and
    instructions, and each instruction holds text, calls a routine,
    branches on a test, repeats a body for each item of a list or while a
-   test holds, or catches a failure.
+   test holds, catches a failure, or ends its routine or the run.
 2. **Dynamic semantics**: the run of a prompt is the sequence of
    occurrences that its control flow gives, given the outcome of each
    occurrence that takes one: a truth value, a list, success or a
@@ -164,7 +164,9 @@ sequence of its instructions, in order, with:
   order, up to and including the first whose truth value is true, then
   the expansion of the instructions of that `catch` element, or, if
   there is none, of the `catch` element with no test, the **catch-all**,
-  if there is one.
+  if there is one;
+- each `return` or `exit` element replaced by nothing, the expansion
+  ending there, as below.
 
 An expansion **fails** where an occurrence in it takes a failure: it
 ends at that occurrence, and so does the expansion of each element and
@@ -177,12 +179,12 @@ failure, if no `catch` element is selected, or if the expansion of the
 selected one's instructions fails. A `try` element does not catch a
 failure in its own `catch` elements.
 
-A `return` or an `exit` element adds no occurrence. A `return` ends the
-expansion of the routine that holds it, and an `exit` ends the run: the
-expansion of each list of instructions and element that holds it ends
-there, up to the routine's for a `return` and up to the run for an
-`exit`, and none of them fails. A `try` element's `catch` elements are
-not expanded for either.
+A `return` ends the expansion of the routine that holds it, and an
+`exit` ends the run, in the same way as a failure but without failing:
+the expansion of each list of instructions, element and routine that
+holds it ends there, including, for an `exit`, the routines whose calls
+led to its routine, and none of them fails, so no `try` element expands
+its `catch` elements.
 
 The **failing occurrence** of an expansion that fails is the occurrence
 whose failure the expansion propagates: the occurrence that took a
