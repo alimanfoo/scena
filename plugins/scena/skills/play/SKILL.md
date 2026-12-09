@@ -123,11 +123,12 @@ wherever it is. A `try` does not catch it.
 
 ## yield
 
-A `yield` element is an instruction to wait for the user's reply. When
-you reach a `yield`, end your turn: write nothing more, and make no tool
-call. When the next message arrives, whatever it says, carry on with the
+A `yield` element is an instruction to end your turn and await the next
+input, such as the user's reply. When you reach a `yield`, end your
+turn: write nothing more, and make no tool call. When the next input
+arrives, whether or not it answers what you asked, carry on with the
 instruction after the `yield`, in the same routine, call and iteration,
-and read a reference to the user's reply as that message.
+and read a reference to the user's reply as that input.
 
 ## failure
 

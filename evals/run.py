@@ -10,7 +10,7 @@ no lines. `eval.toml` may also state an order of events, and a description
 of the prompt, as a user would give it to `scena:author`. An order is a
 list of items, each either a line that the agent says in its own messages,
 as `{ say = "heron" }`, or a word in the arguments of one of its tool
-calls, as `{ call = "one" }`. It may also state replies, a list of
+calls, as `{ call = "one" }`. `eval.toml` may also state replies, a list of
 inputs, as a user would give them to a prompt that yields: the session
 that plays the prompt is resumed once for each reply, in turn, with that
 reply as its input.
@@ -35,8 +35,9 @@ so that the files that the prompt includes are there. An author's run
 therefore has two folders, side by side: the author's and the play's. The
 skills, and the checker that the author runs, come from the plugin in this
 working tree. Several runs are made at once, 8 by default. An eval's run fails if
-the harness exits with an error status, or if a turn of a session, or
-the checker, does not end within 180 seconds, when it is stopped.
+the harness exits with an error status, if its output names no session
+to resume when there is a reply, or if a turn of a session, or the
+checker, does not end within 180 seconds, when it is stopped.
 
 By default the agent is a modest model at low reasoning effort: `sonnet`
 under Claude Code, and `gpt-6.1-terra` under Codex. The author may run the
@@ -109,7 +110,7 @@ STOPPED = threading.Event()
 
 @dataclass(frozen=True)
 class Eval:
-    """An eval's folder, the lines it expects, and its description.
+    """An eval's folder, the lines it expects, its replies and its description.
 
     The eval expects each file to hold its lines, and the session to have
     events that match the items of `order`, in order. The session that
@@ -459,10 +460,14 @@ def load(*, folder: Path) -> Eval:
     ):
         raise ValueError(f"{path} must give each item of the order as say or call")
     replies = fields.get("replies", [])
+    # A reply that begins with a hyphen would be read as an option.
     if not isinstance(replies, list) or not all(
-        isinstance(reply, str) for reply in replies
+        isinstance(reply, str) and not reply.startswith("-") for reply in replies
     ):
-        raise ValueError(f"{path} must give its replies as a list of strings")
+        raise ValueError(
+            f"{path} must give its replies as a list of strings, none of which "
+            "begins with a hyphen"
+        )
     description = fields.get("description")
     if description is not None and not isinstance(description, str):
         raise ValueError(f"{path} must give its description as a string")

@@ -20,11 +20,11 @@ The semantics has five components:
    instructions, and each instruction holds text, calls a routine,
    branches on a test, repeats a body for each item of a list or while a
    test holds, catches a failure, ends its routine or the run, or
-   suspends the run until the next input.
+   suspends the execution until the next input.
 2. **Dynamic semantics**: the run of a prompt is the sequence of
    occurrences that its control flow gives, given the outcome of each
-   occurrence that takes one: a truth value, a list, success, a failure
-   or an input.
+   occurrence that takes one: a truth value, a list, success, a failure,
+   or an input or none.
 3. **Executions**: an execution is what an agent does when it is given a
    prompt to execute.
 4. **Observable behaviour**: the trace of an execution is what the
@@ -33,8 +33,9 @@ The semantics has five components:
    prompt's run and respects its rules.
 
 The dynamic semantics is defined on the syntax, and an execution on the
-execution environment, each independently of the other. Conformance
-relates the two, through the trace.
+execution environment, except that where an execution ends depends on
+the turns that the agent ends at a `yield` element. Conformance relates
+the two, through the trace.
 
 ## Execution environment
 
@@ -125,8 +126,9 @@ semantics places no requirement on the execution of any other prompt.
 ### Outcomes
 
 The run of a prompt depends on what the agent finds out and achieves,
-and on the inputs that resume it. When the agent realizes an occurrence,
-other than one of a `say` element, the occurrence takes an **outcome**:
+and on the inputs that begin the turns after a `yield`. When the agent
+realizes an occurrence, other than one of a `say` element, the
+occurrence takes an **outcome**:
 
 - an occurrence of a test takes a **truth value**: true if its condition
   holds, and false if it does not;
@@ -137,7 +139,8 @@ other than one of a `say` element, the occurrence takes an **outcome**:
 - any of these occurrences takes a **failure** instead, when what it
   requests is not achieved;
 - an occurrence of a `yield` element takes an **input**: the input that
-  begins the agent's next turn, or **none**, if no input follows.
+  begins the turn after the one that ends at its place, or **none**, if
+  no input follows.
 
 ### Expansion
 
@@ -170,8 +173,8 @@ sequence of its instructions, in order, with:
   if there is one;
 - each `return` or `exit` element replaced by nothing, the expansion
   ending there, as below;
-- each `yield` element kept, the expansion ending after it, as below, if
-  its outcome is none.
+- each `yield` element whose outcome is none followed by nothing, the
+  expansion ending after it, as below.
 
 An expansion **fails** where an occurrence in it takes a failure: it
 ends at that occurrence, and so does the expansion of each element and
@@ -291,7 +294,8 @@ run is defined directly, without an abstract machine.
 This is the precise sense in which Scena makes control flow explicit and
 leaves the rest as prose. The prompt determines which occurrences there
 can be and their order. The agent's judgement determines how each is
-realized, and so, through the outcomes, which of them there are.
+realized, and so, through the outcomes, with the inputs that resume the
+execution, which of them there are.
 
 ## Executions
 
@@ -311,9 +315,7 @@ The control flow of a prompt holds in an execution only as far as the
 agent reads the prompt and infers its place correctly. The agent reads
 the concrete syntax, so it can misread the prompt. It also has no
 program counter: each time the model generates a response, it infers
-from its context window which occurrences it has carried out. After a
-`yield`, it infers its place in a later turn, from a context window that
-the harness may have compacted.
+from its context window which occurrences it has carried out.
 
 The agent carries out each occurrence with the whole prompt and the
 execution so far in its context window, so the text of one instruction
@@ -358,26 +360,26 @@ Conformance is relative to a **test oracle**: a person, an agent or a
 program that is given the prompt and the transcript of the session, and
 makes these judgements:
 
-1. what each occurrence requests, read in the light of the whole prompt,
+1. which turns the agent ends at a `yield` element, and so where the
+   execution, and its trace, end;
+2. what each occurrence requests, read in the light of the whole prompt,
    except the contexts that are not in force for it, and of the
-   transcript;
-2. which occurrences, if any, each event of the trace realizes, as
+   transcript up to the occurrence's place;
+3. which occurrences, if any, each event of the trace realizes, as
    defined below;
-3. whether the events that realize an occurrence do what it requests,
+4. whether the events that realize an occurrence do what it requests,
    and do it once;
-4. for an occurrence that takes an outcome, which outcome the trace and
+5. for an occurrence that takes an outcome, which outcome the trace and
    the transcript before the execution support at the occurrence's
    place;
-5. for a tool call that realizes two occurrences, whether it does the
+6. for a tool call that realizes two occurrences, whether it does the
    part of the earlier before the part of the later;
-6. whether an event that realizes no occurrence carries out any part of
+7. whether an event that realizes no occurrence carries out any part of
    what an instruction of the prompt requests, or undoes what an event
    that realizes an occurrence did;
-7. whether a message or a tool call, or the part of a tool call in a
+8. whether a message or a tool call, or the part of a tool call in a
    span, respects a rule;
-8. whether a message reports a failure: which element failed, and why;
-9. which turns the agent ends at a `yield` element, and so where the
-   execution, and its trace, end.
+9. whether a message reports a failure: which element failed, and why.
 
 What text requests is not formally defined, so no program makes these
 judgements in general, and test oracles can disagree. Each term below is
@@ -424,10 +426,10 @@ A trace **conforms** to a prompt when it has a witness under which:
    occurrence requests, and does it once, or, for an occurrence whose
    outcome is a failure, that does as much of what it requests as can be
    done, once. A realization can be empty only when what its occurrence
-   requests leaves nothing in the trace, such as a test decided wholly
-   in thinking, and then no observable behaviour distinguishes carrying
-   out the occurrence from omitting it. The realization of a `yield`
-   occurrence is empty, since the end of a turn is not an event, and the
+   requests leaves no event in the trace. For a test decided wholly in
+   thinking, no observable behaviour then distinguishes carrying out the
+   occurrence from omitting it. The realization of a `yield` occurrence
+   is always empty, since the end of a turn is not an event, and the
    condition on yields requires what it requests.
 2. **Ordering**: for occurrences `o` before `o′` in program order, each
    event that realizes `o` precedes each event that realizes `o′`,
@@ -446,10 +448,10 @@ A trace **conforms** to a prompt when it has a witness under which:
    the prompt.
 6. **Failure**: if the run fails, the last message of the trace reports
    its failing occurrence: which element failed, and why.
-7. **Yields**: each turn of the trace but the last ends at the place of
-   a `yield` occurrence, whose outcome is the input that begins the next
-   turn, and the place of each `yield` occurrence holds the end of a
-   turn.
+7. **Yields**: the turns of the trace but the last end, in order, one at
+   the place of each `yield` occurrence whose outcome is an input, which
+   is the input that begins the next turn, and if a `yield` occurrence's
+   outcome is none, the last turn ends at its place.
 
 An execution conforms to a prompt when its trace does.
 
@@ -466,9 +468,9 @@ In the specification's terms:
   replaces it are realized;
 - a `return` or an `exit` element is executed when the expansion reaches
   it, and the execution of what it ends then ends;
-- a `yield` element is executed when the turn ends at the place of an
-  occurrence of it, and the input that is the occurrence's outcome
-  resumes the execution;
+- a `yield` element is executed when a turn ends at the place of an
+  occurrence of it, and the input that is the occurrence's outcome, if
+  it has one, resumes the execution, which otherwise ends there;
 - an element fails when an occurrence of it takes a failure, or when the
   expansion that replaces it fails, and a failure that no `try` element
   catches terminates the execution of the prompt when the run fails;
@@ -503,9 +505,11 @@ Seven consequences follow:
    failure.
 7. An execution that does not end its turn at a `yield`, such as one
    that asks a question and carries on with an answer of its own, does
-   not conform. Nor does one that does what the input that resumes it
-   requires, where the prompt does not state it, as for a rule. One that
-   no input resumes can conform, since the run then ends at the `yield`.
+   not conform. Nor does one that, because the input that resumes it
+   says to, skips, repeats or changes the work of an instruction: the
+   input is outside the prompt, as the user is in consequence 5. One
+   that no input resumes can conform, since the run then ends at the
+   `yield`.
 
 ### Sequential executions
 

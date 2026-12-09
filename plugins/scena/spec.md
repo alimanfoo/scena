@@ -182,9 +182,10 @@ the `yield`, and the text of the elements executed after it can refer to
 the input, as it can to what an instruction produced. A `say` element
 before a `yield` can ask a question, and a test after it can decide
 whether the input answers it. If no input follows, the execution is not
-resumed, and nothing fails. Where the input requires something other
-than what the prompt states, the prompt cannot be executed as it states,
-as where the user requires what a rule forbids.
+resumed, and nothing fails. Where the input requires the agent to do
+other than what the prompt states, such as to skip an instruction, the
+prompt cannot be executed as it states, as where the user requires what
+a rule forbids.
 
 ## Tests
 
