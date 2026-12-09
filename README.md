@@ -10,7 +10,7 @@ directly, and a checker detects errors in it before it runs.
 <prompt>
   <routine name="main">
     <do>Run the tests, and note each one that fails.</do>
-    <do>Fix the cause of each failure that you noted.</do>
+    <do>Fix the cause of each error that you noted.</do>
   </routine>
 </prompt>
 ```

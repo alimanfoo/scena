@@ -162,22 +162,24 @@ sequence of its instructions, in order, with:
   then, if that expansion fails, the tests of its `catch` elements, in
   order, up to and including the first whose truth value is true, then
   the expansion of the instructions of that `catch` element, or, if
-  there is none, of the `catch` element with no test, if there is one.
+  there is none, of the `catch` element with no test, the **catch-all**,
+  if there is one.
 
 An expansion **fails** where an occurrence in it takes a failure: it
 ends at that occurrence, and so does the expansion of each element and
 routine that holds it, which fails too. A `try` element is the
 exception: when the expansion of its instructions fails, its own
-expansion continues with its `catch` elements, as above. It then fails
-if a test of its `catch` elements takes a failure, if the tests select
-no `catch` element, or if the expansion of the instructions that they
-select fails. A `try` element does not catch a failure in its own
-`catch` elements.
+expansion continues with its `catch` elements, as above. The `catch`
+element whose instructions are expanded is **selected**. The `try`
+element's expansion then fails if a test of its `catch` elements takes a
+failure, if no `catch` element is selected, or if the expansion of the
+selected one's instructions fails. A `try` element does not catch a
+failure in its own `catch` elements.
 
 The **failing occurrence** of an expansion that fails is the occurrence
-whose failure it passes on: the occurrence that took a failure, or, for
-a `try` element whose `catch` elements select none, the failing
-occurrence of the expansion of its instructions.
+whose failure the expansion propagates: the occurrence that took a
+failure, or, for a `try` element of which no `catch` element is
+selected, the failing occurrence of the expansion of its instructions.
 
 The expansion of a routine is the expansion of its instructions. No
 routine of a valid prompt calls itself, and each list and each limit is
@@ -452,9 +454,8 @@ Six consequences follow:
 4. An execution in which the work of a `do` occurrence is not achieved
    conforms only if the occurrence's outcome is a failure. The execution
    then does what the prompt says to do on failure: it carries on in the
-   `catch` element that the tests of the `catch` elements select, or it
-   ends, and reports the failure. It cannot carry on as if the work were
-   done.
+   `catch` element that catches the failure, or, if none does, it ends
+   and reports the failure. It cannot carry on as if the work were done.
 5. An execution that breaks a rule does not conform, even where the
    user, the project's instructions or the harness required it, since
    conformance depends only on the prompt and the trace.

@@ -56,6 +56,10 @@ Codex, and the checker finds no error in the prompt.
 - **2a. The prompt has no routine named `main`.** The player executes
   nothing. It need not tell the user so: to play such a prompt is the
   user's error.
+- **2b. An element fails, and no `try` catches the failure.** The player
+  stops executing the prompt, and its last message says which element
+  failed, and why.
 
 **Success guarantee:** the player has executed the prompt, as the
-specification defines.
+specification defines, which includes ending it with a report when a
+failure is not caught.

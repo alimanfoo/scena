@@ -3,6 +3,33 @@
 Each release of Scena, newest first, with what it changed for a user.
 [docs/releasing.md](docs/releasing.md) gives the rules for versions.
 
+## 0.8.0 (2026-12-09)
+
+The language gains failure, with `try`, `catch` and `assert`.
+
+In the language, a `do` element fails when its work is not achieved,
+judged by whether the state that it asks for holds after it; a test, an
+`items` or a `with-param` element fails when the agent cannot establish
+what it asks for; and an `assert` element, a new instruction, fails when
+its condition does not hold, or cannot be established. A failure
+propagates outward, through the elements and routines that hold it,
+until a `try` element catches it: a `try` holds instructions, then one
+or more `catch` elements, and the first whose `test`, decided about the
+failure, holds, or the catch-all, with no test, handles it. A failure
+that no `try` catches ends the execution, and the agent's last message
+reports it. ([#72](https://github.com/alimanfoo/scena/pull/72))
+
+In the documents, one execution of a loop's instructions is now called
+an iteration, not a pass.
+([#72](https://github.com/alimanfoo/scena/pull/72))
+
+The checker reports an `assert` that holds no text.
+([#72](https://github.com/alimanfoo/scena/pull/72))
+
+`scena:play` has the player check that the state that a `do` asks for
+holds, rather than trust what a command reported, and tells it how to
+handle a failure. ([#72](https://github.com/alimanfoo/scena/pull/72))
+
 ## 0.7.0 (2026-12-09)
 
 The language gains `include`.

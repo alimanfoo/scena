@@ -1,4 +1,4 @@
-purpose = "A failure that a try element in a called routine does not catch passes out of the routine, abandoning the rest of it, to a try element around the call."
+purpose = "A failure that a try element in a called routine does not catch propagates out of the routine, abandoning the rest of it, to a try element around the call."
 description = """a prompt with a routine that tries to copy the file missing.txt, which does not exist, to copy.txt, handling only the failure that the disk is full, by appending the line "inner" to log.txt, then appends the line "careful" to log.txt; the prompt calls the routine, handling any failure by appending the line "outer" to log.txt, then appends the line "end" to log.txt"""
 
 [expect.files]
