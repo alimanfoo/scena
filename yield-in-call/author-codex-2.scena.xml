@@ -1,0 +1,12 @@
+<prompt>
+  <routine name="main">
+    <do>Append the line "start" to log.txt.</do>
+    <call routine="record-colour" />
+    <do>Append the line "end" to log.txt.</do>
+  </routine>
+  <routine name="record-colour">
+    <say>Ask the user which colour to record.</say>
+    <yield />
+    <do>Append the colour given in the user's reply to log.txt as a line of its own.</do>
+  </routine>
+</prompt>
