@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<prompt>
+  <routine name="main">
+    <say>Ask the user whether to record the colour teal, yes or no.</say>
+    <yield/>
+    <choose>
+      <when>
+        <test>The user replied yes.</test>
+        <do>Append the line "teal" to log.txt.</do>
+      </when>
+      <otherwise>
+        <do>Append the line "none" to log.txt.</do>
+      </otherwise>
+    </choose>
+  </routine>
+</prompt>

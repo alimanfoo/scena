@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<prompt>
+  <routine name="main">
+    <say>Ask the user for a colour.</say>
+    <yield/>
+    <do>Write the colour that the user gave to colour.txt.</do>
+  </routine>
+</prompt>

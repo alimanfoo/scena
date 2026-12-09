@@ -1,0 +1,6 @@
+purpose = """Any reply resumes the run, whatever it says, so a prompt that needs an answer asks again until it has one."""
+description = """a prompt that, at most 3 times, while the user has not yet replied with the name of a colour, appends the line "asked" to log.txt, asks the user which colour to record, and waits for the reply; then it appends the colour that the user named to log.txt, as a line of its own"""
+replies = ["not sure", "teal"]
+
+[expect.files]
+"log.txt" = ["asked", "asked", "teal"]

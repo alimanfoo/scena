@@ -73,6 +73,9 @@
         <element name="exit">
           <empty/>
         </element>
+        <element name="yield">
+          <empty/>
+        </element>
       </choice>
     </oneOrMore>
   </define>

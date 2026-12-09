@@ -1,0 +1,6 @@
+purpose = """A yield in a called routine suspends the whole run: the reply resumes the routine, and the caller then carries on after the call."""
+description = """a prompt that appends the line "start" to log.txt, then calls a routine, then appends the line "end" to log.txt; the routine asks the user which colour to record and waits for the reply, then appends the colour that the user replied with to log.txt, as a line of its own"""
+replies = ["teal"]
+
+[expect.files]
+"log.txt" = ["start", "teal", "end"]

@@ -36,9 +36,10 @@ then zero or more contexts, then zero or more rules, then a sequence of
 one or more instructions. Each time a routine is executed, its sequence
 of instructions is executed. When a sequence of instructions is
 executed, its instructions are executed in order, each one once, unless
-one fails, as the section on failure describes, or a `return` or an
-`exit` element ends the execution early. No instruction follows a
-`return` or an `exit` element in the same sequence of instructions.
+one fails, as the section on failure describes, a `return` or an `exit`
+element ends the execution early, or the execution is suspended at a
+`yield` element and not resumed. No instruction follows a `return` or an
+`exit` element in the same sequence of instructions.
 
 ## Parameters
 
@@ -170,6 +171,21 @@ of the prompt.
 An `exit` element is an instruction that holds no content. When an
 `exit` element is executed, the execution of the prompt ends, from any
 depth, and no `try` element catches it.
+
+### Yield
+
+A `yield` element is an instruction that holds no content. When a
+`yield` element is executed, the agent ends its turn, and the execution
+of the prompt is suspended until the agent's next input, such as the
+user's reply. That input, whatever it says, resumes the execution after
+the `yield`, and the text of the elements executed after it can refer to
+the input, as it can to what an instruction produced. A `say` element
+before a `yield` can ask a question, and a test after it can decide
+whether the input answers it. If no input follows, the execution is not
+resumed, and nothing fails. Where the input requires the agent to do
+other than what the prompt states, such as to skip an instruction, the
+prompt cannot be executed as it states, as where the user requires what
+a rule forbids.
 
 ## Tests
 
