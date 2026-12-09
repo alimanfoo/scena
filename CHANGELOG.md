@@ -3,6 +3,34 @@
 Each release of Scena, newest first, with what it changed for a user.
 [docs/releasing.md](docs/releasing.md) gives the rules for versions.
 
+## 0.9.0 (2026-12-09)
+
+The language gains `return`, `exit` and `yield`.
+
+In the language, a `return` element ends the routine that holds it, and
+the execution carries on after the `call` that called the routine; a
+`return` in the routine named `main` ends the execution of the prompt.
+An `exit` element ends the execution of the prompt, from any depth. No
+`try` element catches either, and no instruction follows one in the same
+sequence of instructions.
+([#76](https://github.com/alimanfoo/scena/pull/76))
+
+In the language, a `yield` element ends the agent's turn and suspends
+the execution until the next input, such as the user's reply. That
+input, whatever it says, resumes the execution after the `yield`, and
+the instructions that follow can refer to it, so a `say` before a
+`yield` can ask a question, and a test after it can decide whether the
+reply answers it. If no input follows, the execution is not resumed, and
+nothing fails. ([#78](https://github.com/alimanfoo/scena/pull/78))
+
+The checker reports an instruction that follows a `return` or an `exit`
+in the same sequence of instructions, since it is never executed.
+([#76](https://github.com/alimanfoo/scena/pull/76))
+
+`scena:play` tells the player how to execute `return`, `exit` and
+`yield`. ([#76](https://github.com/alimanfoo/scena/pull/76),
+[#78](https://github.com/alimanfoo/scena/pull/78))
+
 ## 0.8.0 (2026-12-09)
 
 The language gains failure, with `try`, `catch` and `assert`.
