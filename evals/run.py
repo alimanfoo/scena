@@ -14,11 +14,12 @@ calls, as `{ call = "one" }`. `eval.toml` may also state replies, a list of
 inputs, as a user would give them to a prompt that yields: the session
 that plays the prompt is resumed once for each reply, in turn, with that
 reply as its input. It may also state `subagents`, the number of subagents
-that the session that plays the prompt should launch as `scena:play`
-requires: under Claude Code, with the Agent tool, in the foreground, with
-a task that invokes `scena:play`, and under Codex, with `spawn_agent`, with
-none of the session's history. Codex encrypts a subagent's task in its
-log, so under Codex the task is not checked.
+that the session that plays the prompt, and its subagents, should launch
+in all as `scena:play` requires: under Claude Code, with the Agent tool,
+in the foreground, and not as a fork, with a task that invokes
+`scena:play`, and under Codex, with `spawn_agent`, with none of the
+launching agent's history. Codex encrypts a subagent's task in its log,
+so under Codex the task is not checked.
 
 An eval of `scena:play` plays the eval's prompt. An eval of `scena:author`
 has the author write a prompt from the eval's description, checks that
@@ -402,15 +403,18 @@ def events(*, stream: Path) -> list[Event]:
 def claude_handoffs(*, event: dict) -> int:
     """Return the number of subagents that one of Claude Code's output events launches.
 
-    A subagent counts if the session's own agent launched it with the Agent
-    tool, in the foreground, with a task that invokes scena:play.
+    A subagent counts if an agent of the session, its own or a subagent,
+    launched it with the Agent tool, in the foreground, and not as a fork,
+    which would have the launching agent's conversation, with a task that
+    invokes scena:play.
     """
-    if event.get("type") != "assistant" or event.get("parent_tool_use_id"):
+    if event.get("type") != "assistant":
         return 0
     return sum(
         block["type"] == "tool_use"
         and block["name"] == "Agent"
         and not block["input"].get("run_in_background")
+        and block["input"].get("subagent_type") != "fork"
         and "scena:play" in block["input"].get("prompt", "")
         for block in event["message"]["content"]
     )
@@ -419,8 +423,8 @@ def claude_handoffs(*, event: dict) -> int:
 def codex_handoffs(*, entry: dict) -> int:
     """Return the number of subagents that one entry of Codex's session log launches.
 
-    A subagent counts if spawn_agent launched it with none of the session's
-    history.
+    A subagent counts if spawn_agent launched it with none of the launching
+    agent's history.
     """
     item = entry.get("payload", {}) if entry.get("type") == "response_item" else {}
     if item.get("type") != "function_call" or item.get("name") != "spawn_agent":
@@ -432,15 +436,23 @@ def codex_handoffs(*, entry: dict) -> int:
     return int(isinstance(arguments, dict) and arguments.get("fork_turns") == "none")
 
 
-def handoff_problems(*, expected: int | None, stream: Path) -> list[str]:
-    """Return a problem if the session did not launch the expected subagents.
+def handoff_problems(*, expected: int | None, folder: Path) -> list[str]:
+    """Return a problem if a folder's session did not launch the expected subagents.
 
-    There is none if no number is expected.
+    The subagents are those that the session and its subagents launched,
+    which Claude Code's output records, and, under Codex, the session's log
+    and the logs of its subagents, kept beside the folder. There is no
+    problem if no number is expected.
     """
     if expected is None:
         return []
+    streams = [trace(folder=folder), *folder.parent.glob(f"{folder.name}.*.log.jsonl")]
     found = 0
-    for line in stream.read_text(encoding="utf-8").splitlines():
+    for line in (
+        line
+        for stream in streams
+        for line in stream.read_text(encoding="utf-8").splitlines()
+    ):
         try:
             event = json.loads(line)
         except json.JSONDecodeError:
@@ -572,10 +584,15 @@ def keep_codex_log(*, folder: Path, env: dict[str, str]) -> None:
         with log.open(encoding="utf-8") as lines:
             first = lines.readline()
         try:
-            meta = json.loads(first).get("payload", {})
+            entry = json.loads(first)
         except json.JSONDecodeError:
             continue
-        if meta.get("session_id") == thread and meta.get("id"):
+        meta = entry.get("payload", {}) if isinstance(entry, dict) else {}
+        if (
+            isinstance(meta, dict)
+            and meta.get("session_id") == thread
+            and meta.get("id")
+        ):
             shutil.copy(log, folder.parent / f"{folder.name}.{meta['id']}.log.jsonl")
 
 
@@ -691,7 +708,7 @@ def play_once(
         *problems,
         *differences(expected=evaluation.files, folder=folder),
         *disorder(order=evaluation.order, stream=trace(folder=folder)),
-        *handoff_problems(expected=evaluation.subagents, stream=trace(folder=folder)),
+        *handoff_problems(expected=evaluation.subagents, folder=folder),
     ]
 
 

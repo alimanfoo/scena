@@ -13,9 +13,9 @@ that its subagents run, and theirs, and each error is reported in the
 file where it is, named by the path that leads to it from the prompt's,
 through the includes and subagents. Each file is parsed as XML, then
 validated against the schema, scena.rng, and its includes and subagents
-are followed. Only if every file passes are they checked
-against the requirements of the specification that the schema cannot
-express, since those requirements concern the files together. The
+are followed. Only if every file passes are they checked against the
+requirements of the specification that the schema cannot express, since
+those requirements concern the files together. The
 requirement that a prompt has no document type declaration is applied
 before the schema, since the entities that a declaration defines would
 hide content from the schema.
@@ -215,8 +215,8 @@ def mismatch_errors(
     The element is a call or a subagent, and the declared names are the
     parameters of the routine that it runs, which the routine's description,
     such as `the routine "tick"`, names in each error. A with-param that
-    names none of them is an error, as is one that the element gives no
-    value for.
+    names none of them is an error, as is a parameter that the element
+    gives no value for.
     """
     given = [each.get("name") for each in element.iterchildren("with-param")]
     return [
@@ -299,8 +299,9 @@ def subagent_cycle_errors(*, prompts: dict[FileId, Prompt]) -> dict[str, list[Er
 
     A file leads to the files that it includes and to the prompts that its
     subagents run, and to those that they lead to. A subagent makes a cycle
-    when the prompt that it runs leads to the file that holds it, which is
-    then run, as a subagent, by a prompt that it runs.
+    when the prompt that it runs leads to the file that holds it, so that
+    the prompt reaches the subagent again, through its includes and
+    subagents.
     """
     leads = {
         file: {target for _, target in [*prompt.includes, *prompt.subagents]}
@@ -565,8 +566,10 @@ def check(*, path: Path) -> dict[str, list[Error]]:
         return reader.errors
     ordered = list(prompts.values())
     run = {target for prompt in ordered for _, target in prompt.subagents}
+    # Each unit's files are in the order in which they were read, so that an
+    # error in files that two units share is reported alike in each.
     units = [
-        closure(prompt=prompt, prompts=prompts)
+        sorted(closure(prompt=prompt, prompts=prompts), key=ordered.index)
         for file, prompt in prompts.items()
         if prompt is ordered[0] or file in run
     ]

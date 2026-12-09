@@ -58,23 +58,25 @@ rules, as that value. Then carry on with the instruction after the
 
 ## subagent
 
-A `subagent` element is an instruction to have a fresh agent execute
+A `subagent` element is an instruction to have a subagent execute
 another prompt, and wait for it. When you reach a `subagent`
 instruction, work out the value of each `with-param` as for a `call`,
 and state it so that it can be read without your context, such as "pull
 request 42" rather than "this pull request". Then launch one subagent,
 with none of your conversation, whose whole task is to invoke this skill
-on the absolute path of the file that `from` names, with
-`--<name> <value>` for each `with-param`:
-`/scena:play <path> --<name> <value>` under Claude Code, and
-`$scena:play <path> --<name> <value>` under Codex. Under Claude Code,
-launch it with the Agent tool, in the foreground. Under Codex, launch it
-with `spawn_agent`, with `fork_turns` set to `none`, then call
-`wait_agent` until it has finished. Do not sleep, poll or end your turn
-to wait. The subagent's last message is what the `subagent` produced,
-and a reference to its report means that message. If that message
-reports that the subagent's execution failed, the `subagent` has failed.
-Then carry on with the instruction after the `subagent`.
+on the absolute path of the file that `from` names, which is relative to
+the directory of the file that holds the `subagent` unless it is
+absolute, with `--<name> "<value>"` for each `with-param`:
+`/scena:play <path> --<name> "<value>"` under Claude Code, and
+`$scena:play <path> --<name> "<value>"` under Codex. Under Claude Code,
+launch it with the Agent tool, in the foreground, as a `general-purpose`
+agent, never a `fork`. Under Codex, launch it with `spawn_agent`, with
+`fork_turns` set to `none`, then call `wait_agent`, and again whenever
+it returns before the subagent has finished. Send the subagent no other
+input, and do not sleep, poll or end your turn to wait. The subagent's
+last message is what the `subagent` produced. If that message reports
+that the subagent's execution failed, the `subagent` has failed. Then
+carry on with the instruction after the `subagent`.
 
 ## if
 

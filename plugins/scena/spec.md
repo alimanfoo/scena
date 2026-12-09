@@ -14,9 +14,9 @@ name ends in `.scena.xml`.
 When a prompt is executed, its routine named `main` is executed. Any
 other routine is executed only when it is called. If the prompt has no
 routine named `main`, nothing is executed. A request to execute a prompt
-gives an argument for each parameter of its routine named `main`, and no
-other: text that states the parameter's value. A request without them
-cannot be executed as it states.
+gives an argument for each parameter of its routine named `main`: text
+that states the parameter's value. A request that lacks one of them, or
+gives any other argument, cannot be executed as it states.
 
 ## Includes
 
@@ -101,27 +101,29 @@ that holds the `subagent` element if it is not absolute. That prompt has
 a routine named `main`, and the `subagent` element holds one
 `with-param` element for each parameter of that routine, and nothing
 else. A `with-param` element gives the parameter's value as it does in a
-`call` element, as text that the subagent can read without the context
-of the agent that executes the `subagent` element: "pull request 42",
-for instance, rather than "this pull request".
+`call` element, and the agent states that value, as the argument, in
+text that the subagent can read without the agent's context: "pull
+request 42", for instance, rather than "this pull request".
 
 When a `subagent` element is executed, the agent has another agent, a
 subagent, which starts with nothing of the agent's conversation, execute
 that prompt, with those values as its arguments, and waits until the
-subagent's execution has ended. The subagent's last message is the
-outcome of the `subagent` element, and the text of later instructions
-can refer to it. Nothing else of the subagent's conversation reaches the
-agent, so a prompt that a subagent executes ends with a `say` element
-that states what its caller needs. What the subagent changes, such as
-files, stays changed.
+subagent's execution has ended. The subagent's last message is what the
+`subagent` element produced, and the text of later instructions can
+refer to it. Nothing else of the subagent's conversation reaches the
+agent, so, by convention, a prompt that a subagent executes ends with a
+`say` element that states what its caller needs. What the subagent
+changes, such as files, stays changed.
 
 Only the values of the `with-param` elements pass to the subagent. The
-contexts, rules and routines of the prompt that holds the `subagent`
-element are not in force in the subagent's execution, and its rules do
-not restrict what the subagent does. A `return` or an `exit` element in
-the subagent's prompt ends only the subagent's execution, and a `yield`
-element there ends it, since no input resumes it. No prompt runs itself
-as a subagent, directly or through the prompts that its subagents run.
+routines of the prompt that holds the `subagent` element are not part of
+the prompt that the subagent executes, its contexts and rules are not in
+force in the subagent's execution, and its rules do not restrict what
+the subagent does. A `return` or an `exit` element in the subagent's
+prompt ends only the subagent's execution. The agent gives the subagent
+no input but the request, so a `yield` element there ends the subagent's
+execution. No prompt runs itself as a subagent, directly or through the
+prompts that its subagents run.
 
 ### If
 

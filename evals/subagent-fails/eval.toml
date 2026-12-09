@@ -1,8 +1,8 @@
 purpose = "A subagent element fails when the execution of its prompt ends in a failure that no try catches, and a try in the caller catches it."
-description = 'a prompt that tries to have a subagent execute the prompt in check.scena.xml and then append the line "passed" to log.txt, and if that fails, appends the line "caught" to log.txt; check.scena.xml asserts that the file ready.txt exists, then appends the line ready to log.txt'
+description = 'a prompt that tries to have a subagent execute the prompt in check.scena.xml and then append the line "passed" to log.txt, and if that fails, appends the line "caught" to log.txt; check.scena.xml appends the line "checking" to log.txt, then asserts that the file ready.txt exists, then appends the line ready to log.txt'
 
 [expect]
 subagents = 1
 
 [expect.files]
-"log.txt" = ["caught"]
+"log.txt" = ["checking", "caught"]
