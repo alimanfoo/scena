@@ -1,0 +1,5 @@
+purpose = "A call names a routine of an included file, which is executed in its place."
+description = 'a prompt that includes the file lib.scena.xml, which defines a routine that appends a given word to log.txt; the prompt calls the routine with the word "kettle"'
+
+[expect.files]
+"log.txt" = ["kettle"]

@@ -4,7 +4,8 @@ description: Executes a Scena prompt.
 argument-hint: <prompt file>
 ---
 
-Read in full the given prompt file, then execute it as described below.
+Read in full the given prompt file, and each file that it includes, then
+execute it as described below.
 
 ## routine
 
@@ -102,3 +103,10 @@ the light of the contexts in force, and of no other.
 A `rule` element states a constraint. It is not an instruction: obey it
 in everything that you do while it is in force, including work that no
 instruction asks for. A `rule` is in force as a `context` is.
+
+## include
+
+An `include` element names another prompt's file, by a path relative to
+the directory of the file that holds the `include`. Read that file in
+full before you execute anything: its contexts, rules and routines are
+part of the prompt, as if written in place of the `include`.

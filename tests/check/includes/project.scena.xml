@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<prompt>
+  <context>The tests are in tests/.</context>
+  <rule>Never edit the tests.</rule>
+</prompt>

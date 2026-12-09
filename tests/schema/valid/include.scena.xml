@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<prompt>
+  <include from="only-context.scena.xml"/>
+  <include from="empty.scena.xml"/>
+  <context>The tests are in tests/.</context>
+  <routine name="main">
+    <do>Run the tests.</do>
+  </routine>
+</prompt>

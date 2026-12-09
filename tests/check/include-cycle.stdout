@@ -1,0 +1,2 @@
+include-cycle.scena.xml:3: <include> makes a cycle of includes, "include-cycle.scena.xml"
+includes/cycle-b.scena.xml:3: <include> makes a cycle of includes, "cycle-a.scena.xml"

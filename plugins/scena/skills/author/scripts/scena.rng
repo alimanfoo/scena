@@ -8,10 +8,13 @@
 
   <define name="prompt">
     <element name="prompt">
+      <zeroOrMore>
+        <ref name="include"/>
+      </zeroOrMore>
       <ref name="scoped"/>
-      <oneOrMore>
+      <zeroOrMore>
         <ref name="routine"/>
-      </oneOrMore>
+      </zeroOrMore>
     </element>
   </define>
 
@@ -25,6 +28,17 @@
       </zeroOrMore>
       <ref name="scoped"/>
       <ref name="instructions"/>
+    </element>
+  </define>
+
+  <define name="include">
+    <element name="include">
+      <attribute name="from">
+        <data type="string">
+          <param name="minLength">1</param>
+        </data>
+      </attribute>
+      <empty/>
     </element>
   </define>
 
