@@ -15,10 +15,11 @@ rule of the language, it interprets the specification.
 
 The semantics has five components:
 
-1. **Syntax**: a prompt is a list of routines, each a list of parameters
-   and a list of instructions, which hold text, call a routine, branch
-   on a test, or repeat a branch for each item of a list or while a test
-   holds.
+1. **Syntax**: a prompt is a list of contexts, a list of rules and a
+   list of routines. A routine has parameters, contexts, rules and
+   instructions, and each instruction holds text, calls a routine,
+   branches on a test, or repeats a branch for each item of a list or
+   while a test holds.
 2. **Dynamic semantics**: the run of a prompt is the sequence of
    occurrences that its control flow gives, given the outcome of each
    test and each `items` element: a decision or a list.
@@ -53,10 +54,11 @@ follows:
 - The **transcript** of a session is the harness's log of the session's
   inputs, the messages and tool calls of the model's responses, and the
   results of the tool calls.
-- The **context** is what the model conditions on when it generates a
-  response: the harness's system prompt and the transcript so far.
-- The **external state** is everything outside the context that a tool
-  call can read or write, such as files, repositories and services.
+- The **context window** is what the model conditions on when it
+  generates a response: the harness's system prompt and the transcript
+  so far.
+- The **external state** is everything outside the context window that a
+  tool call can read or write, such as files, repositories and services.
 
 The semantics assumes that:
 
@@ -70,8 +72,11 @@ The semantics assumes that:
 
 ## Syntax
 
-The abstract syntax of a prompt is a list of routines, each with a name,
-a list of parameters, each with a name, and a list of instructions.
+The abstract syntax of a prompt is a list of contexts, a list of rules
+and a list of routines. A routine has a name, a list of parameters, each
+with a name, a list of contexts, a list of rules and a list of
+instructions. A context is a `context` element, and a rule a `rule`
+element, each of which holds text.
 
 Every instruction is one of these elements:
 
@@ -180,6 +185,17 @@ than one `for-each` element means the item of the innermost. A routine
 that is called in a pass is given an item only as the value of a
 parameter.
 
+### Contexts and rules
+
+Contexts and rules add no occurrence to the run. The contexts and rules
+of a routine are **in force** for each occurrence in an expansion of the
+routine, including the expansions of the routines that it calls, and
+those of the prompt are in force for every occurrence.
+
+What an occurrence requests is read in the light of the contexts in
+force for it, and not of any other context. A context requests nothing
+of its own.
+
 ### Explicit control flow
 
 For the language as it stands, the run is finite, and depends on the
@@ -208,16 +224,16 @@ The control flow of a prompt holds in an execution only as far as the
 agent reads the prompt and infers its place correctly. The agent reads
 the concrete syntax, so it can misread the prompt. It also has no
 program counter: each time the model generates a response, it infers
-from its context which occurrences it has carried out.
+from its context window which occurrences it has carried out.
 
 The agent carries out each occurrence with the whole prompt and the
-execution so far in its context, so the text of one instruction can
-refer to another, or to what an earlier occurrence produced: "Fix the
-cause of each failure that you noted" refers to data that exists only in
-the context.
+execution so far in its context window, so the text of one instruction
+can refer to another, or to what an earlier occurrence produced: "Fix
+the cause of each failure that you noted" refers to data that exists
+only in the context window.
 
 Scena's control flow is explicit, but most of its data flow is implicit.
-That implicit data flow runs through the context, and through the
+That implicit data flow runs through the context window, and through the
 external state, since one occurrence can write a file that a later one
 reads. A call makes explicit only what a routine is given, as the values
 of its parameters.
@@ -252,8 +268,9 @@ Conformance is relative to a **test oracle**: a person, an agent or a
 program that is given the prompt, the transcript before the execution
 and the trace, and makes these judgements:
 
-1. what each occurrence requests, read in the context of the whole
-   prompt and of the transcript;
+1. what each occurrence requests, read in the light of the whole prompt,
+   except the contexts that are not in force for it, and of the
+   transcript;
 2. which occurrences, if any, each event of the trace realizes, as
    defined below;
 3. whether the events that realize an occurrence do what it requests,
@@ -265,7 +282,9 @@ and the trace, and makes these judgements:
    part of the earlier before the part of the later;
 6. whether an event that realizes no occurrence carries out any part of
    what an instruction of the prompt requests, or undoes what an event
-   that realizes an occurrence did.
+   that realizes an occurrence did;
+7. whether a message or a tool call, or the part of a tool call in a
+   span, respects a rule.
 
 What text requests is not formally defined, so no program makes these
 judgements in general, and test oracles can disagree. Each term below is
@@ -296,6 +315,14 @@ event that realizes an occurrence after it. Where one tool call realizes
 occurrences on both sides of it, its place is between the parts of that
 call.
 
+The **span** of an expansion of a routine is the part of the trace after
+every event that realizes an occurrence before the expansion in program
+order, and before every event that realizes an occurrence after it,
+where the occurrences of the expansion include those of the routines
+that it calls. Where one tool call realizes occurrences on both sides of
+a span's boundary, the boundary divides the call, as it does for a
+place. A span can hold unmatched events only, or nothing.
+
 ### Conditions
 
 A trace **conforms** to a prompt when it has a witness under which:
@@ -315,6 +342,11 @@ A trace **conforms** to a prompt when it has a witness under which:
 4. **Outcomes**: the outcome of each occurrence of a test or of an
    `items` element is the one that the trace and the transcript before
    the execution support at the occurrence's place.
+5. **Rules**: every message and tool call in the span of an expansion of
+   a routine, whether it realizes an occurrence or is unmatched, or the
+   part of a tool call in the span, respects the rules of the routine,
+   and every message and tool call of the trace respects the rules of
+   the prompt.
 
 An execution conforms to a prompt when its trace does.
 
@@ -328,9 +360,12 @@ In the specification's terms:
   expansion are;
 - a `call`, an `if`, a `choose`, a `for-each` or a `while` element is
   executed when the occurrences of the expansion that replaces it are
-  realized.
+  realized;
+- a context or a rule of a routine is in force while the routine is
+  executed: for the occurrences of an expansion of the routine, and, for
+  a rule, in its span.
 
-Four consequences follow:
+Five consequences follow:
 
 1. The text of an instruction cannot add or remove an occurrence, or
    change program order, other than through an outcome, so an execution
@@ -344,13 +379,16 @@ Four consequences follow:
    response does not conform, since those calls are unordered.
 4. An execution in which the work of a `do` occurrence cannot be done
    does not conform, whether the agent then halts or continues.
+5. An execution that breaks a rule does not conform, even where the
+   user, the project's instructions or the harness required it, since
+   conformance depends only on the prompt and the trace.
 
 ### Sequential executions
 
 An execution is **sequential** when it realizes each occurrence in full
 before it begins the next, in program order. A sequential execution
 satisfies the ordering condition, so it conforms when it satisfies the
-other three.
+other four.
 
 Conformance and sequential execution are two norms, for two audiences.
 Conformance defines the executions that an agent may produce, and so
@@ -372,7 +410,7 @@ calls, both of which an execution that does not conform can get right.
 
 1. **Define each construct in these terms**: its syntax and what makes
    it valid, what it contributes to the run, and what conformance
-   requires of the events that realize its occurrences.
+   requires of the trace.
 2. **Require only what agents conform to reliably.** A requirement that
    the evals show agents do not meet reliably is relaxed, in the
    specification and in the semantics, unless authors need what it
@@ -387,9 +425,10 @@ calls, both of which an execution that does not conform can get right.
    do. Should the language model failure, so that an execution that
    reports it, and then does what the prompt says to do on failure,
    conforms?
-2. **Unmatched tool calls.** Should conformance restrict unmatched tool
-   calls that write the external state without undoing anything, such as
-   one that writes a scratch file?
+2. **Unmatched tool calls.** Beyond what rules forbid, should
+   conformance restrict unmatched tool calls that write the external
+   state without undoing anything, such as one that writes a scratch
+   file?
 
 ## Sources
 

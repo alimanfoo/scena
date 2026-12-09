@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<prompt>
+  <context/>
+  <rule>  </rule>
+  <routine name="main">
+    <context><!-- a comment --></context>
+    <rule/>
+    <do>Run the tests.</do>
+  </routine>
+</prompt>

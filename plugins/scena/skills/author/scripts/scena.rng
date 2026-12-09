@@ -8,6 +8,7 @@
 
   <define name="prompt">
     <element name="prompt">
+      <ref name="scoped"/>
       <oneOrMore>
         <ref name="routine"/>
       </oneOrMore>
@@ -22,8 +23,22 @@
       <zeroOrMore>
         <ref name="param"/>
       </zeroOrMore>
+      <ref name="scoped"/>
       <ref name="instructions"/>
     </element>
+  </define>
+
+  <define name="scoped">
+    <zeroOrMore>
+      <element name="context">
+        <text/>
+      </element>
+    </zeroOrMore>
+    <zeroOrMore>
+      <element name="rule">
+        <text/>
+      </element>
+    </zeroOrMore>
   </define>
 
   <define name="instructions">

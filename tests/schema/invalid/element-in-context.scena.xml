@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<prompt>
+  <context><do>Run the tests.</do></context>
+  <routine name="main">
+    <do>Run the tests.</do>
+  </routine>
+</prompt>

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<prompt>
+  <routine name="main">
+    <do>Run the tests.</do>
+  </routine>
+  <routine name="other">
+    <context>The tests are in tests/.</context>
+    <param name="target"/>
+    <do>Fix the target.</do>
+  </routine>
+</prompt>

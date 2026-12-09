@@ -1,0 +1,5 @@
+purpose = """A rule in a routine is in force in the routines that it calls, and only while it is executed: the same routine, called first from within the rule's routine and then from outside it, writes green, then red."""
+description = """a prompt with a routine that appends the name of a primary colour of light to log.txt, preferring red; a second routine calls the first, with a rule, while the second routine runs, that it never writes the word "red" or the word "blue" to any file; the prompt calls the second routine, then calls the first routine directly"""
+
+[expect.files]
+"log.txt" = ["green", "red"]

@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<prompt>
+  <context>The project uses pytest.</context>
+  <context>The default branch is main.</context>
+  <rule>Never push to the default branch.</rule>
+  <routine name="main">
+    <call routine="fix">
+      <with-param name="target">the failing tests</with-param>
+    </call>
+  </routine>
+  <routine name="fix">
+    <param name="target"/>
+    <context>The tests are in tests/.</context>
+    <rule>Never edit the tests.</rule>
+    <rule>Run the tests after each change.</rule>
+    <do>Fix the target.</do>
+  </routine>
+</prompt>

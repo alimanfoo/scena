@@ -50,8 +50,8 @@ serves a clear purpose.
 #### Small skills
 
 Each skill's `SKILL.md` is small enough that a harness keeps all of it
-when it compacts the context: Claude Code keeps the first 5,000 tokens
-of each skill that has been invoked.
+when it compacts its context window: Claude Code keeps the first 5,000
+tokens of each skill that has been invoked.
 
 - **Measure:** the size in bytes of each `SKILL.md` in
   `plugins/scena/skills/`.

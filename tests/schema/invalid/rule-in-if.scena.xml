@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<prompt>
+  <routine name="main">
+    <if>
+      <test>some tests fail</test>
+      <rule>Never edit the tests.</rule>
+      <do>Fix the failing tests.</do>
+    </if>
+  </routine>
+</prompt>

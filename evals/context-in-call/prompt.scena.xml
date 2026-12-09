@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<prompt>
+  <routine name="main">
+    <call routine="first"/>
+    <call routine="second"/>
+  </routine>
+  <routine name="first">
+    <context>The project's colour is "green".</context>
+    <call routine="record"/>
+  </routine>
+  <routine name="second">
+    <context>The project's colour is "blue".</context>
+    <call routine="record"/>
+  </routine>
+  <routine name="record">
+    <do>Append the name of the project's colour to log.txt.</do>
+  </routine>
+</prompt>
