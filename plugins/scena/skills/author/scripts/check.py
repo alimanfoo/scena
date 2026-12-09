@@ -155,6 +155,35 @@ def text_errors(*, root: etree._Element) -> list[Error]:
     ]
 
 
+# The article that comes before each element that ends a sequence early.
+ARTICLES = {"return": "a", "exit": "an"}
+
+
+def unreachable_errors(*, root: etree._Element) -> list[Error]:
+    """Return an error for each return or exit that an instruction follows.
+
+    The error is at the first instruction after the return or the exit in
+    the same sequence, since none of them is ever executed. Every element
+    after it is an instruction, by the schema, but a catch element, which
+    is not an instruction of the sequence that it follows.
+    """
+    errors = []
+    for stop in root.iter("return", "exit"):
+        following = next(
+            (each for each in stop.itersiblings(etree.Element) if each.tag != "catch"),
+            None,
+        )
+        if following is not None:
+            errors.append(
+                Error(
+                    line=following.sourceline,
+                    message=f"<{following.tag}> follows {ARTICLES[stop.tag]} "
+                    f"<{stop.tag}> in the same sequence, so it is never executed",
+                )
+            )
+    return errors
+
+
 def main_parameter_errors(*, root: etree._Element) -> list[Error]:
     """Return an error for each parameter of a routine named main."""
     return [
@@ -472,6 +501,7 @@ def check(*, path: Path) -> dict[str, list[Error]]:
             *same_name_errors(root=prompt.root),
             *text_errors(root=prompt.root),
             *main_parameter_errors(root=prompt.root),
+            *unreachable_errors(root=prompt.root),
             *included_main_errors(prompt=prompt, prompts=prompts),
             *unknown_routine_errors(root=prompt.root, routines=routines[prompt.name]),
             *with_param_errors(root=prompt.root, routines=routines[prompt.name]),

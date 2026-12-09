@@ -19,7 +19,7 @@ The semantics has five components:
    list of routines. A routine has parameters, contexts, rules and
    instructions, and each instruction holds text, calls a routine,
    branches on a test, repeats a body for each item of a list or while a
-   test holds, or catches a failure.
+   test holds, catches a failure, or ends its routine or the run.
 2. **Dynamic semantics**: the run of a prompt is the sequence of
    occurrences that its control flow gives, given the outcome of each
    occurrence that takes one: a truth value, a list, success or a
@@ -83,6 +83,7 @@ element, each of which holds text.
 Every instruction is one of these elements:
 
 - a `do`, a `say` or an `assert` element, which holds text;
+- a `return` or an `exit` element, which holds nothing;
 - a `call` element, which names a routine and holds text for each of its
   parameters, in a `with-param` element;
 - an `if` element, which holds a test and a list of instructions;
@@ -163,7 +164,9 @@ sequence of its instructions, in order, with:
   order, up to and including the first whose truth value is true, then
   the expansion of the instructions of that `catch` element, or, if
   there is none, of the `catch` element with no test, the **catch-all**,
-  if there is one.
+  if there is one;
+- each `return` or `exit` element replaced by nothing, the expansion
+  ending there, as below.
 
 An expansion **fails** where an occurrence in it takes a failure: it
 ends at that occurrence, and so does the expansion of each element and
@@ -175,6 +178,13 @@ element's expansion then fails if a test of its `catch` elements takes a
 failure, if no `catch` element is selected, or if the expansion of the
 selected one's instructions fails. A `try` element does not catch a
 failure in its own `catch` elements.
+
+A `return` ends the expansion of the routine that holds it, and an
+`exit` ends the run, in the same way as a failure but without failing:
+the expansion of each list of instructions, element and routine that
+holds it ends there, including, for an `exit`, the routines whose calls
+led to its routine, and none of them fails, so no `try` element expands
+its `catch` elements.
 
 The **failing occurrence** of an expansion that fails is the occurrence
 whose failure the expansion propagates: the occurrence that took a
@@ -432,6 +442,8 @@ In the specification's terms:
 - a `call`, an `if`, a `choose`, a `for-each`, a `while` or a `try`
   element is executed when the occurrences of the expansion that
   replaces it are realized;
+- a `return` or an `exit` element is executed when the expansion reaches
+  it, and the execution of what it ends then ends;
 - an element fails when an occurrence of it takes a failure, or when the
   expansion that replaces it fails, and a failure that no `try` element
   catches terminates the execution of the prompt when the run fails;

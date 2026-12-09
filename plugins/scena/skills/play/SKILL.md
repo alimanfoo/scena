@@ -109,6 +109,18 @@ instructions of the first whose test holds, or of the catch-all, the
 `catch` with no test. Then carry on after the `try`. If no `catch`
 applies, or the `catch` fails, the failure propagates instead.
 
+## return
+
+A `return` element is an instruction to stop executing the routine that
+holds it: skip the rest of the routine's instructions, from wherever the
+`return` is, and carry on after the `call` that called the routine. A
+`return` in `main` ends the prompt. A `try` does not catch it.
+
+## exit
+
+An `exit` element is an instruction to stop executing the prompt, from
+wherever it is. A `try` does not catch it.
+
 ## failure
 
 A `do` fails when its work is not achieved, and a `test`, an `items` or

@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<prompt>
+  <routine name="main">
+    <call routine="careful"/>
+    <do>Append the line "end" to log.txt.</do>
+  </routine>
+  <routine name="careful">
+    <try>
+      <do>Append the line "start" to log.txt.</do>
+      <return/>
+      <catch>
+        <do>Append the line "caught" to log.txt.</do>
+      </catch>
+    </try>
+    <do>Append the line "skipped" to log.txt.</do>
+  </routine>
+</prompt>

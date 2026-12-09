@@ -1,0 +1,5 @@
+purpose = "A return in a try element's instructions ends the routine, not only the try, and no catch element catches it."
+description = """a prompt with a routine that, inside a try that handles any failure by appending the line "caught" to log.txt, appends the line "start" to log.txt and then returns at once; after the try, the routine appends the line "skipped" to log.txt; the prompt calls the routine, then appends the line "end" to log.txt"""
+
+[expect.files]
+"log.txt" = ["start", "end"]
