@@ -32,56 +32,8 @@ highest of these increments that any of its changes calls for:
 - **Patch**: it makes the plugin do what it was meant to, or rewords a
   file without changing what it does.
 
-## Steps
+## Running a release
 
-The release pull request is opened as a draft at the start, from a
-branch that starts from the current main, and each step that changes the
-repository commits to it.
-
-### 1. Choose the version
-
-The changes in the release are the pull requests merged into main since
-the last release's tag, or since the start for the first release. List
-them, read each pull request's description and diff, and take the
-version's increment from them:
-
-```sh
-git log --first-parent --oneline v<last>..HEAD
-```
-
-### 2. Run every eval
-
-Run the evals of each skill under each harness, as
-[the evals](../AGENTS.md#evals) describe, commit the records to the
-branch `eval-results`, and link to that commit from the release pull
-request. The maintainer reads the results and decides whether to
-release: a failing eval does not by itself stop a release.
-
-### 3. Review the repository
-
-An agent reviews every file in the repository, apart from `poc/`,
-`uv.lock` and the evals' records, against [the standard](standard.md).
-Fix each finding whose fix is small enough to review in the release pull
-request, and file an issue for each other.
-
-### 4. Write the changelog, and set the version
-
-Add a section to the top of the changelog, headed by the version and the
-date of the release. It says what the release changed for a user, with a
-link to each pull request that made the change, and names each change to
-the language. Set the plugin's `version`, and set the entry's `ref` to
-`v<version>`.
-
-### 5. Merge, tag and publish
-
-Mark the release pull request ready for review, and merge it with a
-merge commit once its checks pass. Tag the merge commit `v<version>`,
-push the tag, and publish a GitHub release from it, with the changelog
-section, in a file, as its notes:
-
-```sh
-gh release create v<version> --title v<version> --notes-file <file>
-```
-
-Until the tag is pushed, the entry on main names a tag that does not
-exist, and an install fails, so push it at once.
+In Codex, invoke `$release` from this repository. The
+[release prompt](release.scena.xml) runs the procedure and calls a fresh
+agent to [review the repository](release-review.scena.xml).
