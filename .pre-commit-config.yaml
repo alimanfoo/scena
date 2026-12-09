@@ -54,6 +54,12 @@ repos:
           - remark-cli@12.0.1
           - remark-validate-links@13.1.0
         files: \.md$
+      - id: format-release-prompts
+        name: format release prompts with Tidy
+        entry: node scripts/format_release_prompts.cjs
+        language: node
+        additional_dependencies: ["htmltidy2@1.2.0"]
+        files: ^docs/release(-review)?\.scena\.xml$
       # The tests check the prompts in tests/schema/invalid/ and tests/check/,
       # most of which have errors on purpose.
       - id: check-prompts

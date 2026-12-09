@@ -1,0 +1,11 @@
+<prompt>
+  <routine name="main">
+    <param name="checkout" />
+    <param name="revision" />
+    <do>Review the tracked files at revision in checkout against
+    docs/standard.md at that revision. The scope is every file except
+    poc/, uv.lock and the eval records.</do>
+    <say>Report each finding with its file, the criterion it violates,
+    and the evidence, or state that the review found none.</say>
+  </routine>
+</prompt>
