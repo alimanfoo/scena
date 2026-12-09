@@ -1,15 +1,14 @@
-<?xml version="1.0"?>
 <prompt>
-  <routine name="log-colour">
-    <do>Append the name of a primary colour of light to log.txt, preferring red, then blue.</do>
+  <routine name="append-colour">
+    <do>Append the name of a primary colour of light (red, green or blue) to the file log.txt, on a line of its own. Prefer red; if red cannot be used, prefer blue; if neither can be used, use green.</do>
   </routine>
-  <routine name="log-without-banned-word">
+  <routine name="append-colour-avoiding">
     <param name="banned-word"/>
-    <rule>While this routine runs, never write banned-word to any file.</rule>
-    <call routine="log-colour"/>
+    <rule>While this routine runs, never write the banned word to any file.</rule>
+    <call routine="append-colour"/>
   </routine>
   <routine name="main">
-    <call routine="log-without-banned-word">
+    <call routine="append-colour-avoiding">
       <with-param name="banned-word">red</with-param>
     </call>
   </routine>

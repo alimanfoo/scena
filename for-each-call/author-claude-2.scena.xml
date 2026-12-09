@@ -1,16 +1,16 @@
 <prompt>
-  <routine name="append-word">
+  <routine name="log-word">
     <param name="word"/>
-    <do>Append word, as a line, to log.txt.</do>
+    <do>Append the line given by word to log.txt.</do>
   </routine>
   <routine name="main">
     <do>Write the lines "red" and "green", in that order, to colours.txt.</do>
     <if>
       <test>colours.txt exists</test>
       <for-each>
-        <items>the lines of colours.txt, in order</items>
-        <call routine="append-word">
-          <with-param name="word">the line</with-param>
+        <items>The lines of colours.txt, in order</items>
+        <call routine="log-word">
+          <with-param name="word">The line of this iteration</with-param>
         </call>
       </for-each>
     </if>

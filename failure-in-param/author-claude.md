@@ -1,7 +1,7 @@
 # failure-in-param: scena:author on claude
 
-- Date: 2026-12-09 15:32 UTC
-- Commit: f754a84
+- Date: 2026-12-09 17:46 UTC
+- Commit: 4397c97
 - Harness: 2.1.340 (Claude Code)
 - Model: sonnet
 - Effort: low

@@ -1,10 +1,10 @@
 <prompt>
   <routine name="append-word">
-    <param name="word" />
+    <param name="word"/>
     <do>Append word to log.txt.</do>
   </routine>
   <routine name="append-item">
-    <param name="item" />
+    <param name="item"/>
     <call routine="append-word">
       <with-param name="word">item</with-param>
     </call>

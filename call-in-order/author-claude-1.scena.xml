@@ -1,10 +1,11 @@
+<?xml version="1.0"?>
 <prompt>
   <routine name="main">
     <do>Append the line "kettle" to log.txt.</do>
-    <call routine="finish"/>
+    <call routine="log-two-lines"/>
     <do>Append the line "pencil" to log.txt.</do>
   </routine>
-  <routine name="finish">
+  <routine name="log-two-lines">
     <do>Append the line "violet" to log.txt.</do>
     <do>Append the line "harbour" to log.txt.</do>
   </routine>

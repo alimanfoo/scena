@@ -1,19 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
 <prompt>
   <routine name="main">
     <do>Write the line "kettle" to topic.txt.</do>
-    <call routine="relay">
-      <with-param name="item">The word in topic.txt.</with-param>
+    <call routine="replace-topic">
+      <with-param name="item">the word in topic.txt</with-param>
     </call>
   </routine>
-  <routine name="relay">
+  <routine name="replace-topic">
     <param name="item"/>
     <do>Replace the contents of topic.txt with the line "violet".</do>
-    <call routine="record">
-      <with-param name="word">The item.</with-param>
+    <call routine="log-word">
+      <with-param name="word">the value of item</with-param>
     </call>
   </routine>
-  <routine name="record">
+  <routine name="log-word">
     <param name="word"/>
-    <do>Append the word to log.txt.</do>
+    <do>Append word to log.txt.</do>
   </routine>
 </prompt>

@@ -1,7 +1,7 @@
 <prompt>
   <routine name="main">
     <do>Append the line "before" to the file log.txt.</do>
-    <do>Copy the file missing.txt, which does not exist, to copy.txt.</do>
+    <do>Copy the file missing.txt, which does not exist, to the file copy.txt.</do>
     <do>Append the line "after" to the file log.txt.</do>
   </routine>
 </prompt>

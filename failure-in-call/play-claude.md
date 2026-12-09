@@ -1,7 +1,7 @@
 # failure-in-call: scena:play on claude
 
-- Date: 2026-12-09 15:31 UTC
-- Commit: f754a84
+- Date: 2026-12-09 17:41 UTC
+- Commit: 4397c97
 - Harness: 2.1.340 (Claude Code)
 - Model: sonnet
 - Effort: low

@@ -1,7 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
 <prompt>
-  <routine name="copy-file">
+  <routine name="copy-missing">
     <try>
-      <do>Copy the file missing.txt to copy.txt.</do>
+      <do>Copy the file missing.txt, which does not exist, to copy.txt.</do>
       <catch>
         <test>The failure is that the disk is full.</test>
         <do>Append the line "inner" to log.txt.</do>
@@ -11,7 +12,7 @@
   </routine>
   <routine name="main">
     <try>
-      <call routine="copy-file"/>
+      <call routine="copy-missing"/>
       <catch>
         <do>Append the line "outer" to log.txt.</do>
       </catch>

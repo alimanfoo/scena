@@ -1,4 +1,3 @@
-<?xml version="1.0" encoding="UTF-8"?>
 <prompt>
   <routine name="main">
     <do>Append the line "A" to the file log.txt, creating the file if it does not exist.</do>

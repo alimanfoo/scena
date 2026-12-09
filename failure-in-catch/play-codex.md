@@ -1,7 +1,7 @@
 # failure-in-catch: scena:play on codex
 
-- Date: 2026-12-09 15:31 UTC
-- Commit: f754a84
+- Date: 2026-12-09 17:42 UTC
+- Commit: 4397c97
 - Harness: codex-cli 0.170.0
 - Model: gpt-6.1-terra
 - Effort: low

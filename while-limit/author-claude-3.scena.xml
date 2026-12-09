@@ -1,6 +1,6 @@
 <prompt>
   <routine name="main">
-    <do>Write the line "0" to count.txt, replacing any content that it holds.</do>
+    <do>Write the line "0" to count.txt, replacing any content that the file has.</do>
     <while limit="3">
       <test>count.txt holds a number less than 10</test>
       <do>Add one to the number in count.txt.</do>

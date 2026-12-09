@@ -1,10 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
 <prompt>
   <routine name="main">
     <do>Write the line "amber" to colour.txt.</do>
     <if>
-      <test>colour.txt holds the word "amber"</test>
+      <test>colour.txt holds the word "amber".</test>
       <do>Append the line "one" to log.txt.</do>
-      <say>Say the word "heron" on a line of its own.</say>
+      <say>The word "heron", on a line of its own.</say>
       <do>Append the line "two" to log.txt.</do>
     </if>
     <do>Append the line "end" to log.txt.</do>

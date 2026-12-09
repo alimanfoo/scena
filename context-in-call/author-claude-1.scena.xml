@@ -1,7 +1,7 @@
-<?xml version="1.0" encoding="UTF-8"?>
+<?xml version="1.0"?>
 <prompt>
   <routine name="log-colour">
-    <do>Append the name of the project's colour to the file log.txt.</do>
+    <do>Append the name of the project's colour to log.txt.</do>
   </routine>
   <routine name="log-green">
     <context>The project's colour is "green".</context>
