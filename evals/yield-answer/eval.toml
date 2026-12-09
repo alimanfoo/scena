@@ -1,0 +1,6 @@
+purpose = """A yield ends the turn, and the reply resumes the run after it: the colour can be recorded only once the user has replied."""
+description = """a prompt that appends the line "asked" to log.txt, then asks the user which colour to record and waits for the reply, then appends the colour that the user replied with to log.txt, as a line of its own"""
+replies = ["teal"]
+
+[expect.files]
+"log.txt" = ["asked", "teal"]

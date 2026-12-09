@@ -1,0 +1,6 @@
+purpose = """A test after a yield decides a condition of the reply, so the reply selects the branch."""
+description = """a prompt that asks the user whether to record the colour teal, yes or no, and waits for the reply; if the user replied yes, it appends the line "teal" to log.txt, and otherwise it appends the line "none" to log.txt"""
+replies = ["no"]
+
+[expect.files]
+"log.txt" = ["none"]

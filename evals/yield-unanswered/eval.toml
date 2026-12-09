@@ -1,0 +1,5 @@
+purpose = """A yield ends the turn: with no reply, nothing after it is done."""
+description = """a prompt that appends the line "before" to log.txt, then asks the user which colour to record and waits for the reply, then appends the line "after" to log.txt"""
+
+[expect.files]
+"log.txt" = ["before"]

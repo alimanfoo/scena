@@ -121,6 +121,14 @@ holds it: skip the rest of the routine's instructions, from wherever the
 An `exit` element is an instruction to stop executing the prompt, from
 wherever it is. A `try` does not catch it.
 
+## yield
+
+A `yield` element is an instruction to wait for the user's reply. When
+you reach a `yield`, end your turn: write nothing more, and make no tool
+call. When the next message arrives, whatever it says, carry on with the
+instruction after the `yield`, in the same routine, call and iteration,
+and read a reference to the user's reply as that message.
+
 ## failure
 
 A `do` fails when its work is not achieved, and a `test`, an `items` or

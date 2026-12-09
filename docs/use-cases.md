@@ -59,6 +59,10 @@ Codex, and the checker finds no error in the prompt.
 - **2b. An element fails, and no `try` catches the failure.** The player
   stops executing the prompt, and its last message says which element
   failed, and why.
+- **2c. The player reaches a `yield`.** The player ends its turn. When
+  the user replies, the player carries on after the `yield`, and the
+  steps that follow can refer to the reply. If the user does not reply,
+  the player has executed the prompt as far as the `yield`.
 
 **Success guarantee:** the player has executed the prompt, as the
 specification defines, which includes ending it with a report when a

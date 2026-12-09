@@ -10,7 +10,10 @@ no lines. `eval.toml` may also state an order of events, and a description
 of the prompt, as a user would give it to `scena:author`. An order is a
 list of items, each either a line that the agent says in its own messages,
 as `{ say = "heron" }`, or a word in the arguments of one of its tool
-calls, as `{ call = "one" }`.
+calls, as `{ call = "one" }`. It may also state replies, a list of
+inputs, as a user would give them to a prompt that yields: the session
+that plays the prompt is resumed once for each reply, in turn, with that
+reply as its input.
 
 An eval of `scena:play` plays the eval's prompt. An eval of `scena:author`
 has the author write a prompt from the eval's description, checks that the
@@ -32,8 +35,8 @@ so that the files that the prompt includes are there. An author's run
 therefore has two folders, side by side: the author's and the play's. The
 skills, and the checker that the author runs, come from the plugin in this
 working tree. Several runs are made at once, 8 by default. An eval's run fails if
-the harness exits with an error status, or if a session or the checker
-does not end within 180 seconds, when it is stopped.
+the harness exits with an error status, or if a turn of a session, or
+the checker, does not end within 180 seconds, when it is stopped.
 
 By default the agent is a modest model at low reasoning effort: `sonnet`
 under Claude Code, and `gpt-6.1-terra` under Codex. The author may run the
@@ -109,13 +112,15 @@ class Eval:
     """An eval's folder, the lines it expects, and its description.
 
     The eval expects each file to hold its lines, and the session to have
-    events that match the items of `order`, in order. The description is
-    None for an eval that has none.
+    events that match the items of `order`, in order. The session that
+    plays the prompt is resumed once for each of `replies`. The description
+    is None for an eval that has none.
     """
 
     folder: Path
     files: dict[str, list[str]]
     order: list[dict[str, str]]
+    replies: list[str]
     description: str | None
 
 
@@ -136,6 +141,13 @@ def claude_command(*, model: str, effort: str, skill: str, arguments: str) -> li
         "claude",
         "-p",
         f"/scena:{skill} {arguments}",
+        *claude_options(model=model, effort=effort, skill=skill),
+    ]
+
+
+def claude_options(*, model: str, effort: str, skill: str) -> list[str]:
+    """Return the options of a turn of a session of a skill under Claude Code."""
+    return [
         "--model",
         model,
         "--effort",
@@ -191,6 +203,51 @@ def command(*, args: argparse.Namespace, skill: str, arguments: str) -> list[str
     """Return the command that runs a skill under the chosen harness."""
     build = {"claude": claude_command, "codex": codex_command}[args.harness]
     return build(model=args.model, effort=args.effort, skill=skill, arguments=arguments)
+
+
+def resume_command(*, args: argparse.Namespace, identity: str, reply: str) -> list[str]:
+    """Return the command that resumes a session of scena:play with a reply.
+
+    The identity is the session's, under Claude Code, or its thread's, under
+    Codex.
+    """
+    if args.harness == "claude":
+        options = claude_options(model=args.model, effort=args.effort, skill="play")
+        return ["claude", "-p", reply, "--resume", identity, *options]
+    return [
+        "codex",
+        "exec",
+        "resume",
+        "--model",
+        args.model,
+        "--config",
+        f'model_reasoning_effort="{args.effort}"',
+        "--config",
+        'sandbox_mode="workspace-write"',
+        "--json",
+        "--skip-git-repo-check",
+        identity,
+        reply,
+    ]
+
+
+def identity(*, output: Path) -> str | None:
+    """Return the identity of the session whose output a file holds, if it names one.
+
+    Claude Code's output names the session, and Codex's names its thread.
+    """
+    for line in output.read_text(encoding="utf-8").splitlines():
+        try:
+            event = json.loads(line)
+        except json.JSONDecodeError:
+            continue
+        if not isinstance(event, dict):
+            continue
+        if event.get("type") == "thread.started":
+            return event["thread_id"]
+        if "session_id" in event:
+            return event["session_id"]
+    return None
 
 
 @contextmanager
@@ -401,10 +458,21 @@ def load(*, folder: Path) -> Eval:
         for item in order
     ):
         raise ValueError(f"{path} must give each item of the order as say or call")
+    replies = fields.get("replies", [])
+    if not isinstance(replies, list) or not all(
+        isinstance(reply, str) for reply in replies
+    ):
+        raise ValueError(f"{path} must give its replies as a list of strings")
     description = fields.get("description")
     if description is not None and not isinstance(description, str):
         raise ValueError(f"{path} must give its description as a string")
-    return Eval(folder=folder, files=files, order=order, description=description)
+    return Eval(
+        folder=folder,
+        files=files,
+        order=order,
+        replies=replies,
+        description=description,
+    )
 
 
 def keep_codex_log(*, folder: Path, env: dict[str, str]) -> None:
@@ -413,10 +481,9 @@ def keep_codex_log(*, folder: Path, env: dict[str, str]) -> None:
     Codex's output names the session's thread, and its log, under the Codex
     home, is named after the thread. A session that wrote no log is skipped.
     """
-    output = folder.with_suffix(".jsonl").read_text(encoding="utf-8")
-    found = re.search(r'"thread_id":"([^"]+)"', output)
+    thread = identity(output=folder.with_suffix(".jsonl"))
     home = Path(env["CODEX_HOME"])
-    for log in home.glob(f"sessions/**/rollout-*{found[1]}.jsonl") if found else []:
+    for log in home.glob(f"sessions/**/rollout-*{thread}.jsonl") if thread else []:
         shutil.copy(log, folder.with_suffix(".log.jsonl"))
 
 
@@ -430,15 +497,49 @@ def trace(*, folder: Path) -> Path:
     return log if log.exists() else folder.with_suffix(".jsonl")
 
 
-def session(*, command: list[str], folder: Path, env: dict[str, str]) -> list[str]:
+def session(
+    *,
+    args: argparse.Namespace,
+    start: list[str],
+    folder: Path,
+    env: dict[str, str],
+    replies: list[str],
+) -> list[str]:
     """Run a harness session in a folder, and return its problems.
 
-    The harness's output is kept beside the folder, under the same name, and
-    so is Codex's session log.
+    The session's first turn runs the command `start`, and the session is
+    then resumed once for each reply, in turn. The harness's output, of
+    every turn, is kept beside the folder, under the same name, and so is
+    Codex's session log.
+    """
+    output = folder.with_suffix(".jsonl")
+    output.write_text("", encoding="utf-8")
+    problems = turn(command=start, folder=folder, env=env)
+    for reply in replies:
+        if problems:
+            break
+        found = identity(output=output)
+        if found is None:
+            problems = ["the harness's output names no session to resume"]
+            break
+        problems = turn(
+            command=resume_command(args=args, identity=found, reply=reply),
+            folder=folder,
+            env=env,
+        )
+    if args.harness == "codex":
+        keep_codex_log(folder=folder, env=env)
+    return problems
+
+
+def turn(*, command: list[str], folder: Path, env: dict[str, str]) -> list[str]:
+    """Run a turn of a harness session in a folder, and return its problems.
+
+    The harness's output is appended to the file beside the folder.
     """
     if STOPPED.is_set():
         return ["the runner was interrupted"]
-    with folder.with_suffix(".jsonl").open("w", encoding="utf-8") as output:
+    with folder.with_suffix(".jsonl").open("a", encoding="utf-8") as output:
         try:
             status = subprocess.run(
                 command,
@@ -451,9 +552,7 @@ def session(*, command: list[str], folder: Path, env: dict[str, str]) -> list[st
                 check=False,
             ).returncode
         except subprocess.TimeoutExpired:
-            return [f"the session did not end within {TIMEOUT} seconds"]
-    if command[0] == "codex":
-        keep_codex_log(folder=folder, env=env)
+            return [f"the turn did not end within {TIMEOUT} seconds"]
     return [f"the harness exited with status {status}"] if status else []
 
 
@@ -490,9 +589,11 @@ def play_once(
     folder = new_folder(parent=out)
     copy_prompts(source=source, folder=folder)
     problems = session(
-        command=command(args=args, skill="play", arguments=PROMPT),
+        args=args,
+        start=command(args=args, skill="play", arguments=PROMPT),
         folder=folder,
         env=env,
+        replies=evaluation.replies,
     )
     return folder, [
         *problems,
@@ -510,11 +611,13 @@ def author_once(
     """
     folder = new_folder(parent=out)
     problems = session(
-        command=command(
+        args=args,
+        start=command(
             args=args, skill="author", arguments=f"{PROMPT} {evaluation.description}"
         ),
         folder=folder,
         env=env,
+        replies=[],
     )
     if not problems and not (folder / PROMPT).is_file():
         problems = [f"the author wrote no {PROMPT}"]
