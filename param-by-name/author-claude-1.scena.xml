@@ -1,3 +1,4 @@
+<?xml version="1.0"?>
 <prompt>
   <routine name="log-entry">
     <param name="badge"/>
@@ -6,8 +7,8 @@
   </routine>
   <routine name="main">
     <call routine="log-entry">
-      <with-param name="token">"pencil"</with-param>
-      <with-param name="badge">"harbour"</with-param>
+      <with-param name="badge">harbour</with-param>
+      <with-param name="token">pencil</with-param>
     </call>
   </routine>
 </prompt>

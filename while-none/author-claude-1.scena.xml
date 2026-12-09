@@ -2,7 +2,7 @@
   <routine name="main">
     <do>Write the line "5" to count.txt.</do>
     <while limit="5">
-      <test>count.txt holds a number less than 3.</test>
+      <test>count.txt holds a number less than 3</test>
       <do>Add one to the number in count.txt.</do>
       <do>Append the line "tick" to log.txt.</do>
     </while>

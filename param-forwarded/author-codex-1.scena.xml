@@ -1,6 +1,6 @@
 <prompt>
   <routine name="main">
-    <do>Write the line "kettle" to topic.txt, replacing its contents.</do>
+    <do>Replace the contents of topic.txt with the line "kettle".</do>
     <call routine="replace-topic">
       <with-param name="item">The word in topic.txt.</with-param>
     </call>
@@ -14,6 +14,6 @@
   </routine>
   <routine name="append-word">
     <param name="word"/>
-    <do>Append word to log.txt.</do>
+    <do>Append word as a line to log.txt.</do>
   </routine>
 </prompt>

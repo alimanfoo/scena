@@ -2,7 +2,7 @@
   <routine name="main">
     <do>Create colours.txt as an empty file.</do>
     <for-each>
-      <items>The lines of colours.txt, as it is after it has been created.</items>
+      <items>The lines of colours.txt</items>
       <do>Append the line to log.txt.</do>
     </for-each>
     <do>Append the line "end" to log.txt.</do>

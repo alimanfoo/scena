@@ -1,18 +1,20 @@
-<?xml version="1.0" encoding="UTF-8"?>
 <prompt>
   <routine name="log-colour">
     <do>Append the name of the project's colour to the file log.txt.</do>
   </routine>
-  <routine name="use-green">
+
+  <routine name="log-green">
     <context>The project's colour is "green".</context>
     <call routine="log-colour"/>
   </routine>
-  <routine name="use-blue">
+
+  <routine name="log-blue">
     <context>The project's colour is "blue".</context>
     <call routine="log-colour"/>
   </routine>
+
   <routine name="main">
-    <call routine="use-green"/>
-    <call routine="use-blue"/>
+    <call routine="log-green"/>
+    <call routine="log-blue"/>
   </routine>
 </prompt>

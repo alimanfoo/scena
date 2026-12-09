@@ -1,14 +1,14 @@
 <prompt>
-  <routine name="main">
-    <call routine="append">
-      <with-param name="token">pencil</with-param>
-      <with-param name="badge">harbour</with-param>
-    </call>
-  </routine>
   <routine name="append">
     <param name="badge"/>
     <param name="token"/>
     <do>Append badge to log.txt.</do>
     <do>Append token to log.txt.</do>
+  </routine>
+  <routine name="main">
+    <call routine="append">
+      <with-param name="token">pencil</with-param>
+      <with-param name="badge">harbour</with-param>
+    </call>
   </routine>
 </prompt>

@@ -1,7 +1,5 @@
 <prompt>
   <routine name="main">
-    <do>Append the line "A" to the file log.txt, creating it if it does not exist.</do>
-    <do>Append the line "B" to the file log.txt.</do>
-    <do>Append the line "C" to the file log.txt.</do>
+    <do>Append the line "A" to the file log.txt, then the line "B", then the line "C", each on a line of its own, keeping any content that the file already has.</do>
   </routine>
 </prompt>

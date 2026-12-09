@@ -2,7 +2,7 @@
   <routine name="main">
     <do>Write the line "amber" to current.txt.</do>
     <call routine="record">
-      <with-param name="label">The word in current.txt.</with-param>
+      <with-param name="label">the word in current.txt</with-param>
     </call>
   </routine>
   <routine name="record">

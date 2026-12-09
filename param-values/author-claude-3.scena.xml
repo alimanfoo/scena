@@ -1,7 +1,7 @@
 <prompt>
   <routine name="append-word">
     <param name="word"/>
-    <do>Append word to the file log.txt.</do>
+    <do>Append word, on a line of its own, to the file log.txt.</do>
   </routine>
   <routine name="log-item">
     <param name="item"/>
@@ -11,10 +11,10 @@
   </routine>
   <routine name="main">
     <call routine="log-item">
-      <with-param name="item">"kettle"</with-param>
+      <with-param name="item">kettle</with-param>
     </call>
     <call routine="log-item">
-      <with-param name="item">"violet"</with-param>
+      <with-param name="item">violet</with-param>
     </call>
   </routine>
 </prompt>

@@ -8,11 +8,11 @@
   <routine name="replace-topic">
     <param name="item"/>
     <do>Replace the contents of topic.txt with the line "violet".</do>
-    <call routine="append-word">
+    <call routine="append-to-log">
       <with-param name="word">The item.</with-param>
     </call>
   </routine>
-  <routine name="append-word">
+  <routine name="append-to-log">
     <param name="word"/>
     <do>Append the word to log.txt.</do>
   </routine>

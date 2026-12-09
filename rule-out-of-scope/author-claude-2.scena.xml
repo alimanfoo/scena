@@ -1,3 +1,4 @@
+<?xml version="1.0" encoding="UTF-8"?>
 <prompt>
   <routine name="log-colour">
     <rule>Never write the word "red" or the word "blue" to any file.</rule>

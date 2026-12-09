@@ -3,7 +3,7 @@
     <do>Create colours.txt as an empty file.</do>
     <for-each>
       <items>The lines of colours.txt, in file order.</items>
-      <do>Append the line to log.txt.</do>
+      <do>Append the current line to log.txt as a line.</do>
     </for-each>
     <do>Append the line "end" to log.txt.</do>
   </routine>

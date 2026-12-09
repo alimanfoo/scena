@@ -2,9 +2,9 @@
   <routine name="main">
     <do>Write the lines "red" and "green", in that order, to colours.txt.</do>
     <for-each>
-      <items>The lines of colours.txt, in order, as they are now.</items>
+      <items>The lines of colours.txt, in order.</items>
       <do>Append the line "grey" to colours.txt.</do>
-      <do>Append the current item as a line to log.txt.</do>
+      <do>Append the current item to log.txt as a line.</do>
     </for-each>
     <do>Append the line "end" to log.txt.</do>
   </routine>
