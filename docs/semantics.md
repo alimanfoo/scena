@@ -182,9 +182,10 @@ the sequence is the occurrence's outcome.
 An occurrence belongs to the routine that holds its element, and a
 `with-param` element to the routine that holds its call. In what an
 occurrence requests, the name of each parameter of its routine means the
-value that the parameter is given by the innermost expansion of that
-routine that holds the occurrence: the value of the occurrence of the
-parameter's `with-param` element that precedes that expansion.
+value that the parameter is given by the expansion of that routine that
+holds the occurrence, of which there is at most one, since no routine
+calls itself: the value of the occurrence of the parameter's
+`with-param` element that precedes that expansion.
 
 Likewise, in an occurrence of an element that a `for-each` element
 holds, a reference to an item of its list means the item of the pass
@@ -204,10 +205,11 @@ What an occurrence requests is read in the light of the contexts in
 force for it, and not of any other context. A context requests nothing
 of its own.
 
-In a context or a rule of a routine that is in force for an occurrence,
-the name of each parameter of the routine means the value that the
-parameter is given by the innermost expansion of the routine that holds
-the occurrence, as it does in the routine's instructions.
+In a context or a rule of a routine, the name of each parameter of the
+routine means the value that the parameter is given by the expansion of
+the routine for which the context or rule is in force: the one that
+holds the occurrence, or, for a rule, the one whose span holds the
+event.
 
 ### Explicit control flow
 

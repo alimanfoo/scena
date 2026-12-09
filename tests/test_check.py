@@ -2,9 +2,9 @@
 
 Beside each prompt in `tests/check/` is a file of the same name with
 `.stdout` in place of `.scena.xml`, which holds what the checker prints
-for the prompt. It is empty for a prompt that has no errors. The prompts
-that they include are in `tests/check/includes/`, and have no output of
-their own.
+for the prompt. It is empty for a prompt that has no errors. The other
+prompts that they include are in `tests/check/includes/`, and have no
+output of their own.
 """
 
 import runpy
@@ -126,7 +126,7 @@ def test_check_reports_an_error_in_a_file_that_two_prompts_include_once(
     *, monkeypatch, capsys
 ):
     monkeypatch.chdir(CASES)
-    names = ["include-nested-errors.scena.xml", "include-nested-errors.scena.xml"]
+    names = ["include-nested-errors.scena.xml", "include-shared-errors.scena.xml"]
     status = check.main(argv=names)
     assert capsys.readouterr().out == expected(name=names[0])
     assert status == 1

@@ -31,13 +31,14 @@ network and write to its cache.
    checker reports until it reports none.
 3. The author reviews the prompt against the specification and against
    the user's description, and fixes each error it finds.
-4. The user reads the prompt's file to confirm that it matches their
-   intent.
+4. The user reads the prompt's file, and the files that it includes, to
+   confirm that it matches their intent.
 5. The user asks for changes, and steps 2 to 4 repeat until the user
    accepts the prompt.
 
 **Success guarantee:** the user has accepted the prompt, which is in the
-file that they named and in which the checker finds no error.
+file that they named and the files that it includes, and in which the
+checker finds no error.
 
 ## Play a prompt
 
