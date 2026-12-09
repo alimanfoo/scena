@@ -1,0 +1,6 @@
+<prompt>
+  <context>The file notes.txt holds the line "draft".</context>
+  <routine name="main">
+    <do>Append the line "end" to the file log.txt.</do>
+  </routine>
+</prompt>

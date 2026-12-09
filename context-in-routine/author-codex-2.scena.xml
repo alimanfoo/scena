@@ -1,0 +1,6 @@
+<prompt>
+  <context>The project's colour is green.</context>
+  <routine name="main">
+    <do>Append the name of the project's colour to log.txt.</do>
+  </routine>
+</prompt>

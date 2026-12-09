@@ -1,0 +1,17 @@
+<prompt>
+  <routine name="record-colour">
+    <do>Append the name of the project's colour to the file log.txt.</do>
+  </routine>
+  <routine name="record-green">
+    <context>The project's colour is "green".</context>
+    <call routine="record-colour"/>
+  </routine>
+  <routine name="record-blue">
+    <context>The project's colour is "blue".</context>
+    <call routine="record-colour"/>
+  </routine>
+  <routine name="main">
+    <call routine="record-green"/>
+    <call routine="record-blue"/>
+  </routine>
+</prompt>
