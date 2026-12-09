@@ -3,6 +3,35 @@
 Each release of Scena, newest first, with what it changed for a user.
 [docs/releasing.md](docs/releasing.md) gives the rules for versions.
 
+## 0.6.0 (2026-12-09)
+
+The language gains loops, and contexts and rules.
+
+In the language, a `for-each` element holds an `items` element, whose
+text describes a list, which is found out when the `for-each` is
+reached, then instructions, which are executed once for each item, in
+the list's order. A `while` element holds a `test`, then instructions,
+which are executed while the test holds, up to the number of times that
+its required `limit` attribute gives.
+([#58](https://github.com/alimanfoo/scena/pull/58))
+
+In the language, a `context` element states information, and a `rule`
+element a constraint. Either can come at the start of the prompt, where
+it is in force throughout, or of a routine, after its parameters, where
+it is in force while the routine is executed, including in the routines
+that it calls. A context requests nothing, and a rule restricts
+everything that the agent does while it is in force.
+([#60](https://github.com/alimanfoo/scena/pull/60))
+
+The checker reports an `items`, a `context` or a `rule` element that
+holds no text. ([#58](https://github.com/alimanfoo/scena/pull/58),
+[#60](https://github.com/alimanfoo/scena/pull/60))
+
+`scena:play` tells the player how to execute loops, finishing each pass
+before the next, and how to read contexts and rules.
+([#58](https://github.com/alimanfoo/scena/pull/58),
+[#60](https://github.com/alimanfoo/scena/pull/60))
+
 ## 0.5.0 (2026-12-08)
 
 The language gains `if` and `choose`.

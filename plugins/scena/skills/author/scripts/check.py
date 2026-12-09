@@ -9,11 +9,12 @@ error with no known line, such as a file that cannot be read. The exit
 status is 1 if any prompt has an error, and 0 if none has.
 
 A prompt is parsed as XML, then validated against the schema, scena.rng,
-then checked against the rules of the specification that the schema cannot
-express. Each stage assumes that the one before it passed, so a prompt with
-errors at one stage is not taken to the next. The rule that a prompt has no
-document type declaration is applied before the schema, since the entities
-that a declaration defines would hide content from the schema.
+then checked against the requirements of the specification that the
+schema cannot express. Each stage assumes that the one before it passed,
+so a prompt with errors at one stage is not taken to the next. The
+requirement that a prompt has no document type declaration is applied
+before the schema, since the entities that a declaration defines would
+hide content from the schema.
 """
 
 import argparse

@@ -15,5 +15,9 @@
         <do>Append the line C to log.txt.</do>
       </when>
     </choose>
+    <while limit="2">
+      <test> </test>
+      <do>Append the line D to log.txt.</do>
+    </while>
   </routine>
 </prompt>

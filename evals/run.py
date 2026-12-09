@@ -9,7 +9,7 @@ should hold after the prompt is played. A file that does not exist holds
 no lines. `eval.toml` may also state an order of events, and a
 description of the prompt, as a user would give it to `scena:author`. An
 order is a list of items, each either a line that the agent says in its
-own messages, as `{ say = "heron" }`, or a word in the input of one of its
+own messages, as `{ say = "heron" }`, or a word in the arguments of one of its
 tool calls, as `{ call = "one" }`.
 
 An eval of `scena:play` plays the eval's prompt. An eval of `scena:author`
@@ -116,7 +116,7 @@ class Eval:
 
 
 @dataclass(frozen=True)
-class Outcome:
+class RunResult:
     """The problems of one run of an eval, and the prompt that its author wrote.
 
     The prompt is None in a run of scena:play, or when the author wrote none.
@@ -251,7 +251,7 @@ def differences(*, expected: dict[str, list[str]], folder: Path) -> list[str]:
 class Event:
     """A line of one of the agent's messages, or one of its tool calls.
 
-    The text is the line, or the tool call's input as JSON. The response
+    The text is the line, or the tool call's arguments as JSON. The response
     identifies the response that holds the event.
     """
 
@@ -571,16 +571,16 @@ def record(
     args: argparse.Namespace,
     checkout: str,
     evaluation: Eval,
-    outcomes: list[Outcome],
+    run_results: list[RunResult],
     when: datetime,
 ) -> Path:
     """Write the eval's record, and return its path.
 
-    The outcomes are those of the eval's runs, in order, and the prompt of
+    The run results are those of the eval's runs, in order, and the prompt of
     each is copied beside the record.
     """
     path = RECORDS / evaluation.folder.name / f"{args.skill}-{args.harness}.md"
-    passed = sum(not outcome.problems for outcome in outcomes)
+    passed = sum(not run_result.problems for run_result in run_results)
     lines = [
         f"# {evaluation.folder.name}: scena:{args.skill} on {args.harness}",
         "",
@@ -589,21 +589,23 @@ def record(
         f"- Harness: {version(harness=args.harness)}",
         f"- Model: {args.model}",
         f"- Effort: {args.effort}",
-        f"- Passed: {passed} of {len(outcomes)}",
+        f"- Passed: {passed} of {len(run_results)}",
         "",
         "## Runs",
         "",
     ]
     lines += [
-        f"{number}. {'; '.join(outcome.problems) or 'passed'}"
-        for number, outcome in enumerate(outcomes, start=1)
+        f"{number}. {'; '.join(run_result.problems) or 'passed'}"
+        for number, run_result in enumerate(run_results, start=1)
     ]
     path.parent.mkdir(exist_ok=True)
     for copy in path.parent.glob(f"{path.stem}-*.scena.xml"):
         copy.unlink()
-    for number, outcome in enumerate(outcomes, start=1):
-        if outcome.prompt:
-            shutil.copy(outcome.prompt, path.parent / f"{path.stem}-{number}.scena.xml")
+    for number, run_result in enumerate(run_results, start=1):
+        if run_result.prompt:
+            shutil.copy(
+                run_result.prompt, path.parent / f"{path.stem}-{number}.scena.xml"
+            )
     path.write_text("\n".join(lines) + "\n", encoding="utf-8")
     return path
 
@@ -660,7 +662,7 @@ def main() -> None:
     args = parse_args()
     checkout = commit()
     add_worktree()
-    outcomes = {evaluation.folder.name: [] for evaluation in args.evals}
+    run_results = {evaluation.folder.name: [] for evaluation in args.evals}
     # Termination is handled as an interrupt is, so that the harness's
     # environment is removed.
     signal.signal(signal.SIGTERM, signal.default_int_handler)
@@ -690,8 +692,8 @@ def main() -> None:
                 # In an author's run, the first folder is the author's.
                 prompt = folders[0] / PROMPT
                 written = args.skill == "author" and prompt.is_file()
-                outcomes[name].append(
-                    Outcome(problems=problems, prompt=prompt if written else None)
+                run_results[name].append(
+                    RunResult(problems=problems, prompt=prompt if written else None)
                 )
         finally:
             # The runs that have not started are dropped, no new session
@@ -705,7 +707,7 @@ def main() -> None:
             args=args,
             checkout=checkout,
             evaluation=evaluation,
-            outcomes=outcomes[evaluation.folder.name],
+            run_results=run_results[evaluation.folder.name],
             when=when,
         )
         for evaluation in args.evals
