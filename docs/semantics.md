@@ -126,9 +126,9 @@ semantics places no requirement on the execution of any other prompt.
 ### Outcomes
 
 The run of a prompt depends on what the agent finds out and achieves,
-and on the inputs that begin the turns after a `yield`. When the agent
-realizes an occurrence, other than one of a `say` element, the
-occurrence takes an **outcome**:
+and on the inputs that resume its execution. When the agent realizes an
+occurrence, other than one of a `say` element, the occurrence takes an
+**outcome**:
 
 - an occurrence of a test takes a **truth value**: true if its condition
   holds, and false if it does not;
@@ -139,8 +139,8 @@ occurrence takes an **outcome**:
 - any of these occurrences takes a **failure** instead, when what it
   requests is not achieved;
 - an occurrence of a `yield` element takes an **input**: the input that
-  begins the turn after the one that ends at its place, or **none**, if
-  no input follows.
+  resumes the execution after it, or **none**, if no input does, which
+  the agent does not determine.
 
 ### Expansion
 
@@ -173,8 +173,8 @@ sequence of its instructions, in order, with:
   if there is one;
 - each `return` or `exit` element replaced by nothing, the expansion
   ending there, as below;
-- each `yield` element whose outcome is none followed by nothing, the
-  expansion ending after it, as below.
+- each `yield` element kept, and, if its outcome is none, the expansion
+  ending after it, as below.
 
 An expansion **fails** where an occurrence in it takes a failure: it
 ends at that occurrence, and so does the expansion of each element and
@@ -430,7 +430,7 @@ A trace **conforms** to a prompt when it has a witness under which:
    thinking, no observable behaviour then distinguishes carrying out the
    occurrence from omitting it. The realization of a `yield` occurrence
    is always empty, since the end of a turn is not an event, and the
-   condition on yields requires what it requests.
+   condition on yields requires the end of the turn that it requests.
 2. **Ordering**: for occurrences `o` before `o′` in program order, each
    event that realizes `o` precedes each event that realizes `o′`,
    except that a tool call that realizes both does the part of `o`
@@ -448,10 +448,11 @@ A trace **conforms** to a prompt when it has a witness under which:
    the prompt.
 6. **Failure**: if the run fails, the last message of the trace reports
    its failing occurrence: which element failed, and why.
-7. **Yields**: the turns of the trace but the last end, in order, one at
-   the place of each `yield` occurrence whose outcome is an input, which
-   is the input that begins the next turn, and if a `yield` occurrence's
-   outcome is none, the last turn ends at its place.
+7. **Yields**: each turn of the trace but the last ends at the place of
+   a `yield` occurrence whose outcome is an input, one turn for each, in
+   program order, and that outcome is the input that begins the next
+   turn. If a `yield` occurrence's outcome is none, the last turn ends
+   at its place.
 
 An execution conforms to a prompt when its trace does.
 
@@ -507,9 +508,9 @@ Seven consequences follow:
    that asks a question and carries on with an answer of its own, does
    not conform. Nor does one that, because the input that resumes it
    says to, skips, repeats or changes the work of an instruction: the
-   input is outside the prompt, as the user is in consequence 5. One
-   that no input resumes can conform, since the run then ends at the
-   `yield`.
+   input is outside the prompt, as what the user requires is in
+   consequence 5. One that no input resumes can conform, since the run
+   then ends at the `yield`.
 
 ### Sequential executions
 
