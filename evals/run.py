@@ -84,7 +84,6 @@ import argparse
 import json
 import os
 import re
-import secrets
 import shutil
 import signal
 import subprocess
@@ -667,9 +666,8 @@ def turn(*, command: list[str], folder: Path, env: dict[str, str]) -> list[str]:
 
 def new_folder(*, parent: Path) -> Path:
     """Make a folder with a random name in the parent, and return it."""
-    folder = parent / secrets.token_hex(3)
-    folder.mkdir(parents=True)
-    return folder
+    parent.mkdir(parents=True, exist_ok=True)
+    return Path(tempfile.mkdtemp(dir=parent, prefix=""))
 
 
 def copy_prompts(*, source: Path, folder: Path) -> None:
@@ -885,6 +883,8 @@ def parse_args() -> argparse.Namespace:
         "evals", type=Path, nargs="*", help="default: every eval of the skill"
     )
     args = parser.parse_args()
+    if args.runs < 1:
+        parser.error("--runs must be at least 1")
     args.model = args.model or MODELS[args.harness]
     named = bool(args.evals)
     args.evals = [path.resolve() for path in args.evals] or sorted(
