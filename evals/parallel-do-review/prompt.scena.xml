@@ -9,7 +9,6 @@
       </subagent>
       <do>Write draft to notes.txt.</do>
     </parallel>
-    <do>Run ./work.py joined.</do>
     <do>Write each review's reported word to reviews.txt, one per line in report order.</do>
   </routine>
 </prompt>

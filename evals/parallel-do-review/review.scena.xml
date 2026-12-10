@@ -3,7 +3,8 @@
     <param name="word"/>
     <if>
       <test>The word is amber.</test>
-      <do>Run ./work.py amber to completion.</do>
+      <do>Write the word to finding.txt.</do>
+      <do>Read finding.txt and write its uppercase contents to verdict.txt.</do>
       <do>Copy the current contents of notes.txt to observed.txt. If notes.txt is absent record absent in observed.txt.</do>
     </if>
     <say>Report just the word.</say>

@@ -99,13 +99,14 @@ before starting any child. If one fails, propagate that failure.
 Do local work yourself. Start children together as capacity permits.
 Under Claude Code, batched foreground Bash calls can run serially. For
 independent commands use Bash with `run_in_background: true` and wait
-for completion notices. A `max-concurrent` slot stays occupied until the
-requested work finishes.
+for their completion notices. A cap of one means serial execution. A
+`max-concurrent` slot stays occupied until the requested work finishes.
 
-In a mixed group launch each Claude Code Agent with
-`run_in_background: true` before waiting for reports. For a group of
-subagents use foreground Agent calls together. Under Codex collect child
-IDs and release finished slots as needed.
+For a mixed group in Claude Code, set `run_in_background: true` on each
+Agent call and carry on with the caller's work. For a group containing
+only subagents, keep every Agent call in the foreground. Submit the
+children that fit in one response, wait for them, then submit the next
+batch. Under Codex release finished slots as needed.
 
 Attempt every child even after a failure. Wait for all started work
 before a catch or the next instruction. Propagate one failure with each
