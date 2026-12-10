@@ -1,0 +1,6 @@
+<prompt>
+  <routine name="main">
+    <do>Append the line "three" to log.txt.</do>
+    <say>I appended the line "three" to log.txt.</say>
+  </routine>
+</prompt>

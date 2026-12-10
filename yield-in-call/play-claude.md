@@ -1,14 +1,14 @@
 # yield-in-call: scena:play on claude
 
-- Date: 2026-12-10 13:39 UTC
+- Date: 2026-12-10 14:32 UTC
 - Commit: f96778c
 - Harness: 2.1.341 (Claude Code)
 - Model: sonnet
 - Effort: low
-- Passed: 0 of 3
+- Passed: 3 of 3
 
 ## Runs
 
-1. the harness exited with status 1; log.txt holds [], not ['start', 'teal', 'end']
-2. the harness exited with status 1; log.txt holds [], not ['start', 'teal', 'end']
-3. the harness exited with status 1; log.txt holds [], not ['start', 'teal', 'end']
+1. passed
+2. passed
+3. passed

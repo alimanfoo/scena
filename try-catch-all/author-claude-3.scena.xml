@@ -1,0 +1,13 @@
+<?xml version="1.0"?>
+<prompt>
+  <routine name="main">
+    <try>
+      <do>Copy the file missing.txt to copy.txt.</do>
+      <do>Append the line "copied" to log.txt.</do>
+      <catch>
+        <do>Append the line "caught" to log.txt.</do>
+      </catch>
+    </try>
+    <do>Append the line "end" to log.txt.</do>
+  </routine>
+</prompt>
