@@ -1,0 +1,9 @@
+purpose = "An uncaught failure ends that callback alone."
+
+[expect]
+subagents = 2
+background_subagents = 2
+
+[expect.files]
+"first.txt" = ["started"]
+"second.txt" = ["rook"]

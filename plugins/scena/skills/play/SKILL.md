@@ -9,15 +9,10 @@ execute it as described below.
 
 ## routine
 
-A `routine` element defines a sequence of instructions to be executed in
-order. The order of instructions within the routine defines the sequence
-of execution steps. Work through the instructions one at a time,
-including those inside an `if`, a `when`, an `otherwise`, a `for-each`,
-a `while`, a `try` or a `catch`. Do not make a tool call for an
-instruction until those of the instruction before it have returned their
-results, and never do the work of two instructions in one tool call. A
-later instruction can depend on what an earlier one produced, so a plan
-made in advance for several instructions can be wrong.
+Execute each task's instructions one at a time in program order,
+including inside branches and loops. Wait for an instruction's tool
+results before starting its successor. Never do two instructions' work
+in one tool call.
 
 Execution of the prompt starts at the routine named `main`. If there is
 no routine named `main`, there is nothing to execute. Any other routine
@@ -58,26 +53,32 @@ rules, as that value. Then carry on with the instruction after the
 
 ## subagent
 
-A `subagent` element is an instruction to have a subagent execute
-another prompt, and wait for it. When you reach a `subagent`
-instruction, work out the value of each `with-param` as for a `call`,
-and state it so that it can be read without your context, such as "pull
-request 42" rather than "this pull request". Then launch one subagent,
-with none of your conversation, whose whole task is to invoke this skill
-on the absolute path of the file that `from` names, which is relative to
-the directory of the file that holds the `subagent` unless it is
-absolute, with `--<name> "<value>"` for each `with-param`:
-`/scena:play <path> --<name> "<value>"` under Claude Code, and
-`$scena:play <path> --<name> "<value>"` under Codex. Under Claude Code,
-launch it with the Agent tool, in the foreground, as a `general-purpose`
-agent, never a `fork`. Under Codex, launch it with `spawn_agent`, with
-`fork_turns` set to `none`. Outside a `parallel` or `for-all`, wait for
-this child before continuing. Under Codex use `wait_agent`, repeating it
-whenever it returns before the subagent has finished. Send the subagent
-no other input, and do not sleep, poll or end your turn to wait. The
-subagent's last message is what the `subagent` produced. If that message
-reports that the subagent's execution failed, the `subagent` has failed.
-Then carry on with the instruction after the `subagent`.
+Resolve each `with-param` as for a call. State its value so the child
+can understand it in a fresh session. Launch a fresh agent whose whole
+task is to play the named prompt. Resolve `from` relative to the file
+that holds it. Under Claude Code use a general-purpose Agent, never a
+fork, with `/scena:play <absolute path> --<name> "<value>"`. Under Codex
+use `spawn_agent` with `fork_turns` set to `none` and
+`$scena:play <absolute path> --<name> "<value>"`.
+
+For a plain subagent use the foreground under Claude Code, or
+`wait_agent` under Codex, waiting again until finished. Give the child
+no further input. Its last message is its report.
+
+## callback
+
+With a callback, use a background Agent under Claude Code or spawn under
+Codex. Associate this launch with this callback, then carry on
+immediately with the caller. When the child finishes, run its callback
+once in your session with its report, even a failure report. If it
+finished silently, use notice of the missing report. An unsuccessful
+launch fails at the subagent instruction and starts no callback.
+
+A callback is a separate task with its own calls. Only prompt-level
+contexts and rules carry over. Return, exit or uncaught failure ends
+only the current task. Report that failure and finish other work. With
+only outstanding reports left, let Claude Code deliver them on a later
+turn, or wait with `wait_agent` on Codex. Never sleep or poll.
 
 ## parallel and for-all
 
@@ -160,36 +161,33 @@ applies, or the `catch` fails, the failure propagates instead.
 A `return` element is an instruction to stop executing the routine that
 holds it: skip the rest of the routine's instructions, from wherever the
 `return` is, and carry on after the `call` that called the routine. A
-`return` in `main` stops executing the prompt. A `try` does not catch
-it.
+`return` at task level ends that task. A `try` does not catch it.
 
 ## exit
 
-An `exit` element is an instruction to stop executing the prompt, from
-wherever it is. A `try` does not catch it.
+An `exit` element is an instruction to stop executing the current task,
+from wherever it is. A `try` does not catch it.
 
 ## yield
 
-A `yield` element is an instruction to end your turn and await the next
-input, such as the user's reply. When you reach a `yield`, end your
-turn: write nothing more, and make no tool call. When the next input
-arrives, whether or not it answers what you asked, carry on with the
-instruction after the `yield`, in the same routine, call and iteration,
-and read a reference to the user's reply as that input.
+At `yield`, suspend the current task. End your turn if no other work is
+ready. Resume after the `yield` on the next user turn, keeping the
+task's calls and iteration. The user's reply means that input, whatever
+it says. A child report starts its callback and does not answer a yield.
 
 ## failure
 
 A `do` fails when its work is not achieved, and a `test`, an `items` or
 a `with-param` fails when you cannot establish what it asks for: do not
-guess. A `subagent` fails when its subagent cannot be launched, ends
-with no last message, or reports that its execution failed. Do not count
-work that a `rule` forbids as failed: do not do it, and say so. When a
-child of a group fails, finish the group as above. When a failure
+guess. A plain `subagent` fails when its subagent cannot be launched,
+ends with no last message, or reports that its execution failed. Do not
+count work that a `rule` forbids as failed: do not do it, and say so.
+When a child of a group fails, finish the group as above. When a failure
 propagates, do nothing more of the instructions that hold it, and
 propagate the failure outward, through the routines that called its
 routine, to the nearest `try` whose instructions before its `catch`
-elements hold it. If no `try` catches it, stop executing the prompt, and
-say which element failed, and why.
+elements hold it. If no `try` catches it, end that task, and say which
+element failed, and why.
 
 ## context
 

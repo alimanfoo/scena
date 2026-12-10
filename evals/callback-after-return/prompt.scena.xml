@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<prompt>
+  <routine name="main">
+    <call routine="start"/>
+    <say>Say exactly meanwhile.</say>
+    <exit/>
+  </routine>
+  <routine name="start">
+    <subagent from="word.scena.xml">
+      <with-param name="word">wren</with-param>
+      <callback>
+        <do>Append the word in the subagent's report to log.txt in lower case on its own line.</do>
+      </callback>
+    </subagent>
+    <return/>
+  </routine>
+</prompt>

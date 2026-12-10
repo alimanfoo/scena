@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<prompt>
+  <routine name="main">
+    <for-all>
+      <items>Words.</items>
+      <subagent from="word.scena.xml">
+        <callback>
+          <return/>
+        </callback>
+      </subagent>
+    </for-all>
+  </routine>
+</prompt>

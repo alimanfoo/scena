@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<prompt>
+  <routine name="main">
+    <subagent from="x"><callback><return/></callback><with-param name="x">x</with-param></subagent>
+  </routine>
+</prompt>

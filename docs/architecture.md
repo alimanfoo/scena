@@ -98,9 +98,10 @@ Each eval in `evals/` has an agent execute a prompt and checks what the
 agent did. The eval's folder holds the prompt, any other prompt files it
 needs, and `eval.toml`. This file states the eval's purpose and the
 expected contents of each file after execution. It can also specify how
-many subagents the agent launches, the peak number of active direct
-children, and the order of messages, tool calls, and submissions and
-completions of direct children.
+many subagents the agent launches, how many use background Agent calls
+under Claude Code, the peak number of active direct children, and the
+order of messages, tool calls, and submissions and completions of direct
+children.
 
 An eval of `scena:play` plays the eval's prompt. An eval of
 `scena:author` starts with a user's description in `eval.toml`. The
