@@ -1,6 +1,9 @@
 <prompt>
   <routine name="main">
-    <do>Write amber, amber and blue on separate lines of items.txt.</do>
+    <do>Write these three lines verbatim to items.txt:
+amber
+amber
+blue</do>
     <for-all max-concurrent="1">
       <items>The lines of items.txt.</items>
       <do>Run ./work.py with the current item as its only argument. Append the current item on its own line to visits.txt and empty items.txt.</do>
