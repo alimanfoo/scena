@@ -13,7 +13,7 @@ hide:
 
 Stage directions for coding agents.
 
-Some things need to happen on cue. Scena helps one agent write the scene
+Some things need to happen on cue. Scena helps one agent write the script
 and another decide how to play it.
 
 </section>
