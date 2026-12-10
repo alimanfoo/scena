@@ -15,14 +15,13 @@ requirement of the language, it interprets the specification.
 
 The semantics has five components:
 
-1. **Syntax**: a prompt is a list of contexts, a list of rules and a
-   list of routines and an ordered list of handlers. A routine has
-   parameters, contexts, rules and instructions, and each instruction
-   holds text, calls a routine, branches on a test, repeats a list of
-   instructions for each item of a list or while a test holds, catches a
-   failure, ends its routine or the run, suspends the execution until
-   the next input, or delegates prompts to subagents, singly or in
-   parallel.
+1. **Syntax**: a prompt holds contexts, rules, routines and an ordered
+   list of handlers. A routine has parameters, contexts, rules and
+   instructions, and each instruction holds text, calls a routine,
+   branches on a test, repeats a list of instructions for each item of a
+   list or while a test holds, catches a failure, ends its routine or
+   the run, suspends the execution until the next input, or delegates
+   prompts to subagents, singly or in parallel.
 2. **Dynamic semantics**: the run of a task is the sequence of
    occurrences that its control flow gives, given the values of its
    arguments and the outcome of each occurrence that takes one: a truth
@@ -394,13 +393,13 @@ execution, which of them there are.
 ## Executions
 
 An **execution** begins with the input that requests the prompt and
-gives its arguments. It lasts until its tasks and pending callbacks
-finish, or the session ends. If handlers were installed, they remain
-part of this execution for subsequent user turns in the session. A task
-may span turns. A child report can arrive in the current turn or start a
-later one. When another task is ready, the agent can run it even if the
-first task has yielded. The prompt and its includes are as they were
-when the execution began.
+gives its arguments. With standing handlers the execution lasts for the
+session. Otherwise it ends when all tasks and pending callbacks finish
+or the session ends, whichever comes first. A task may span turns. A
+child report can arrive in the current turn or start a later one. When
+another task is ready, the agent can run it even if the first task has
+yielded. The prompt and its includes are as they were when the execution
+began.
 
 The agent has two roles. It interprets the prompt, determining the run
 and which occurrence comes next, and it carries out each occurrence. No

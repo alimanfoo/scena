@@ -38,13 +38,15 @@ A handler is a top-level `whenever` element holding a test followed by
 one or more instructions. Its test concerns the user message starting a
 new turn in the same session. The invocation itself, mid-turn updates,
 tool results, agent messages and child reports do not trigger handlers.
-Handlers remain installed after `main` finishes.
+Handlers remain installed after `main` finishes. An installed handler
+alone does not keep a turn open.
 
 For each subsequent user turn, the agent considers the handlers once in
-declaration order. Read this order with each include expanded at its
-first occurrence. When the test holds, the handler's instructions run as
-a new cooperative task with the message as its input. An identical
-message on another turn is a new event.
+declaration order, as if each included file appeared in place of the
+first include that names it. When the test holds, the handler's
+instructions run as a new cooperative task with the message as its
+input. An identical message on another turn is a new event, even if an
+earlier firing of this handler is still suspended.
 
 The agent runs each matching handler until it finishes or yields before
 resuming the tasks already waiting at the start of the turn. Each of

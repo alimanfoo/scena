@@ -1,0 +1,5 @@
+purpose = "A handler can fire again while its previous task is waiting. A prompt can install handlers without main."
+replies = ["ping", "ping", "done"]
+
+[expect.files]
+"log.txt" = ["started", "started", "ping", "done"]

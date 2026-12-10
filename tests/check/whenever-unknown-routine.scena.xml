@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<prompt>
+  <whenever>
+    <test>The user asks for help.</test>
+    <call routine="helper"/>
+  </whenever>
+</prompt>

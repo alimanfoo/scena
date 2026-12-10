@@ -25,10 +25,11 @@ Keep top-level handlers for later user turns, even after `main` ends.
 The invocation, tool results, child reports and mid-turn messages do not
 trigger them. At the start of each user turn, remember which tasks are
 already at yield. Test each handler once in declaration order, expanding
-includes in place once. For each match run a fresh task with that
-message as input until it ends or yields. Then resume each of the
-previously waiting tasks once with the same message. A task that yields
-during this turn waits for a later user turn.
+includes in place once. For each match, even if an earlier firing is
+suspended, run a fresh task with that message as input until it ends or
+yields. Then resume each of the previously waiting tasks once with the
+same message. A task that yields during this turn waits for a later user
+turn. Never wait within a turn for a future user message.
 
 ## do
 
