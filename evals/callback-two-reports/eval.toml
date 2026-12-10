@@ -1,0 +1,9 @@
+purpose = "Two launches of one file each deliver their own report once."
+
+[expect]
+subagents = 2
+background_subagents = 2
+
+[expect.files]
+"first.txt" = ["wren"]
+"second.txt" = ["rook"]

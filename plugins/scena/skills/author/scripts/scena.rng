@@ -61,11 +61,18 @@
         <ref name="do"/>
         <ref name="say"/>
         <ref name="call"/>
-        <ref name="subagent"/>
+        <element name="subagent">
+          <ref name="subagent-arguments"/>
+          <optional>
+            <element name="callback">
+              <ref name="instructions"/>
+            </element>
+          </optional>
+        </element>
         <element name="parallel">
-          <ref name="subagent"/>
+          <ref name="joined-subagent"/>
           <oneOrMore>
-            <ref name="subagent"/>
+            <ref name="joined-subagent"/>
           </oneOrMore>
         </element>
         <ref name="if"/>
@@ -111,17 +118,21 @@
     </element>
   </define>
 
-  <define name="subagent">
+  <define name="joined-subagent">
     <element name="subagent">
-      <attribute name="from">
-        <data type="string">
-          <param name="minLength">1</param>
-        </data>
-      </attribute>
-      <zeroOrMore>
-        <ref name="with-param"/>
-      </zeroOrMore>
+      <ref name="subagent-arguments"/>
     </element>
+  </define>
+
+  <define name="subagent-arguments">
+    <attribute name="from">
+      <data type="string">
+        <param name="minLength">1</param>
+      </data>
+    </attribute>
+    <zeroOrMore>
+      <ref name="with-param"/>
+    </zeroOrMore>
   </define>
 
   <define name="if">
@@ -162,7 +173,7 @@
         </attribute>
       </optional>
       <ref name="items"/>
-      <ref name="subagent"/>
+      <ref name="joined-subagent"/>
     </element>
   </define>
 

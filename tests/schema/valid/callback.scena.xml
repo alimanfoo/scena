@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<prompt>
+  <routine name="main">
+    <subagent from="main-only.scena.xml">
+      <callback>
+        <say>Say the report.</say>
+        <return/>
+      </callback>
+    </subagent>
+  </routine>
+</prompt>

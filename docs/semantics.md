@@ -22,7 +22,7 @@ The semantics has five components:
    list or while a test holds, catches a failure, ends its routine or
    the run, suspends the execution until the next input, or delegates
    prompts to subagents, singly or in parallel.
-2. **Dynamic semantics**: the run of a prompt is the sequence of
+2. **Dynamic semantics**: the run of a task is the sequence of
    occurrences that its control flow gives, given the values of its
    arguments and the outcome of each occurrence that takes one: a truth
    value, a list, success, a failure, a message, a list of messages, or
@@ -60,7 +60,7 @@ follows:
   a session of its own, which begins with an input that the tool call
   gives. The harness returns the subagent's last message to the session
   that made the tool call, as the result of a tool call or as an input
-  within the turn.
+  within or at the start of a turn.
 - The **transcript** of a session is the harness's log of the session's
   inputs, the messages and tool calls of the model's responses, and the
   results of the tool calls.
@@ -97,7 +97,8 @@ Every instruction is one of these elements:
   parameters, in a `with-param` element;
 - a `subagent` element, which names another prompt's file and holds text
   for each parameter of that prompt's routine named `main`, in a
-  `with-param` element;
+  `with-param` element, optionally followed by a callback holding a list
+  of instructions;
 - a `parallel` element, which holds two or more `subagent` elements;
 - a `for-all` element, which holds an `items` element and a `subagent`
   element, and may have a positive integer bounding its active children;
@@ -152,7 +153,8 @@ occurrence, other than one of a `say` element, the occurrence takes an
   sequence of items that its text describes;
 - an occurrence of a `do`, a `with-param` or an `assert` element takes
   **success**: that what it requests is achieved;
-- an occurrence of a `subagent` element takes a **message**: the last
+- an occurrence of a `subagent` with a callback takes success when the
+  launch succeeds; one without a callback takes a **message**: the last
   message of the subagent's execution;
 - an occurrence of a `parallel` or `for-all` element takes a **list of
   messages**: the last message of each child, in child order;
@@ -233,15 +235,24 @@ finite, so each expansion is finite, and takes finitely many outcomes.
 
 ### Run
 
+Program order is local to a **task**, which has its own expansion and
+call stack. The initial task starts in `main`. A successful launch with
+a callback associates the callback body with that particular child.
+Delivery of its last message starts a task whose run is the expansion of
+that body and whose input is that message. A child that ends silently
+supplies notice of the missing report instead. A failed launch creates
+no task. Each callback starts once, after the child ends. There is no
+further ordering between its run and other ready tasks.
+
 Given a value for each parameter of its routine named `main`, its
-**arguments**, and a sequence of outcomes, the **run** of a valid prompt
-is the expansion of its routine named `main`, or the empty sequence if
-it has no such routine. The run **fails** if that expansion fails, and
-the run's failing occurrence is then that expansion's. Each element of
-the run is an **occurrence** of a `do`, a `say`, an `assert`, a
-`with-param`, a `test`, an `items`, a `yield`, a `subagent`, a
-`parallel` or a `for-all` element. The order of the run is **program
-order**.
+**arguments**, and a sequence of outcomes, the **run** of the initial
+task of a valid prompt is the expansion of its routine named `main`, or
+the empty sequence if it has no such routine. The run **fails** if that
+expansion fails, and the run's failing occurrence is then that
+expansion's. Each element of the run is an **occurrence** of a `do`, a
+`say`, an `assert`, a `with-param`, a `test`, an `items`, a `yield`, a
+`subagent`, a `parallel` or a `for-all` element. The order of the run is
+**program order**.
 
 Each occurrence requests something of the agent:
 
@@ -260,13 +271,15 @@ Each occurrence requests something of the agent:
 - an occurrence of an `assert` element requests that the agent establish
   that the condition that its text describes holds, doing nothing to
   make it hold;
-- an occurrence of a `yield` element requests that the agent end its
-  turn, and carry on with the run when an input begins the next;
-- an occurrence of a `subagent` element requests that the agent have a
-  subagent execute the prompt that the element names, with the values of
-  the occurrences of its `with-param` elements as the arguments, without
-  a failure that no `try` element catches, and wait until that execution
-  has ended;
+- an occurrence of a `yield` element requests that the agent suspend
+  this task until the next user turn;
+- an occurrence of a `subagent` with a callback requests the launch with
+  its arguments and registration of the callback;
+- an occurrence of a `subagent` without a callback requests that the
+  agent have a subagent execute the prompt that the element names, with
+  the values of the occurrences of its `with-param` elements as the
+  arguments, without a failure that no `try` element catches, and wait
+  until that execution has ended;
 - an occurrence of a `parallel` element requests the executions that its
   children specify, with the arguments already established. Each launch
   is attempted, and every execution that starts must end before the
@@ -290,12 +303,13 @@ the state that its text asks for does not hold after the agent has
 attempted the work; for a test, an `items` or a `with-param` element,
 when the agent cannot establish what it asks for; for an `assert`
 element, when its condition does not hold, or cannot be established; and
-for a `subagent` element, when the run of the subagent's execution
-fails, when the agent cannot have a subagent execute the prompt, or when
-the subagent's execution ends with no last message. A `do` occurrence
-whose work the agent does not attempt, because a rule in force forbids
-it, does not take a failure: what it requests is in conflict with the
-prompt's rules, and no execution conforms to such a prompt.
+for a `subagent` with a callback, when the launch fails; for one without
+a callback, when the run of the subagent's execution fails, when the
+agent cannot have a subagent execute the prompt, or when the subagent's
+execution ends with no last message. A `do` occurrence whose work the
+agent does not attempt, because a rule in force forbids it, does not
+take a failure: what it requests is in conflict with the prompt's rules,
+and no execution conforms to such a prompt.
 
 A `parallel` or `for-all` occurrence takes a failure if any child would
 have taken a failure as a single `subagent`. Its failure identifies each
@@ -364,14 +378,12 @@ execution, which of them there are.
 
 ## Executions
 
-An **execution** of a prompt is what an agent does from the input that
-requests it, such as one that invokes `scena:play`, and gives its
-arguments, until the end of the first turn that the agent does not end
-at a `yield` element, or of the session if that is sooner. A turn that
-ends at a `yield` suspends the execution, and the input that begins the
-next turn resumes it, so an execution can span several turns. The prompt
-is as it is when the execution begins, and so is each file that it
-includes.
+An **execution** begins with the input that requests the prompt and
+gives its arguments. It lasts until its tasks and pending callbacks
+finish, or the session ends. A task may span turns. A child report can
+arrive in the current turn or start a later one. When another task is
+ready, the agent can run it even if the first task has yielded. The
+prompt and its includes are as they were when the execution began.
 
 The agent has two roles. It interprets the prompt, determining the run
 and which occurrence comes next, and it carries out each occurrence. No
@@ -480,10 +492,10 @@ relative to one test oracle.
 
 ### Witnesses
 
-A **witness** for a trace chooses a sequence of outcomes, and so a run,
-divides each message into consecutive **segments**, and relates each
-segment and tool call of the trace to the occurrences of the run that it
-realizes.
+A **witness** for a trace chooses a sequence of outcomes for each task,
+and so its run, divides each message into consecutive **segments**, and
+relates each segment and tool call of the trace to the occurrences of
+the run that it realizes.
 
 An event **realizes** an occurrence when it does part of what the
 occurrence requests, or is a means to that, such as a test run made
@@ -502,6 +514,12 @@ realizes an occurrence before it in program order, and before every
 event that realizes an occurrence after it. Where one tool call realizes
 occurrences on both sides of it, its place is between the parts of that
 call.
+
+Program order, places and routine spans are taken within a single task.
+The witness attributes work to the task that performs it. A callback
+starts with only prompt-level contexts and rules and its report. It
+inherits no routine calls, parameter bindings, loop item or enclosing
+`try` from the launching task.
 
 The **span** of an expansion of a routine is the part of the trace after
 every event that realizes an occurrence before the expansion in program
@@ -522,8 +540,7 @@ A trace **conforms** to a prompt when it has a witness under which:
    requests leaves no event in the trace. For a test decided wholly in
    thinking, no observable behaviour distinguishes carrying out the
    occurrence from omitting it. The realization of a `yield` occurrence
-   is always empty, since the end of a turn is not an event, and the
-   condition on yields requires the end of the turn that it requests.
+   is empty. The condition on yields requires the suspension.
 2. **Ordering**: for occurrences `o` before `o′` in program order, each
    event that realizes `o` precedes each event that realizes `o′`,
    except that a tool call that realizes both does the part of `o`
@@ -541,24 +558,24 @@ A trace **conforms** to a prompt when it has a witness under which:
    the prompt. A tool call that realizes a `subagent`, `parallel` or
    `for-all` occurrence is judged against the rules by its own
    arguments, and not by what the subagent's execution does.
-6. **Failure**: if the run fails, the last message of the trace reports
-   its failing occurrence: which element failed, and why.
-7. **Yields**: each turn of the trace but the last ends at the place of
-   a `yield` occurrence whose outcome is an input, one turn for each, in
-   program order, and that outcome is the input that begins the next
-   turn. If a `yield` occurrence's outcome is none, the last turn ends
-   at its place.
-8. **Subagents**: for a single `subagent` and for each child of a
-   `parallel` or `for-all` occurrence, the agent attempts the launch
-   and, if it succeeds, waits for that execution to end. A `parallel`
-   realization submits the next child before waiting whenever capacity
-   permits it. The calling session gives each launched subagent only its
-   first input. The subagent's session begins with an input that
-   requests the execution of the prompt that the element names, with the
-   values of that child's or single subagent's `with-param` occurrences
-   as its arguments, and its context window holds nothing else of the
-   calling session. The subagent's execution conforms to that prompt,
-   given those arguments.
+6. **Failure**: the last message of a failed task reports its failing
+   occurrence and reason. Its failure does not end another task.
+7. **Yields**: a task at `yield` does no further work until the next
+   user turn resumes it. The outcome is that input, or none if it never
+   arrives. Delivery of a subagent's report can start a callback without
+   resuming a yielded task.
+8. **Subagents**: for each child, the agent attempts a fresh launch.
+   After a successful launch it waits for the execution to end, except
+   that a launch with a callback lets the caller continue. Every
+   delivered callback input is handled once, even after the caller ends,
+   returns or fails. A `parallel` realization submits the next child
+   before waiting whenever capacity permits it. The calling session
+   gives each launched subagent only its first input. The subagent's
+   session begins with an input that requests the execution of the
+   prompt that the element names, with the values of that child's or
+   single subagent's `with-param` occurrences as its arguments, and its
+   context window holds nothing else of the calling session. The
+   subagent's execution conforms to that prompt, given those arguments.
 
 An execution conforms to a prompt when its trace does.
 
@@ -575,12 +592,12 @@ In the specification's terms:
   replaces it are realized;
 - a `return` or an `exit` element is executed when the expansion reaches
   it, and the execution of what it ends then ends;
-- a `yield` element is executed when a turn ends at the place of an
-  occurrence of it, and the input that is the occurrence's outcome, if
-  it has one, resumes the execution, which otherwise ends there;
+- a `yield` element is executed when its task suspends at the place of
+  an occurrence of it, and the input that is the occurrence's outcome,
+  if it has one, resumes the execution, which otherwise ends there;
 - an element fails when an occurrence of it takes a failure, or when the
   expansion that replaces it fails, and a failure that no `try` element
-  catches terminates the execution of the prompt when the run fails;
+  catches ends the task when its run fails;
 - a context or a rule of a routine is in force while the routine is
   executed: for the occurrences of an expansion of the routine, and, for
   a rule, in its span.
@@ -605,27 +622,25 @@ Eight consequences follow:
 5. An execution that breaks a rule does not conform, even where the
    user, the project's instructions or the harness required it, since
    the condition on rules admits no exception.
-6. An execution that ends after a failure that no `try` element catches
-   does nothing more: no event after the realization of the run's
-   failing occurrence carries out any instruction's work, by the
-   condition on unmatched events, and the last message reports the
-   failure.
-7. An execution that does not end its turn at a `yield`, such as one
-   that asks a question and carries on with an answer of its own, does
-   not conform. Nor does one that, because the input that resumes it
-   says to, skips, repeats or changes the work of an instruction: the
-   input is outside the prompt, as what the user requires is in
-   consequence 5. One that no input resumes can conform, since the run
-   then ends at the `yield`.
+6. A task that ends after a failure that no `try` element catches does
+   nothing more: no event after the realization of the run's failing
+   occurrence carries out any instruction's work, by the condition on
+   unmatched events, and the last message reports the failure.
+7. A task that does not suspend at a `yield`, such as one that asks a
+   question and carries on with an answer of its own, does not conform.
+   Nor does one that, because the input that resumes it says to, skips,
+   repeats or changes the work of an instruction: the input is outside
+   the prompt, as what the user requires is in consequence 5. One that
+   no input resumes can conform, since the run then ends at the `yield`.
 8. An execution that does the work of a subagent's prompt itself, or
    gives the subagent its own context, does not conform, by the
-   condition on subagents. Nor does one that carries on past a single
-   subagent or group, or ends its turn, before every launched subagent
-   has ended: the first breaks the condition on ordering, since a tool
-   call that waits for that end realizes the occurrence, or, if it never
-   waits, the condition on subagents, and so does the second, since the
-   execution ends with that turn. Nor does one that answers a question
-   that the subagent asks.
+   condition on subagents. Nor does one that carries on past a
+   synchronous subagent or group, or ends its turn, before every
+   launched subagent has ended: the first breaks the condition on
+   ordering, since a tool call that waits for that end realizes the
+   occurrence, or, if it never waits, the condition on subagents, and so
+   does the second, since the execution ends with that turn. Nor does
+   one that answers a question that the subagent asks.
 
 ### Sequential executions
 

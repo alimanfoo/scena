@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<prompt>
+  <routine name="main">
+    <subagent from="word.scena.xml">
+      <with-param name="word">wren</with-param>
+      <callback>
+        <assert>The file missing.txt exists.</assert>
+      </callback>
+    </subagent>
+    <subagent from="word.scena.xml">
+      <with-param name="word">rook</with-param>
+      <callback>
+        <do>Append the word in the subagent's report to second.txt in lower case on its own line.</do>
+      </callback>
+    </subagent>
+  </routine>
+</prompt>

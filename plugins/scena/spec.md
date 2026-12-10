@@ -99,21 +99,23 @@ A `subagent` element is an instruction whose `from` attribute is the
 path of another prompt's file, relative to the directory of the file
 that holds the `subagent` element if it is not absolute. That prompt has
 a routine named `main`, and the `subagent` element holds one
-`with-param` element for each parameter of that routine, and nothing
-else. A `with-param` element gives the parameter's value as it does in a
-`call` element, and the agent states that value, as the argument, in
-text that the subagent can read without the agent's context: "pull
-request 42", for instance, rather than "this pull request".
+`with-param` element for each parameter of that routine, optionally
+followed by one `callback`. A `with-param` element gives the parameter's
+value as it does in a `call` element, and the agent states that value,
+as the argument, in text that the subagent can read without the agent's
+context: "pull request 42", for instance, rather than "this pull
+request".
 
 When a `subagent` element is executed, the agent has another agent, a
 subagent, which starts with nothing of the agent's conversation, execute
-that prompt, with those values as its arguments, and, outside a
-`parallel` or `for-all`, waits until the subagent's execution has ended.
-The subagent's last message is what the `subagent` element produced, and
-the text of later instructions can refer to it. Nothing else of the
-subagent's conversation reaches the agent, so, by convention, a prompt
-that a subagent executes ends with a `say` element that states what its
-caller needs. What the subagent changes, such as files, stays changed.
+that prompt with those values as its arguments. For a single subagent
+without a callback, the agent waits until the subagent's execution has
+ended. The subagent's last message is what the `subagent` element
+produced, and the text of later instructions can refer to it. Nothing
+else of the subagent's conversation reaches the agent, so, by
+convention, a prompt that a subagent executes ends with a `say` element
+that states what its caller needs. What the subagent changes, such as
+files, stays changed.
 
 Only the values of the `with-param` elements pass to the subagent. The
 routines of the prompt that holds the `subagent` element are not part of
@@ -124,6 +126,28 @@ prompt ends only the subagent's execution. The agent gives the subagent
 no input but the request, so a `yield` element there ends the subagent's
 execution. No prompt runs itself as a subagent, directly or through the
 prompts that its subagents run.
+
+### Callback
+
+A `callback` holds one or more instructions. A child of a `parallel` or
+`for-all` has no callback.
+
+A subagent with a callback is asynchronous. Once the launch succeeds,
+the caller continues its work. When the report arrives, the calling
+agent executes the callback once as a separate task in the same session,
+even if the launching work has ended. Its input is that launch's report,
+including a report of failure. If a launched child ends without a
+message, the callback receives notice that it ended without a report.
+Failure to establish an argument or launch the child propagates at the
+launch site and starts no callback.
+
+Each task has its own sequence of instructions and routine calls. The
+callback starts with the prompt's contexts and rules in force and no
+bindings or routine scope from the launch. It may call routines of the
+prompt. Its scheduling relative to other ready work is unspecified. A
+`return` from the task's outermost body, an `exit`, or an uncaught
+failure ends that task alone. The agent reports an uncaught failure in
+the task that incurred it. Pending callbacks still run.
 
 ### Parallel
 
@@ -240,30 +264,29 @@ ends: what is left of the execution of each sequence of instructions and
 element that holds the `return`, up to the routine, is not executed, and
 no `try` element catches it. The execution then carries on after the
 `call` element that called the routine, and a `return` in the routine
-named `main` ends the execution of the prompt.
+named `main` ends the main task.
 
 ### Exit
 
 An `exit` element is an instruction that holds no content. When an
-`exit` element is executed, the execution of the prompt ends: what is
-left of the execution of each sequence of instructions, element and
-routine that holds the `exit`, and of each routine whose call led to it,
-is not executed, and no `try` element catches it.
+`exit` element is executed, the current task ends: what is left of the
+execution of each sequence of instructions, element and routine that
+holds the `exit`, and of each routine whose call led to it, is not
+executed, and no `try` element catches it.
 
 ### Yield
 
 A `yield` element is an instruction that holds no content. When a
-`yield` element is executed, the agent ends its turn, and the execution
-of the prompt is suspended until the agent's next input, such as the
-user's reply. That input, whatever it says, resumes the execution after
-the `yield`, and the text of the elements executed after it can refer to
-the input, as it can to what an instruction produced. A `say` element
-before a `yield` can ask a question, and a test after it can decide
-whether the input answers it. If no input follows, the execution is not
-resumed, and nothing fails. Where the input requires the agent to do
-other than what the prompt states, such as to skip an instruction, the
-prompt cannot be executed as it states, as where the user requires what
-a rule forbids.
+`yield` element is executed, the task suspends until the next user turn.
+Other ready tasks can continue. That input, whatever it says, resumes
+the execution after the `yield`, and the text of the elements executed
+after it can refer to the input, as it can to what an instruction
+produced. A `say` element before a `yield` can ask a question, and a
+test after it can decide whether the input answers it. If no input
+follows, the execution is not resumed, and nothing fails. Where the
+input requires the agent to do other than what the prompt states, such
+as to skip an instruction, the prompt cannot be executed as it states,
+as where the user requires what a rule forbids.
 
 ## Tests
 
@@ -284,10 +307,10 @@ against that element alone:
   cannot establish what it asks for;
 - an `assert` element, when its condition does not hold, or cannot be
   established;
-- a `subagent` element, when the subagent's execution is terminated by a
-  failure that no `try` element catches, when the agent cannot have a
-  subagent execute the prompt, or when the subagent's execution ends
-  with no last message.
+- a `subagent` element without a callback, when the subagent's execution
+  is terminated by a failure that no `try` element catches, when the
+  agent cannot have a subagent execute the prompt, or when the
+  subagent's execution ends with no last message.
 
 A `say` element does not fail. Nor does a `do` element whose work the
 agent does not attempt because a rule in force forbids it: such a prompt
@@ -299,8 +322,8 @@ to the element that holds the sequence, and so on outward, through the
 elements that hold it and the routines that called its routine, each of
 which fails too, until a `try` element catches it.
 
-A failure that no `try` element catches terminates the execution of the
-prompt, and the agent's last message says which element failed, and why.
+A failure that no `try` element catches ends the current task. The agent
+reports which element failed and why.
 
 ## Contexts and rules
 

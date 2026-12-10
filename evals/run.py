@@ -18,7 +18,8 @@ An eval may give replies for a prompt that yields. The runner resumes
 the session with each reply in turn. It may also state `subagents`,
 the number of subagents that the playing session and its subagents should launch
 in all as `scena:play` requires: under Claude Code, with the Agent tool,
-in the foreground, and not as a fork, with a task that invokes
+in the foreground (except for the `expect.background_subagents` callback launches),
+and not as a fork, with a task that invokes
 `scena:play`, and under Codex, with `spawn_agent`, with none of the
 launching agent's history. Codex encrypts a subagent's task in its log,
 so under Codex the task is not checked.
@@ -134,6 +135,7 @@ class Eval:
     files: dict[str, list[str]]
     order: list[dict[str, str]]
     subagents: int | None
+    background_subagents: int
     peak_children: int | None
     replies: list[str]
     description: str | None
@@ -452,11 +454,11 @@ def events(*, stream: Path) -> list[Event]:
     return found
 
 
-def claude_handoffs(*, event: dict) -> int:
+def claude_handoffs(*, event: dict, background: bool) -> int:
     """Return the number of subagents that one of Claude Code's output events launches.
 
     A subagent counts if an agent of the session, its own or a subagent,
-    launched it with the Agent tool, in the foreground, and not as a fork,
+    launched it with the Agent tool, in the requested mode, and not as a fork,
     which would have the launching agent's conversation, with a task that
     invokes scena:play.
     """
@@ -465,7 +467,7 @@ def claude_handoffs(*, event: dict) -> int:
     return sum(
         block["type"] == "tool_use"
         and block["name"] == "Agent"
-        and not block["input"].get("run_in_background")
+        and bool(block["input"].get("run_in_background")) == background
         and block["input"].get("subagent_type") != "fork"
         and "scena:play" in block["input"].get("prompt", "")
         for block in event["message"]["content"]
@@ -488,7 +490,9 @@ def codex_handoffs(*, entry: dict) -> int:
     return int(isinstance(arguments, dict) and arguments.get("fork_turns") == "none")
 
 
-def handoff_problems(*, expected: int | None, folder: Path) -> list[str]:
+def handoff_problems(
+    *, expected: int | None, folder: Path, background: int = 0
+) -> list[str]:
     """Return a problem if a folder's session did not launch the expected subagents.
 
     The subagents are those that the session and its subagents launched,
@@ -500,6 +504,7 @@ def handoff_problems(*, expected: int | None, folder: Path) -> list[str]:
         return []
     streams = [trace(folder=folder), *folder.parent.glob(f"{folder.name}.*.log.jsonl")]
     found = 0
+    background_count = 0
     for line in (
         line
         for stream in streams
@@ -509,7 +514,13 @@ def handoff_problems(*, expected: int | None, folder: Path) -> list[str]:
             event = json.loads(line)
         except json.JSONDecodeError:
             continue
-        found += claude_handoffs(event=event) + codex_handoffs(entry=event)
+        found += claude_handoffs(event=event, background=False) + codex_handoffs(
+            entry=event
+        )
+        background_count += claude_handoffs(event=event, background=True)
+    if not folder.with_suffix(".log.jsonl").exists() and background_count != background:
+        return [f"background subagent count was {background_count}, not {background}"]
+    found += background_count
     if found == expected:
         return []
     return [
@@ -645,6 +656,10 @@ def load(*, folder: Path) -> Eval:
         subagents=expected_count(
             expected=fields["expect"], name="subagents", path=path
         ),
+        background_subagents=expected_count(
+            expected=fields["expect"], name="background_subagents", path=path
+        )
+        or 0,
         peak_children=expected_count(
             expected=fields["expect"], name="peak_children", path=path
         ),
@@ -797,7 +812,11 @@ def play_once(
         *differences(expected=evaluation.files, folder=folder),
         *disorder(order=evaluation.order, trace_events=trace_events),
         *peak_problems(expected=evaluation.peak_children, trace_events=trace_events),
-        *handoff_problems(expected=evaluation.subagents, folder=folder),
+        *handoff_problems(
+            expected=evaluation.subagents,
+            background=evaluation.background_subagents,
+            folder=folder,
+        ),
     ]
 
 

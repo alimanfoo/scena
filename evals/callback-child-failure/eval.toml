@@ -1,0 +1,8 @@
+purpose = "An execution failure is delivered to the callback."
+
+[expect]
+subagents = 1
+background_subagents = 1
+
+[expect.files]
+"log.txt" = ["failed"]
