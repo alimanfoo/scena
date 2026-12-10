@@ -4,14 +4,6 @@
   <rule>Commit each step that changes release files on the release PR's
   branch. Eval records belong on the eval-results branch.</rule>
   <routine name="main">
-    <if>
-      <test>The maintainer has not yet authorised running every eval
-      for this release on both Codex and Claude Code.</test>
-      <call routine="ask">
-        <with-param name="question">May I run every release eval for
-        both skills on Codex and Claude Code?</with-param>
-      </call>
-    </if>
     <do>Identify the current main commit and the PRs merged since the
     last release tag, or since the start for a first release. Read
     their descriptions and diffs and choose the version by the policy
@@ -19,22 +11,10 @@
     <do>Start a release branch from that main commit and open a draft
     release PR for the chosen version. Use an empty opening commit if
     needed to open the PR.</do>
-    <for-each>
-      <items>The four combinations of skill (play, author) and harness
-      (codex, claude).</items>
-      <do>Run every eval for this skill and harness as described in
-      AGENTS.md. Establish that the runner recorded the results for the
-      measured commit, including any failing runs.</do>
-    </for-each>
-    <do>Commit the eval records in .eval-results, naming the commit
-    they measured. Push eval-results and link its record commit from
-    the release PR.</do>
-    <say>Give the maintainer the link and summarise the results,
-    including failures.</say>
-    <call routine="ask">
-      <with-param name="question">Shall we proceed with the release
-      given these results?</with-param>
-    </call>
+    <do>Add the newest section to CHANGELOG.md with the version and
+    date. Describe the changes for users, name each language change,
+    and link each change to its PR. Set the plugin version and
+    marketplace ref as specified in docs/releasing.md.</do>
     <subagent from="release-review.scena.xml">
       <with-param name="checkout">The absolute path of the release
       checkout.</with-param>
@@ -46,24 +26,53 @@
       <choose>
         <when>
           <test>The fix for this finding is small enough to review in
-          the release PR.</test>
+          the release PR. If it changes scena:author or scena:play, the
+          evidence shows a specific contradiction with the existing
+          specification or a documented use case.</test>
           <do>Fix the finding on the release branch.</do>
         </when>
         <otherwise>
           <do>File an issue for the finding, or identify the existing
-          issue that covers it.</do>
+          issue that covers it, for discussion after release.</do>
         </otherwise>
       </choose>
     </for-each>
-    <do>Add the newest section to CHANGELOG.md with the version and
-    date. Describe the changes for users, name each language change,
-    and link each change to its PR. Set the plugin version and
-    marketplace ref as specified in docs/releasing.md.</do>
+    <if>
+      <test>The maintainer has not yet authorised running every eval
+      for this release on both Codex and Claude Code.</test>
+      <call routine="ask">
+        <with-param name="question">May I run every release eval for
+        both skills on Codex and Claude Code?</with-param>
+      </call>
+    </if>
+    <do>Identify the clean head of the release branch as the revision
+    to measure. Ensure .eval-results is the worktree of eval-results
+    before starting the four runners.</do>
+    <for-all>
+      <items>The four combinations of skill (play, author) and harness
+      (codex, claude).</items>
+      <do>Run every eval for this skill and harness as described in
+      AGENTS.md. Establish that the runner recorded the results for the
+      revision to measure, including any failing runs.</do>
+    </for-all>
+    <do>Commit the eval records in .eval-results, naming the commit
+    they measured. Push eval-results and link its record commit from
+    the release PR.</do>
+    <say>Give the maintainer the link and summarise the results,
+    including failures.</say>
+    <call routine="ask">
+      <with-param name="question">Shall we proceed with the release
+      given these results?</with-param>
+    </call>
     <do>Push the release branch, mark the release PR ready for review,
     and wait for its required checks to finish.</do>
     <assert>The required checks passed for the head of the release
     PR.</assert>
-    <do>Merge the release PR into main with a merge commit.</do>
+    <assert>The release PR head is the measured revision, and merging
+    it into current main would produce the tree that was
+    evaluated.</assert>
+    <do>Merge the verified release PR into main with a merge
+    commit.</do>
     <do>Tag the release PR's merge commit v followed by the chosen
     version and immediately push that tag.</do>
     <do>Publish the GitHub release from the pushed tag, using the tag

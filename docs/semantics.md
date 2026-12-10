@@ -610,7 +610,7 @@ In the specification's terms:
   it, and the execution of what it ends then ends;
 - a `yield` element is executed when its task suspends at the place of
   an occurrence of it, and the input that is the occurrence's outcome,
-  if it has one, resumes the execution, which otherwise ends there;
+  if it has one, resumes that task;
 - an element fails when an occurrence of it takes a failure, or when the
   expansion that replaces it fails, and a failure that no `try` element
   catches ends the task when its run fails;
@@ -628,20 +628,20 @@ Eight consequences follow:
    the occurrence's realization found out, and an execution that takes
    the branch that a test selects, or makes an iteration for each item
    of a list, conforms whether or not it says what it found.
-3. An execution that makes the tool calls of two occurrences in one
-   response does not conform, since those calls are unordered.
+3. An execution that makes separate tool calls for two occurrences
+   ordered by program order in the same response does not conform, since
+   those calls are unordered.
 4. An execution in which the work of a `do` occurrence is not achieved
-   conforms only if the occurrence's outcome is a failure. The execution
-   then does what the prompt says to do on failure: it carries on in the
-   `catch` element that catches the failure, or, if none does, it ends
-   and reports the failure. It cannot carry on as if the work were done.
+   conforms only if the occurrence's outcome is a failure. The task
+   continues in the selected `catch`. If none catches the failure, that
+   task ends and reports it.
 5. An execution that breaks a rule does not conform, even where the
    user, the project's instructions or the harness required it, since
    the condition on rules admits no exception.
 6. A task that ends after a failure that no `try` element catches does
    nothing more: no event after the realization of the run's failing
-   occurrence carries out any instruction's work, by the condition on
-   unmatched events, and the last message reports the failure.
+   occurrence carries out further work for that task, and its last
+   message reports the failure.
 7. A task that does not suspend at a `yield`, such as one that asks a
    question and carries on with an answer of its own, does not conform.
    Nor does one that, because the input that resumes it says to, skips,

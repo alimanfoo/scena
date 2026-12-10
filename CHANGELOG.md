@@ -3,6 +3,37 @@
 Each release of Scena, newest first, with what it changed for a user.
 [docs/releasing.md](docs/releasing.md) gives the rules for versions.
 
+## 0.11.0 (2026-12-10)
+
+`parallel` runs two or more independent children together as capacity
+permits. Each child can be a `do` executed by the caller or a fresh
+`subagent`. The caller waits for all started work before continuing. On
+success, subagent reports follow document order. On failure, the group
+identifies every failed child and its reason.
+([#91](https://github.com/alimanfoo/scena/pull/91),
+[#99](https://github.com/alimanfoo/scena/pull/99))
+
+`for-all` runs a `do` or a `subagent` once per entry of a list,
+including duplicates. It reads the list once and can limit active
+iterations with `max-concurrent`. Reports follow list order.
+([#93](https://github.com/alimanfoo/scena/pull/93),
+[#99](https://github.com/alimanfoo/scena/pull/99))
+
+A single `subagent` can have a `callback`. The caller continues after
+launch, and the child's report starts the callback as a separate task,
+even if the launching task has ended.
+([#96](https://github.com/alimanfoo/scena/pull/96))
+
+A top-level `whenever` installs a handler for subsequent user turns.
+Matching handlers run in declaration order before the new input resumes
+tasks already waiting at `yield`. Handlers remain installed after `main`
+finishes. A prompt can consist entirely of handlers.
+([#97](https://github.com/alimanfoo/scena/pull/97))
+
+The release workflow reviews the candidate before running the evals for
+both skills on both harnesses in parallel.
+([#100](https://github.com/alimanfoo/scena/pull/100))
+
 ## 0.10.0 (2026-12-10)
 
 The language gains `subagent` and parameters on `main`.
