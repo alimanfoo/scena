@@ -19,13 +19,16 @@ sufficient for the language as it stands, so a change to the language
 revises the specification and the semantics together.
 
 The specification is a language reference for the author of a prompt.
-Each statement is in the indicative, and is of one of three kinds: what
-a prompt holds, which the schema and the checker enforce; what happens
-when a prompt is executed, which the evals test, as far as the files
-that an execution leaves and the order of its messages and tool calls
-show it; or a convention, such as a prompt's file name, which nothing
-enforces. What the player needs beyond the prompt is in `scena:play`,
-not in the specification.
+The player gets any instructions it needs beyond the prompt from
+`scena:play`. The specification uses the indicative for three kinds of
+statement.
+
+- Statements about what a prompt holds are enforced by the schema and
+  the checker.
+- Statements about what happens when a prompt is executed are tested by
+  evals, as far as the files left by the execution and the order of its
+  messages and tool calls show what happened.
+- Conventions, such as the name of a prompt's file, are unenforced.
 
 Four published specifications are its models:
 
@@ -50,55 +53,66 @@ XML syntax, that defines the elements and attributes of a valid prompt.
 The checker is `plugins/scena/skills/author/scripts/check.py`, a Python
 script that is run with `uv run`. It declares its dependency on lxml in
 inline script metadata, so uv installs lxml in an environment of the
-script's own. It validates a prompt against the schema, and applies the
+script's own.
+
+The checker validates a prompt against the schema, and applies the
 requirements that the schema cannot express. The checker is the only
 component that reads the schema when it runs, so the schema is beside
 it.
 
 ## Plugin
 
-`plugins/scena/` is the `scena` plugin for Claude Code and Codex. Its
-skills are `scena:author`, in `skills/author/SKILL.md`, and
-`scena:play`, in `skills/play/SKILL.md`. `scena:author` reads the
-specification and runs the checker. `scena:play` holds only what an
-agent needs, beyond the prompt itself, to execute a prompt as the
-specification defines: the gap between the specification and what an
-agent reads from the prompt alone. The evals show where that gap is.
+`plugins/scena/` is the `scena` plugin for Claude Code and Codex. It
+provides two skills.
+
+- `scena:author`, in `skills/author/SKILL.md`, reads the specification
+  and runs the checker.
+- `scena:play`, in `skills/play/SKILL.md`, holds only the instructions
+  an agent needs beyond the prompt itself to execute it as the
+  specification defines. The evals show where the agent needs those
+  instructions.
 
 Claude Code and Codex install a plugin as a copy of its folder, so
 everything the skills read or run is inside `plugins/scena/`. The
 checker that `scena:author` runs therefore implements the specification
-that it reads. `.claude-plugin/marketplace.json` lists the plugin, so
-that it can be installed from this repository, and names the tag of its
-latest release, as [releasing](releasing.md) describes.
+that it reads.
+
+`.claude-plugin/marketplace.json` lists the plugin, so that it can be
+installed from this repository, and names the tag of its latest release,
+as [releasing](releasing.md) describes.
 
 ## Tests and evals
 
 `tests/` holds the tests of the checker. They are deterministic and
 cheap to run, so CI runs them on every pull request and every push to
 main. They fail unless they run every line and every branch of the
-checker. `tests/schema/` holds prompts that the schema accepts and
-prompts that it rejects, and the tests check that it does.
-`tests/check/` holds prompts, each beside the output that the checker
-should give for it, and the tests check that it does; the other prompts
-that they include are in `tests/check/includes/`, and those that their
-subagents execute in `tests/check/subagents/`.
+checker.
 
-`evals/` holds the evals. Each eval has an agent execute a prompt and
-checks what the agent did. An eval is a folder that holds the prompt,
-any other prompt files, such as those that it includes, and `eval.toml`,
-which states the eval's purpose and what each file holds once the agent
-has executed it. `eval.toml` may also state an order in which some of
-the agent's messages, tool calls and direct child submissions and
-completions occur, describe the prompt, as a user would describe it to
-`scena:author`, give the replies that a user gives to a prompt that
-yields, with each of which the runner resumes the session, and give the
-number of subagents that the agent launches. An eval of `scena:play`
-plays the eval's prompt. An eval of `scena:author` has the author write
-a prompt from the description, runs the checker on it, then plays it.
+`tests/schema/` holds prompts that the schema should accept and prompts
+that it should reject. In `tests/check/`, each prompt sits beside its
+expected checker output. The tests compare the actual output with that
+file. Prompts included by a test prompt are in `tests/check/includes/`.
+Prompts that its subagents execute are in `tests/check/subagents/`.
+
+Each eval in `evals/` has an agent execute a prompt and checks what the
+agent did. The eval's folder holds the prompt, any other prompt files it
+needs, and `eval.toml`. This file states the eval's purpose and the
+expected contents of each file after execution. It can also specify how
+many subagents the agent launches and the order of messages, tool calls,
+and submissions and completions of direct children.
+
+An eval of `scena:play` plays the eval's prompt. An eval of
+`scena:author` starts with a user's description in `eval.toml`. The
+author writes a prompt from that description, then the runner checks the
+prompt and plays it. For a prompt that yields, `eval.toml` can supply
+the user's replies. The runner resumes the session with each reply in
+turn.
+
 `evals/run.py` runs the evals of either skill several times under Claude
-Code or Codex, with the plugin from the working tree, and records each
-eval's result, with a copy of each prompt that an author wrote, on the
-branch `eval-results`, so that the records stay out of main's history.
-Evals are not deterministic, and each one runs an agent session, so they
-run before a release and not in CI.
+Code or Codex, using the plugin from the working tree. Each run takes an
+agent session and its outcome can vary, so the evals run before a
+release and stay out of CI.
+
+The runner records each eval's result and a copy of each prompt the
+author wrote on the `eval-results` branch. This keeps the records out of
+main's history.
