@@ -1,0 +1,6 @@
+<prompt>
+  <routine name="main">
+    <param name="bird"/>
+    <say>Report the bird that bird names, in a single word, in the bird's own spelling and case as given.</say>
+  </routine>
+</prompt>
