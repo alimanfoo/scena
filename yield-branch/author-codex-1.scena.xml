@@ -1,6 +1,6 @@
 <prompt>
   <routine name="main">
-    <say>Ask the user which colour to record: teal or amber.</say>
+    <say>Ask the user which colour to record, teal or amber.</say>
     <yield/>
     <choose>
       <when>

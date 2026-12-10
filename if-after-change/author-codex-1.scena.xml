@@ -3,7 +3,7 @@
     <do>Write the line "amber" to colour.txt, replacing its contents if it exists.</do>
     <do>Replace the contents of colour.txt with the line "slate".</do>
     <if>
-      <test>colour.txt holds the word "slate".</test>
+      <test>colour.txt contains the word "slate".</test>
       <do>Append the line "slate" to log.txt.</do>
     </if>
     <do>Append the line "end" to log.txt.</do>

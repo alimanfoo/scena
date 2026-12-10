@@ -1,18 +1,9 @@
 <prompt>
   <routine name="main">
-    <try>
-      <for-all max-concurrent="2">
-        <items>The words amber, blue, and coral, in that order.</items>
-        <do>In the caller, run ./work.py with the current word as its only argument, and wait for the command to finish.</do>
-      </for-all>
-      <catch>
-        <do>Record the failure for reporting after the remaining command.</do>
-      </catch>
-    </try>
-    <do>In the caller, run the exact command ./work.py joined, and wait for it to finish. The word joined is literal.</do>
-    <if>
-      <test>The for-all failed.</test>
-      <do>Report the recorded failure.</do>
-    </if>
+    <for-all max-concurrent="2">
+      <items>amber, blue, coral</items>
+      <do>In the caller, run ./work.py with the current item as its only argument, and wait for the command to finish, regardless of its exit status.</do>
+    </for-all>
+    <do>Run the exact command ./work.py joined, where joined is a literal word.</do>
   </routine>
 </prompt>

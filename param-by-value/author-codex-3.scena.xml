@@ -1,11 +1,11 @@
 <prompt>
   <routine name="main">
     <do>Write the line "amber" to current.txt, replacing its contents.</do>
-    <call routine="record">
+    <call routine="update">
       <with-param name="label">The word currently in current.txt.</with-param>
     </call>
   </routine>
-  <routine name="record">
+  <routine name="update">
     <param name="label"/>
     <do>Replace the contents of current.txt with the line "slate".</do>
     <do>Append label as a line to log.txt.</do>

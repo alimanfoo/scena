@@ -1,14 +1,14 @@
 <prompt>
   <routine name="main">
     <do>Write the line "amber" to colour.txt, replacing its existing contents.</do>
-    <call routine="check-colour" />
+    <call routine="check-colour"/>
     <do>Append the line "end" to log.txt.</do>
   </routine>
   <routine name="check-colour">
     <do>Append the line "start" to log.txt.</do>
     <if>
       <test>colour.txt holds the word "amber".</test>
-      <return />
+      <return/>
     </if>
     <do>Append the line "skipped" to log.txt.</do>
   </routine>

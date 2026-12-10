@@ -2,7 +2,7 @@
   <routine name="main">
     <do>Append the line early to log.txt.</do>
     <if>
-      <test>log.txt contains a line exactly equal to early.</test>
+      <test>log.txt holds the line early.</test>
       <say>Say that you are stopping.</say>
       <exit/>
     </if>

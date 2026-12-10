@@ -2,11 +2,11 @@
   <routine name="main">
     <do>Write amber to 42.txt, blue to 17.txt, and coral to 58.txt, each as the first line of its file.</do>
     <for-all max-concurrent="2">
-      <items>Pull request numbers 42, 17, and 58, in that order.</items>
+      <items>The pull request numbers 42, 17, 58, in that order.</items>
       <subagent from="review.scena.xml">
         <with-param name="pr-number">The current pull request number.</with-param>
       </subagent>
     </for-all>
-    <do>Write the words reported by the for-all to result.txt in their reported list order, one lower-case word per line.</do>
+    <do>Write the words reported by the preceding for-all to result.txt in report order, one lower-case word per line.</do>
   </routine>
 </prompt>

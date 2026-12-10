@@ -1,7 +1,7 @@
 <prompt>
   <routine name="append-word">
     <param name="word"/>
-    <do>Append word followed by a newline to log.txt.</do>
+    <do>Append word to log.txt, followed by a newline.</do>
   </routine>
   <routine name="main">
     <try>

@@ -1,12 +1,12 @@
 <prompt>
   <routine name="main">
-    <call routine="write-start" />
+    <call routine="write-start"/>
     <do>Append the line "end" to log.txt.</do>
   </routine>
   <routine name="write-start">
     <try>
       <do>Append the line "start" to log.txt.</do>
-      <return />
+      <return/>
       <catch>
         <do>Append the line "caught" to log.txt.</do>
       </catch>

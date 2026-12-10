@@ -8,9 +8,9 @@
     <if>
       <test>colours.txt exists.</test>
       <for-each>
-        <items>The lines of colours.txt, in file order.</items>
+        <items>The lines of colours.txt, in order.</items>
         <call routine="append-word">
-          <with-param name="word">The current line of colours.txt.</with-param>
+          <with-param name="word">The current line.</with-param>
         </call>
       </for-each>
     </if>

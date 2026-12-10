@@ -2,13 +2,13 @@
   <routine name="main">
     <try>
       <for-all max-concurrent="2">
-        <items>The words amber, blue, and coral, in that order.</items>
-        <do>Run ./work.py in the caller's working directory with the current item as its only argument, and wait for the command to finish.</do>
+        <items>The list of literal words: amber, blue, coral.</items>
+        <do>In the caller, run ./work.py with the current item as its only argument, and wait for the command to finish.</do>
       </for-all>
       <catch>
         <say>Report the iteration failures.</say>
       </catch>
     </try>
-    <do>Run the exact command ./work.py joined in the caller's working directory, and wait for it to finish. The word joined is literal.</do>
+    <do>Run the exact command ./work.py joined, where joined is a literal word, and wait for it to finish.</do>
   </routine>
 </prompt>

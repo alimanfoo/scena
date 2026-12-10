@@ -1,14 +1,14 @@
 # subagent-fresh: scena:author on codex
 
-- Date: 2026-12-10 01:00 UTC
-- Commit: 8346a81
+- Date: 2026-12-10 14:17 UTC
+- Commit: f96778c
 - Harness: codex-cli 0.175.0
 - Model: gpt-6.1-terra
 - Effort: low
-- Passed: 3 of 3
+- Passed: 0 of 3
 
 ## Runs
 
-1. passed
-2. passed
-3. passed
+1. playing: the turn did not end within 180 seconds; playing: log.txt holds [], not ['none']
+2. playing: the turn did not end within 180 seconds; playing: log.txt holds [], not ['none']; playing: the session launched 0 subagents as scena:play requires, not 1
+3. writing: the turn did not end within 180 seconds

@@ -1,6 +1,6 @@
 <prompt>
   <routine name="main">
-    <subagent from="spot.scena.xml"/>
-    <do>Append the bird named in the subagent's last message to log.txt in lower case, on a line of its own.</do>
+    <subagent from="spot.scena.xml" />
+    <do>Append the bird named in the subagent's last message to log.txt in lowercase, as a line of its own.</do>
   </routine>
 </prompt>

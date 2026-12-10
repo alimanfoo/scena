@@ -2,6 +2,6 @@
   <include from="shared.scena.xml"/>
   <routine name="second">
     <do>Append the line "second" to log.txt.</do>
-    <call routine="tick"/>
+    <call routine="shared"/>
   </routine>
 </prompt>

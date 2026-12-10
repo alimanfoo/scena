@@ -1,7 +1,7 @@
 <prompt>
   <routine name="main">
     <param name="pr-number"/>
-    <do>Read the first line of the file named by pr-number followed by .txt.</do>
+    <do>Read the word on the first line of the file named by pr-number followed by .txt.</do>
     <say>Report only the word read from the first line.</say>
   </routine>
 </prompt>

@@ -1,7 +1,7 @@
 <prompt>
   <routine name="main">
-    <param name="colour"/>
+    <param name="colour" />
     <do>Append colour to log.txt as a line of its own.</do>
-    <say>State which colour was appended to log.txt.</say>
+    <say>State which colour was appended.</say>
   </routine>
 </prompt>
