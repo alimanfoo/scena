@@ -1,14 +1,12 @@
 # yield-in-call: scena:play on codex
 
-- Date: 2026-12-10 00:45 UTC
-- Commit: 8346a81
+- Date: 2026-12-10 02:46 UTC
+- Commit: 5f6e08f
 - Harness: codex-cli 0.175.0
 - Model: gpt-6.1-terra
 - Effort: low
-- Passed: 3 of 3
+- Passed: 1 of 1
 
 ## Runs
 
 1. passed
-2. passed
-3. passed

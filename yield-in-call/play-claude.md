@@ -1,14 +1,12 @@
 # yield-in-call: scena:play on claude
 
-- Date: 2026-12-10 00:48 UTC
-- Commit: 8346a81
+- Date: 2026-12-10 02:45 UTC
+- Commit: 5f6e08f
 - Harness: 2.1.341 (Claude Code)
 - Model: sonnet
 - Effort: low
-- Passed: 3 of 3
+- Passed: 1 of 1
 
 ## Runs
 
 1. passed
-2. passed
-3. passed
