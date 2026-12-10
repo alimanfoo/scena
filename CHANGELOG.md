@@ -3,6 +3,34 @@
 Each release of Scena, newest first, with what it changed for a user.
 [docs/releasing.md](docs/releasing.md) gives the rules for versions.
 
+## 0.10.0 (2026-12-10)
+
+The language gains `subagent` and parameters on `main`.
+
+A `subagent` instruction names another prompt in its `from` attribute,
+resolved relative to the file that holds the instruction, and supplies
+one `with-param` for each parameter of that prompt's `main`. A fresh
+agent executes the prompt with those arguments while the caller waits.
+Only the arguments pass to the subagent. Its final message is the
+instruction's result, and its `return`, `exit` or `yield` ends only its
+own execution. The instruction fails if the subagent cannot launch, ends
+with an uncaught failure, or produces no final message. Prompts cannot
+run themselves as subagents, directly or through other prompts.
+([#82](https://github.com/alimanfoo/scena/pull/82))
+
+A prompt's `main` may declare parameters. An execution request supplies
+exactly one argument for each, using `--<name> <value>` with
+`scena:play`. The checker validates the prompts that subagents run,
+including their arguments and cycles, and `scena:author` writes those
+prompts along with the caller.
+([#82](https://github.com/alimanfoo/scena/pull/82))
+
+The repository's `$release` skill runs the release process as a Scena
+prompt. The eval runner creates unique run directories and rejects
+nonpositive run counts before writing records.
+([#83](https://github.com/alimanfoo/scena/pull/83),
+[#85](https://github.com/alimanfoo/scena/pull/85))
+
 ## 0.9.0 (2026-12-09)
 
 The language gains `return`, `exit` and `yield`.
