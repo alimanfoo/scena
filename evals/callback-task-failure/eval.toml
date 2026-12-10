@@ -5,4 +5,5 @@ subagents = 2
 background_subagents = 2
 
 [expect.files]
+"first.txt" = ["started"]
 "second.txt" = ["rook"]

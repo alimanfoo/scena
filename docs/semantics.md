@@ -32,11 +32,11 @@ The semantics has five components:
 4. **Observable behaviour**: the trace of an execution is what the
    transcript of its session records of it.
 5. **Conformance**: a trace conforms to a prompt when it realizes the
-   prompt's run and respects its rules.
+   tasks' runs and respects the prompt's rules.
 
 The dynamic semantics is defined on the syntax, and an execution on the
 execution environment, except that where an execution ends depends on
-the turns that the agent ends at a `yield` element. Conformance relates
+which tasks are suspended or awaiting a callback. Conformance relates
 the two, through the trace.
 
 ## Execution environment
@@ -216,13 +216,13 @@ failure, if no `catch` element is selected, or if the expansion of the
 selected one's instructions fails. A `try` element does not catch a
 failure in its own `catch` elements.
 
-A `return` ends the expansion of the routine that holds it, and an
-`exit`, or a `yield` whose outcome is none, ends the run, in the same
-way as a failure but without failing: the expansion of each list of
-instructions, element and routine that holds it ends there, including,
-for an `exit` or a `yield`, the routines whose calls led to its routine,
-and none of them fails, so no `try` element expands its `catch`
-elements.
+A `return` ends the innermost routine call in this task, or its
+outermost body if there is no such call, and an `exit`, or a `yield`
+whose outcome is none, ends the run, in the same way as a failure but
+without failing: the expansion of each list of instructions, element and
+routine that holds it ends there, including, for an `exit` or a `yield`,
+the routines whose calls led to its routine, and none of them fails, so
+no `try` element expands its `catch` elements.
 
 The **failing occurrence** of an expansion that fails is the occurrence
 whose failure the expansion propagates: the occurrence that took a
@@ -365,10 +365,10 @@ event.
 
 ### Explicit control flow
 
-For the language as it stands, the run is finite, and depends on the
-prompt, its arguments and the outcomes alone. Each occurrence precedes,
-in program order, every occurrence whose presence depends on its
-outcome, so the run is defined directly, without an abstract machine.
+Each task's run is finite and depends on its body, its input and the
+outcomes of its occurrences. Each occurrence precedes, in program order,
+every occurrence whose presence depends on its outcome, so the run is
+defined directly, without an abstract machine.
 
 This is the precise sense in which Scena makes control flow explicit and
 leaves the rest as prose. The prompt determines which occurrences there
@@ -408,11 +408,11 @@ execution**: an execution of the prompt that the `subagent` element
 names, by a subagent, in a session of its own. The input that begins
 that session requests the execution and gives its arguments, and the
 subagent's context window holds nothing else of the calling session. The
-calling agent gives the subagent no input but that one, so the
-subagent's execution ends at the end of its first turn. It is an
-execution in its own right, to which everything below applies: the
-contexts and rules of the calling prompt have no part in it, and a
-`return` or an `exit` in it ends it alone.
+caller gives the child only its initial request. Its own pending
+callbacks may still deliver reports. It is an execution in its own
+right, to which everything below applies: the contexts and rules of the
+calling prompt have no part in it, and a `return` or an `exit` in it
+ends it alone.
 
 Scena's control flow is explicit, but most of its data flow is implicit.
 That implicit data flow runs through the context window, and through the
@@ -635,12 +635,9 @@ Eight consequences follow:
 8. An execution that does the work of a subagent's prompt itself, or
    gives the subagent its own context, does not conform, by the
    condition on subagents. Nor does one that carries on past a
-   synchronous subagent or group, or ends its turn, before every
-   launched subagent has ended: the first breaks the condition on
-   ordering, since a tool call that waits for that end realizes the
-   occurrence, or, if it never waits, the condition on subagents, and so
-   does the second, since the execution ends with that turn. Nor does
-   one that answers a question that the subagent asks.
+   synchronous subagent or group before its children end. The ordering
+   and subagent conditions require the join in that task. The caller
+   gives the child no further input.
 
 ### Sequential executions
 

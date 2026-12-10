@@ -4,7 +4,7 @@ description = "a prompt whose main calls a helper then says exactly meanwhile an
 [expect]
 subagents = 1
 background_subagents = 1
-order = [{ child = "submit" }, { say = "meanwhile" }, { child = "end" }, { call = "log" }]
+order = [{ child = "submit" }, { say = "meanwhile" }]
 
 [expect.files]
 "log.txt" = ["wren"]

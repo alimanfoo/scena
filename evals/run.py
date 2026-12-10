@@ -18,8 +18,8 @@ An eval may give replies for a prompt that yields. The runner resumes
 the session with each reply in turn. It may also state `subagents`,
 the number of subagents that the playing session and its subagents should launch
 in all as `scena:play` requires: under Claude Code, with the Agent tool,
-in the foreground (except for the `expect.background_subagents` callback launches),
-and not as a fork, with a task that invokes
+in the foreground except for the callback launches counted by
+`expect.background_subagents`, with a fresh agent and a task that invokes
 `scena:play`, and under Codex, with `spawn_agent`, with none of the
 launching agent's history. Codex encrypts a subagent's task in its log,
 so under Codex the task is not checked.

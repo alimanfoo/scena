@@ -58,18 +58,17 @@ Codex, and the checker finds no error in the prompt.
   nothing. It need not tell the user so: to play such a prompt is the
   user's error.
 - **2b. An element fails, and no `try` catches the failure.** The player
-  stops executing the prompt, and its last message says which element
-  failed, and why.
-- **2c. The player reaches a `yield`.** The player ends its turn. When
-  the user replies, whatever the reply says, the player carries on after
-  the `yield`, and the instructions that follow can refer to the reply.
-  If the user does not reply, the player has executed the prompt as far
-  as the `yield`.
-- **2d. The player reaches a `subagent`.** The player launches a
-  subagent, which starts with none of the player's conversation, to play
-  the prompt that the `subagent` names, with the arguments that it
-  gives, and waits until the subagent has finished. The instructions
-  that follow can refer to the subagent's last message.
+  ends the failing task and reports which element failed and why.
+- **2c. The player reaches a `yield`.** The player suspends the current
+  task. When the user replies, whatever the reply says, the player
+  carries on after the `yield`, and the instructions that follow can
+  refer to the reply. If the user does not reply, the player has
+  executed the prompt as far as the `yield`.
+- **2d. The player reaches a synchronous `subagent`.** The player
+  launches a subagent, which starts with none of the player's
+  conversation, to play the prompt that the `subagent` names, with the
+  arguments that it gives, and waits until the subagent has finished.
+  The instructions that follow can refer to the subagent's last message.
 - **2e. An argument is missing for a parameter of `main`, or names
   none.** The player says so, and executes nothing.
 - **2f. The player reaches a `parallel`.** It resolves the arguments of
@@ -87,5 +86,5 @@ Codex, and the checker finds no error in the prompt.
   after the main task has ended.
 
 **Success guarantee:** the player has executed the prompt, as the
-specification defines, which includes ending it with a report when a
-failure is not caught.
+specification defines, which includes reporting each uncaught task
+failure.

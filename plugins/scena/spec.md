@@ -123,9 +123,9 @@ the prompt that the subagent executes, its contexts and rules are not in
 force in the subagent's execution, and its rules do not restrict what
 the subagent does. A `return` or an `exit` element in the subagent's
 prompt ends only the subagent's execution. The agent gives the subagent
-no input but the request, so a `yield` element there ends the subagent's
-execution. No prompt runs itself as a subagent, directly or through the
-prompts that its subagents run.
+no further user input, so a yielded child task cannot resume on a reply
+from its caller. No prompt runs itself as a subagent, directly or
+through the prompts that its subagents run.
 
 ### Callback
 
@@ -278,15 +278,15 @@ executed, and no `try` element catches it.
 
 A `yield` element is an instruction that holds no content. When a
 `yield` element is executed, the task suspends until the next user turn.
-Other ready tasks can continue. That input, whatever it says, resumes
-the execution after the `yield`, and the text of the elements executed
-after it can refer to the input, as it can to what an instruction
-produced. A `say` element before a `yield` can ask a question, and a
-test after it can decide whether the input answers it. If no input
-follows, the execution is not resumed, and nothing fails. Where the
-input requires the agent to do other than what the prompt states, such
-as to skip an instruction, the prompt cannot be executed as it states,
-as where the user requires what a rule forbids.
+Other ready tasks can continue. The new turn's input resumes the task
+after the `yield`, and the text of the elements executed after it can
+refer to the input, as it can to what an instruction produced. A `say`
+element before a `yield` can ask a question, and a test after it can
+decide whether the input answers it. If no input follows, the execution
+is not resumed, and nothing fails. Where the input requires the agent to
+do other than what the prompt states, such as to skip an instruction,
+the prompt cannot be executed as it states, as where the user requires
+what a rule forbids.
 
 ## Tests
 
