@@ -1,15 +1,11 @@
 <prompt>
   <routine name="main">
-    <do>Write the line "amber" to the file colour.txt.</do>
-    <do>Append the line "start" to the file log.txt.</do>
-    <choose>
-      <when>
-        <test>The file colour.txt holds the word "amber".</test>
-        <return/>
-      </when>
-      <otherwise>
-        <do>Append the line "after" to the file log.txt.</do>
-      </otherwise>
-    </choose>
+    <do>Write the line "amber" to colour.txt.</do>
+    <do>Append the line "start" to log.txt.</do>
+    <if>
+      <test>colour.txt holds the word "amber"</test>
+      <return/>
+    </if>
+    <do>Append the line "after" to log.txt.</do>
   </routine>
 </prompt>

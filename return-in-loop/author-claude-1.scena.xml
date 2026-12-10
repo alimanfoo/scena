@@ -1,5 +1,8 @@
-<?xml version="1.0" encoding="UTF-8"?>
 <prompt>
+  <routine name="main">
+    <call routine="log-letters"/>
+    <do>Append the line "end" to log.txt.</do>
+  </routine>
   <routine name="log-letters">
     <for-each>
       <items>The letters "a", "b" and "c", in that order</items>
@@ -10,9 +13,5 @@
       </if>
     </for-each>
     <do>Append the line "after" to log.txt.</do>
-  </routine>
-  <routine name="main">
-    <call routine="log-letters"/>
-    <do>Append the line "end" to log.txt.</do>
   </routine>
 </prompt>

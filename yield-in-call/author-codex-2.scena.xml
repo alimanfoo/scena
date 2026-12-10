@@ -7,6 +7,6 @@
   <routine name="record-colour">
     <say>Ask the user which colour to record.</say>
     <yield/>
-    <do>Append the colour given in the user's reply to log.txt as a line of its own.</do>
+    <do>Append the colour in the user's reply to log.txt as a line of its own.</do>
   </routine>
 </prompt>

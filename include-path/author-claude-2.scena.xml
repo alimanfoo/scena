@@ -1,6 +1,6 @@
 <prompt>
   <include from="lib/outer.scena.xml"/>
   <routine name="main">
-    <call routine="run-append-right"/>
+    <call routine="run-outer"/>
   </routine>
 </prompt>

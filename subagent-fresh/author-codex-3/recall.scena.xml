@@ -9,6 +9,6 @@
         <do>Append the line none to log.txt.</do>
       </otherwise>
     </choose>
-    <say>Say what you appended to log.txt.</say>
+    <say>State what you appended to log.txt.</say>
   </routine>
 </prompt>

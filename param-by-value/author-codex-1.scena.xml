@@ -1,8 +1,8 @@
 <prompt>
   <routine name="main">
-    <do>Write the line "amber" to current.txt, replacing its contents.</do>
+    <do>Replace the contents of current.txt with the line "amber".</do>
     <call routine="record">
-      <with-param name="label">The word in current.txt.</with-param>
+      <with-param name="label">The word currently in current.txt.</with-param>
     </call>
   </routine>
   <routine name="record">

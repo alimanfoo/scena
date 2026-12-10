@@ -1,10 +1,10 @@
 <prompt>
   <routine name="main">
     <try>
-      <subagent from="check.scena.xml"/>
-      <do>Append the line "passed" to log.txt.</do>
+      <subagent from="check.scena.xml"></subagent>
+      <do>Append the line "passed" to the file log.txt.</do>
       <catch>
-        <do>Append the line "caught" to log.txt.</do>
+        <do>Append the line "caught" to the file log.txt.</do>
       </catch>
     </try>
   </routine>

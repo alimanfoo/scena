@@ -1,8 +1,7 @@
 <prompt>
   <routine name="main">
-    <do>Write the line "alpha" to a.txt.</do>
-    <do>Write the line "gamma" to c.txt.</do>
-    <do>Write the lines "a.txt", "missing.txt" and "c.txt" to files.txt, one per line.</do>
+    <do>Write the line "alpha" to a.txt, and the line "gamma" to c.txt.</do>
+    <do>Write the lines "a.txt", "missing.txt" and "c.txt" to files.txt.</do>
     <try>
       <for-each>
         <items>The lines of files.txt</items>

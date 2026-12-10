@@ -1,8 +1,8 @@
 # yield-in-while: scena:author on claude
 
-- Date: 2026-12-09 20:11 UTC
-- Commit: f3b9eaf
-- Harness: 2.1.340 (Claude Code)
+- Date: 2026-12-10 01:06 UTC
+- Commit: 8346a81
+- Harness: 2.1.341 (Claude Code)
 - Model: sonnet
 - Effort: low
 - Passed: 3 of 3

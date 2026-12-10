@@ -3,6 +3,6 @@
     <do>Append the line "checking" to log.txt.</do>
     <assert>The file ready.txt exists.</assert>
     <do>Append the line "ready" to log.txt.</do>
-    <say>Say that the check is complete.</say>
+    <say>State that the check completed.</say>
   </routine>
 </prompt>

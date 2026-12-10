@@ -3,6 +3,6 @@
     <do>Append the line "asked" to log.txt.</do>
     <say>Ask the user which colour to record.</say>
     <yield />
-    <do>Append the colour given in the input that resumed execution to log.txt, as a line of its own.</do>
+    <do>Append the colour in the user's reply to log.txt as a line of its own.</do>
   </routine>
 </prompt>

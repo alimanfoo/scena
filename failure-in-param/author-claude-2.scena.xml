@@ -1,9 +1,4 @@
-<?xml version="1.0"?>
 <prompt>
-  <routine name="append-word">
-    <param name="word"/>
-    <do>Append the word to the file log.txt, as a line of its own.</do>
-  </routine>
   <routine name="main">
     <try>
       <call routine="append-word">
@@ -13,5 +8,9 @@
         <do>Append the line "caught" to the file log.txt.</do>
       </catch>
     </try>
+  </routine>
+  <routine name="append-word">
+    <param name="word"/>
+    <do>Append the word to the file log.txt.</do>
   </routine>
 </prompt>

@@ -1,6 +1,6 @@
 <prompt>
   <routine name="append-word">
     <param name="word"/>
-    <do>Append the word word, on a line of its own, to the file log.txt, creating the file if it does not exist.</do>
+    <do>Append the word word, on a line of its own, to the file log.txt.</do>
   </routine>
 </prompt>

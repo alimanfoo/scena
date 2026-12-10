@@ -1,7 +1,7 @@
 <prompt>
   <routine name="main">
     <do>Append the line "start" to log.txt.</do>
-    <call routine="record-colour"/>
+    <call routine="record-colour"></call>
     <do>Append the line "end" to log.txt.</do>
   </routine>
   <routine name="record-colour">

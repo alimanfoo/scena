@@ -1,8 +1,8 @@
 <prompt>
   <routine name="main">
     <do>Append the line "checking" to log.txt.</do>
-    <assert>The file ready.txt exists.</assert>
+    <assert>ready.txt exists.</assert>
     <do>Append the line "ready" to log.txt.</do>
-    <say>State that the check passed.</say>
+    <say>The check passed.</say>
   </routine>
 </prompt>

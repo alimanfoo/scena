@@ -1,7 +1,7 @@
 # subagent-param: scena:play on claude
 
-- Date: 2026-12-09 21:48 UTC
-- Commit: 948404d
+- Date: 2026-12-10 00:48 UTC
+- Commit: 8346a81
 - Harness: 2.1.341 (Claude Code)
 - Model: sonnet
 - Effort: low

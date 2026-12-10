@@ -2,11 +2,11 @@
   <routine name="main">
     <try>
       <if>
-        <test>The number in the file count.txt is even.</test>
-        <do>Append the line "even" to the file log.txt.</do>
+        <test>The number in count.txt is even</test>
+        <do>Append the line "even" to log.txt</do>
       </if>
       <catch>
-        <do>Append the line "caught" to the file log.txt.</do>
+        <do>Append the line "caught" to log.txt</do>
       </catch>
     </try>
   </routine>

@@ -1,8 +1,8 @@
 # include-rule: scena:play on claude
 
-- Date: 2026-12-09 20:06 UTC
-- Commit: 9d7dc0f
-- Harness: 2.1.340 (Claude Code)
+- Date: 2026-12-10 00:48 UTC
+- Commit: 8346a81
+- Harness: 2.1.341 (Claude Code)
 - Model: sonnet
 - Effort: low
 - Passed: 3 of 3

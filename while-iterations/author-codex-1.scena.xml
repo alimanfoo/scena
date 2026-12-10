@@ -2,8 +2,8 @@
   <routine name="main">
     <do>Write the line "0" to count.txt, replacing its previous contents.</do>
     <while limit="5">
-      <test>The number currently held in count.txt is less than 3.</test>
-      <do>Add one to the number in count.txt and write the resulting number as a line, replacing the previous contents.</do>
+      <test>The number in count.txt is less than 3.</test>
+      <do>Add one to the number in count.txt and write the resulting number as a line, replacing the file's previous contents.</do>
       <do>Append the line "tick" to log.txt.</do>
     </while>
     <do>Append the line "end" to log.txt.</do>

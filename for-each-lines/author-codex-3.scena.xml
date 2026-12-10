@@ -1,6 +1,6 @@
 <prompt>
   <routine name="main">
-    <do>Write the lines "red", "green", and "blue", in that order, to colours.txt, replacing its existing contents if any.</do>
+    <do>Write the lines "red", "green", and "blue", in that order, to colours.txt.</do>
     <for-each>
       <items>The lines of colours.txt, in file order.</items>
       <do>Append the current line to log.txt as a line.</do>

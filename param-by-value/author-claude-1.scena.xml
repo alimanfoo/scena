@@ -8,6 +8,6 @@
   <routine name="record">
     <param name="label"/>
     <do>Replace the contents of current.txt with the line "slate".</do>
-    <do>Append the label to log.txt.</do>
+    <do>Append label to log.txt.</do>
   </routine>
 </prompt>

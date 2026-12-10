@@ -1,6 +1,6 @@
 <prompt>
   <context>The project's colour is "green".</context>
   <routine name="main">
-    <do>Append the name of the project's colour to the file log.txt, on a line of its own.</do>
+    <do>Append the name of the project's colour to the file log.txt.</do>
   </routine>
 </prompt>

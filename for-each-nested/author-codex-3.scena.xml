@@ -2,11 +2,17 @@
   <routine name="main">
     <for-each>
       <items>The letters "a" and "b", in that order.</items>
-      <for-each>
-        <items>The digits "1" and "2", in that order.</items>
-        <do>Append a line to log.txt containing the current letter immediately followed by the current digit, with nothing between them.</do>
-      </for-each>
+      <call routine="append-digits">
+        <with-param name="letter">The current letter.</with-param>
+      </call>
     </for-each>
     <do>Append the line "end" to log.txt.</do>
+  </routine>
+  <routine name="append-digits">
+    <param name="letter"/>
+    <for-each>
+      <items>The digits "1" and "2", in that order.</items>
+      <do>Append a line to log.txt containing letter immediately followed by the current digit, with nothing between them.</do>
+    </for-each>
   </routine>
 </prompt>

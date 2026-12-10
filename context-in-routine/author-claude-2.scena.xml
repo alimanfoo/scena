@@ -1,4 +1,3 @@
-<?xml version="1.0"?>
 <prompt>
   <context>The project's colour is "green".</context>
   <routine name="main">

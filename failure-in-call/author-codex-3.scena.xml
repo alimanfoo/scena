@@ -3,7 +3,7 @@
     <try>
       <do>Copy missing.txt to copy.txt.</do>
       <catch>
-        <test>The failure was caused by the disk being full.</test>
+        <test>The failure occurred because the disk is full.</test>
         <do>Append the line "inner" to log.txt.</do>
       </catch>
     </try>
@@ -11,7 +11,7 @@
   </routine>
   <routine name="main">
     <try>
-      <call routine="copy-file"/>
+      <call routine="copy-file" />
       <catch>
         <do>Append the line "outer" to log.txt.</do>
       </catch>

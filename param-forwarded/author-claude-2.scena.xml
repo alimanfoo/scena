@@ -2,17 +2,17 @@
   <routine name="main">
     <do>Write the line "kettle" to topic.txt.</do>
     <call routine="replace-topic">
-      <with-param name="item">The word in topic.txt.</with-param>
+      <with-param name="item">the word in topic.txt</with-param>
     </call>
   </routine>
   <routine name="replace-topic">
     <param name="item"/>
     <do>Replace the contents of topic.txt with the line "violet".</do>
-    <call routine="append-log">
-      <with-param name="word">The item.</with-param>
+    <call routine="append-to-log">
+      <with-param name="word">the item</with-param>
     </call>
   </routine>
-  <routine name="append-log">
+  <routine name="append-to-log">
     <param name="word"/>
     <do>Append the word to log.txt.</do>
   </routine>

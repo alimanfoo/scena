@@ -1,12 +1,12 @@
 <prompt>
   <routine name="main">
-    <do>Append the line early to log.txt in the working directory.</do>
+    <do>Append the line early to log.txt.</do>
     <if>
-      <test>log.txt in the working directory contains a line whose entire content is early.</test>
+      <test>log.txt contains a line exactly equal to early.</test>
       <say>Say that you are stopping.</say>
       <exit />
     </if>
-    <do>Append the line late to log.txt in the working directory.</do>
-    <say>Say that you appended late to log.txt.</say>
+    <do>Append the line late to log.txt.</do>
+    <say>Say that the line late was appended to log.txt.</say>
   </routine>
 </prompt>

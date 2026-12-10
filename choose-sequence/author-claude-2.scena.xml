@@ -4,14 +4,14 @@
     <choose>
       <when>
         <test>colour.txt holds the word "slate"</test>
-        <do>Append the line "slate" to log.txt, then append the line "grey" to log.txt.</do>
+        <do>Append the line "slate" to log.txt, then the line "grey".</do>
       </when>
       <when>
         <test>colour.txt holds the word "amber"</test>
         <do>Append the line "amber" to log.txt, then the line "gold", then the line "honey".</do>
       </when>
       <otherwise>
-        <do>Append the line "other" to log.txt, then append the line "none" to log.txt.</do>
+        <do>Append the line "other" to log.txt, then the line "none".</do>
       </otherwise>
     </choose>
     <do>Append the line "end" to log.txt.</do>

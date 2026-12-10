@@ -1,5 +1,5 @@
 <prompt>
-  <routine name="copy-missing">
+  <routine name="copy-file">
     <try>
       <do>Copy the file missing.txt to copy.txt.</do>
       <catch>
@@ -11,7 +11,7 @@
   </routine>
   <routine name="main">
     <try>
-      <call routine="copy-missing"/>
+      <call routine="copy-file"></call>
       <catch>
         <do>Append the line "outer" to log.txt.</do>
       </catch>

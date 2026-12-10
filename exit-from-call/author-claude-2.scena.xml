@@ -2,18 +2,18 @@
   <routine name="check-colour">
     <choose>
       <when>
-        <test>The file colour.txt holds the word "amber".</test>
+        <test>The file colour.txt holds the word "amber"</test>
         <exit/>
       </when>
       <otherwise>
-        <do>Append the line "checked" to the file log.txt.</do>
+        <do>Append the line "checked" to the file log.txt</do>
       </otherwise>
     </choose>
   </routine>
   <routine name="main">
-    <do>Write the line "amber" to the file colour.txt.</do>
-    <do>Append the line "start" to the file log.txt.</do>
+    <do>Write the line "amber" to the file colour.txt</do>
+    <do>Append the line "start" to the file log.txt</do>
     <call routine="check-colour"/>
-    <do>Append the line "after" to the file log.txt.</do>
+    <do>Append the line "after" to the file log.txt</do>
   </routine>
 </prompt>
