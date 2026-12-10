@@ -1,0 +1,9 @@
+<prompt>
+  <routine name="main">
+    <parallel>
+      <do>Run the command ./work.py amber, and wait for it to finish.</do>
+      <do>Run the command ./work.py blue, and wait for it to finish.</do>
+    </parallel>
+    <do>Run the command ./work.py joined, and wait for it to finish.</do>
+  </routine>
+</prompt>
