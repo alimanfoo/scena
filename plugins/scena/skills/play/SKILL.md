@@ -91,22 +91,23 @@ turn, or wait with `wait_agent` on Codex. Never sleep or poll.
 
 ## parallel and for-all
 
-Take children in document order for `parallel`. For `for-all`, read the
-list once and take every entry in order, including duplicates. Bind the
-entry in its `do` or subagent arguments. Resolve all subagent arguments
-before starting any child. If one fails, propagate that failure.
+First read the `for-all` list once, keeping duplicates. Bind the current
+entry in its `do` or arguments. Before doing even the first child's
+work, resolve every `with-param` across the entire group in order. Read
+any files the arguments refer to now. If one fails, propagate that
+failure without starting any child. Once all arguments are ready, start
+the children in list or document order, each once.
 
-Do local work yourself. Start children together as capacity permits.
-Under Claude Code, batched foreground Bash calls can run serially. For
-independent commands use Bash with `run_in_background: true` and wait
-for their completion notices. A cap of one means serial execution. A
-`max-concurrent` slot stays occupied until the requested work finishes.
+Do local work yourself, concurrently as capacity permits. For concurrent
+Claude Code Bash calls set `run_in_background: true` and wait for their
+completion notices. A `max-concurrent` slot stays occupied until the
+requested work finishes.
 
 For a mixed group in Claude Code, set `run_in_background: true` on each
 Agent call and carry on with the caller's work. For a group containing
 only subagents, keep every Agent call in the foreground. Submit the
 children that fit in one response, wait for them, then submit the next
-batch. Under Codex release finished slots as needed.
+batch. Under Codex release finished slots.
 
 Attempt every child even after a failure. Wait for all started work
 before a catch or the next instruction. Propagate one failure with each
