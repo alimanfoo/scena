@@ -41,10 +41,12 @@ request and every push to main.
 
 ## Evals
 
-To run the evals of one skill under one harness:
+For a release, run each eval twice for each applicable skill on both
+Codex and Claude Code. For example, to run the play evals on Claude
+Code:
 
 ```sh
-uv run evals/run.py --harness claude --skill play
+uv run evals/run.py --harness claude --skill play --runs 2
 ```
 
 Each run of an eval starts agent sessions, which take time and cost
