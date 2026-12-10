@@ -1,3 +1,4 @@
+turn_timeout.codex = 360
 purpose = "A while ends after as many iterations as its limit, though its test still holds."
 description = 'a prompt that writes the line "0" to count.txt; then, while count.txt holds a number less than 10, but for at most 3 iterations, adds one to the number in count.txt and appends the line "tick" to log.txt; then appends the line "end" to log.txt'
 

@@ -97,12 +97,13 @@ Prompts that its subagents execute are in `tests/check/subagents/`.
 Each eval in `evals/` has an agent execute a prompt and checks what the
 agent did. The eval's folder holds the prompt, any other prompt files it
 needs, and `eval.toml`. This file states the eval's purpose and the
-expected contents of each file after execution. It can also specify how
-many subagents the agent launches, how many use background Agent calls
-under Claude Code, the peak number of active direct children, and the
-order of messages, tool calls, and submissions and completions of direct
-children. For local commands, a fixture records each start and finish
-and the join so an eval can check overlap and the concurrency limit.
+expected contents of each file after execution. It can set a harness's
+per-turn timeout in seconds. It can also specify how many subagents the
+agent launches, how many use background Agent calls under Claude Code,
+the peak number of active direct children, and the order of messages,
+tool calls, and submissions and completions of direct children. For
+local commands, a fixture records each start and finish and the join so
+an eval can check overlap and the concurrency limit.
 
 An eval of `scena:play` plays the eval's prompt. An eval of
 `scena:author` starts with a user's description in `eval.toml`. The

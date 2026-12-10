@@ -1,3 +1,4 @@
+turn_timeout.codex = 360
 purpose = "A yield in a subagent's prompt ends the subagent's execution, since no input resumes it, and the caller carries on."
 description = """a prompt that has a subagent execute the prompt in ask.scena.xml, then, whatever the subagent's last message says, appends the line "after" to log.txt; ask.scena.xml appends the line "asked" to log.txt, then asks the user which colour to record and waits for the reply, then appends the colour that the user replied with to log.txt, as a line of its own"""
 
