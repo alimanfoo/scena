@@ -1,14 +1,12 @@
 # subagent-waits: scena:play on claude
 
-- Date: 2026-12-10 00:48 UTC
-- Commit: 8346a81
+- Date: 2026-12-10 02:41 UTC
+- Commit: b7b6308
 - Harness: 2.1.341 (Claude Code)
 - Model: sonnet
 - Effort: low
-- Passed: 3 of 3
+- Passed: 1 of 1
 
 ## Runs
 
 1. passed
-2. passed
-3. passed
