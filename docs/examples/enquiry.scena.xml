@@ -1,0 +1,18 @@
+<prompt>
+  <routine name="enquire">
+    <param name="subject"/>
+    <rule>Address the candidate with perfect civility.</rule>
+    <say>Ask the candidate for particulars concerning the named subject.</say>
+    <yield/>
+    <if>
+      <test>The candidate wishes to withdraw.</test>
+      <say>Accept the withdrawal with evident relief.</say>
+      <exit/>
+    </if>
+    <if>
+      <test>The reply supplies the requested particulars.</test>
+      <return/>
+    </if>
+    <say>Record the subject as a promising field for further enquiry.</say>
+  </routine>
+</prompt>

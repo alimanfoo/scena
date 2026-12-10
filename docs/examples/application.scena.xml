@@ -1,0 +1,7 @@
+<prompt>
+  <routine name="main">
+    <param name="profession"/>
+    <say>In one sentence, explain how your work in the named profession
+    qualifies you to catch a Snark.</say>
+  </routine>
+</prompt>

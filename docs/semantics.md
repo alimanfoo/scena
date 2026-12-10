@@ -5,7 +5,7 @@ its dynamic semantics, the executions of a prompt by an agent, their
 observable behaviour, and the conformance of an execution to a prompt.
 It is minimally sufficient for the language as it stands, and each
 change to the language revises it, together with the
-[specification](../plugins/scena/spec.md).
+[specification](reference.md).
 
 The specification governs the language. It is the language reference,
 written for the author of a prompt, and where this document states a
