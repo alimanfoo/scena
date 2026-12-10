@@ -8,6 +8,6 @@
         <with-param name="bird">egret</with-param>
       </subagent>
     </parallel>
-    <do>Write the birds from the reports produced by the parallel element to result.txt, in report order, in lower case, one bird per line.</do>
+    <do>Write the birds from the parallel subagents' reports to result.txt in the reports' order, in lower case, one bird per line.</do>
   </routine>
 </prompt>

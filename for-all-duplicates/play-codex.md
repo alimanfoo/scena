@@ -1,7 +1,7 @@
 # for-all-duplicates: scena:play on codex
 
-- Date: 2026-12-10 12:54 UTC
-- Commit: 6b299d5
+- Date: 2026-12-10 12:58 UTC
+- Commit: 5d1bd1c
 - Harness: codex-cli 0.175.0
 - Model: gpt-6.1-terra
 - Effort: low
@@ -9,6 +9,6 @@
 
 ## Runs
 
-1. passed
+1. the turn did not end within 180 seconds; visits.txt holds ['42', '17'], not ['42', '17', '42']; the session launched 2 subagents as scena:play requires, not 3
 2. passed
-3. the turn did not end within 180 seconds; children with no recorded completion: /root/review_3
+3. passed
