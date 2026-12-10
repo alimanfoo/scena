@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<prompt>
+  <routine name="main">
+    <param name="label"/>
+    <do>Append done to the file named for label with the extension .txt.</do>
+    <say>Say which file you wrote.</say>
+  </routine>
+</prompt>

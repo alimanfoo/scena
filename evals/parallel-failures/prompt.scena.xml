@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<prompt>
+  <routine name="main">
+    <try>
+      <parallel>
+        <subagent from="check.scena.xml">
+          <with-param name="file">red.txt</with-param>
+        </subagent>
+        <subagent from="check.scena.xml">
+          <with-param name="file">blue.txt</with-param>
+        </subagent>
+      </parallel>
+      <catch>
+        <test>The first child failed because red.txt was missing and the second because blue.txt was missing.</test>
+        <do>Write caught to result.txt.</do>
+      </catch>
+    </try>
+  </routine>
+</prompt>

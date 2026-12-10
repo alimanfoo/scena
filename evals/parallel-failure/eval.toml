@@ -1,0 +1,8 @@
+purpose = "The caller joins both successful siblings before catching a child's failure."
+[expect]
+subagents = 3
+order = [{ child = "end" }, { child = "end" }, { child = "end" }, { call = "first" }]
+
+[expect.files]
+"first.txt" = ["done", "caught"]
+"third.txt" = ["done", "caught"]

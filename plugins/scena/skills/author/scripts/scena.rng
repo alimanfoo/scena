@@ -62,6 +62,12 @@
         <ref name="say"/>
         <ref name="call"/>
         <ref name="subagent"/>
+        <element name="parallel">
+          <ref name="subagent"/>
+          <oneOrMore>
+            <ref name="subagent"/>
+          </oneOrMore>
+        </element>
         <ref name="if"/>
         <ref name="choose"/>
         <ref name="for-each"/>

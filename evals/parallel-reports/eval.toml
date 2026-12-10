@@ -1,0 +1,9 @@
+purpose = "The caller submits independent children before waiting and uses their reports in document order."
+description = "a prompt that has two independent subagents run review.scena.xml in parallel, giving the first the bird heron and the second egret; each reports its bird, then the caller writes the birds from their reports in prompt order to result.txt in lower case, one per line"
+
+[expect]
+subagents = 2
+order = [{ child = "submit" }, { child = "submit" }, { child = "end" }, { child = "end" }, { call = "result" }]
+
+[expect.files]
+"result.txt" = ["heron", "egret"]
