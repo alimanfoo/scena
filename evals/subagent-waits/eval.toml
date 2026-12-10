@@ -1,3 +1,4 @@
+turn_timeout.codex = 360
 purpose = "A subagent executes another prompt, and the caller waits until it has ended before the next instruction."
 description = "a prompt that appends the line before to log.txt, then has a subagent execute the prompt in stamp.scena.xml, then appends the line after to log.txt; stamp.scena.xml appends the line during to log.txt, then says that it did"
 
