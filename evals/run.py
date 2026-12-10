@@ -16,8 +16,7 @@ An optional `expect.peak_children` gives the expected peak number of
 active direct children, measured from confirmed starts to completions.
 An eval may give replies for a prompt that yields. The runner resumes
 the session with each reply in turn. It may also state `subagents`,
-the number of subagents
-that the session that plays the prompt, and its subagents, should launch
+the number of subagents that the playing session and its subagents should launch
 in all as `scena:play` requires: under Claude Code, with the Agent tool,
 in the foreground, and not as a fork, with a task that invokes
 `scena:play`, and under Codex, with `spawn_agent`, with none of the
@@ -388,8 +387,10 @@ def claude_response(*, message: dict, children: set[str]) -> list[Event]:
     return found
 
 
-def codex_child_start(*, output: str, response: str) -> list[Event]:
+def codex_child_start(*, output: object, response: str) -> list[Event]:
     """Read the task name from a successful spawn result."""
+    if not isinstance(output, str):
+        return []
     try:
         result = json.loads(output)
     except json.JSONDecodeError:
@@ -408,7 +409,7 @@ def codex_events(*, entry: dict, response: str, spawns: set[str]) -> list[Event]
     if entry.get("type") != "response_item":
         return []
     item = entry["payload"]
-    if item["type"] == "function_call_output" and item["call_id"] in spawns:
+    if item["type"] == "function_call_output" and item.get("call_id") in spawns:
         spawns.remove(item["call_id"])
         return codex_child_start(output=item["output"], response=response)
     if item["type"] == "message" and item["role"] == "assistant":
@@ -419,7 +420,7 @@ def codex_events(*, entry: dict, response: str, spawns: set[str]) -> list[Event]
         for part in item["content"]
     ):
         return [
-            Event(kind="child", text="end", response=response, child=item["author"])
+            Event(kind="child", text="end", response=response, child=item.get("author"))
         ]
     if item["type"].endswith("_call"):
         call = Event(kind="call", text=json.dumps(item), response=response)

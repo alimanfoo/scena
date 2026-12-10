@@ -1,4 +1,4 @@
-purpose = "Each entry, including a duplicate, gets one child. A cap of one serializes the children."
+purpose = "Each entry, including a duplicate, gets one child. The list stays fixed when children change its source file."
 
 [expect]
 subagents = 3
@@ -6,3 +6,4 @@ peak_children = 1
 
 [expect.files]
 "visits.txt" = ["42", "17", "42"]
+"milestone.txt" = ["99"]

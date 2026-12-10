@@ -276,11 +276,12 @@ Each occurrence requests something of the agent:
 - an occurrence of a `for-all` element requests one child execution for
   each entry of its list, including repeated entries. The children have
   list order and each receives the arguments established for its entry.
-  The agent attempts all launches, runs children in parallel as capacity
-  permits, and waits for every execution that starts. A child is active
-  from launch until its execution ends. If `max-concurrent` is present
-  it bounds the number of active children of this occurrence. An empty
-  list requests no launches and produces an empty list of messages.
+  The agent attempts all launches in list order, runs children in
+  parallel as capacity permits, and waits for every execution that
+  starts. A child is active from launch until its execution ends. If
+  `max-concurrent` is present it bounds the number of active children of
+  this occurrence. An empty list requests no launches and produces an
+  empty list of messages.
 
 An occurrence of a `do`, a test, an `items`, a `with-param`, an `assert`
 or a `subagent` element takes a failure when what it requests is not
@@ -323,12 +324,12 @@ the entry for which those occurrences were expanded, even inside a
 `for-each`. In the `items` element an enclosing iteration still binds
 its own item.
 
-Likewise, in an occurrence of an element that a `for-each` element
-holds, a reference to an item of its list means the item of the
-iteration that holds the occurrence. A reference that could mean the
-item of more than one `for-each` element means the item of the
-innermost. A routine that is called in an iteration is given an item
-only as the value of a parameter.
+In an occurrence of an element that a `for-each` element holds, a
+reference to an item of its list means the item of the iteration that
+holds the occurrence. A reference that could mean the item of more than
+one `for-each` element means the item of the innermost. A routine that
+is called in an iteration is given an item only as the value of a
+parameter.
 
 ### Contexts and rules
 

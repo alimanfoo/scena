@@ -53,14 +53,20 @@ def codex_lifetime(*, action, child):
 
 @pytest.mark.parametrize("lifetime", [claude_lifetime, codex_lifetime])
 @pytest.mark.parametrize(
-    ("schedule", "peak"), [("aAbBcC", 1), ("abBAcC", 2), ("abBcCA", 2), ("abcBCA", 3)]
+    ("schedule", "peak"),
+    [
+        ("start:a end:a start:b end:b start:c end:c", 1),
+        ("start:a start:b end:b end:a start:c end:c", 2),
+        ("start:a start:b end:b start:c end:c end:a", 2),
+        ("start:a start:b start:c end:b end:c end:a", 3),
+    ],
+    ids=["serial", "batch", "refill", "three-active"],
 )
 def test_peak_counts_each_active_direct_child(*, tmp_path, lifetime, schedule, peak):
     records = []
-    for token in schedule:
-        records.extend(
-            lifetime(action="start" if token.islower() else "end", child=token.lower())
-        )
+    for event in schedule.split():
+        action, child = event.split(":")
+        records.extend(lifetime(action=action, child=child))
     stream = tmp_path / "trace.jsonl"
     stream.write_text("\n".join(json.dumps(e) for e in records), encoding="utf-8")
     events = run.events(stream=stream)

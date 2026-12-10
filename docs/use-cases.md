@@ -79,9 +79,9 @@ Codex, and the checker finds no error in the prompt.
   fail, the group reports their failures together after the others end.
 - **2g. The player reaches a `for-all`.** It reads the list once and
   prepares one child per entry, binding the current item in its
-  arguments. It runs and joins the group within the specified cap, if
-  any. Reports follow list order and failures identify the affected
-  entries.
+  arguments. It launches children as capacity permits, respecting the
+  cap if one is specified, and waits for all that started. Reports
+  follow list order and failures identify the affected entries.
 
 **Success guarantee:** the player has executed the prompt, as the
 specification defines, which includes ending it with a report when a

@@ -188,12 +188,13 @@ child's arguments in document order. In its `with-param` elements the
 current item means that entry. Failure to establish the list or an
 argument propagates before any launch.
 
-The agent runs the children in parallel as capacity permits. At most
-`max-concurrent` children of this group may be active at once if the
-attribute is present. As for `parallel`, the agent attempts every child
-and waits for all that started. It produces their reports in list order,
-or one failure giving the position, item and reason for each failed
-child. An empty list produces an empty list of reports.
+The agent submits the children in list order, running them in parallel
+as capacity permits. At most `max-concurrent` children of this group may
+be active at once if the attribute is present. As for `parallel`, the
+agent attempts every child and waits for all that started. It produces
+their reports in list order, or one failure giving the position, item
+and reason for each failed child. An empty list produces an empty list
+of reports.
 
 ### While
 

@@ -81,10 +81,11 @@ Then carry on with the instruction after the `subagent`.
 
 ## parallel and for-all
 
-For `parallel`, take the children in document order. For `for-all`, read
-the list once. Take one child per entry in list order, including
-duplicates. Bind that entry as the current item in its arguments. An
-empty list gives no children and no reports.
+For `parallel`, take the children in document order and fill available
+slots before waiting. For `for-all`, read the list once. Take one child
+per entry in list order, including duplicates. Bind that entry as the
+current item in its arguments. An empty list gives no children and no
+reports.
 
 Resolve every child's arguments in order before launching any. If one
 fails, propagate that failure immediately. Otherwise launch the children
@@ -123,9 +124,10 @@ instruction after the `choose`.
 
 ## for-each
 
-Read the `items` list once. For each entry in list order, execute the
-instructions after `items` with that entry as the current item. Finish
-each iteration before starting the next.
+Establish the list described by `items` at this point, as for a test.
+Keep that list for all iterations. For each entry in list order, execute
+the instructions after `items` with that entry as the current item.
+Finish each iteration before starting the next.
 
 ## while
 
