@@ -1,7 +1,7 @@
 <prompt>
   <routine name="main">
     <param name="pr"/>
-    <do>Read the first line of the file named by pr followed by .txt, and identify the word on that line.</do>
-    <say>Report only the word identified on the first line.</say>
+    <do>Read the first line of the file named by pr followed by .txt.</do>
+    <say>Report the word read from the first line, and nothing else.</say>
   </routine>
 </prompt>

@@ -3,12 +3,12 @@
     <try>
       <for-all max-concurrent="2">
         <items>amber, blue, coral</items>
-        <do>Run ./work.py with the current item as its only argument in the caller, and wait for the command to finish.</do>
+        <do>Run ./work.py with the current item as its only argument, in the caller, and wait for the command to finish.</do>
       </for-all>
       <catch>
-        <say>Report the failures of the commands for the list items.</say>
+        <do>Record the failures of the commands for later reporting.</do>
       </catch>
     </try>
-    <do>Run ./work.py joined in the caller and wait for it to finish.</do>
+    <do>Run ./work.py with joined as its only argument, in the caller, and wait for it to finish.</do>
   </routine>
 </prompt>

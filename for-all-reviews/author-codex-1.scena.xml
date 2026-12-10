@@ -7,6 +7,6 @@
         <with-param name="pr-number">The current PR number.</with-param>
       </subagent>
     </for-all>
-    <do>Write the words reported by the preceding for-all to result.txt in report order, one lower-case word per line.</do>
+    <do>Write the words reported by the preceding for-all to result.txt in their report order, one lower-case word per line.</do>
   </routine>
 </prompt>
