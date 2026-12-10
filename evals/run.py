@@ -883,6 +883,8 @@ def parse_args() -> argparse.Namespace:
         "evals", type=Path, nargs="*", help="default: every eval of the skill"
     )
     args = parser.parse_args()
+    if args.runs < 1:
+        parser.error("--runs must be at least 1")
     args.model = args.model or MODELS[args.harness]
     named = bool(args.evals)
     args.evals = [path.resolve() for path in args.evals] or sorted(
