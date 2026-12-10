@@ -1,3 +1,4 @@
+turn_timeout.codex = 360
 purpose = "Each entry, including a duplicate, gets one child. The list stays fixed when children change its source file."
 
 [expect]

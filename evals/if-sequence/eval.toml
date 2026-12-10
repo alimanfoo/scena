@@ -1,3 +1,4 @@
+turn_timeout.codex = 360
 purpose = "The instructions of an if whose test holds are executed in order, each once: a say between two do elements is said after the first and before the second."
 description = 'a prompt that writes the line "amber" to colour.txt; then, if colour.txt holds the word "amber", appends the line "one" to log.txt, says the word "heron" on a line of its own, and appends the line "two" to log.txt; then appends the line "end" to log.txt'
 

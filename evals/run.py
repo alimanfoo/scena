@@ -50,7 +50,9 @@ skills, and the checker that the author runs, come from the plugin in this
 working tree. Several runs are made at once, 8 by default. An eval's run
 fails if the harness exits with an error status, if its output names no session
 to resume when there is a reply, or if a turn of a session, or the
-checker, does not end within 180 seconds, when it is stopped.
+checker, exceeds its time limit. The default is 180 seconds. An eval can
+set a per-turn limit for a harness, for example `turn_timeout.codex = 360`
+at the top of eval.toml. The checker always has 180 seconds.
 
 By default the agent is a modest model at low reasoning effort: `sonnet`
 under Claude Code, and `gpt-6.1-terra` under Codex. The author may run the
@@ -135,6 +137,7 @@ class Eval:
     """
 
     folder: Path
+    turn_timeout: int
     files: dict[str, list[str]]
     order: list[dict[str, str]]
     subagents: int | None
@@ -640,7 +643,20 @@ def expected_count(*, expected: dict, name: str, path: Path) -> int | None:
     return count
 
 
-def load(*, folder: Path) -> Eval:
+def turn_timeout(*, fields: dict, harness: str, path: Path) -> int:
+    """Read the turn limit in seconds for this eval and harness."""
+    limits = fields.get("turn_timeout", {})
+    if not isinstance(limits, dict) or any(
+        name not in MODELS or type(seconds) is not int or seconds < 1
+        for name, seconds in limits.items()
+    ):
+        raise ValueError(
+            f"{path} must give turn_timeout in positive seconds per harness"
+        )
+    return limits.get(harness, TIMEOUT)
+
+
+def load(*, folder: Path, harness: str) -> Eval:
     """Return the eval in a folder.
 
     Raise ValueError if the folder is not an eval.
@@ -692,6 +708,7 @@ def load(*, folder: Path) -> Eval:
         raise ValueError(f"{path} must give expect.work an item list and a peak")
     return Eval(
         work=work,
+        turn_timeout=turn_timeout(fields=fields, harness=harness, path=path),
         folder=folder,
         files=files,
         order=order,
@@ -754,17 +771,15 @@ def trace(*, folder: Path) -> Path:
 def session(
     *,
     args: argparse.Namespace,
-    start: list[str],
+    evaluation: Eval,
     folder: Path,
     env: dict[str, str],
-    replies: list[str],
+    skill: str,
 ) -> list[str]:
     """Run a harness session in a folder, and return its problems.
 
-    The session's first turn runs the command `start`, and the session is
-    then resumed once for each reply, in turn. The harness's output, of
-    every turn, is kept beside the folder, under the same name, and so is
-    Codex's session log.
+    A play session is resumed once for each reply in the eval. Each turn's
+    output is kept beside the folder, as is the Codex session log.
     """
     output = folder.with_suffix(".jsonl")
     output.write_text("", encoding="utf-8")
@@ -775,9 +790,13 @@ def session(
         if args.harness == "claude" and work_fixture:
             options = command.index("--allowedTools") + 1
             command[options] += " Bash(./work.py:*)"
-        return turn(command=command, folder=folder, env=env)
+        return turn(
+            command=command, folder=folder, env=env, timeout=evaluation.turn_timeout
+        )
 
-    problems = run_turn(command=start)
+    arguments = PROMPT if skill == "play" else f"{PROMPT} {evaluation.description}"
+    problems = run_turn(command=command(args=args, skill=skill, arguments=arguments))
+    replies = evaluation.replies if skill == "play" else []
     for reply in replies:
         if problems:
             break
@@ -793,7 +812,9 @@ def session(
     return problems
 
 
-def turn(*, command: list[str], folder: Path, env: dict[str, str]) -> list[str]:
+def turn(
+    *, command: list[str], folder: Path, env: dict[str, str], timeout: int
+) -> list[str]:
     """Run a turn of a harness session in a folder, and return its problems.
 
     The harness's output is appended to the file beside the folder.
@@ -809,11 +830,11 @@ def turn(*, command: list[str], folder: Path, env: dict[str, str]) -> list[str]:
                 stdin=subprocess.DEVNULL,
                 stdout=output,
                 stderr=subprocess.STDOUT,
-                timeout=TIMEOUT,
+                timeout=timeout,
                 check=False,
             ).returncode
         except subprocess.TimeoutExpired:
-            return [f"the turn did not end within {TIMEOUT} seconds"]
+            return [f"the turn did not end within {timeout} seconds"]
     return [f"the harness exited with status {status}"] if status else []
 
 
@@ -853,10 +874,10 @@ def play_once(
 
     problems = session(
         args=args,
-        start=command(args=args, skill="play", arguments=PROMPT),
+        skill="play",
         folder=folder,
         env=env,
-        replies=evaluation.replies,
+        evaluation=evaluation,
     )
     trace_events = events(stream=trace(folder=folder))
     return folder, [
@@ -883,12 +904,10 @@ def author_once(
     folder = new_folder(parent=out)
     problems = session(
         args=args,
-        start=command(
-            args=args, skill="author", arguments=f"{PROMPT} {evaluation.description}"
-        ),
+        skill="author",
         folder=folder,
         env=env,
-        replies=[],
+        evaluation=evaluation,
     )
     if not problems and not (folder / PROMPT).is_file():
         problems = [f"the author wrote no {PROMPT}"]
@@ -982,6 +1001,7 @@ def record(
         f"- Harness: {version(harness=args.harness)}",
         f"- Model: {args.model}",
         f"- Effort: {args.effort}",
+        f"- Turn timeout: {evaluation.turn_timeout} seconds",
         f"- Passed: {passed} of {len(run_results)}",
         "",
         "## Runs",
@@ -1017,7 +1037,7 @@ def selected(*, args: argparse.Namespace, named: bool) -> list[Eval]:
     Raise ValueError if a folder is not an eval, if two evals have the same
     name, or if an eval named for scena:author has no description.
     """
-    evals = [load(folder=folder) for folder in args.evals]
+    evals = [load(folder=folder, harness=args.harness) for folder in args.evals]
     if len({evaluation.folder.name for evaluation in evals}) < len(evals):
         raise ValueError("two of the evals have the same name")
     if args.skill == "play":
