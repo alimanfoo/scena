@@ -282,13 +282,10 @@ failure in its own `catch` elements.
 
 ### Return
 
-A `return` element is an instruction that holds no content. When a
-`return` element is executed, the execution of the routine that holds it
-ends: what is left of the execution of each sequence of instructions and
-element that holds the `return`, up to the routine, is not executed, and
-no `try` element catches it. The execution then carries on after the
-`call` element that called the routine, and a `return` in the routine
-named `main` ends the main task.
+A `return` element holds no content. It ends the innermost routine call
+in the current task. Execution resumes after the corresponding `call`.
+If there is no such call, it ends the current task, whether that task
+started in `main`, a handler or a callback. No `try` catches a `return`.
 
 ### Exit
 
