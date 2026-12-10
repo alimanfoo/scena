@@ -13,7 +13,13 @@
       </zeroOrMore>
       <ref name="scoped"/>
       <zeroOrMore>
-        <ref name="routine"/>
+        <choice>
+          <ref name="routine"/>
+          <element name="whenever">
+            <ref name="test"/>
+            <ref name="instructions"/>
+          </element>
+        </choice>
       </zeroOrMore>
     </element>
   </define>

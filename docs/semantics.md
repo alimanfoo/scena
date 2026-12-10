@@ -15,8 +15,8 @@ requirement of the language, it interprets the specification.
 
 The semantics has five components:
 
-1. **Syntax**: a prompt is a list of contexts, a list of rules and a
-   list of routines. A routine has parameters, contexts, rules and
+1. **Syntax**: a prompt holds contexts, rules, routines and an ordered
+   list of handlers. A routine has parameters, contexts, rules and
    instructions, and each instruction holds text, calls a routine,
    branches on a test, repeats a list of instructions for each item of a
    list or while a test holds, catches a failure, ends its routine or
@@ -84,10 +84,11 @@ The semantics assumes that:
 ## Syntax
 
 The abstract syntax of a prompt is a list of contexts, a list of rules
-and a list of routines. A routine has a name, a list of parameters, each
-with a name, a list of contexts, a list of rules and a list of
-instructions. A context is a `context` element, and a rule a `rule`
-element, each of which holds text.
+and lists of routines and handlers. A handler holds a test and a list of
+instructions. A routine has a name, a list of parameters, each with a
+name, a list of contexts, a list of rules and a list of instructions. A
+context is a `context` element, and a rule a `rule` element, each of
+which holds text.
 
 Every instruction is one of these elements:
 
@@ -118,12 +119,13 @@ A test is a `test` element, which holds text.
 
 A prompt can also hold includes, each of which names another prompt's
 file. The abstract syntax of a prompt with includes is that of the
-prompt without them, with the contexts, rules and routines of each
-prompt that it includes, directly or through other prompts, each file
-once. So includes add nothing to the abstract syntax, and nothing below
-refers to them, other than to the files that they name. The prompt that
-a `subagent` element names is not part of the abstract syntax of the
-prompt that holds the element: it is a prompt of its own.
+prompt without them, with the contexts, rules, routines and handlers of
+each prompt that it includes, directly or through other prompts, each
+file once. Handler order follows expansion at the first occurrence of
+each include. So includes add nothing to the abstract syntax, and
+nothing below refers to them, other than to the files that they name.
+The prompt that a `subagent` element names is not part of the abstract
+syntax of the prompt that holds the element: it is a prompt of its own.
 
 The concrete syntax is XML. The specification's requirements of the XML,
 such as that a prompt has no document type declaration, ensure that the
@@ -243,6 +245,18 @@ that body and whose input is that message. A child that ends silently
 supplies notice of the missing report instead. A failed launch creates
 no task. Each callback starts once, after the child ends. There is no
 further ordering between its run and other ready tasks.
+
+A subsequent user input beginning a turn requests one test occurrence
+per installed `whenever`, in declaration order. For each true outcome,
+expand the handler body in a fresh task with that input and an empty
+call stack. False selects no body. Failure of the test or body is local
+to that handler. These tests and tasks have the prompt's contexts and
+rules in force. None inherits the calls of a suspended task.
+
+The input first starts its matching handlers in order, running each up
+to completion or its first suspension. It then resumes every task
+already suspended at the start of the turn. No `yield` reached during
+that turn takes that turn's input as its outcome.
 
 Given a value for each parameter of its routine named `main`, its
 **arguments**, and a sequence of outcomes, the **run** of the initial
@@ -379,11 +393,13 @@ execution, which of them there are.
 ## Executions
 
 An **execution** begins with the input that requests the prompt and
-gives its arguments. It lasts until its tasks and pending callbacks
-finish, or the session ends. A task may span turns. A child report can
-arrive in the current turn or start a later one. When another task is
-ready, the agent can run it even if the first task has yielded. The
-prompt and its includes are as they were when the execution began.
+gives its arguments. With standing handlers the execution lasts for the
+session. Otherwise it ends when all tasks and pending callbacks finish
+or the session ends, whichever comes first. A task may span turns. A
+child report can arrive in the current turn or start a later one. When
+another task is ready, the agent can run it even if the first task has
+yielded. The prompt and its includes are as they were when the execution
+began.
 
 The agent has two roles. It interprets the prompt, determining the run
 and which occurrence comes next, and it carries out each occurrence. No
@@ -562,8 +578,10 @@ A trace **conforms** to a prompt when it has a witness under which:
    occurrence and reason. Its failure does not end another task.
 7. **Yields**: a task at `yield` does no further work until the next
    user turn resumes it. The outcome is that input, or none if it never
-   arrives. Delivery of a subagent's report can start a callback without
-   resuming a yielded task.
+   arrives. The same input resumes all tasks already waiting for it,
+   after that turn's handlers have run to completion or suspension.
+   Delivery of a subagent's report can start a callback without resuming
+   a yielded task.
 8. **Subagents**: for each child, the agent attempts a fresh launch.
    After a successful launch it waits for the execution to end, except
    that a launch with a callback lets the caller continue. Every

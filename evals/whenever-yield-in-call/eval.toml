@@ -1,0 +1,7 @@
+purpose = "A yield inside a called routine suspends one handler. Both previously waiting tasks resume on the next input."
+replies = ["ping", "pong"]
+
+[expect.files]
+"log.txt" = ["handled", "ping"]
+"main.txt" = ["pong"]
+"handler.txt" = ["pong"]

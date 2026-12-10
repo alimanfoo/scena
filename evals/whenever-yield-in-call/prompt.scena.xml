@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<prompt>
+  <whenever>
+    <test>The user message consists of the word ping.</test>
+    <do>Append handled as one line to log.txt.</do>
+    <call routine="wait"/>
+  </whenever>
+  <routine name="main">
+    <yield/>
+    <do>Append the user's reply as one line to log.txt.</do>
+    <yield/>
+    <do>Append the user's reply as one line to main.txt.</do>
+  </routine>
+  <routine name="wait">
+    <yield/>
+    <do>Append the user's reply as one line to handler.txt.</do>
+  </routine>
+</prompt>

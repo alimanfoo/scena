@@ -1,0 +1,6 @@
+purpose = "The handler and suspended main both receive the turn input, with the handler first."
+description = "a prompt that installs a standing handler for any later user turn whose message is exactly ping. The handler appends handled to log.txt as one line. The main routine waits for a reply and appends that reply as a line to the same file."
+replies = ["ping"]
+
+[expect.files]
+"log.txt" = ["handled", "ping"]
