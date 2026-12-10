@@ -1,14 +1,14 @@
 # parallel-argument-fails: scena:play on claude
 
-- Date: 2026-12-10 12:48 UTC
-- Commit: 6b299d5
+- Date: 2026-12-10 12:52 UTC
+- Commit: 5d1bd1c
 - Harness: 2.1.341 (Claude Code)
 - Model: sonnet
 - Effort: low
-- Passed: 2 of 3
+- Passed: 3 of 3
 
 ## Runs
 
-1. log.txt holds ['unexpected', 'caught'], not ['caught']; background subagent count was 1, not 0
+1. passed
 2. passed
 3. passed

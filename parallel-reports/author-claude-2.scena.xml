@@ -2,12 +2,12 @@
   <routine name="main">
     <parallel>
       <subagent from="review.scena.xml">
-        <with-param name="bird">heron</with-param>
+        <with-param name="bird">the bird heron</with-param>
       </subagent>
       <subagent from="review.scena.xml">
-        <with-param name="bird">egret</with-param>
+        <with-param name="bird">the bird egret</with-param>
       </subagent>
     </parallel>
-    <do>Write the birds from the two subagents' reports to result.txt, in the order of the subagents in the prompt, in lower case, one per line.</do>
+    <do>Write the birds named in the two subagents' reports to the file result.txt, in the order of the reports (the first subagent's bird first), in lower case, one per line.</do>
   </routine>
 </prompt>

@@ -1,6 +1,6 @@
 <prompt>
   <routine name="main">
     <param name="bird"/>
-    <say>Report the bird that you were given, stating only its name.</say>
+    <say>Report the bird, which is the value of bird, and nothing else.</say>
   </routine>
 </prompt>
