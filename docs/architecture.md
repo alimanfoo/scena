@@ -83,10 +83,10 @@ as [releasing](releasing.md) describes.
 
 ## Tests and evals
 
-`tests/` holds the tests of the checker. They are deterministic and
-cheap to run, so CI runs them on every pull request and every push to
-main. They fail unless they run every line and every branch of the
-checker.
+`tests/` holds deterministic tests of the checker and the eval runner.
+CI runs them on every pull request and every push to main. The suite
+requires full line and branch coverage of the checker. The runner tests
+use harness traces to check how it counts active subagents.
 
 `tests/schema/` holds prompts that the schema should accept and prompts
 that it should reject. In `tests/check/`, each prompt sits beside its
