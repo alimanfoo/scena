@@ -21,7 +21,8 @@ The semantics has five components:
    branches on a test, repeats a list of instructions for each item of a
    list or while a test holds, catches a failure, ends its routine or
    the run, suspends the execution until the next input, or delegates
-   prompts to subagents, singly or in parallel.
+   prompts to subagents or groups independent work for parallel
+   execution.
 2. **Dynamic semantics**: the run of a task is the sequence of
    occurrences that its control flow gives, given the values of its
    arguments and the outcome of each occurrence that takes one: a truth

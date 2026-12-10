@@ -91,27 +91,26 @@ turn, or wait with `wait_agent` on Codex. Never sleep or poll.
 
 ## parallel and for-all
 
-Take `parallel` children in document order. For `for-all`, read the list
-once. Each entry, including duplicates, binds the current item in its
-`do` or subagent arguments. An empty list gives no children or reports.
+Take children in document order for `parallel`. For `for-all`, read the
+list once and take every entry in order, including duplicates. Bind the
+entry in its `do` or subagent arguments. Resolve all subagent arguments
+before starting any child. If one fails, propagate that failure.
 
-Resolve all subagent arguments before starting any work in the group. If
-one fails, propagate its failure immediately. Otherwise start children
-in order, filling capacity before waiting. Execute each `do` yourself,
-batching tool calls or starting background work as available. A
-`max-concurrent` slot stays occupied until the iteration's requested
-work finishes, including work running in the background.
+Do local work yourself. Start children together as capacity permits.
+Under Claude Code, batched foreground Bash calls can run serially. For
+independent commands use Bash with `run_in_background: true` and wait
+for completion notices. A `max-concurrent` slot stays occupied until the
+requested work finishes.
 
-Launch each subagent as above. Under Claude Code use foreground Agent
-calls together for a group of subagents. When the caller also has work
-to do, use background Agents so it can continue. Under Codex collect
-child IDs and release finished slots as needed.
+In a mixed group launch each Claude Code Agent with
+`run_in_background: true` before waiting for reports. For a group of
+subagents use foreground Agent calls together. Under Codex collect child
+IDs and release finished slots as needed.
 
 Attempt every child even after a failure. Wait for all started work
-before executing a catch or the next instruction. Report group failure
-with each failed child's position and reason (also its item for
-`for-all`). On success only subagents contribute reports, in child
-order. Later instructions may also refer to what each `do` produced.
+before a catch or the next instruction. Propagate one failure with each
+failed child's position and reason (also its item for `for-all`).
+Otherwise collect only the subagent reports, in child order.
 
 ## if
 

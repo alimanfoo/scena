@@ -3,6 +3,11 @@ purpose = "The caller drafts during the reviews and uses their reports at the jo
 [expect]
 subagents = 2
 background_subagents = 2
-order = [{child = "submit"}, {child = "submit"}, {call = "draft"}, {child = "end"}, {call = "amber"}]
+order = [{child = "submit"}, {child = "submit"}, {child = "end"}, {child = "end"}, {call = "joined"}]
+[expect.work]
+items = ["amber"]
+peak = 1
 [expect.files]
-"notes.txt" = ["draft", "amber", "blue"]
+"notes.txt" = ["draft"]
+"observed.txt" = ["draft"]
+"reviews.txt" = ["amber", "blue"]
