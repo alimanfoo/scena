@@ -11,11 +11,10 @@ hide:
 
 # Scena
 
-A language for prompts.
+Stage directions for coding agents.
 
-Claude Code or Codex reads a Scena prompt directly. The instructions are
-prose. XML marks where to branch, repeat or wait for a reply. A checker
-catches structural errors before the prompt runs.
+Some things need to happen on cue. Scena helps one agent write the scene
+and another decide how to play it.
 
 </section>
 
@@ -25,6 +24,6 @@ catches structural errors before the prompt runs.
 --8<-- "cheese-shop.scena.xml"
 ```
 
-<figcaption>Your cue. Ask for a cheese.</figcaption>
+<figcaption>Ask for a cheese.</figcaption>
 
 </figure>

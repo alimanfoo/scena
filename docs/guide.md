@@ -1,5 +1,24 @@
 # Tutorial
 
+## Installation
+
+Install the Scena plugin from your terminal using the commands for your
+agent.
+
+For **Claude Code**, run:
+
+```sh
+claude plugin marketplace add alimanfoo/scena
+claude plugin install scena@scena
+```
+
+For **Codex**, run:
+
+```sh
+codex plugin marketplace add alimanfoo/scena
+codex plugin add scena@scena
+```
+
 ## The cheese shop
 
 You are the customer in Monty Python's cheese shop. The agent is the
@@ -13,30 +32,15 @@ The proprietor must account for each one.
 ### Play the cheese shop
 
 [Download the cheese shop](examples/cheese-shop.scena.xml){download="cheese-shop.scena.xml"}
-into your working directory. Install Scena from your terminal using the
-commands for your agent.
+into your working directory, then open your agent there.
 
-For **Claude Code**, run:
-
-```sh
-claude plugin marketplace add alimanfoo/scena
-claude plugin install scena@scena
-```
-
-Then, in Claude Code:
+In **Claude Code**, enter:
 
 ```text
 /scena:play cheese-shop.scena.xml
 ```
 
-For **Codex**, run:
-
-```sh
-codex plugin marketplace add alimanfoo/scena
-codex plugin add scena@scena
-```
-
-Then, in Codex:
+In **Codex**, enter:
 
 ```text
 $scena:play cheese-shop.scena.xml
