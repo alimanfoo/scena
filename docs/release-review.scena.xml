@@ -6,6 +6,9 @@
     docs/standard.md at that revision. The scope is every file except
     poc/, uv.lock and the eval records.</do>
     <say>Report each finding with its file, the criterion it violates,
-    and the evidence, or state that the review found none.</say>
+    and the evidence. For a proposed change to scena:author or
+    scena:play, identify any existing requirement it violates and
+    describe the incorrect behavior. If there are no findings, say
+    so.</say>
   </routine>
 </prompt>
