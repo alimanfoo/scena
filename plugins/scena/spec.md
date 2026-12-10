@@ -64,7 +64,7 @@ can refer to other instructions, and to what they produced. The text
 cannot cause an instruction to be executed, skipped or repeated, or
 change the order in which instructions are executed, other than through
 the truth value of a test, the list that the `items` element of a
-`for-each` element describes, or a failure.
+`for-each` or `for-all` element describes, or a failure.
 
 ### Do
 
@@ -108,9 +108,9 @@ request 42", for instance, rather than "this pull request".
 When a `subagent` element is executed, the agent has another agent, a
 subagent, which starts with nothing of the agent's conversation, execute
 that prompt, with those values as its arguments, and, outside a
-`parallel`, waits until the subagent's execution has ended. The
-subagent's last message is what the `subagent` element produced, and the
-text of later instructions can refer to it. Nothing else of the
+`parallel` or `for-all`, waits until the subagent's execution has ended.
+The subagent's last message is what the `subagent` element produced, and
+the text of later instructions can refer to it. Nothing else of the
 subagent's conversation reaches the agent, so, by convention, a prompt
 that a subagent executes ends with a `say` element that states what its
 caller needs. What the subagent changes, such as files, stays changed.
@@ -175,6 +175,26 @@ elements that the `for-each` element holds, means the item of that
 iteration, and where `for-each` elements are nested, a reference that
 could mean the item of more than one of them means the item of the
 innermost. What the iterations do does not change the list.
+
+### For-all
+
+A `for-all` element holds an `items` element followed by one `subagent`.
+Its optional `max-concurrent` attribute is a positive integer written as
+for the `limit` of a `while`.
+
+The agent establishes the list once. Each entry gives one child,
+including repeated entries. In list order, the agent establishes each
+child's arguments in document order. In its `with-param` elements the
+current item means that entry. Failure to establish the list or an
+argument propagates before any launch.
+
+The agent submits the children in list order, running them in parallel
+as capacity permits. At most `max-concurrent` children of this group may
+be active at once if the attribute is present. As for `parallel`, the
+agent attempts every child and waits for all that started. It produces
+their reports in list order, or one failure giving the position, item
+and reason for each failed child. An empty list produces an empty list
+of reports.
 
 ### While
 

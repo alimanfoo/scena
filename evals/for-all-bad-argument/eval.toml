@@ -1,0 +1,8 @@
+purpose = "Failure during preparation is caught before any launch."
+
+[expect]
+subagents = 0
+peak_children = 0
+
+[expect.files]
+"log.txt" = ["caught"]

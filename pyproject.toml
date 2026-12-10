@@ -17,7 +17,7 @@ dev = [
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 # The checker is a script in the plugin, which the tests import as `check`.
-pythonpath = ["plugins/scena/skills/author/scripts"]
+pythonpath = ["plugins/scena/skills/author/scripts", "evals"]
 addopts = ["--cov"]
 # A test with no cases fails, so that a folder of prompts cannot go missing
 # unnoticed.

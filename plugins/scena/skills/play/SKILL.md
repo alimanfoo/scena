@@ -71,28 +71,36 @@ absolute, with `--<name> "<value>"` for each `with-param`:
 `$scena:play <path> --<name> "<value>"` under Codex. Under Claude Code,
 launch it with the Agent tool, in the foreground, as a `general-purpose`
 agent, never a `fork`. Under Codex, launch it with `spawn_agent`, with
-`fork_turns` set to `none`. Outside a `parallel`, wait for this child
-before continuing. Under Codex use `wait_agent`, repeating it whenever
-it returns before the subagent has finished. Send the subagent no other
-input, and do not sleep, poll or end your turn to wait. The subagent's
-last message is what the `subagent` produced. If that message reports
-that the subagent's execution failed, the `subagent` has failed. Then
-carry on with the instruction after the `subagent`.
+`fork_turns` set to `none`. Outside a `parallel` or `for-all`, wait for
+this child before continuing. Under Codex use `wait_agent`, repeating it
+whenever it returns before the subagent has finished. Send the subagent
+no other input, and do not sleep, poll or end your turn to wait. The
+subagent's last message is what the `subagent` produced. If that message
+reports that the subagent's execution failed, the `subagent` has failed.
+Then carry on with the instruction after the `subagent`.
 
-## parallel
+## parallel and for-all
 
-Resolve every child's arguments in document order before launching any.
-If one fails, propagate that failure immediately. Otherwise launch the
-children as for `subagent`, in document order, filling the available
-slots before waiting. Under Claude Code use foreground Agent calls in
-one response for the children that fit. Under Codex collect the child
-IDs, wait for any when capacity is full, and release finished slots as
-needed. A temporary capacity limit defers the next launch.
+For `parallel`, take the children in document order and fill available
+slots before waiting. For `for-all`, read the list once. Take one child
+per entry in list order, including duplicates. Bind that entry as the
+current item in its arguments. An empty list gives no children and no
+reports.
+
+Resolve every child's arguments in order before launching any. If one
+fails, propagate that failure immediately. Otherwise launch the children
+as for `subagent`, in order, using the available slots. Keep within the
+group's `max-concurrent` if given. Under Claude Code use foreground
+Agent calls in one response for the children that fit. Under Codex
+collect the child IDs, wait for any when capacity is full, and release
+finished slots as needed. A temporary capacity limit defers the next
+launch.
 
 Attempt the remaining children even if a launch or execution fails. Wait
 until every launched child has ended before executing a catch or the
 next instruction. Propagate one failure giving each failed child's
-position and reason, or use the last messages in child order.
+position and reason (also its item for `for-all`), or use the last
+messages in child order.
 
 ## if
 
@@ -116,14 +124,10 @@ instruction after the `choose`.
 
 ## for-each
 
-A `for-each` element is an instruction to do some work once for each
-item of a list. When you reach a `for-each` instruction, find out what
-list its `items` describes at that point, as you decide the `test` of an
-`if`. Then, for each item in turn, in the list's order, execute the
-instructions that follow the `items`, reading a reference to an item of
-the list as that item, and finish each iteration before you start the
-next. What the iterations do does not change the list. Then carry on
-with the instruction after the `for-each`.
+Establish the list described by `items` at this point, as for a test.
+Keep that list for all iterations. For each entry in list order, execute
+the instructions after `items` with that entry as the current item.
+Finish each iteration before starting the next.
 
 ## while
 
@@ -180,7 +184,7 @@ a `with-param` fails when you cannot establish what it asks for: do not
 guess. A `subagent` fails when its subagent cannot be launched, ends
 with no last message, or reports that its execution failed. Do not count
 work that a `rule` forbids as failed: do not do it, and say so. When a
-child of a `parallel` fails, finish the group as above. When a failure
+child of a group fails, finish the group as above. When a failure
 propagates, do nothing more of the instructions that hold it, and
 propagate the failure outward, through the routines that called its
 routine, to the nearest `try` whose instructions before its `catch`

@@ -71,6 +71,7 @@
         <ref name="if"/>
         <ref name="choose"/>
         <ref name="for-each"/>
+        <ref name="for-all"/>
         <ref name="while"/>
         <ref name="try"/>
         <ref name="assert"/>
@@ -148,19 +149,39 @@
 
   <define name="for-each">
     <element name="for-each">
-      <element name="items">
-        <text/>
-      </element>
+      <ref name="items"/>
       <ref name="instructions"/>
     </element>
+  </define>
+
+  <define name="for-all">
+    <element name="for-all">
+      <optional>
+        <attribute name="max-concurrent">
+          <ref name="positive-integer"/>
+        </attribute>
+      </optional>
+      <ref name="items"/>
+      <ref name="subagent"/>
+    </element>
+  </define>
+
+  <define name="items">
+    <element name="items">
+      <text/>
+    </element>
+  </define>
+
+  <define name="positive-integer">
+    <data type="string">
+      <param name="pattern">[1-9][0-9]*</param>
+    </data>
   </define>
 
   <define name="while">
     <element name="while">
       <attribute name="limit">
-        <data type="string">
-          <param name="pattern">[1-9][0-9]*</param>
-        </data>
+        <ref name="positive-integer"/>
       </attribute>
       <ref name="test"/>
       <ref name="instructions"/>

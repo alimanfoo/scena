@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<prompt>
+  <routine name="main">
+    <try>
+      <for-all>
+        <items>The PR numbers in missing.txt.</items>
+        <subagent from="review.scena.xml">
+          <with-param name="pr">The current PR number.</with-param>
+        </subagent>
+      </for-all>
+      <do>Append passed to log.txt.</do>
+      <catch>
+        <do>Append caught to log.txt.</do>
+      </catch>
+    </try>
+  </routine>
+</prompt>

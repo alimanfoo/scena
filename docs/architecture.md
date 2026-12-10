@@ -83,10 +83,10 @@ as [releasing](releasing.md) describes.
 
 ## Tests and evals
 
-`tests/` holds the tests of the checker. They are deterministic and
-cheap to run, so CI runs them on every pull request and every push to
-main. They fail unless they run every line and every branch of the
-checker.
+`tests/` holds deterministic tests of the checker and the eval runner.
+CI runs them on every pull request and every push to main. The suite
+requires full line and branch coverage of the checker. The runner tests
+use harness traces to check how it counts active subagents.
 
 `tests/schema/` holds prompts that the schema should accept and prompts
 that it should reject. In `tests/check/`, each prompt sits beside its
@@ -98,8 +98,9 @@ Each eval in `evals/` has an agent execute a prompt and checks what the
 agent did. The eval's folder holds the prompt, any other prompt files it
 needs, and `eval.toml`. This file states the eval's purpose and the
 expected contents of each file after execution. It can also specify how
-many subagents the agent launches and the order of messages, tool calls,
-and submissions and completions of direct children.
+many subagents the agent launches, the peak number of active direct
+children, and the order of messages, tool calls, and submissions and
+completions of direct children.
 
 An eval of `scena:play` plays the eval's prompt. An eval of
 `scena:author` starts with a user's description in `eval.toml`. The
