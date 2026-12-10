@@ -10,6 +10,6 @@
         <with-param name="bird">egret</with-param>
       </subagent>
     </parallel>
-    <do>Write the birds in the first and second reports to result.txt, one per line, in report order.</do>
+    <do>Write the birds in the first and second reports to result.txt, in lower case, one per line, in report order.</do>
   </routine>
 </prompt>

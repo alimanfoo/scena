@@ -72,8 +72,8 @@ absolute, with `--<name> "<value>"` for each `with-param`:
 launch it with the Agent tool, in the foreground, as a `general-purpose`
 agent, never a `fork`. Under Codex, launch it with `spawn_agent`, with
 `fork_turns` set to `none`. Outside a `parallel`, wait for this child
-before continuing. Under Codex call `wait_agent` again whenever it
-returns before the subagent has finished. Send the subagent no other
+before continuing. Under Codex use `wait_agent`, repeating it whenever
+it returns before the subagent has finished. Send the subagent no other
 input, and do not sleep, poll or end your turn to wait. The subagent's
 last message is what the `subagent` produced. If that message reports
 that the subagent's execution failed, the `subagent` has failed. Then
@@ -179,12 +179,13 @@ A `do` fails when its work is not achieved, and a `test`, an `items` or
 a `with-param` fails when you cannot establish what it asks for: do not
 guess. A `subagent` fails when its subagent cannot be launched, ends
 with no last message, or reports that its execution failed. Do not count
-work that a `rule` forbids as failed: do not do it, and say so. When one
-fails, do nothing more of the instructions that hold it, and propagate
-the failure outward, through the routines that called its routine, to
-the nearest `try` whose instructions before its `catch` elements hold
-it. If no `try` catches it, stop executing the prompt, and say which
-element failed, and why.
+work that a `rule` forbids as failed: do not do it, and say so. When a
+child of a `parallel` fails, finish the group as above. When a failure
+propagates, do nothing more of the instructions that hold it, and
+propagate the failure outward, through the routines that called its
+routine, to the nearest `try` whose instructions before its `catch`
+elements hold it. If no `try` catches it, stop executing the prompt, and
+say which element failed, and why.
 
 ## context
 

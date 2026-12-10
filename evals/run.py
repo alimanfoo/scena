@@ -10,9 +10,11 @@ no lines. `eval.toml` may also state an order of events, and a description
 of the prompt, as a user would give it to `scena:author`. An order is a
 list of items, each either a line that the agent says in its own messages,
 as `{ say = "heron" }`, or a word in the arguments of one of its tool
-calls, as `{ call = "one" }`. `eval.toml` may also state replies, a list of
-inputs, as a user would give them to a prompt that yields: the session
-that plays the prompt is resumed once for each reply, in turn, with that
+calls, as `{ call = "one" }`, or a submission or completion of a direct
+child, as `{ child = "submit" }` or `{ child = "end" }`.
+`eval.toml` may also state replies, a list of inputs, as a user would give them
+to a prompt that yields: the session that plays the prompt is resumed once for each
+reply, in turn, with that
 reply as its input. It may also state `subagents`, the number of subagents
 that the session that plays the prompt, and its subagents, should launch
 in all as `scena:play` requires: under Claude Code, with the Agent tool,
@@ -323,10 +325,10 @@ def differences(*, expected: dict[str, list[str]], folder: Path) -> list[str]:
 
 @dataclass(frozen=True)
 class Event:
-    """A line of one of the agent's messages, or one of its tool calls.
+    """A message line, tool call, or direct child submission or completion.
 
     The text is the line, or the tool call's arguments as JSON. The response
-    identifies the response that holds the event.
+    identifies the response, or the child notification for a completion.
     """
 
     kind: str
@@ -342,22 +344,39 @@ def lines(*, text: str, response: str) -> list[Event]:
     ]
 
 
-def claude_events(*, event: dict) -> list[Event]:
+def claude_events(*, event: dict, children: set[str]) -> list[Event]:
     """Return the events in one of Claude Code's output events.
 
-    Only its assistant events are read, since its output ends with the
-    turn's result, which repeats the last message, and only those of the
-    session's own agent, not of a subagent, whose events name the tool call
-    that launched it. A response is identified by its message's id.
+    Children holds the IDs of the parent's Agent calls awaiting completion.
+    Claude Code also reports progress of other tools and of nested agents.
     """
-    if event.get("type") != "assistant" or event.get("parent_tool_use_id"):
+    if event.get("parent_tool_use_id"):
         return []
-    response = event["message"]["id"]
+    if event.get("subtype") == "task_notification":
+        child = event.get("tool_use_id")
+        if child in children and event.get("status") in (
+            "completed",
+            "failed",
+            "stopped",
+        ):
+            children.remove(child)
+            return [Event(kind="child", text="end", response=child)]
+    if event.get("type") != "assistant":
+        return []
+    return claude_response(message=event["message"], children=children)
+
+
+def claude_response(*, message: dict, children: set[str]) -> list[Event]:
+    """Read a response and remember the tools that submit children."""
+    response = message["id"]
     found = []
-    for block in event["message"]["content"]:
+    for block in message["content"]:
         if block["type"] == "text":
             found += lines(text=block["text"], response=response)
         elif block["type"] == "tool_use":
+            if block["name"] == "Agent":
+                children.add(block["id"])
+                found.append(Event(kind="child", text="submit", response=response))
             found.append(
                 Event(kind="call", text=json.dumps(block["input"]), response=response)
             )
@@ -376,8 +395,16 @@ def codex_events(*, entry: dict, response: str) -> list[Event]:
     if item["type"] == "message" and item["role"] == "assistant":
         text = "".join(part.get("text", "") for part in item["content"])
         return lines(text=text, response=response)
+    if item["type"] == "agent_message" and any(
+        part.get("text", "").startswith("Message Type: FINAL_ANSWER\n")
+        for part in item["content"]
+    ):
+        return [Event(kind="child", text="end", response=response)]
     if item["type"].endswith("_call"):
-        return [Event(kind="call", text=json.dumps(item), response=response)]
+        call = Event(kind="call", text=json.dumps(item), response=response)
+        if item.get("name") == "spawn_agent":
+            return [Event(kind="child", text="submit", response=response), call]
+        return [call]
     return []
 
 
@@ -388,12 +415,13 @@ def events(*, stream: Path) -> list[Event]:
     not an event. Lines that are not JSON, such as warnings, are skipped.
     """
     found = []
+    children: set[str] = set()
     for number, line in enumerate(stream.read_text(encoding="utf-8").splitlines()):
         try:
             event = json.loads(line)
         except json.JSONDecodeError:
             continue
-        found += claude_events(event=event) + codex_events(
+        found += claude_events(event=event, children=children) + codex_events(
             entry=event, response=str(number)
         )
     return found
@@ -466,8 +494,8 @@ def handoff_problems(*, expected: int | None, folder: Path) -> list[str]:
 
 def matches(*, item: dict[str, str], event: Event) -> bool:
     """Return whether an event matches an item of an eval's order."""
-    if "say" in item:
-        return event.kind == "say" and event.text == item["say"]
+    if "call" not in item:
+        return item.get(event.kind) == event.text
     pattern = rf"\b{re.escape(item['call'])}\b"
     return event.kind == "call" and re.search(pattern, event.text) is not None
 
@@ -532,11 +560,16 @@ def load(*, folder: Path) -> Eval:
     if not all(
         isinstance(item, dict)
         and len(item) == 1
-        and next(iter(item)) in ("say", "call")
+        and (
+            next(iter(item)) in ("say", "call")
+            or item.get("child") in ("submit", "end")
+        )
         and isinstance(next(iter(item.values())), str)
         for item in order
     ):
-        raise ValueError(f"{path} must give each item of the order as say or call")
+        raise ValueError(
+            f"{path} must give each item of the order as say, call or child"
+        )
     subagents = fields["expect"].get("subagents")
     if subagents is not None and (
         not isinstance(subagents, int) or isinstance(subagents, bool) or subagents < 0

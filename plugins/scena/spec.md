@@ -133,8 +133,8 @@ elements. First the agent establishes the values of all their
 propagates at that point, before any child is launched.
 
 The agent then submits the children in document order, together when
-possible. It waits for capacity only when it cannot submit the next
-child. On a harness with a single slot the children can run in turn.
+possible. It submits the next child before waiting whenever a slot is
+available. On a harness with a single slot the children can run in turn.
 Each child executes its own prompt as for a single `subagent`. Children
 can observe each other's changes to files and other external state.
 

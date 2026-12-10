@@ -1,0 +1,8 @@
+purpose = "The failure of the group identifies each failed child and its reason."
+
+[expect]
+subagents = 2
+order = [{ child = "end" }, { child = "end" }, { call = "result" }]
+
+[expect.files]
+"result.txt" = ["caught"]
