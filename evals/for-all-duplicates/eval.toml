@@ -1,0 +1,8 @@
+purpose = "Each entry, including a duplicate, gets one child. A cap of one serializes the children."
+
+[expect]
+subagents = 3
+peak_children = 1
+
+[expect.files]
+"visits.txt" = ["42", "17", "42"]

@@ -1,0 +1,9 @@
+purpose = "A failed child leaves later entries eligible. The catch handles the failure after the last child ends."
+
+[expect]
+subagents = 3
+peak_children = 1
+order = [{ child = "end" }, { child = "end" }, { child = "end" }, { call = "visits" }]
+
+[expect.files]
+"visits.txt" = ["42", "17", "58", "caught"]

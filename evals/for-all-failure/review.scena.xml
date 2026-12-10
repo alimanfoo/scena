@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<prompt>
+  <routine name="main">
+    <param name="pr"/>
+    <do>Append pr as a line to visits.txt.</do>
+    <if>
+      <test>pr is 17.</test>
+      <assert>The file missing.txt exists.</assert>
+    </if>
+    <say>Say which PR you reviewed.</say>
+  </routine>
+</prompt>

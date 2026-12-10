@@ -1,0 +1,1 @@
+for-all-missing-parameter.scena.xml:6: <subagent> gives no value for the parameter "word" of the routine "main" of "subagents/word.scena.xml"

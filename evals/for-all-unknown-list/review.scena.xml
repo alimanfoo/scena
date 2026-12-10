@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<prompt>
+  <routine name="main">
+    <param name="pr"/>
+    <say>Report the word on the first line of the file named for pr with the extension .txt.</say>
+  </routine>
+</prompt>

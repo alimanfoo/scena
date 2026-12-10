@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<prompt>
+  <routine name="main">
+    <for-all>
+      <items>All files.</items>
+      <subagent from="main-only.scena.xml"/>
+      <subagent from="main-only.scena.xml"/>
+    </for-all>
+  </routine>
+</prompt>

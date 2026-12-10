@@ -12,10 +12,11 @@ list of items, each either a line that the agent says in its own messages,
 as `{ say = "heron" }`, or a word in the arguments of one of its tool
 calls, as `{ call = "one" }`, or a submission or completion of a direct
 child, as `{ child = "submit" }` or `{ child = "end" }`.
-`eval.toml` may also state replies, a list of inputs, as a user would give them
-to a prompt that yields: the session that plays the prompt is resumed once for each
-reply, in turn, with that
-reply as its input. It may also state `subagents`, the number of subagents
+An optional `expect.peak_children` gives the expected peak number of
+active direct children, measured from confirmed starts to completions.
+An eval may give replies for a prompt that yields. The runner resumes
+the session with each reply in turn. It may also state `subagents`,
+the number of subagents
 that the session that plays the prompt, and its subagents, should launch
 in all as `scena:play` requires: under Claude Code, with the Agent tool,
 in the foreground, and not as a fork, with a task that invokes
@@ -134,6 +135,7 @@ class Eval:
     files: dict[str, list[str]]
     order: list[dict[str, str]]
     subagents: int | None
+    peak_children: int | None
     replies: list[str]
     description: str | None
 
@@ -334,6 +336,7 @@ class Event:
     kind: str
     text: str
     response: str
+    child: str | None = None
 
 
 def lines(*, text: str, response: str) -> list[Event]:
@@ -352,15 +355,17 @@ def claude_events(*, event: dict, children: set[str]) -> list[Event]:
     """
     if event.get("parent_tool_use_id"):
         return []
-    if event.get("subtype") == "task_notification":
-        child = event.get("tool_use_id")
-        if child in children and event.get("status") in (
+    child = event.get("tool_use_id")
+    if child in children:
+        if event.get("subtype") == "task_started":
+            return [Event(kind="child", text="start", response=child, child=child)]
+        if event.get("subtype") == "task_notification" and event.get("status") in (
             "completed",
             "failed",
             "stopped",
         ):
             children.remove(child)
-            return [Event(kind="child", text="end", response=child)]
+            return [Event(kind="child", text="end", response=child, child=child)]
     if event.get("type") != "assistant":
         return []
     return claude_response(message=event["message"], children=children)
@@ -383,7 +388,18 @@ def claude_response(*, message: dict, children: set[str]) -> list[Event]:
     return found
 
 
-def codex_events(*, entry: dict, response: str) -> list[Event]:
+def codex_child_start(*, output: str, response: str) -> list[Event]:
+    """Read the task name from a successful spawn result."""
+    try:
+        result = json.loads(output)
+    except json.JSONDecodeError:
+        return []
+    if isinstance(result, dict) and isinstance(child := result.get("task_name"), str):
+        return [Event(kind="child", text="start", response=response, child=child)]
+    return []
+
+
+def codex_events(*, entry: dict, response: str, spawns: set[str]) -> list[Event]:
     """Return the events in one entry of Codex's session log.
 
     The log records each item of a response apart, so each item is a
@@ -392,6 +408,9 @@ def codex_events(*, entry: dict, response: str) -> list[Event]:
     if entry.get("type") != "response_item":
         return []
     item = entry["payload"]
+    if item["type"] == "function_call_output" and item["call_id"] in spawns:
+        spawns.remove(item["call_id"])
+        return codex_child_start(output=item["output"], response=response)
     if item["type"] == "message" and item["role"] == "assistant":
         text = "".join(part.get("text", "") for part in item["content"])
         return lines(text=text, response=response)
@@ -399,12 +418,16 @@ def codex_events(*, entry: dict, response: str) -> list[Event]:
         part.get("text", "").startswith("Message Type: FINAL_ANSWER\n")
         for part in item["content"]
     ):
-        return [Event(kind="child", text="end", response=response)]
+        return [
+            Event(kind="child", text="end", response=response, child=item["author"])
+        ]
     if item["type"].endswith("_call"):
         call = Event(kind="call", text=json.dumps(item), response=response)
+        found = [call]
         if item.get("name") == "spawn_agent":
-            return [Event(kind="child", text="submit", response=response), call]
-        return [call]
+            spawns.add(item["call_id"])
+            found.insert(0, Event(kind="child", text="submit", response=response))
+        return found
     return []
 
 
@@ -416,13 +439,14 @@ def events(*, stream: Path) -> list[Event]:
     """
     found = []
     children: set[str] = set()
+    spawns: set[str] = set()
     for number, line in enumerate(stream.read_text(encoding="utf-8").splitlines()):
         try:
             event = json.loads(line)
         except json.JSONDecodeError:
             continue
         found += claude_events(event=event, children=children) + codex_events(
-            entry=event, response=str(number)
+            entry=event, response=str(number), spawns=spawns
         )
     return found
 
@@ -500,14 +524,37 @@ def matches(*, item: dict[str, str], event: Event) -> bool:
     return event.kind == "call" and re.search(pattern, event.text) is not None
 
 
-def disorder(*, order: list[dict[str, str]], stream: Path) -> list[str]:
+def peak_problems(*, expected: int | None, trace_events: list[Event]) -> list[str]:
+    """Compare the expected peak with the direct children active in the trace."""
+    if expected is None:
+        return []
+    active: set[str] = set()
+    peak = 0
+    for event in trace_events:
+        if event.child is None:
+            continue
+        if event.text == "start" and event.child not in active:
+            active.add(event.child)
+            peak = max(peak, len(active))
+        elif event.text == "end" and event.child in active:
+            active.remove(event.child)
+        else:
+            return [f"unmatched child {event.text} for {event.child}"]
+    if active:
+        return [f"children with no recorded completion: {', '.join(sorted(active))}"]
+    return (
+        [] if peak == expected else [f"peak active children was {peak}, not {expected}"]
+    )
+
+
+def disorder(*, order: list[dict[str, str]], trace_events: list[Event]) -> list[str]:
     """Return a problem if the session's events do not match the order.
 
     Each item is matched by the first event that matches it after the event
     that matched the item before. No two matched tool calls may be in one
     response.
     """
-    remaining = iter(events(stream=stream))
+    remaining = iter(trace_events)
     calls = []
     for item in order:
         event = next(
@@ -541,6 +588,14 @@ def checker_errors(*, folder: Path) -> list[str]:
     return output or [f"the checker exited with status {result.returncode}"]
 
 
+def expected_count(*, expected: dict, name: str, path: Path) -> int | None:
+    """Read an optional nonnegative count from the eval expectations."""
+    count = expected.get(name)
+    if count is not None and (type(count) is not int or count < 0):
+        raise ValueError(f"{path} must give {name} as a number of zero or more")
+    return count
+
+
 def load(*, folder: Path) -> Eval:
     """Return the eval in a folder.
 
@@ -570,11 +625,6 @@ def load(*, folder: Path) -> Eval:
         raise ValueError(
             f"{path} must give each item of the order as say, call or child"
         )
-    subagents = fields["expect"].get("subagents")
-    if subagents is not None and (
-        not isinstance(subagents, int) or isinstance(subagents, bool) or subagents < 0
-    ):
-        raise ValueError(f"{path} must give subagents as a number of zero or more")
     replies = fields.get("replies", [])
     # A reply that begins with a hyphen would be read as an option.
     if not isinstance(replies, list) or not all(
@@ -591,7 +641,12 @@ def load(*, folder: Path) -> Eval:
         folder=folder,
         files=files,
         order=order,
-        subagents=subagents,
+        subagents=expected_count(
+            expected=fields["expect"], name="subagents", path=path
+        ),
+        peak_children=expected_count(
+            expected=fields["expect"], name="peak_children", path=path
+        ),
         replies=replies,
         description=description,
     )
@@ -735,10 +790,12 @@ def play_once(
         env=env,
         replies=evaluation.replies,
     )
+    trace_events = events(stream=trace(folder=folder))
     return folder, [
         *problems,
         *differences(expected=evaluation.files, folder=folder),
-        *disorder(order=evaluation.order, stream=trace(folder=folder)),
+        *disorder(order=evaluation.order, trace_events=trace_events),
+        *peak_problems(expected=evaluation.peak_children, trace_events=trace_events),
         *handoff_problems(expected=evaluation.subagents, folder=folder),
     ]
 

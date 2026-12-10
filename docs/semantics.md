@@ -99,6 +99,8 @@ Every instruction is one of these elements:
   for each parameter of that prompt's routine named `main`, in a
   `with-param` element;
 - a `parallel` element, which holds two or more `subagent` elements;
+- a `for-all` element, which holds an `items` element and a `subagent`
+  element, and may have a positive integer bounding its active children;
 - an `if` element, which holds a test and a list of instructions;
 - a `choose` element, which holds a list of `when` elements, each with a
   test and a list of instructions, and may hold an `otherwise` element,
@@ -152,8 +154,8 @@ occurrence, other than one of a `say` element, the occurrence takes an
   **success**: that what it requests is achieved;
 - an occurrence of a `subagent` element takes a **message**: the last
   message of the subagent's execution;
-- an occurrence of a `parallel` element takes a **list of messages**:
-  the last message of each child, in document order;
+- an occurrence of a `parallel` or `for-all` element takes a **list of
+  messages**: the last message of each child, in child order;
 - any of these occurrences takes a **failure** instead, when what it
   requests is not achieved;
 - an occurrence of a `yield` element takes an **input**: the input that
@@ -173,6 +175,9 @@ sequence of its instructions, in order, with:
   order, then the `subagent` element itself;
 - each `parallel` element replaced by all its children's `with-param`
   elements in document order, then the `parallel` element itself;
+- each `for-all` element replaced by its `items` element, then for each
+  list entry in order the `with-param` elements of its `subagent` in
+  document order, then the `for-all` element itself;
 - each `if` element replaced by its test, then, if the test's truth
   value is true, the expansion of its instructions;
 - each `choose` element replaced by the tests of its `when` elements, in
@@ -234,8 +239,9 @@ is the expansion of its routine named `main`, or the empty sequence if
 it has no such routine. The run **fails** if that expansion fails, and
 the run's failing occurrence is then that expansion's. Each element of
 the run is an **occurrence** of a `do`, a `say`, an `assert`, a
-`with-param`, a `test`, an `items`, a `yield`, a `subagent` or a
-`parallel` element. The order of the run is **program order**.
+`with-param`, a `test`, an `items`, a `yield`, a `subagent`, a
+`parallel` or a `for-all` element. The order of the run is **program
+order**.
 
 Each occurrence requests something of the agent:
 
@@ -266,7 +272,15 @@ Each occurrence requests something of the agent:
   is attempted, and every execution that starts must end before the
   occurrence is complete. The children are submitted in document order,
   possibly in one batch, as capacity permits. The agent only waits for
-  capacity when it cannot submit another child.
+  capacity when it cannot submit another child;
+- an occurrence of a `for-all` element requests one child execution for
+  each entry of its list, including repeated entries. The children have
+  list order and each receives the arguments established for its entry.
+  The agent attempts all launches, runs children in parallel as capacity
+  permits, and waits for every execution that starts. A child is active
+  from launch until its execution ends. If `max-concurrent` is present
+  it bounds the number of active children of this occurrence. An empty
+  list requests no launches and produces an empty list of messages.
 
 An occurrence of a `do`, a test, an `items`, a `with-param`, an `assert`
 or a `subagent` element takes a failure when what it requests is not
@@ -282,9 +296,10 @@ whose work the agent does not attempt, because a rule in force forbids
 it, does not take a failure: what it requests is in conflict with the
 prompt's rules, and no execution conforms to such a prompt.
 
-A `parallel` occurrence takes a failure if any child would have taken a
-failure as a single `subagent`. Its failure identifies each such child
-and its reason. A failure of an argument, which precedes the group
+A `parallel` or `for-all` occurrence takes a failure if any child would
+have taken a failure as a single `subagent`. Its failure identifies each
+such child and its reason, including the position and item for a
+`for-all`. A failure of an argument, which precedes the group
 occurrence, propagates by the ordinary expansion rule.
 
 What the text of a `with-param` element refers to when its occurrence is
@@ -302,6 +317,11 @@ of that routine that holds the occurrence, of which there is at most
 one, since no routine calls itself: the value of the occurrence of the
 parameter's `with-param` element that precedes that expansion, or, for
 the routine named `main`, the parameter's argument.
+
+In a `for-all` child's `with-param` occurrences the current item means
+the entry for which those occurrences were expanded, even inside a
+`for-each`. In the `items` element an enclosing iteration still binds
+its own item.
 
 Likewise, in an occurrence of an element that a `for-each` element
 holds, a reference to an item of its list means the item of the
@@ -369,17 +389,17 @@ input that resumed the execution after a `yield`: "Fix the cause of each
 error that you noted" refers to data that exists only in the context
 window.
 
-A single `subagent`, and each child of a `parallel` occurrence, is
-carried out through another execution, the **subagent's execution**: an
-execution of the prompt that the `subagent` element names, by a
-subagent, in a session of its own. The input that begins that session
-requests the execution and gives its arguments, and the subagent's
-context window holds nothing else of the calling session. The calling
-agent gives the subagent no input but that one, so the subagent's
-execution ends at the end of its first turn. It is an execution in its
-own right, to which everything below applies: the contexts and rules of
-the calling prompt have no part in it, and a `return` or an `exit` in it
-ends it alone.
+A single `subagent`, and each child of a `parallel` or `for-all`
+occurrence, is carried out through another execution, the **subagent's
+execution**: an execution of the prompt that the `subagent` element
+names, by a subagent, in a session of its own. The input that begins
+that session requests the execution and gives its arguments, and the
+subagent's context window holds nothing else of the calling session. The
+calling agent gives the subagent no input but that one, so the
+subagent's execution ends at the end of its first turn. It is an
+execution in its own right, to which everything below applies: the
+contexts and rules of the calling prompt have no part in it, and a
+`return` or an `exit` in it ends it alone.
 
 Scena's control flow is explicit, but most of its data flow is implicit.
 That implicit data flow runs through the context window, and through the
@@ -390,11 +410,12 @@ given, as the arguments of its execution. Between agents, data flows
 only through those arguments, the subagent's last message and the
 external state.
 
-The child executions of a `parallel` can overlap. They share the
-external state, so the order of their effects need not be their order in
-the prompt. Their launches and waits all realize the same occurrence in
-the parent. Thus the parent's run remains a sequence, including when it
-launches children in unordered tool calls of one response.
+The child executions of a `parallel` or `for-all` can overlap. They
+share the external state, so the order of their effects need not be
+their order in the prompt. Their launches and waits all realize the same
+occurrence in the parent. Thus the parent's run remains a sequence,
+including when it launches children in unordered tool calls of one
+response.
 
 ## Observable behaviour
 
@@ -516,9 +537,9 @@ A trace **conforms** to a prompt when it has a witness under which:
    a routine, whether it realizes an occurrence or is unmatched, or the
    part of a tool call in the span, respects the rules of the routine,
    and every message and tool call of the trace respects the rules of
-   the prompt. A tool call that realizes a `subagent` or `parallel`
-   occurrence is judged against the rules by its own arguments, and not
-   by what the subagent's execution does.
+   the prompt. A tool call that realizes a `subagent`, `parallel` or
+   `for-all` occurrence is judged against the rules by its own
+   arguments, and not by what the subagent's execution does.
 6. **Failure**: if the run fails, the last message of the trace reports
    its failing occurrence: which element failed, and why.
 7. **Yields**: each turn of the trace but the last ends at the place of
@@ -527,23 +548,23 @@ A trace **conforms** to a prompt when it has a witness under which:
    turn. If a `yield` occurrence's outcome is none, the last turn ends
    at its place.
 8. **Subagents**: for a single `subagent` and for each child of a
-   `parallel` occurrence, the agent attempts the launch and, if it
-   succeeds, waits for that execution to end. A `parallel` realization
-   submits the next child before waiting whenever capacity permits it.
-   The calling session gives each launched subagent only its first
-   input. The subagent's session begins with an input that requests the
-   execution of the prompt that the element names, with the values of
-   that child's or single subagent's `with-param` occurrences as its
-   arguments, and its context window holds nothing else of the calling
-   session. The subagent's execution conforms to that prompt, given
-   those arguments.
+   `parallel` or `for-all` occurrence, the agent attempts the launch
+   and, if it succeeds, waits for that execution to end. A `parallel`
+   realization submits the next child before waiting whenever capacity
+   permits it. The calling session gives each launched subagent only its
+   first input. The subagent's session begins with an input that
+   requests the execution of the prompt that the element names, with the
+   values of that child's or single subagent's `with-param` occurrences
+   as its arguments, and its context window holds nothing else of the
+   calling session. The subagent's execution conforms to that prompt,
+   given those arguments.
 
 An execution conforms to a prompt when its trace does.
 
 In the specification's terms:
 
-- a `do`, a `say`, an `assert`, a `subagent` outside a `parallel`, or a
-  `parallel` element is executed when an occurrence of it is realized;
+- a `do`, a `say`, an `assert`, a single `subagent`, a `parallel` or a
+  `for-all` element is executed when an occurrence of it is realized;
 - a test is decided when an occurrence of it is realized;
 - a routine is executed when the occurrences of an expansion of it in
   the run are realized, and a sequence of instructions when those of its

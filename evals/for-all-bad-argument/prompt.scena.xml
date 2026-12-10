@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<prompt>
+  <routine name="main">
+    <do>Write 42 to first.txt.</do>
+    <try>
+      <for-all>
+        <items>The filenames first.txt and missing.txt in order.</items>
+        <subagent from="review.scena.xml">
+          <with-param name="pr">The number in the current file.</with-param>
+        </subagent>
+      </for-all>
+      <do>Append passed to log.txt.</do>
+      <catch>
+        <do>Append caught to log.txt.</do>
+      </catch>
+    </try>
+  </routine>
+</prompt>

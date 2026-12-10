@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<prompt>
+  <routine name="main">
+    <for-all><items>All files.</items></for-all>
+  </routine>
+</prompt>

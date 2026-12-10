@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<prompt>
+  <routine name="main">
+    <param name="pr"/>
+    <do>Append pr as a line to visits.txt.</do>
+    <say>Say which number you appended.</say>
+  </routine>
+</prompt>

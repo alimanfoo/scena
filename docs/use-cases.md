@@ -77,6 +77,11 @@ Codex, and the checker finds no error in the prompt.
   capacity permits and waits for all that started. Later instructions
   can refer to their reports in document order. If one or more children
   fail, the group reports their failures together after the others end.
+- **2g. The player reaches a `for-all`.** It reads the list once and
+  prepares one child per entry, binding the current item in its
+  arguments. It runs and joins the group within the specified cap, if
+  any. Reports follow list order and failures identify the affected
+  entries.
 
 **Success guarantee:** the player has executed the prompt, as the
 specification defines, which includes ending it with a report when a

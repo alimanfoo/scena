@@ -1,0 +1,8 @@
+purpose = "An empty list succeeds without a launch."
+
+[expect]
+subagents = 0
+peak_children = 0
+
+[expect.files]
+"log.txt" = ["passed"]
