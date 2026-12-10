@@ -1,0 +1,11 @@
+<prompt>
+  <routine name="main">
+    <subagent from="application.scena.xml">
+      <with-param name="profession">Barrister</with-param>
+      <callback>
+        <say>Read the Barrister's report into the ship's log.</say>
+      </callback>
+    </subagent>
+    <say>Announce that the ship will sail pending legal advice.</say>
+  </routine>
+</prompt>

@@ -1,0 +1,11 @@
+<prompt>
+  <context>A whale and a bowl of petunias have just come into existence
+  some distance above a planet. The ground is getting nearer.</context>
+  <routine name="main">
+    <parallel>
+      <do>Compose the whale's list of questions for the ground.</do>
+      <do>Write the petunias' one-word review of this return trip.</do>
+    </parallel>
+    <say>Read both contributions into the minutes. Adjourn the meeting.</say>
+  </routine>
+</prompt>

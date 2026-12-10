@@ -47,3 +47,13 @@ To have an agent execute a prompt:
 Under Codex, write `$scena:author` and `$scena:play`. In Codex's default
 sandbox, the checker cannot run: uv needs network access to fetch the
 checker's dependency, and write access to its cache.
+
+## Documentation
+
+The [tutorial](docs/guide.md) introduces the elements with playable
+scenes. To browse the tutorial, language reference and developer
+documents together, run:
+
+```sh
+uv run mkdocs serve
+```

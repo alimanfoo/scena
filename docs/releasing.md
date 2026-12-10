@@ -4,7 +4,8 @@ A release of Scena is a commit on main, tagged `v<version>`, in which:
 
 - `plugins/scena/.claude-plugin/plugin.json` sets the plugin's
   `version`;
-- [`CHANGELOG.md`](../CHANGELOG.md) has a section for the version;
+- [`CHANGELOG.md`](https://github.com/alimanfoo/scena/blob/main/CHANGELOG.md)
+  has a section for the version;
 - the plugin's entry in `.claude-plugin/marketplace.json` is a
   `git-subdir` source whose `ref` is the tag.
 

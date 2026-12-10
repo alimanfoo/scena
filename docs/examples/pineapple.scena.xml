@@ -1,0 +1,14 @@
+<prompt>
+  <context>Three friends are picnicking on the Thames.
+  The luncheon report reads: "Mustard ready. Tin of pineapple dented."</context>
+  <routine name="main">
+    <do>Make a list of what is ready to serve, using the luncheon report.</do>
+    <try>
+      <assert>The list includes pineapple.</assert>
+      <say>Announce the pineapple course.</say>
+      <catch>
+        <say>Announce what can be served. Give it a French name.</say>
+      </catch>
+    </try>
+  </routine>
+</prompt>

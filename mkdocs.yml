@@ -1,0 +1,68 @@
+site_name: Scena
+site_description: A language for prompts, played by Claude Code and Codex.
+site_url: https://alimanfoo.github.io/scena/
+repo_url: https://github.com/alimanfoo/scena
+repo_name: alimanfoo/scena
+edit_uri: ""
+strict: true
+validation:
+  nav:
+    omitted_files: warn
+  links:
+    unrecognized_links: warn
+    anchors: warn
+theme:
+  name: material
+  custom_dir: overrides
+  font: false
+  icon:
+    logo: material/code-tags
+  palette:
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      primary: custom
+      accent: custom
+      toggle:
+        icon: material/weather-night
+        name: Switch to dark mode
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      primary: custom
+      accent: custom
+      toggle:
+        icon: material/weather-sunny
+        name: Switch to light mode
+  features:
+    - content.code.copy
+    - navigation.tabs
+    - navigation.footer
+    - toc.follow
+extra:
+  generator: false
+extra_css:
+  - stylesheets/scena.css
+markdown_extensions:
+  - attr_list
+  - md_in_html
+  - pymdownx.highlight
+  - pymdownx.snippets:
+      base_path: [docs/examples]
+      check_paths: true
+      dedent_subsections: true
+  - pymdownx.superfences
+  - toc:
+      permalink: true
+watch:
+  - plugins/scena/spec.md
+nav:
+  - Home: index.md
+  - User guide:
+      - Tutorial: guide.md
+      - Language reference: reference.md
+  - Development:
+      - Goal: goal.md
+      - Use cases: use-cases.md
+      - Architecture: architecture.md
+      - Semantics: semantics.md
+      - Engineering standard: standard.md
+      - Releasing: releasing.md

@@ -1,4 +1,4 @@
-# Scena
+# Language reference
 
 ## Prompts
 

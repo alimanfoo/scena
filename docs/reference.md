@@ -1,0 +1,1 @@
+../plugins/scena/spec.md
