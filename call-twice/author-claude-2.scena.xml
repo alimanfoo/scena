@@ -1,10 +1,11 @@
+<?xml version="1.0"?>
 <prompt>
+  <routine name="append-copper">
+    <do>Append the line "copper" to log.txt.</do>
+  </routine>
   <routine name="main">
     <call routine="append-copper"/>
     <do>Append the line "meadow" to log.txt.</do>
     <call routine="append-copper"/>
-  </routine>
-  <routine name="append-copper">
-    <do>Append the line "copper" to log.txt.</do>
   </routine>
 </prompt>

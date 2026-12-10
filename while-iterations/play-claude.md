@@ -1,14 +1,14 @@
 # while-iterations: scena:play on claude
 
-- Date: 2026-12-10 00:48 UTC
-- Commit: 8346a81
+- Date: 2026-12-10 13:39 UTC
+- Commit: f96778c
 - Harness: 2.1.341 (Claude Code)
 - Model: sonnet
 - Effort: low
-- Passed: 3 of 3
+- Passed: 0 of 3
 
 ## Runs
 
-1. passed
-2. passed
-3. passed
+1. the harness exited with status 1; log.txt holds ['tick', 'tick', 'tick'], not ['tick', 'tick', 'tick', 'end']
+2. the harness exited with status 1; log.txt holds ['tick', 'tick', 'tick'], not ['tick', 'tick', 'tick', 'end']
+3. the harness exited with status 1; count.txt holds [], not ['3']; log.txt holds [], not ['tick', 'tick', 'tick', 'end']

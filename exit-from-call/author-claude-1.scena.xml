@@ -1,10 +1,4 @@
 <prompt>
-  <routine name="main">
-    <do>Write the line "amber" to colour.txt.</do>
-    <do>Append the line "start" to log.txt.</do>
-    <call routine="check-colour"/>
-    <do>Append the line "after" to log.txt.</do>
-  </routine>
   <routine name="check-colour">
     <choose>
       <when>
@@ -15,5 +9,11 @@
         <do>Append the line "checked" to log.txt.</do>
       </otherwise>
     </choose>
+  </routine>
+  <routine name="main">
+    <do>Write the line "amber" to colour.txt.</do>
+    <do>Append the line "start" to log.txt.</do>
+    <call routine="check-colour"/>
+    <do>Append the line "after" to log.txt.</do>
   </routine>
 </prompt>

@@ -1,0 +1,15 @@
+<prompt>
+  <routine name="main">
+    <call routine="helper"/>
+    <say>Say exactly: meanwhile</say>
+    <exit/>
+  </routine>
+  <routine name="helper">
+    <subagent from="word.scena.xml">
+      <with-param name="word">wren</with-param>
+      <callback>
+        <do>Append the word that the child reported, in lower case, to log.txt on its own line.</do>
+      </callback>
+    </subagent>
+  </routine>
+</prompt>

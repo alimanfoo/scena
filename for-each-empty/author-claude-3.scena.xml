@@ -1,10 +1,10 @@
 <prompt>
   <routine name="main">
-    <do>Create colours.txt as an empty file.</do>
+    <do>Create the file colours.txt as an empty file.</do>
     <for-each>
       <items>The lines of colours.txt</items>
-      <do>Append the line to log.txt.</do>
+      <do>Append the line to the file log.txt.</do>
     </for-each>
-    <do>Append the line "end" to log.txt.</do>
+    <do>Append the line "end" to the file log.txt.</do>
   </routine>
 </prompt>

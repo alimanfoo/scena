@@ -1,16 +1,16 @@
 <prompt>
+  <routine name="append-word">
+    <param name="word"/>
+    <do>Append the value of word as a new line to the file log.txt.</do>
+  </routine>
   <routine name="main">
     <try>
       <call routine="append-word">
-        <with-param name="word">the first line of the file missing.txt, which does not exist</with-param>
+        <with-param name="word">The first line of the file missing.txt</with-param>
       </call>
       <catch>
-        <do>Append the line "caught" to log.txt.</do>
+        <do>Append the line "caught" to the file log.txt.</do>
       </catch>
     </try>
-  </routine>
-  <routine name="append-word">
-    <param name="word"/>
-    <do>Append the word to log.txt.</do>
   </routine>
 </prompt>

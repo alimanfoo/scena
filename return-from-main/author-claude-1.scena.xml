@@ -3,7 +3,7 @@
     <do>Write the line "amber" to colour.txt.</do>
     <do>Append the line "start" to log.txt.</do>
     <if>
-      <test>colour.txt holds the word "amber".</test>
+      <test>colour.txt holds the word "amber"</test>
       <return/>
     </if>
     <do>Append the line "after" to log.txt.</do>

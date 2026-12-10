@@ -8,9 +8,8 @@
     <subagent from="word.scena.xml">
       <with-param name="word">wren</with-param>
       <callback>
-        <do>Append the word that the report states, in lower case, to log.txt on its own line.</do>
+        <do>Append the word that the report states, in lower case, to log.txt on its own line, ending the line with a newline.</do>
       </callback>
     </subagent>
-    <return/>
   </routine>
 </prompt>

@@ -1,7 +1,7 @@
 # call-nested: scena:play on claude
 
-- Date: 2026-12-10 00:48 UTC
-- Commit: 8346a81
+- Date: 2026-12-10 13:39 UTC
+- Commit: f96778c
 - Harness: 2.1.341 (Claude Code)
 - Model: sonnet
 - Effort: low

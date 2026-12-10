@@ -1,7 +1,0 @@
-<prompt>
-  <context>The colour of the day is amber.</context>
-  <routine name="main">
-    <say>That the colour of the day is amber.</say>
-    <subagent from="recall.scena.xml"/>
-  </routine>
-</prompt>

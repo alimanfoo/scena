@@ -2,9 +2,9 @@
   <routine name="log-letters">
     <for-each>
       <items>the letters "a", "b" and "c", in that order</items>
-      <do>Append a line that holds the letter to log.txt.</do>
+      <do>Append a line holding the letter to log.txt.</do>
       <if>
-        <test>the letter is "b"</test>
+        <test>The letter is "b".</test>
         <return/>
       </if>
     </for-each>

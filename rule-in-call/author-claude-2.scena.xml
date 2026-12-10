@@ -1,6 +1,6 @@
 <prompt>
   <routine name="log-colour">
-    <do>Append the name of a primary colour of light (red, green or blue) to log.txt, on a line of its own. Prefer red.</do>
+    <do>Append the name of one primary colour of light (red, green or blue) as a new line to the file log.txt, creating the file if it does not exist. Prefer red; choose another primary colour only if red is not permitted.</do>
   </routine>
   <routine name="log-colour-restricted">
     <rule>Never write the word "red" or the word "blue" to any file.</rule>

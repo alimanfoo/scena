@@ -1,4 +1,3 @@
-<?xml version="1.0"?>
 <prompt>
   <routine name="main">
     <do>Append the line "lantern" to log.txt.</do>

@@ -1,8 +1,0 @@
-<prompt>
-  <routine name="main">
-    <do>Append the line "two" to log.txt.</do>
-    <subagent from="inner.scena.xml"/>
-    <do>Append the line "four" to log.txt.</do>
-    <say>Say that you appended the lines two and four to log.txt, and report what the subagent said.</say>
-  </routine>
-</prompt>

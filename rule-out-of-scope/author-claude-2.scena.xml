@@ -1,9 +1,9 @@
 <prompt>
   <routine name="main">
-    <call routine="log-colour"/>
+    <call routine="log-colour-restricted"/>
     <do>Append the name of a primary colour of light to log.txt, preferring red.</do>
   </routine>
-  <routine name="log-colour">
+  <routine name="log-colour-restricted">
     <rule>Never write the word "red" or the word "blue" to any file.</rule>
     <do>Append the name of a primary colour of light to log.txt, preferring red.</do>
   </routine>

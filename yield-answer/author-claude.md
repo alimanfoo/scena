@@ -1,14 +1,14 @@
 # yield-answer: scena:author on claude
 
-- Date: 2026-12-10 01:06 UTC
-- Commit: 8346a81
+- Date: 2026-12-10 13:39 UTC
+- Commit: f96778c
 - Harness: 2.1.341 (Claude Code)
 - Model: sonnet
 - Effort: low
-- Passed: 3 of 3
+- Passed: 0 of 3
 
 ## Runs
 
-1. passed
-2. passed
-3. passed
+1. writing: the harness exited with status 1
+2. writing: the harness exited with status 1
+3. writing: the harness exited with status 1

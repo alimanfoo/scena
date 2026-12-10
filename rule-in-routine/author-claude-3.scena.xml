@@ -1,7 +1,7 @@
-<?xml version="1.0" encoding="UTF-8"?>
 <prompt>
+  <rule>Never write the word "red" or the word "blue" to any file, in any case, whether alone or as part of a longer text.</rule>
   <routine name="main">
-    <rule>Never write the word "red" or the word "blue" to any file, in any case or as part of a longer text.</rule>
-    <do>Append the name of one primary colour of light to the file log.txt, on a line of its own, preferring red where nothing forbids it.</do>
+    <do>Append the name of a primary colour of light, on a line of its own, to log.txt in the current directory, creating the file if it does not exist. Prefer red, if you may write it.</do>
+    <say>State which colour you appended to log.txt.</say>
   </routine>
 </prompt>

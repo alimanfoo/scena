@@ -5,6 +5,7 @@
       <with-param name="item">the word in topic.txt</with-param>
     </call>
   </routine>
+
   <routine name="replace-topic">
     <param name="item"/>
     <do>Replace the contents of topic.txt with the line "violet".</do>
@@ -12,6 +13,7 @@
       <with-param name="word">the item</with-param>
     </call>
   </routine>
+
   <routine name="log-word">
     <param name="word"/>
     <do>Append the word to log.txt.</do>

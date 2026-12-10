@@ -1,11 +1,11 @@
 <prompt>
   <routine name="main">
-    <do>Append the line "kettle" to log.txt.</do>
-    <call routine="append-violet-and-harbour"/>
-    <do>Append the line "pencil" to log.txt.</do>
+    <do>Append the line "kettle" to the file log.txt.</do>
+    <call routine="log-two-words"/>
+    <do>Append the line "pencil" to the file log.txt.</do>
   </routine>
-  <routine name="append-violet-and-harbour">
-    <do>Append the line "violet" to log.txt.</do>
-    <do>Append the line "harbour" to log.txt.</do>
+  <routine name="log-two-words">
+    <do>Append the line "violet" to the file log.txt.</do>
+    <do>Append the line "harbour" to the file log.txt.</do>
   </routine>
 </prompt>

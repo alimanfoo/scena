@@ -1,8 +1,0 @@
-<prompt>
-  <context>The colour of the day is amber.</context>
-  <routine name="main">
-    <subagent from="record.scena.xml">
-      <with-param name="colour">The colour of the day: amber</with-param>
-    </subagent>
-  </routine>
-</prompt>
