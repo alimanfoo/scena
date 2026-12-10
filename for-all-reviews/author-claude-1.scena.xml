@@ -1,0 +1,16 @@
+<prompt>
+  <routine name="main">
+    <do>Write the word amber to the file 42.txt.</do>
+    <do>Write the word blue to the file 17.txt.</do>
+    <do>Write the word coral to the file 58.txt.</do>
+    <for-all max-concurrent="2">
+      <items>The PR numbers 42, 17 and 58, in that order</items>
+      <subagent from="review.scena.xml">
+        <with-param name="pr">The current item, the number of the pull request to review</with-param>
+      </subagent>
+    </for-all>
+    <do>Write the words that the reviews reported to the file result.txt,
+    in the order of the list 42, 17, 58, in lower case, one word per
+    line.</do>
+  </routine>
+</prompt>

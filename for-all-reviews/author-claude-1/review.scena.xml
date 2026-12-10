@@ -1,0 +1,9 @@
+<prompt>
+  <routine name="main">
+    <param name="pr"/>
+    <do>Read the first line of the file named after the PR number pr, with
+    the extension .txt (for PR number 42, the file 42.txt), and take the
+    word on that line.</do>
+    <say>Report the word from the first line, and nothing else.</say>
+  </routine>
+</prompt>
