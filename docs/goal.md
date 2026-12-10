@@ -20,9 +20,9 @@ runs, and only on the path that run takes.
 Scena is a language for prompts that makes their control flow explicit
 and leaves the rest as prose. XML elements express sequence, branching,
 iteration, calls, early return, error handling, suspension until the
-next input, handlers for new user turns and delegation to subagents,
-singly or in parallel. The text inside them says what to do, and the
-agent uses its judgement to do it. Scena adds structure only where prose
+next input, handlers for new user turns, delegation to subagents and
+parallel execution. The text inside them says what to do, and the agent
+uses its judgement to do it. Scena adds structure only where prose
 cannot be checked, or where agents do not follow prose reliably.
 
 A Scena prompt is:

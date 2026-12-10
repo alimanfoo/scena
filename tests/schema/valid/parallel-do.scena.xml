@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<prompt>
+  <routine name="main">
+    <parallel>
+      <subagent from="main-only.scena.xml"/>
+      <subagent from="main-only.scena.xml"/>
+      <do>Review.</do>
+    </parallel>
+  </routine>
+</prompt>

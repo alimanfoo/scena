@@ -76,9 +76,9 @@
           </optional>
         </element>
         <element name="parallel">
-          <ref name="joined-subagent"/>
+          <ref name="group-child"/>
           <oneOrMore>
-            <ref name="joined-subagent"/>
+            <ref name="group-child"/>
           </oneOrMore>
         </element>
         <ref name="if"/>
@@ -124,10 +124,13 @@
     </element>
   </define>
 
-  <define name="joined-subagent">
-    <element name="subagent">
-      <ref name="subagent-arguments"/>
-    </element>
+  <define name="group-child">
+    <choice>
+      <ref name="do"/>
+      <element name="subagent">
+        <ref name="subagent-arguments"/>
+      </element>
+    </choice>
   </define>
 
   <define name="subagent-arguments">
@@ -179,7 +182,7 @@
         </attribute>
       </optional>
       <ref name="items"/>
-      <ref name="joined-subagent"/>
+      <ref name="group-child"/>
     </element>
   </define>
 
