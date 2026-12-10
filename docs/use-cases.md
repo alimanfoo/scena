@@ -73,6 +73,12 @@ Codex, and the checker finds no error in the prompt.
 - **2e. An argument is missing for a parameter of `main`, or names
   none.** The player says so, and executes nothing.
 
+- **2f. The player reaches a `parallel`.** It resolves the arguments of
+  all the children before launching any. It launches the subagents as
+  capacity permits and waits for all that started. Later instructions
+  can refer to their reports in document order. If one or more children
+  fail, the group reports their failures together after the others end.
+
 **Success guarantee:** the player has executed the prompt, as the
 specification defines, which includes ending it with a report when a
 failure is not caught.

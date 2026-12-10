@@ -1,0 +1,5 @@
+purpose = "A failure resolving the last argument prevents every launch."
+[expect]
+subagents = 0
+[expect.files]
+"log.txt" = ["caught"]

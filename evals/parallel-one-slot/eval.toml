@@ -1,0 +1,6 @@
+purpose = "A group completes in turn when the caller has one available slot."
+
+[expect]
+subagents = 2
+[expect.files]
+"result.txt" = ["heron", "egret"]

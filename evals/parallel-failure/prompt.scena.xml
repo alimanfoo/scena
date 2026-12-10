@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<prompt>
+  <routine name="main">
+    <try>
+      <parallel>
+        <subagent from="work.scena.xml">
+          <with-param name="label">first</with-param>
+        </subagent>
+        <subagent from="check.scena.xml"/>
+        <subagent from="work.scena.xml">
+          <with-param name="label">third</with-param>
+        </subagent>
+      </parallel>
+      <do>Append passed to third.txt.</do>
+      <catch>
+        <do>Append caught to first.txt and to third.txt.</do>
+      </catch>
+    </try>
+  </routine>
+</prompt>

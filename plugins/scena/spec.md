@@ -107,13 +107,13 @@ request 42", for instance, rather than "this pull request".
 
 When a `subagent` element is executed, the agent has another agent, a
 subagent, which starts with nothing of the agent's conversation, execute
-that prompt, with those values as its arguments, and waits until the
-subagent's execution has ended. The subagent's last message is what the
-`subagent` element produced, and the text of later instructions can
-refer to it. Nothing else of the subagent's conversation reaches the
-agent, so, by convention, a prompt that a subagent executes ends with a
-`say` element that states what its caller needs. What the subagent
-changes, such as files, stays changed.
+that prompt, with those values as its arguments, and, outside a
+`parallel`, waits until the subagent's execution has ended. The
+subagent's last message is what the `subagent` element produced, and the
+text of later instructions can refer to it. Nothing else of the
+subagent's conversation reaches the agent, so, by convention, a prompt
+that a subagent executes ends with a `say` element that states what its
+caller needs. What the subagent changes, such as files, stays changed.
 
 Only the values of the `with-param` elements pass to the subagent. The
 routines of the prompt that holds the `subagent` element are not part of
@@ -124,6 +124,26 @@ prompt ends only the subagent's execution. The agent gives the subagent
 no input but the request, so a `yield` element there ends the subagent's
 execution. No prompt runs itself as a subagent, directly or through the
 prompts that its subagents run.
+
+### Parallel
+
+A `parallel` element is an instruction that holds two or more `subagent`
+elements. First the agent establishes the values of all their
+`with-param` elements in document order. If one fails, the failure
+propagates at that point, before any child is launched.
+
+The agent then submits the children in document order, together when
+possible. It waits for capacity only when it cannot submit the next
+child. On a harness with a single slot the children can run in turn.
+Each child executes its own prompt as for a single `subagent`. Children
+can observe each other's changes to files and other external state.
+
+The agent attempts every child, including those after a launch or an
+execution that failed, and waits for every child that started to end. If
+any failed, the `parallel` fails once, identifying each failed child and
+its reason. Otherwise it produces the children's last messages in
+document order, so the first report is the first child's, whichever
+child finished first.
 
 ### If
 

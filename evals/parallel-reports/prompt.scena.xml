@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<prompt>
+  <routine name="main">
+    <parallel>
+      <subagent from="review.scena.xml">
+        <with-param name="bird">heron</with-param>
+      </subagent>
+      <subagent from="review.scena.xml">
+        <with-param name="bird">egret</with-param>
+      </subagent>
+    </parallel>
+    <do>Write the birds in the first and second reports to result.txt, one per line, in report order.</do>
+  </routine>
+</prompt>

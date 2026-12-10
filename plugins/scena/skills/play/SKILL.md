@@ -71,12 +71,28 @@ absolute, with `--<name> "<value>"` for each `with-param`:
 `$scena:play <path> --<name> "<value>"` under Codex. Under Claude Code,
 launch it with the Agent tool, in the foreground, as a `general-purpose`
 agent, never a `fork`. Under Codex, launch it with `spawn_agent`, with
-`fork_turns` set to `none`, then call `wait_agent`, and again whenever
-it returns before the subagent has finished. Send the subagent no other
+`fork_turns` set to `none`. Outside a `parallel`, wait for this child
+before continuing. Under Codex call `wait_agent` again whenever it
+returns before the subagent has finished. Send the subagent no other
 input, and do not sleep, poll or end your turn to wait. The subagent's
 last message is what the `subagent` produced. If that message reports
 that the subagent's execution failed, the `subagent` has failed. Then
 carry on with the instruction after the `subagent`.
+
+## parallel
+
+Resolve every child's arguments in document order before launching any.
+If one fails, propagate that failure immediately. Otherwise launch the
+children as for `subagent`, in document order, filling the available
+slots before waiting. Under Claude Code use foreground Agent calls in
+one response for the children that fit. Under Codex collect the child
+IDs, wait for any when capacity is full, and release finished slots as
+needed. A temporary capacity limit defers the next launch.
+
+Attempt the remaining children even if a launch or execution fails. Wait
+until every launched child has ended before executing a catch or the
+next instruction. Propagate one failure giving each failed child's
+position and reason, or use the last messages in child order.
 
 ## if
 
