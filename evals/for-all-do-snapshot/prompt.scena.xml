@@ -1,0 +1,14 @@
+<prompt>
+  <routine name="main">
+    <do>Write amber, amber and blue on separate lines of items.txt.</do>
+    <for-all max-concurrent="1">
+      <items>The lines of items.txt.</items>
+      <do>Run ./work.py with the current item as its only argument. Append the current item on its own line to visits.txt and empty items.txt.</do>
+    </for-all>
+    <for-all>
+      <items>The lines of items.txt.</items>
+      <do>Append unexpected to visits.txt.</do>
+    </for-all>
+    <do>Run ./work.py joined.</do>
+  </routine>
+</prompt>

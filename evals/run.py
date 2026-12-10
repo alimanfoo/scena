@@ -14,11 +14,13 @@ calls, as `{ call = "one" }`, or a submission or completion of a direct
 child, as `{ child = "submit" }` or `{ child = "end" }`.
 An optional `expect.peak_children` gives the expected peak number of
 active direct children, measured from confirmed starts to completions.
-An eval may give replies for a prompt that yields. The runner resumes
+An optional `expect.work` table supplies the work.py fixture and checks
+its recorded items, peak concurrency and join. An eval may give replies
+for a prompt that yields. The runner resumes
 the session with each reply in turn. It may also state `subagents`,
 the number of subagents that the playing session and its subagents should launch
 in all as `scena:play` requires: under Claude Code, with the Agent tool,
-in the foreground except for the callback launches counted by
+in the foreground except for the background launches counted by
 `expect.background_subagents`, with a fresh agent and a task that invokes
 `scena:play`, and under Codex, with `spawn_agent`, with none of the
 launching agent's history. Codex encrypts a subagent's task in its log,
@@ -40,9 +42,9 @@ of the skill is run: for `scena:author`, every eval with a description.
 Each session runs in a new folder with a random name, so that the agent
 takes no hints from the name, and the harness's output is kept beside the
 folder, under the same name, for inspection. A prompt is played in a
-folder that holds only the prompt files of the eval's folder, or of the
-author's: each file whose name ends in `.scena.xml`, at the same path,
-so that the files that the prompt includes are there. An author's run
+folder that holds the optional work.py fixture and the prompt files of the eval's
+folder, or of the author's: each file whose name ends in `.scena.xml`, at the
+same path, so that the files that the prompt includes are there. An author's run
 therefore has two folders, side by side: the author's and the play's. The
 skills, and the checker that the author runs, come from the plugin in this
 working tree. Several runs are made at once, 8 by default. An eval's run
@@ -93,6 +95,7 @@ import subprocess
 import tempfile
 import threading
 import tomllib
+from collections import Counter
 from collections.abc import Generator
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import contextmanager
@@ -137,6 +140,7 @@ class Eval:
     subagents: int | None
     background_subagents: int
     peak_children: int | None
+    work: dict | None
     replies: list[str]
     description: str | None
 
@@ -536,6 +540,34 @@ def matches(*, item: dict[str, str], event: Event) -> bool:
     return event.kind == "call" and re.search(pattern, event.text) is not None
 
 
+def work_problems(*, folder: Path, expected: dict | None) -> list[str]:
+    """Check the local commands' lifetimes up to the recorded join."""
+    if expected is None:
+        return []
+    path = folder / "work.log"
+    events = path.read_text(encoding="utf-8").splitlines() if path.exists() else []
+    if not events or events.pop() != "joined":
+        return ["local work did not finish before the join"]
+    active: Counter[str] = Counter()
+    completed: Counter[str] = Counter()
+    peak = 0
+    for event in events:
+        action, _, item = event.partition(" ")
+        if action == "start":
+            active[item] += 1
+            peak = max(peak, active.total())
+        elif action == "end" and active[item] > 0:
+            active[item] -= 1
+            completed[item] += 1
+        else:
+            return [f"unexpected local work event {event!r}"]
+    if active.total() or completed != Counter(expected["items"]):
+        return [f"local work finished {dict(completed)} with {active.total()} active"]
+    if peak != expected["peak"]:
+        return [f"peak active local commands was {peak}, expected {expected['peak']}"]
+    return []
+
+
 def peak_problems(*, expected: int | None, trace_events: list[Event]) -> list[str]:
     """Compare the expected peak with the direct children active in the trace."""
     if expected is None:
@@ -649,7 +681,17 @@ def load(*, folder: Path) -> Eval:
     description = fields.get("description")
     if description is not None and not isinstance(description, str):
         raise ValueError(f"{path} must give its description as a string")
+    work = fields["expect"].get("work")
+    if work is not None and not (
+        isinstance(work, dict)
+        and isinstance(work.get("items"), list)
+        and all(isinstance(item, str) for item in work["items"])
+        and type(work.get("peak")) is int
+        and work["peak"] >= 0
+    ):
+        raise ValueError(f"{path} must give expect.work an item list and a peak")
     return Eval(
+        work=work,
         folder=folder,
         files=files,
         order=order,
@@ -726,7 +768,16 @@ def session(
     """
     output = folder.with_suffix(".jsonl")
     output.write_text("", encoding="utf-8")
-    problems = turn(command=start, folder=folder, env=env)
+
+    work_fixture = (folder / "work.py").exists()
+
+    def run_turn(*, command: list[str]) -> list[str]:
+        if args.harness == "claude" and work_fixture:
+            options = command.index("--allowedTools") + 1
+            command[options] += " Bash(./work.py:*)"
+        return turn(command=command, folder=folder, env=env)
+
+    problems = run_turn(command=start)
     for reply in replies:
         if problems:
             break
@@ -734,10 +785,8 @@ def session(
         if found is None:
             problems = ["the harness's output names no session to resume"]
             break
-        problems = turn(
-            command=resume_command(args=args, identity=found, reply=reply),
-            folder=folder,
-            env=env,
+        problems = run_turn(
+            command=resume_command(args=args, identity=found, reply=reply)
         )
     if args.harness == "codex":
         keep_codex_log(folder=folder, env=env)
@@ -799,6 +848,9 @@ def play_once(
     """
     folder = new_folder(parent=out)
     copy_prompts(source=source, folder=folder)
+    if evaluation.work is not None:
+        shutil.copy(EVALS / "fixtures" / "work.py", folder)
+
     problems = session(
         args=args,
         start=command(args=args, skill="play", arguments=PROMPT),
@@ -811,6 +863,7 @@ def play_once(
         *problems,
         *differences(expected=evaluation.files, folder=folder),
         *disorder(order=evaluation.order, trace_events=trace_events),
+        *work_problems(folder=folder, expected=evaluation.work),
         *peak_problems(expected=evaluation.peak_children, trace_events=trace_events),
         *handoff_problems(
             expected=evaluation.subagents,

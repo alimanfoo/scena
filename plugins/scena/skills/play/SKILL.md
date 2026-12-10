@@ -80,8 +80,8 @@ With a callback, use a background Agent under Claude Code or spawn under
 Codex. Associate this launch with this callback, then carry on
 immediately with the caller. When the child finishes, run its callback
 once in your session with its report, even a failure report. If it
-finished silently, use notice of the missing report. An unsuccessful
-launch fails at the subagent instruction and starts no callback.
+finished silently, use notice of the missing report. A failed launch
+starts no callback and fails at the launch site.
 
 A callback is a separate task with its own calls. Only prompt-level
 contexts and rules carry over. Return, exit or uncaught failure ends
@@ -91,26 +91,27 @@ turn, or wait with `wait_agent` on Codex. Never sleep or poll.
 
 ## parallel and for-all
 
-For `parallel`, take the children in document order and fill available
-slots before waiting. For `for-all`, read the list once. Take one child
-per entry in list order, including duplicates. Bind that entry as the
-current item in its arguments. An empty list gives no children and no
-reports.
+Take `parallel` children in document order. For `for-all`, read the list
+once. Each entry, including duplicates, binds the current item in its
+`do` or subagent arguments. An empty list gives no children or reports.
 
-Resolve every child's arguments in order before launching any. If one
-fails, propagate that failure immediately. Otherwise launch the children
-as for `subagent`, in order, using the available slots. Keep within the
-group's `max-concurrent` if given. Under Claude Code use foreground
-Agent calls in one response for the children that fit. Under Codex
-collect the child IDs, wait for any when capacity is full, and release
-finished slots as needed. A temporary capacity limit defers the next
-launch.
+Resolve all subagent arguments before starting any work in the group. If
+one fails, propagate its failure immediately. Otherwise start children
+in order, filling capacity before waiting. Execute each `do` yourself,
+batching tool calls or starting background work as available. A
+`max-concurrent` slot stays occupied until the iteration's requested
+work finishes, including work running in the background.
 
-Attempt the remaining children even if a launch or execution fails. Wait
-until every launched child has ended before executing a catch or the
-next instruction. Propagate one failure giving each failed child's
-position and reason (also its item for `for-all`), or use the last
-messages in child order.
+Launch each subagent as above. Under Claude Code use foreground Agent
+calls together for a group of subagents. When the caller also has work
+to do, use background Agents so it can continue. Under Codex collect
+child IDs and release finished slots as needed.
+
+Attempt every child even after a failure. Wait for all started work
+before executing a catch or the next instruction. Report group failure
+with each failed child's position and reason (also its item for
+`for-all`). On success only subagents contribute reports, in child
+order. Later instructions may also refer to what each `do` produced.
 
 ## if
 

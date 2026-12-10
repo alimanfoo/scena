@@ -101,7 +101,8 @@ expected contents of each file after execution. It can also specify how
 many subagents the agent launches, how many use background Agent calls
 under Claude Code, the peak number of active direct children, and the
 order of messages, tool calls, and submissions and completions of direct
-children.
+children. For local commands, a fixture records each start and finish
+and the join so an eval can check overlap and the concurrency limit.
 
 An eval of `scena:play` plays the eval's prompt. An eval of
 `scena:author` starts with a user's description in `eval.toml`. The

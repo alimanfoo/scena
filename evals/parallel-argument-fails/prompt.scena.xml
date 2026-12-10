@@ -3,6 +3,7 @@
   <routine name="main">
     <try>
       <parallel>
+        <do>Append unexpected to log.txt.</do>
         <subagent from="review.scena.xml">
           <with-param name="bird">heron</with-param>
         </subagent>

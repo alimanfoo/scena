@@ -1,0 +1,10 @@
+<prompt>
+  <routine name="main">
+    <param name="word"/>
+    <if>
+      <test>The word is amber.</test>
+      <do>Write amber to amber.txt, then read it back to verify the word.</do>
+    </if>
+    <say>Report just the word.</say>
+  </routine>
+</prompt>

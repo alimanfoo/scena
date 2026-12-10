@@ -1,0 +1,7 @@
+purpose = "Group failure identifies both missing entries and is caught after the successful last entry."
+
+[expect]
+subagents = 0
+[expect.files]
+"visits.txt" = ["absent.txt", "absent.txt", "present.txt", "caught"]
+"result.txt" = ["heron"]

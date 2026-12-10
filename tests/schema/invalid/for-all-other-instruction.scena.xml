@@ -3,7 +3,7 @@
   <routine name="main">
     <for-all>
       <items>All files.</items>
-      <do>List the files.</do>
+      <say>List the files.</say>
     </for-all>
   </routine>
 </prompt>

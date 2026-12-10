@@ -174,23 +174,23 @@ the task that incurred it. Pending callbacks still run.
 
 ### Parallel
 
-A `parallel` element is an instruction that holds two or more `subagent`
-elements. First the agent establishes the values of all their
-`with-param` elements in document order. If one fails, the failure
-propagates at that point, before any child is launched.
+A `parallel` element holds two or more children, each a `do` or a
+`subagent`. The agent establishes all subagent arguments in document
+order before starting any child's work. If an argument fails, its
+failure propagates at that point.
 
-The agent then submits the children in document order, together when
-possible. It submits the next child before waiting whenever a slot is
-available. On a harness with a single slot the children can run in turn.
-Each child executes its own prompt as for a single `subagent`. Children
-can observe each other's changes to files and other external state.
+The agent starts the children in document order, together when possible.
+It starts the next child before waiting whenever capacity permits. A
+`do` requests its ordinary work from the calling agent, with the same
+parameters, contexts and rules in force. A `subagent` runs in a fresh
+session as usual. Children share external state. Their effects and
+completions can occur in any order.
 
-The agent attempts every child, including those after a launch or an
-execution that failed, and waits for every child that started to end. If
-any failed, the `parallel` fails once, identifying each failed child and
-its reason. Otherwise it produces the children's last messages in
-document order, so the first report is the first child's, whichever
-child finished first.
+The agent attempts every child, even after a failure, and waits for all
+started work to finish. If any child failed, the group fails once,
+giving each failed child's position and reason. Otherwise it produces
+the subagents' last messages in document order. A `do` contributes no
+message to this list. Later instructions can refer to its work as usual.
 
 ### If
 
@@ -225,23 +225,24 @@ innermost. What the iterations do does not change the list.
 
 ### For-all
 
-A `for-all` element holds an `items` element followed by one `subagent`.
-Its optional `max-concurrent` attribute is a positive integer written as
-for the `limit` of a `while`.
+A `for-all` element holds an `items` element followed by one `do` or
+`subagent`. Its optional `max-concurrent` attribute is a positive
+integer written as for the `limit` of a `while`.
 
 The agent establishes the list once. Each entry gives one child,
-including repeated entries. In list order, the agent establishes each
-child's arguments in document order. In its `with-param` elements the
-current item means that entry. Failure to establish the list or an
-argument propagates before any launch.
+including repeated entries. In its `do` text or its `with-param`
+elements the current item means that entry. The agent establishes
+subagent arguments in list order and, within each entry, in document
+order. Failure to establish the list or an argument propagates before
+any child starts.
 
-The agent submits the children in list order, running them in parallel
-as capacity permits. At most `max-concurrent` children of this group may
-be active at once if the attribute is present. As for `parallel`, the
-agent attempts every child and waits for all that started. It produces
-their reports in list order, or one failure giving the position, item
-and reason for each failed child. An empty list produces an empty list
-of reports.
+The children execute as for `parallel`, in list order. At most
+`max-concurrent` iterations may be active at once if the attribute is
+present. An iteration is active from the start of its work until that
+work succeeds or fails, including while a background command is running
+to achieve it. A group failure gives each failed entry's position, item
+and reason. On success the reports are in list order. An empty list
+requests no work and produces an empty list of reports.
 
 ### While
 

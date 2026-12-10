@@ -71,14 +71,15 @@ Codex, and the checker finds no error in the prompt.
 - **2e. An argument is missing for a parameter of `main`, or names
   none.** The player says so, and executes nothing.
 - **2f. The player reaches a `parallel`.** It resolves the arguments of
-  all the children before launching any. It launches the subagents as
-  capacity permits and waits for all that started. Later instructions
-  can refer to their reports in document order. If one or more children
-  fail, the group reports their failures together after the others end.
+  all subagents before starting any work. It performs each `do` itself
+  and launches each subagent as capacity permits, waiting for all
+  started work. Later instructions can refer to subagent reports in
+  document order. If one or more children fail, the group reports their
+  failures together after the others end.
 - **2g. The player reaches a `for-all`.** It reads the list once and
-  prepares one child per entry, binding the current item in its
-  arguments. It launches children as capacity permits, respecting the
-  cap if one is specified, and waits for all that started. Reports
+  prepares one child per entry, binding the current item in the `do` or
+  subagent arguments. It starts children as capacity permits, respecting
+  the cap if one is specified, and waits for all that started. Reports
   follow list order and failures identify the affected entries.
 - **2h. The subagent has a callback.** After launch the player carries
   on. It runs that launch's callback once when the child finishes, even

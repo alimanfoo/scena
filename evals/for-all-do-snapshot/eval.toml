@@ -1,0 +1,10 @@
+purpose = "Serial local iterations retain the original list, including duplicates. An empty list performs no work."
+
+[expect]
+subagents = 0
+[expect.work]
+items = ["amber", "amber", "blue"]
+peak = 1
+[expect.files]
+"visits.txt" = ["amber", "amber", "blue"]
+"items.txt" = []

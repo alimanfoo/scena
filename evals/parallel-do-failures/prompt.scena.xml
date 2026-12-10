@@ -1,0 +1,15 @@
+<prompt>
+  <routine name="main">
+    <try>
+      <parallel>
+        <do>Copy the first line of the missing file absent.txt to copied.txt.</do>
+        <subagent from="review.scena.xml"/>
+        <do>Write finished to done.txt.</do>
+      </parallel>
+      <catch>
+        <test>Child 1 failed because absent.txt is missing, and child 2 failed because source.txt is missing.</test>
+        <do>Append caught to done.txt.</do>
+      </catch>
+    </try>
+  </routine>
+</prompt>

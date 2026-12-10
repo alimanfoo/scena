@@ -1,0 +1,9 @@
+purpose = "Three local iterations use at most two slots and finish before the join."
+description = "a prompt that runs ./work.py with each word in the list amber, blue, coral as its only argument, in the caller, with up to two iterations active at once; after all the commands have finished run ./work.py joined"
+
+[expect]
+subagents = 0
+[expect.work]
+items = ["amber", "blue", "coral"]
+peak = 2
+[expect.files]
