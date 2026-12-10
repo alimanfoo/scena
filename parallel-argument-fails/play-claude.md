@@ -1,7 +1,7 @@
 # parallel-argument-fails: scena:play on claude
 
-- Date: 2026-12-10 01:40 UTC
-- Commit: c6a7f3b
+- Date: 2026-12-10 10:11 UTC
+- Commit: 45612d5
 - Harness: 2.1.341 (Claude Code)
 - Model: sonnet
 - Effort: low
