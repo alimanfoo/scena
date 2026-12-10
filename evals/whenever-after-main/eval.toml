@@ -1,0 +1,5 @@
+purpose = "Each matching user turn fires both handlers in declaration order, even after main ends."
+replies = ["ping", "skip", "ping"]
+
+[expect.files]
+"log.txt" = ["A", "B", "A", "B"]

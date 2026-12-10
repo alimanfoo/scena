@@ -54,9 +54,8 @@ Codex, and the checker finds no error in the prompt.
 
 **Extensions:**
 
-- **2a. The prompt has no routine named `main`.** The player executes
-  nothing. It need not tell the user so: to play such a prompt is the
-  user's error.
+- **2a. The prompt has no routine named `main`.** The player installs
+  any handlers. There is no initial routine to execute.
 - **2b. An element fails, and no `try` catches the failure.** The player
   ends the failing task and reports which element failed and why.
 - **2c. The player reaches a `yield`.** The player suspends the current
@@ -84,6 +83,10 @@ Codex, and the checker finds no error in the prompt.
 - **2h. The subagent has a callback.** After launch the player carries
   on. It runs that launch's callback once when the child finishes, even
   after the main task has ended.
+- **2i. A user message begins a later turn.** The player tests the
+  installed handlers in order and starts a task for each match. It then
+  resumes the tasks already waiting for this input, each in its own
+  calls. A handler can itself yield and resume on a later turn.
 
 **Success guarantee:** the player has executed the prompt, as the
 specification defines, which includes reporting each uncaught task

@@ -14,13 +14,21 @@ including inside branches and loops. Wait for an instruction's tool
 results before starting its successor. Never do two instructions' work
 in one tool call.
 
-Execution of the prompt starts at the routine named `main`. If there is
-no routine named `main`, there is nothing to execute. Any other routine
-is executed only when an instruction calls it. The arguments after the
-prompt file, each `--<name> <value>`, give the values of the parameters
-of `main`: read each parameter's name as its value, as for a `call`. If
-an argument is missing for a parameter of `main`, or names none, say so,
-and execute nothing.
+The arguments after the file, `--<name> <value>`, bind the parameters of
+`main`. If any are missing or extra, say so and execute nothing.
+Otherwise install the handlers, then execute `main` if present. Other
+routines run only when called.
+
+## whenever
+
+Keep top-level handlers for later user turns, even after `main` ends.
+The invocation, tool results, child reports and mid-turn messages do not
+trigger them. At the start of each user turn, remember which tasks are
+already at yield. Test each handler once in declaration order, expanding
+includes in place once. For each match run a fresh task with that
+message as input until it ends or yields. Then resume each of the
+previously waiting tasks once with the same message. A task that yields
+during this turn waits for a later user turn.
 
 ## do
 
@@ -207,5 +215,5 @@ instruction asks for. A `rule` is in force as a `context` is.
 
 An `include` element names another prompt's file, by its path, which is
 relative to the directory of the file that holds the `include` unless it
-is absolute. The contexts, rules and routines of that file, and of the
-files that it includes, are the including prompt's too.
+is absolute. The contexts, rules, routines and handlers of that file,
+and of the files that it includes, are the including prompt's too.

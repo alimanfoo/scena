@@ -5,32 +5,53 @@
 A prompt is an XML file, which has no document type declaration, and
 whose root element is `prompt`. The `prompt` element holds zero or more
 includes, then zero or more contexts, then zero or more rules, then zero
-or more routines, each with a `name` attribute. A name is one of the
-letters `a` to `z` or `A` to `Z`, followed by any number of those
-letters, the digits `0` to `9` and hyphens, in any order. No two
-routines of a prompt have the same name. By convention, a prompt's file
-name ends in `.scena.xml`.
+or more routines and handlers in any order. Each routine has a `name`
+attribute. A name is one of the letters `a` to `z` or `A` to `Z`,
+followed by any number of those letters, the digits `0` to `9` and
+hyphens, in any order. No two routines of a prompt have the same name.
+By convention, a prompt's file name ends in `.scena.xml`.
 
-When a prompt is executed, its routine named `main` is executed. Any
-other routine is executed only when it is called. If the prompt has no
-routine named `main`, nothing is executed. A request to execute a prompt
-gives an argument for each parameter of its routine named `main`: text
-that states the parameter's value. A request that lacks one of them, or
-gives any other argument, cannot be executed as it states.
+Playing a prompt installs its handlers and executes its routine named
+`main` if it has one. Any other routine is executed only when called. A
+request to execute a prompt gives an argument for each parameter of its
+routine named `main`: text that states the parameter's value. A request
+that lacks one of them, or gives any other argument, cannot be executed
+as it states.
 
 ## Includes
 
 An include is an `include` element, which holds no content, and whose
 `from` attribute is the path of another prompt's file, relative to the
 directory of the file that holds the include if it is not absolute. The
-contexts, rules and routines of the prompt that an include names, and of
-the prompts that it includes, are the including prompt's too. A file
-that more than one include names is included once.
+contexts, rules, routines and handlers of the prompt that an include
+names, and of the prompts that it includes, are the including prompt's
+too. A file that more than one include names is included once.
 
 No prompt includes itself, directly or through the prompts that it
 includes, and a prompt that is included has no routine named `main`.
 Each call in a prompt's file names a routine of that file, or of a file
 that it includes, directly or through other files.
+
+## Handlers
+
+A handler is a top-level `whenever` element holding a test followed by
+one or more instructions. Its test concerns the user message starting a
+new turn in the same session. The invocation itself, mid-turn updates,
+tool results, agent messages and child reports do not trigger handlers.
+Handlers remain installed after `main` finishes.
+
+For each subsequent user turn, the agent considers the handlers once in
+declaration order. Read this order with each include expanded at its
+first occurrence. When the test holds, the handler's instructions run as
+a new cooperative task with the message as its input. An identical
+message on another turn is a new event.
+
+The agent runs each matching handler until it finishes or yields before
+resuming the tasks already waiting at the start of the turn. Each of
+those tasks receives the same input, in its own place in its own calls.
+A task reaching a new yield during this turn waits for the next user
+turn. An uncaught failure in one handler is reported as a task failure
+and the other handlers and waiting tasks can still run.
 
 ## Routines
 

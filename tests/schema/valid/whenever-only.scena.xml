@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<prompt>
+  <whenever>
+    <test>The user message consists of the word ping.</test>
+    <do>Append handled as one line to log.txt.</do>
+  </whenever>
+</prompt>
