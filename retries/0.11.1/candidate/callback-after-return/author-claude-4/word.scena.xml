@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<prompt>
+  <routine name="main">
+    <param name="word"/>
+    <say>Say only the word that the argument word states, and nothing else.</say>
+  </routine>
+</prompt>

@@ -1,0 +1,6 @@
+<prompt>
+  <routine name="main">
+    <param name="word"/>
+    <say>Only the word that the parameter word gives, and nothing else.</say>
+  </routine>
+</prompt>

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<prompt>
+  <routine name="main">
+    <call routine="launch-word"/>
+    <say>Say the single word "meanwhile", and nothing else.</say>
+    <exit/>
+  </routine>
+  <routine name="launch-word">
+    <subagent from="word.scena.xml">
+      <with-param name="word">The word wren, in lower case: the five letters w, r, e, n.</with-param>
+      <callback>
+        <do>Append the word that the child reported to the end of the file log.txt, in lower case, on its own line.</do>
+      </callback>
+    </subagent>
+  </routine>
+</prompt>

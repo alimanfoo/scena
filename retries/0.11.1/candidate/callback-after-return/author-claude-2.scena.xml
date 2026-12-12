@@ -1,0 +1,15 @@
+<prompt>
+  <routine name="main">
+    <call routine="launch-word"/>
+    <say>The single word "meanwhile", with nothing else.</say>
+    <exit/>
+  </routine>
+  <routine name="launch-word">
+    <subagent from="word.scena.xml">
+      <with-param name="word">wren</with-param>
+      <callback>
+        <do>Append the word that the report states, in lower case, to log.txt as a new line of its own.</do>
+      </callback>
+    </subagent>
+  </routine>
+</prompt>
