@@ -125,3 +125,5 @@ def test_background_launch_count_is_optional(*, tmp_path) -> None:
     assert not run.handoff_problems(expected=3, folder=folder, background=1)
     assert run.handoff_problems(expected=3, folder=folder, background=0)
     assert run.handoff_problems(expected=4, folder=folder)
+    assert not run.handoff_problems(expected=None, folder=folder, background=1)
+    assert run.handoff_problems(expected=None, folder=folder, background=0)

@@ -505,10 +505,10 @@ def handoff_problems(
     The subagents are those that the session and its subagents launched,
     which Claude Code's output records, and, under Codex, the session's log
     and the logs of its subagents, kept beside the folder. There is no
-    problem if no number is expected. The Claude Code background count is
-    checked when the eval specifies it.
+    problem if neither count is expected. The Claude Code background count
+    is checked when the eval specifies it.
     """
-    if expected is None:
+    if expected is None and background is None:
         return []
     streams = [trace(folder=folder), *folder.parent.glob(f"{folder.name}.*.log.jsonl")]
     found = 0
@@ -533,7 +533,7 @@ def handoff_problems(
     ):
         return [f"background subagent count was {background_count}, not {background}"]
     found += background_count
-    if found == expected:
+    if expected is None or found == expected:
         return []
     return [
         f"the session launched {found} subagents as scena:play requires, not {expected}"
