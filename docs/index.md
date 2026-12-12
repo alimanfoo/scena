@@ -11,10 +11,10 @@ hide:
 
 # Scena
 
-Stage directions for coding agents.
+Prompt control flow for coding agents.
 
-Some things need to happen on cue. Scena helps one agent write the
-script and another decide how to play it.
+Scena uses XML to express the order and conditions of the work. Write
+the instructions in prose and run the prompt in Claude Code or Codex.
 
 </section>
 

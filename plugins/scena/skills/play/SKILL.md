@@ -86,10 +86,10 @@ turn, or wait with `wait_agent` on Codex. Never sleep or poll.
 
 First read the `for-all` list once, keeping duplicates. Bind the current
 entry in its `do` or arguments. Before doing even the first child's
-work, resolve every `with-param` across the entire group in order. Read
-any files the arguments refer to now. If one fails, propagate that
-failure without starting any child. Once all arguments are ready, start
-the children in list or document order, each once.
+work, resolve every `with-param` across the entire group in order. If
+resolving a value requires reading a file, do that now. Propagate any
+argument failure before starting a child. Once all arguments are ready,
+start the children in list or document order, each once.
 
 Do local work yourself, concurrently as capacity permits. For concurrent
 Claude Code Bash calls set `run_in_background: true` and wait for their

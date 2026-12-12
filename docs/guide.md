@@ -22,8 +22,8 @@ codex plugin add scena@scena
 ## The cheese shop
 
 You are the customer in Monty Python's cheese shop. The agent is the
-proprietor. Ask for any cheese you like. You can always ask for another.
-The proprietor must account for each one.
+proprietor. Ask for any cheese you like. The proprietor will give up to
+five excuses before saying farewell.
 
 ```xml
 --8<-- "cheese-shop.scena.xml"
@@ -98,8 +98,8 @@ reply available to it.
 
 “Stilton?” satisfies the `<test>`, so the proprietor gives an excuse and
 waits again. “Good afternoon” takes you past the loop to the farewell.
-The test is decided before each iteration. After five excuses the
-proprietor thanks you in any case.
+The test is decided before each iteration. After the fifth excuse, the
+proprietor waits for your next reply and then thanks you.
 
 To have the agent write a variation for you, try:
 
@@ -129,8 +129,8 @@ The exchange begins just as it did in the shop. The Cat asks a question
 and waits. This time your reply chooses a path. Say “the March Hare” and
 the agent passes over the first `<when>` and executes the second. Only
 the first matching branch runs. Ask for the railway station and both
-tests fail. The Cat then offers the directions in `<otherwise>` with
-undiminished confidence.
+tests evaluate to false. The Cat then offers the directions in
+`<otherwise>` with undiminished confidence.
 
 [Play the crossroads](examples/crossroads.scena.xml){download="crossroads.scena.xml"}
 by saving the file and giving its name to `scena:play`, as you did for

@@ -425,8 +425,7 @@ the subagent's context window holds nothing else of the calling session.
 The caller gives the child only its initial request. Its own pending
 callbacks may still deliver reports. It is an execution in its own
 right, to which everything below applies: the contexts and rules of the
-calling prompt have no part in it, and a `return` or an `exit` in it
-ends it alone.
+calling prompt have no part in it.
 
 Scena's control flow is explicit, but most of its data flow is implicit.
 That implicit data flow runs through the context window, and through the

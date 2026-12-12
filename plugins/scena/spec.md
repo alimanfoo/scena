@@ -144,11 +144,10 @@ Only the values of the `with-param` elements pass to the subagent. The
 routines of the prompt that holds the `subagent` element are not part of
 the prompt that the subagent executes, its contexts and rules are not in
 force in the subagent's execution, and its rules do not restrict what
-the subagent does. A `return` or an `exit` element in the subagent's
-prompt ends only the subagent's execution. The agent gives the subagent
-no further user input, so a yielded child task cannot resume on a reply
-from its caller. No prompt runs itself as a subagent, directly or
-through the prompts that its subagents run.
+the subagent does. The agent gives the subagent no further user input,
+so a yielded child task cannot resume on a reply from its caller. No
+prompt runs itself as a subagent, directly or through the prompts that
+its subagents run.
 
 ### Callback
 

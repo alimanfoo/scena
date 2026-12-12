@@ -7,8 +7,10 @@ Each release of Scena, newest first, with what it changed for a user.
 
 `scena:author` reviews arguments for ambiguous wording, and `scena:play`
 clarifies when to bind an argument's value and when to deliver a `say`
-message. The language is unchanged.
-([#115](https://github.com/alimanfoo/scena/pull/115))
+message. For grouped work, it reads files only when needed to resolve an
+argument. The language is unchanged.
+([#115](https://github.com/alimanfoo/scena/pull/115),
+[#116](https://github.com/alimanfoo/scena/pull/116))
 
 Scena has a published
 [documentation site](https://alimanfoo.github.io/scena/) with
