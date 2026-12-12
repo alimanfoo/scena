@@ -1,11 +1,12 @@
 <prompt>
   <routine name="main">
-    <do>Write the line "alpha" to a.txt and the line "gamma" to c.txt, replacing their existing contents.</do>
-    <do>Write the lines "a.txt", "missing.txt", and "c.txt", in that order, to files.txt, replacing its existing contents.</do>
+    <do>Write the line "alpha" to a.txt, replacing its contents.</do>
+    <do>Write the line "gamma" to c.txt, replacing its contents.</do>
+    <do>Write the lines "a.txt", "missing.txt", and "c.txt", in that order, to files.txt, replacing its contents.</do>
     <try>
       <for-each>
         <items>The lines of files.txt, in order.</items>
-        <do>Read the first line of the file named by the current item and append that line to log.txt.</do>
+        <do>Append the first line of the file named by the current item to log.txt. Fail if that line cannot be read.</do>
       </for-each>
       <catch>
         <do>Append the line "stopped" to log.txt.</do>

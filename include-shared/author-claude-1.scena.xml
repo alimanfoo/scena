@@ -1,9 +1,8 @@
-<?xml version="1.0" encoding="UTF-8"?>
 <prompt>
   <include from="first.scena.xml"/>
   <include from="second.scena.xml"/>
   <routine name="main">
-    <call routine="append-first"/>
-    <call routine="append-second"/>
+    <call routine="first"/>
+    <call routine="second"/>
   </routine>
 </prompt>

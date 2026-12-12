@@ -1,17 +1,15 @@
-<?xml version="1.0" encoding="UTF-8"?>
 <prompt>
-  <routine name="main">
-    <call routine="launch-word">
-    </call>
-    <do>Write a single line containing only the text "continued" to the file continuation.txt, replacing any content that the file has.</do>
-    <exit/>
-  </routine>
   <routine name="launch-word">
     <subagent from="word.scena.xml">
-      <with-param name="word">The literal word "wren", without the quotation marks</with-param>
+      <with-param name="word">wren</with-param>
       <callback>
-        <do>Take the word that the child reported, which is the input of this callback, convert it to lower case, and append it to the file log.txt as its own line, leaving the file's existing content unchanged.</do>
+        <do>Append the word that the report states to the file log.txt, in lower case, as a line of its own.</do>
       </callback>
     </subagent>
+  </routine>
+  <routine name="main">
+    <call routine="launch-word"/>
+    <do>Write a single line containing only continued to the file continuation.txt.</do>
+    <exit/>
   </routine>
 </prompt>

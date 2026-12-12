@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<prompt>
+  <routine name="main">
+    <choose>
+      <when>
+        <test>Someone has told you the colour of the day.</test>
+        <do>Append the colour of the day to the file log.txt, as a line of its own.</do>
+        <say>Say that you appended the colour of the day to log.txt, and say what it was.</say>
+      </when>
+      <otherwise>
+        <do>Append the line none to the file log.txt, as a line of its own.</do>
+        <say>Say that you appended the line none to log.txt.</say>
+      </otherwise>
+    </choose>
+  </routine>
+</prompt>

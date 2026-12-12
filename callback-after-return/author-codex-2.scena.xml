@@ -1,16 +1,16 @@
 <prompt>
   <routine name="main">
-    <call routine="helper"/>
-    <do>Write a single line containing only continued to continuation.txt, replacing its contents.</do>
-    <exit/>
+    <call routine="launch-word" />
+    <do>Write continuation.txt as a single line containing only continued, followed by a newline.</do>
+    <exit />
   </routine>
-  <routine name="helper">
+  <routine name="launch-word">
     <subagent from="word.scena.xml">
-      <with-param name="word">The literal word wren.</with-param>
+      <with-param name="word">The literal word "wren".</with-param>
       <callback>
-        <do>Append the reported word, converted to lower case, to log.txt on its own line.</do>
+        <do>Append the word in the child report, converted to lower case, to log.txt on its own line.</do>
       </callback>
     </subagent>
-    <return/>
+    <return />
   </routine>
 </prompt>

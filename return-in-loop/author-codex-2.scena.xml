@@ -1,17 +1,17 @@
 <prompt>
-  <routine name="append-letters">
+  <routine name="write-letters">
     <for-each>
       <items>The letters "a", "b", and "c", in that order.</items>
-      <do>Append a line containing only the current letter to log.txt.</do>
+      <do>Append a line containing the current letter to log.txt.</do>
       <if>
         <test>The current letter is "b".</test>
         <return/>
       </if>
     </for-each>
-    <do>Append a line containing only "after" to log.txt.</do>
+    <do>Append a line containing "after" to log.txt.</do>
   </routine>
   <routine name="main">
-    <call routine="append-letters"/>
-    <do>Append a line containing only "end" to log.txt.</do>
+    <call routine="write-letters"/>
+    <do>Append a line containing "end" to log.txt.</do>
   </routine>
 </prompt>

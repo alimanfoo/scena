@@ -1,0 +1,14 @@
+<prompt>
+  <routine name="main">
+    <do>Write the line "amber" to current.txt, replacing any existing contents.</do>
+    <call routine="replace-and-log">
+      <with-param name="label">the word that current.txt holds now, read before the routine runs (not the text "current.txt" or the name "label")</with-param>
+    </call>
+  </routine>
+
+  <routine name="replace-and-log">
+    <param name="label"/>
+    <do>Replace the contents of current.txt with the line "slate".</do>
+    <do>Append the value of label, as a line, to log.txt.</do>
+  </routine>
+</prompt>

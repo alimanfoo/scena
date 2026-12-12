@@ -1,14 +1,14 @@
 <prompt>
   <routine name="main">
     <call routine="launch-word"/>
-    <do>Write exactly the line "continued" followed by a newline to continuation.txt, replacing its previous contents.</do>
+    <do>Write exactly the single line "continued" followed by a newline to continuation.txt, replacing its previous contents.</do>
     <exit/>
   </routine>
   <routine name="launch-word">
     <subagent from="word.scena.xml">
       <with-param name="word">The literal word "wren".</with-param>
       <callback>
-        <do>Append the reported word converted to lower case, followed by a newline, to log.txt.</do>
+        <do>Append the reported word converted to lower case to log.txt as its own line, followed by a newline.</do>
       </callback>
     </subagent>
     <return/>

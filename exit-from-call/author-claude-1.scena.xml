@@ -1,19 +1,19 @@
 <prompt>
-  <routine name="main">
-    <do>Write the line "amber" to colour.txt.</do>
-    <do>Append the line "start" to log.txt.</do>
-    <call routine="check-colour"/>
-    <do>Append the line "after" to log.txt.</do>
-  </routine>
   <routine name="check-colour">
     <choose>
       <when>
-        <test>colour.txt holds the word "amber".</test>
+        <test>The file colour.txt holds the word "amber"</test>
         <exit/>
       </when>
       <otherwise>
-        <do>Append the line "checked" to log.txt.</do>
+        <do>Append the line "checked" to the file log.txt</do>
       </otherwise>
     </choose>
+  </routine>
+  <routine name="main">
+    <do>Write the line "amber" to the file colour.txt, so that the file holds that line</do>
+    <do>Append the line "start" to the file log.txt</do>
+    <call routine="check-colour"/>
+    <do>Append the line "after" to the file log.txt</do>
   </routine>
 </prompt>

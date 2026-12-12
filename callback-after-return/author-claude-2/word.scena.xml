@@ -1,7 +1,6 @@
-<?xml version="1.0" encoding="UTF-8"?>
 <prompt>
   <routine name="main">
     <param name="word"/>
-    <say>Report only the value of the parameter word, as a single word, with no other text.</say>
+    <say>Say only the value of word, with nothing else.</say>
   </routine>
 </prompt>

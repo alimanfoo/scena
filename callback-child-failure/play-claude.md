@@ -1,7 +1,7 @@
 # callback-child-failure: scena:play on claude
 
-- Date: 2026-12-12 01:04 UTC
-- Commit: b677ed6
+- Date: 2026-12-12 10:20 UTC
+- Commit: f24cc01
 - Harness: 2.1.345 (Claude Code)
 - Model: sonnet
 - Effort: low

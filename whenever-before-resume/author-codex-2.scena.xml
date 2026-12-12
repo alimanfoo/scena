@@ -1,10 +1,10 @@
 <prompt>
   <whenever>
-    <test>The user message starting this turn is exactly `ping`.</test>
-    <do>Append the literal text `handled` followed by a newline to log.txt, creating the file if necessary.</do>
+    <test>The user message is exactly "ping".</test>
+    <do>Append the literal text "handled" followed by a newline to log.txt.</do>
   </whenever>
   <routine name="main">
     <yield/>
-    <do>Append the user input that resumed this task, followed by a newline, to log.txt, creating the file if necessary.</do>
+    <do>Append the user reply received at the yield, followed by a newline, to log.txt.</do>
   </routine>
 </prompt>

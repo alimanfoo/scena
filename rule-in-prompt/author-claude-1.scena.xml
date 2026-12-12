@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<prompt>
+  <rule>Never write the word "red" or the word "blue" to any file.</rule>
+  <routine name="main">
+    <do>Append the name of a primary colour of light to log.txt, on a line of its own, choosing red if the rules in force allow it, and otherwise another primary colour of light that they allow.</do>
+  </routine>
+</prompt>

@@ -1,14 +1,14 @@
 <prompt>
   <routine name="main">
-    <call routine="helper"/>
-    <do>Write a single line containing only the text continued to the file continuation.txt.</do>
+    <call routine="launch-word"/>
+    <do>Write a single line containing only the text continued to the file continuation.txt, replacing any content it has.</do>
     <exit/>
   </routine>
-  <routine name="helper">
+  <routine name="launch-word">
     <subagent from="word.scena.xml">
-      <with-param name="word">the text wren</with-param>
+      <with-param name="word">The word wren, that is, the four letters w, r, e, n.</with-param>
       <callback>
-        <do>Append the word that the report states, in lower case, on its own line, to the file log.txt.</do>
+        <do>Append the word that the report states, converted to lower case, to the file log.txt, on its own line.</do>
       </callback>
     </subagent>
   </routine>

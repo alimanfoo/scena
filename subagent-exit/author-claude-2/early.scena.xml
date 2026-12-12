@@ -1,0 +1,11 @@
+<prompt>
+  <routine name="main">
+    <do>Append a line consisting of the word "early" to the file log.txt.</do>
+    <if>
+      <test>The file log.txt holds a line consisting of the word "early".</test>
+      <say>Say that you are stopping.</say>
+      <exit/>
+    </if>
+    <do>Append a line consisting of the word "late" to the file log.txt.</do>
+  </routine>
+</prompt>

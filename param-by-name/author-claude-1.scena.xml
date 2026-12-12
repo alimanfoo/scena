@@ -1,0 +1,15 @@
+<prompt>
+  <routine name="main">
+    <call routine="log-badge-and-token">
+      <with-param name="token">The literal text "pencil"</with-param>
+      <with-param name="badge">The literal text "harbour"</with-param>
+    </call>
+  </routine>
+
+  <routine name="log-badge-and-token">
+    <param name="badge"/>
+    <param name="token"/>
+    <do>Append the value of badge to the file log.txt, on a line of its own.</do>
+    <do>Append the value of token to the file log.txt, on a line of its own, after the badge.</do>
+  </routine>
+</prompt>

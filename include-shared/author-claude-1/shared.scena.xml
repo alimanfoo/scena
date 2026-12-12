@@ -1,6 +1,5 @@
-<?xml version="1.0" encoding="UTF-8"?>
 <prompt>
-  <routine name="append-tick">
+  <routine name="tick">
     <do>Append the line "tick" to the file log.txt.</do>
   </routine>
 </prompt>

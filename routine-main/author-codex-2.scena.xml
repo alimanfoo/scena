@@ -1,5 +1,5 @@
 <prompt>
   <routine name="main">
-    <do>Append the lines "A", "B", and "C", in that order, to log.txt.</do>
+    <do>Append the three lines A, B, and C, in that order, to log.txt. Each line must end with a newline.</do>
   </routine>
 </prompt>

@@ -1,0 +1,14 @@
+<prompt>
+  <routine name="main">
+    <try>
+      <do>Read the number in the file count.txt.</do>
+      <if>
+        <test>The number in count.txt is even.</test>
+        <do>Append the line "even" to the file log.txt.</do>
+      </if>
+      <catch>
+        <do>Append the line "caught" to the file log.txt.</do>
+      </catch>
+    </try>
+  </routine>
+</prompt>

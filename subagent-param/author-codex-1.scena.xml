@@ -2,7 +2,8 @@
   <context>The colour of the day is amber.</context>
   <routine name="main">
     <subagent from="record.scena.xml">
-      <with-param name="colour">The colour name given as the colour of the day.</with-param>
+      <with-param name="colour">The colour name stated as the colour of the day, with no other words.</with-param>
     </subagent>
+    <say>Report what the subagent said.</say>
   </routine>
 </prompt>

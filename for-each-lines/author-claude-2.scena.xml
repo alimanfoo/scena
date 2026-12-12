@@ -1,11 +1,10 @@
-<?xml version="1.0" encoding="UTF-8"?>
 <prompt>
   <routine name="main">
-    <do>Write three lines to the file colours.txt, in this order: red, green and blue. Each line holds only that word.</do>
+    <do>Write the lines "red", "green" and "blue", in that order, to the file colours.txt.</do>
     <for-each>
-      <items>The lines of the file colours.txt, in order</items>
-      <do>Append the current line of colours.txt, as it is, as a new line at the end of the file log.txt.</do>
+      <items>The lines of colours.txt, in order</items>
+      <do>Append the line of this iteration to the file log.txt.</do>
     </for-each>
-    <do>Append a new line at the end of the file log.txt that holds only the word end.</do>
+    <do>Append the line "end" to the file log.txt.</do>
   </routine>
 </prompt>

@@ -1,0 +1,9 @@
+<prompt>
+  <routine name="main">
+    <say>heron</say>
+    <do>Append the line "one" to the file log.txt.</do>
+    <say>wren</say>
+    <do>Append the line "two" to the file log.txt.</do>
+    <say>lark</say>
+  </routine>
+</prompt>

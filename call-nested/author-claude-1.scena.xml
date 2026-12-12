@@ -1,16 +1,15 @@
-<?xml version="1.0"?>
 <prompt>
   <routine name="main">
-    <do>Append the line "lantern" to log.txt.</do>
-    <call routine="first-routine"/>
-    <do>Append the line "walnut" to log.txt.</do>
+    <do>Append the line "lantern" to the file log.txt.</do>
+    <call routine="outer"/>
+    <do>Append the line "walnut" to the file log.txt.</do>
   </routine>
-  <routine name="first-routine">
-    <do>Append the line "ribbon" to log.txt.</do>
-    <call routine="second-routine"/>
-    <do>Append the line "glacier" to log.txt.</do>
+  <routine name="outer">
+    <do>Append the line "ribbon" to the file log.txt.</do>
+    <call routine="inner"/>
+    <do>Append the line "glacier" to the file log.txt.</do>
   </routine>
-  <routine name="second-routine">
-    <do>Append the line "thimble" to log.txt.</do>
+  <routine name="inner">
+    <do>Append the line "thimble" to the file log.txt.</do>
   </routine>
 </prompt>

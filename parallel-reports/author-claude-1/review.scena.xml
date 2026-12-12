@@ -1,0 +1,6 @@
+<prompt>
+  <routine name="main">
+    <param name="bird"/>
+    <say>The bird is the one that the bird parameter names: state just its name, as given.</say>
+  </routine>
+</prompt>

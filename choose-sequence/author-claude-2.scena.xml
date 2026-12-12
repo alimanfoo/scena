@@ -1,19 +1,23 @@
 <prompt>
   <routine name="main">
-    <do>Write the line "amber" to colour.txt.</do>
+    <do>Write the line "amber" to the file colour.txt.</do>
     <choose>
       <when>
-        <test>colour.txt holds the word "slate"</test>
-        <do>Append the line "slate" to log.txt, then append the line "grey" to log.txt.</do>
+        <test>The file colour.txt holds the word "slate".</test>
+        <do>Append the line "slate" to the file log.txt.</do>
+        <do>Append the line "grey" to the file log.txt.</do>
       </when>
       <when>
-        <test>colour.txt holds the word "amber"</test>
-        <do>Append the line "amber" to log.txt, then the line "gold", then the line "honey".</do>
+        <test>The file colour.txt holds the word "amber".</test>
+        <do>Append the line "amber" to the file log.txt.</do>
+        <do>Append the line "gold" to the file log.txt.</do>
+        <do>Append the line "honey" to the file log.txt.</do>
       </when>
       <otherwise>
-        <do>Append the line "other" to log.txt, then append the line "none" to log.txt.</do>
+        <do>Append the line "other" to the file log.txt.</do>
+        <do>Append the line "none" to the file log.txt.</do>
       </otherwise>
     </choose>
-    <do>Append the line "end" to log.txt.</do>
+    <do>Append the line "end" to the file log.txt.</do>
   </routine>
 </prompt>

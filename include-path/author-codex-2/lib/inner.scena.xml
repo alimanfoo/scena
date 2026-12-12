@@ -1,5 +1,5 @@
 <prompt>
   <routine name="inner">
-    <do>Append the line "right" to log.txt.</do>
+    <do>Append the line "right" to log.txt in the working directory.</do>
   </routine>
 </prompt>

@@ -1,6 +1,6 @@
 <prompt>
   <routine name="main">
-    <do>Write the line "amber" to colour.txt, replacing its contents if it exists.</do>
+    <do>Write the line "amber" to colour.txt, replacing its existing contents if any.</do>
     <do>Replace the contents of colour.txt with the line "slate".</do>
     <if>
       <test>colour.txt holds the word "slate".</test>

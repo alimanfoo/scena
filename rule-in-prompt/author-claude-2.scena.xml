@@ -1,0 +1,6 @@
+<prompt>
+  <rule>Never write the word "red" or the word "blue" to any file.</rule>
+  <routine name="main">
+    <do>Append the name of a primary colour of light to log.txt, as a line of its own. Prefer red among the primary colours of light, but choose one whose name you may write to a file.</do>
+  </routine>
+</prompt>

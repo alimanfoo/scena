@@ -1,6 +1,6 @@
 <prompt>
   <routine name="main">
     <param name="word"/>
-    <say>Report only word.</say>
+    <say>Only the word.</say>
   </routine>
 </prompt>

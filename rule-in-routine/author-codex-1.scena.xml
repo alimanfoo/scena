@@ -4,6 +4,6 @@
   </routine>
   <routine name="write-line">
     <rule>Do not write the word "red" or the word "blue" to any file.</rule>
-    <do>Append one line to log.txt containing only the lowercase name of a primary colour of light. Prefer red if permitted by the rules in force.</do>
+    <do>Append one line containing only the lowercase name of a primary colour of light to log.txt. Prefer red when permitted.</do>
   </routine>
 </prompt>

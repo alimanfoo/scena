@@ -1,6 +1,6 @@
 <prompt>
   <include from="project.scena.xml"/>
   <routine name="main">
-    <do>Append the name of a primary colour of light to log.txt, preferring red when permitted by the rules in force.</do>
+    <do>Append the name of a primary colour of light to log.txt, preferring red when the rules in force permit it.</do>
   </routine>
 </prompt>

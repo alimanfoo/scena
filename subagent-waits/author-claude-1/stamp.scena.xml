@@ -1,0 +1,6 @@
+<prompt>
+  <routine name="main">
+    <do>Append the line "during" to log.txt.</do>
+    <say>Say that the line "during" was appended to log.txt.</say>
+  </routine>
+</prompt>

@@ -2,9 +2,9 @@
   <routine name="main">
     <do>Create the file colours.txt as an empty file.</do>
     <for-each>
-      <items>The lines of colours.txt</items>
-      <do>Append the line to log.txt.</do>
+      <items>the lines of colours.txt, in order</items>
+      <do>Append the current line of colours.txt to the file log.txt, as a line of its own.</do>
     </for-each>
-    <do>Append the line "end" to log.txt.</do>
+    <do>Append to the file log.txt a line whose text is exactly the word end, without quotation marks.</do>
   </routine>
 </prompt>

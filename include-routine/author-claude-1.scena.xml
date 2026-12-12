@@ -2,7 +2,7 @@
   <include from="lib.scena.xml"/>
   <routine name="main">
     <call routine="append-word">
-      <with-param name="word">the word kettle, which is the value itself and not a description of one</with-param>
+      <with-param name="word">The word "kettle", in lower case, without the quotation marks.</with-param>
     </call>
   </routine>
 </prompt>

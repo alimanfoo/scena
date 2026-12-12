@@ -1,0 +1,13 @@
+<prompt>
+  <routine name="main">
+    <do>Write the line "amber" to the file current.txt.</do>
+    <call routine="record">
+      <with-param name="label">The word that the file current.txt holds at this call.</with-param>
+    </call>
+  </routine>
+  <routine name="record">
+    <param name="label"/>
+    <do>Replace the contents of the file current.txt with the line "slate".</do>
+    <do>Append the value of label to the file log.txt, as a line.</do>
+  </routine>
+</prompt>

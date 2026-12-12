@@ -2,11 +2,11 @@
   <routine name="main">
     <do>Append the line "early" to log.txt.</do>
     <if>
-      <test>log.txt contains a line whose entire content is "early".</test>
-      <say>I am stopping.</say>
+      <test>log.txt contains the line "early".</test>
+      <say>Say that you are stopping.</say>
       <exit/>
     </if>
     <do>Append the line "late" to log.txt.</do>
-    <say>Appended the line "late" to log.txt.</say>
+    <say>Say that you appended the line "late" to log.txt.</say>
   </routine>
 </prompt>

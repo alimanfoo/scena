@@ -1,7 +1,7 @@
 <prompt>
   <routine name="main">
-    <do>Write the single line "draft" to the file notes.txt, replacing any content it has.</do>
-    <do>Copy the file notes.txt to the file notes.bak.</do>
-    <do>Append the single line "done" to the end of the file notes.txt.</do>
+    <do>Write a file named notes.txt, in the current directory, whose only line is: draft</do>
+    <do>Copy notes.txt to a file named notes.bak in the same directory.</do>
+    <do>Append a line to notes.txt that reads: done</do>
   </routine>
 </prompt>

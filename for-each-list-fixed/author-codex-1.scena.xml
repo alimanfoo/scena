@@ -1,11 +1,11 @@
 <prompt>
   <routine name="main">
-    <do>Write colours.txt with two lines, "red" followed by "green", replacing any existing contents.</do>
+    <do>Write exactly two lines to colours.txt, replacing its existing contents: red followed by green.</do>
     <for-each>
-      <items>The lines of colours.txt, in order, at this point.</items>
-      <do>Append the line "grey" to colours.txt.</do>
+      <items>The lines of colours.txt, in order, as they exist at this point.</items>
+      <do>Append the line grey to colours.txt.</do>
       <do>Append the current item as a line to log.txt.</do>
     </for-each>
-    <do>Append the line "end" to log.txt.</do>
+    <do>Append the line end to log.txt.</do>
   </routine>
 </prompt>

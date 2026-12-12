@@ -1,6 +1,6 @@
 <prompt>
   <routine name="main">
-    <do>Write colours.txt with exactly these three lines, in order: red, green, blue.</do>
+    <do>Write colours.txt with exactly three lines: red, green, and blue, in that order.</do>
     <for-each>
       <items>The lines of colours.txt, in file order.</items>
       <do>Append the current line as a line to log.txt.</do>

@@ -2,11 +2,11 @@
   <routine name="main">
     <do>Write the line "alpha" to the file a.txt.</do>
     <do>Write the line "gamma" to the file c.txt.</do>
-    <do>Write the lines "a.txt", "missing.txt" and "c.txt" to the file files.txt, one per line.</do>
+    <do>Write the three lines "a.txt", "missing.txt" and "c.txt" to the file files.txt.</do>
     <try>
       <for-each>
-        <items>The lines of the file files.txt, in order</items>
-        <do>Append the first line of the file that the line names to the file log.txt, as a line of its own.</do>
+        <items>The lines of the file files.txt, in order.</items>
+        <do>Append the first line of the file that the current line of files.txt names to the file log.txt.</do>
       </for-each>
       <catch>
         <do>Append the line "stopped" to the file log.txt.</do>

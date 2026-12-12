@@ -1,0 +1,13 @@
+<prompt>
+  <routine name="append-to-log">
+    <param name="badge"/>
+    <param name="token"/>
+    <do>Append the value of badge to the file log.txt, then append the value of token to the same file.</do>
+  </routine>
+  <routine name="main">
+    <call routine="append-to-log">
+      <with-param name="token">The five-letter word pencil, spelled p-e-n-c-i-l, without quotation marks.</with-param>
+      <with-param name="badge">The seven-letter word harbour, spelled h-a-r-b-o-u-r, without quotation marks.</with-param>
+    </call>
+  </routine>
+</prompt>

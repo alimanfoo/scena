@@ -1,16 +1,17 @@
+<?xml version="1.0"?>
 <prompt>
   <routine name="main">
-    <do>Write the line "amber" to the file colour.txt.</do>
+    <do>Write the line "amber" to colour.txt.</do>
     <choose>
       <when>
-        <test>The file colour.txt holds the word "slate".</test>
-        <do>Append the line "slate" to the file log.txt.</do>
+        <test>colour.txt holds the word "slate"</test>
+        <do>Append the line "slate" to log.txt.</do>
       </when>
       <when>
-        <test>The file colour.txt holds the word "violet".</test>
-        <do>Append the line "violet" to the file log.txt.</do>
+        <test>colour.txt holds the word "violet"</test>
+        <do>Append the line "violet" to log.txt.</do>
       </when>
     </choose>
-    <do>Append the line "end" to the file log.txt.</do>
+    <do>Append the line "end" to log.txt.</do>
   </routine>
 </prompt>

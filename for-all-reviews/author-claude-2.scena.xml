@@ -6,9 +6,9 @@
     <for-all max-concurrent="2">
       <items>The pull request numbers 42, 17 and 58, in that order</items>
       <subagent from="review.scena.xml">
-        <with-param name="pr">The number of the current pull request of the list, stated as a pull request number</with-param>
+        <with-param name="pr-number">The pull request number of the current item</with-param>
       </subagent>
     </for-all>
-    <do>Write the words that the reviews reported to the file result.txt, in the order of the list of pull requests, one word per line, each in lower case.</do>
+    <do>Write the words that the reviews reported to the file result.txt, in the order of the list 42, 17, 58, one word per line, each in lower case.</do>
   </routine>
 </prompt>

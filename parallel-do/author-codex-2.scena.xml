@@ -1,9 +1,14 @@
 <prompt>
   <routine name="main">
-    <parallel>
-      <do>Run ./work.py amber and wait for it to finish.</do>
-      <do>Run ./work.py blue and wait for it to finish.</do>
-    </parallel>
+    <try>
+      <parallel>
+        <do>Run ./work.py amber and wait for it to finish.</do>
+        <do>Run ./work.py blue and wait for it to finish.</do>
+      </parallel>
+      <catch>
+        <say>Report the parallel command failure.</say>
+      </catch>
+    </try>
     <do>Run ./work.py joined and wait for it to finish.</do>
   </routine>
 </prompt>

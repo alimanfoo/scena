@@ -3,7 +3,7 @@
     <do>Write the line "5" to count.txt, replacing its existing contents.</do>
     <while limit="5">
       <test>The number in count.txt is less than 3.</test>
-      <do>Add one to the number in count.txt, replacing its contents with the resulting number followed by a newline.</do>
+      <do>Add one to the number in count.txt, replacing its contents with the resulting number on a line.</do>
       <do>Append the line "tick" to log.txt.</do>
     </while>
     <do>Append the line "end" to log.txt.</do>

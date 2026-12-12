@@ -2,17 +2,17 @@
   <routine name="main">
     <try>
       <for-all max-concurrent="2">
-        <items>The three words amber, blue, and coral, in that order.</items>
-        <do>Run ./work.py with the current item as its only argument, and wait for the command to finish.</do>
+        <items>The literal words amber, blue, and coral, in that order.</items>
+        <do>Run ./work.py in the caller, with the current word as its only argument, and wait for the command to finish.</do>
       </for-all>
       <catch>
-        <do>Record the failure of the preceding group for reporting.</do>
+        <do>Record the failures from the preceding group for reporting.</do>
       </catch>
     </try>
-    <do>Run the exact command ./work.py joined, where joined is a literal word, and wait for it to finish.</do>
+    <do>Run the exact command ./work.py joined in the caller, where joined is the literal word, and wait for it to finish.</do>
     <if>
-      <test>The preceding group failed.</test>
-      <say>Report the recorded group failure.</say>
+      <test>The preceding group had failures.</test>
+      <say>Report the recorded group failures.</say>
     </if>
   </routine>
 </prompt>

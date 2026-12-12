@@ -1,14 +1,14 @@
 <prompt>
   <routine name="main">
     <while limit="3">
-      <test>The user has not yet replied to a question in this routine with the name of a colour.</test>
-      <do>Append the exact text "asked" followed by a newline to log.txt.</do>
+      <test>The user has not named a colour in a reply to a question asked by this routine.</test>
+      <do>Append the exact text "asked" followed by a newline to log.txt, creating the file if necessary.</do>
       <say>Ask the user which colour to record.</say>
       <yield/>
     </while>
     <if>
-      <test>The user has replied to a question in this routine with the name of a colour.</test>
-      <do>Append the colour the user named to log.txt as a line of its own.</do>
+      <test>The user has named a colour in a reply to a question asked by this routine.</test>
+      <do>Append the colour the user named to log.txt as a line of its own, followed by a newline.</do>
     </if>
   </routine>
 </prompt>

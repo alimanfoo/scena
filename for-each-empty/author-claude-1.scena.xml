@@ -3,8 +3,8 @@
     <do>Create the file colours.txt as an empty file.</do>
     <for-each>
       <items>The lines of colours.txt, in order</items>
-      <do>Append the line to the file log.txt, as a line of its own.</do>
+      <do>Append the line to the file log.txt.</do>
     </for-each>
-    <do>Append to the file log.txt a line whose text is the word end.</do>
+    <do>Append the line "end" to the file log.txt.</do>
   </routine>
 </prompt>
