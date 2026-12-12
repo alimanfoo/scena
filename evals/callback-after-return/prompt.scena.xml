@@ -2,7 +2,7 @@
 <prompt>
   <routine name="main">
     <call routine="start"/>
-    <say>Say exactly meanwhile.</say>
+    <say>Say meanwhile.</say>
     <exit/>
   </routine>
   <routine name="start">
