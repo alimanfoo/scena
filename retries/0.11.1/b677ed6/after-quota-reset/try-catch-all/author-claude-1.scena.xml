@@ -1,0 +1,12 @@
+<prompt>
+  <routine name="main">
+    <try>
+      <do>Copy the file missing.txt, which does not exist, to the file copy.txt.</do>
+      <do>Append the line "copied" to the file log.txt.</do>
+      <catch>
+        <do>Append the line "caught" to the file log.txt.</do>
+      </catch>
+    </try>
+    <do>Append the line "end" to the file log.txt.</do>
+  </routine>
+</prompt>

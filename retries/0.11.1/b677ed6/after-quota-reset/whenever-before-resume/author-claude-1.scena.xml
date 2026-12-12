@@ -1,0 +1,11 @@
+<prompt>
+  <whenever>
+    <test>The user's message is exactly the four letters ping, with nothing else in it.</test>
+    <do>Append one line to the file log.txt, creating the file if it does not exist. The line consists of the word handled.</do>
+  </whenever>
+  <routine name="main">
+    <say>Ask the user for a reply.</say>
+    <yield/>
+    <do>Append one line to the file log.txt, creating the file if it does not exist. The line consists of the user's reply, which is the message that resumed this routine after the yield.</do>
+  </routine>
+</prompt>

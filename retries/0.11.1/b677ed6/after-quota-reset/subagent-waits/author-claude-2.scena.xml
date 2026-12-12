@@ -1,0 +1,7 @@
+<prompt>
+  <routine name="main">
+    <do>Append a line to the file log.txt, consisting of the word "before" and nothing else.</do>
+    <subagent from="stamp.scena.xml"/>
+    <do>Append a line to the file log.txt, consisting of the word "after" and nothing else.</do>
+  </routine>
+</prompt>

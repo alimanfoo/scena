@@ -1,0 +1,15 @@
+<prompt>
+  <routine name="log-colour">
+    <do>Append the name of a primary colour of light to the file log.txt, on a line of its own. The primary colours of light are red, green and blue. Prefer red, and if red is not acceptable, prefer blue.</do>
+  </routine>
+  <routine name="log-colour-avoiding-word">
+    <param name="banned-word"/>
+    <rule>While this routine is executed, including while the routines that it calls are executed, never write the banned word to any file.</rule>
+    <call routine="log-colour"/>
+  </routine>
+  <routine name="main">
+    <call routine="log-colour-avoiding-word">
+      <with-param name="banned-word">The word "red", without the quotation marks.</with-param>
+    </call>
+  </routine>
+</prompt>

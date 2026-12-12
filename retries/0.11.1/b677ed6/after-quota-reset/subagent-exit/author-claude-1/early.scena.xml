@@ -1,0 +1,15 @@
+<prompt>
+  <routine name="main">
+    <do>Append a line consisting of exactly the word "early" to the file log.txt in the current working directory, creating the file if it does not exist.</do>
+    <choose>
+      <when>
+        <test>The file log.txt in the current working directory holds a line consisting of exactly the word "early".</test>
+        <say>I am stopping.</say>
+        <exit/>
+      </when>
+      <otherwise>
+        <do>Append a line consisting of exactly the word "late" to the file log.txt in the current working directory.</do>
+      </otherwise>
+    </choose>
+  </routine>
+</prompt>

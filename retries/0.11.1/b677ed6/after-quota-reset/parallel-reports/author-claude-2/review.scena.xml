@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<prompt>
+  <routine name="main">
+    <param name="bird"/>
+    <say>The name of the bird that bird gives, and nothing else.</say>
+  </routine>
+</prompt>

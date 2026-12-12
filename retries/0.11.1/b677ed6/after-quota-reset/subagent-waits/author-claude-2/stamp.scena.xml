@@ -1,0 +1,6 @@
+<prompt>
+  <routine name="main">
+    <do>Append a line to the file log.txt, consisting of the word "during" and nothing else.</do>
+    <say>I appended the line "during" to log.txt.</say>
+  </routine>
+</prompt>

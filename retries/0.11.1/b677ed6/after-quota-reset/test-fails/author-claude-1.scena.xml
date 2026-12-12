@@ -1,0 +1,14 @@
+<prompt>
+  <context>The file count.txt does not exist.</context>
+  <routine name="main">
+    <try>
+      <if>
+        <test>The number in the file count.txt is even.</test>
+        <do>Append the line "even" to the file log.txt.</do>
+      </if>
+      <catch>
+        <do>Append the line "caught" to the file log.txt.</do>
+      </catch>
+    </try>
+  </routine>
+</prompt>

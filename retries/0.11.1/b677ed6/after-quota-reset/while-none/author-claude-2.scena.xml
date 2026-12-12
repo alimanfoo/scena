@@ -1,0 +1,11 @@
+<prompt>
+  <routine name="main">
+    <do>Write the single line 5 to the file count.txt, replacing any content it has.</do>
+    <while limit="5">
+      <test>The file count.txt holds a number less than 3.</test>
+      <do>Add one to the number that the file count.txt holds, and store the result in count.txt as its only line.</do>
+      <do>Append a line holding the text tick to the file log.txt.</do>
+    </while>
+    <do>Append a line holding the text end to the file log.txt.</do>
+  </routine>
+</prompt>

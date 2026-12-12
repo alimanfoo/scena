@@ -1,0 +1,7 @@
+<prompt>
+  <include from="shared.scena.xml"/>
+  <routine name="run-first">
+    <do>Append the line "first" to the file log.txt.</do>
+    <call routine="append-tick"/>
+  </routine>
+</prompt>

@@ -1,0 +1,21 @@
+<prompt>
+  <routine name="main">
+    <do>Write the line "kettle" to the file topic.txt.</do>
+    <call routine="replace-topic">
+      <with-param name="item">The word that the file topic.txt holds now, as read from the file at this call.</with-param>
+    </call>
+  </routine>
+
+  <routine name="replace-topic">
+    <param name="item"/>
+    <do>Replace the contents of the file topic.txt with the line "violet".</do>
+    <call routine="log-word">
+      <with-param name="word">The value that the parameter item had when this routine began, which is not what topic.txt holds now.</with-param>
+    </call>
+  </routine>
+
+  <routine name="log-word">
+    <param name="word"/>
+    <do>Append the value of the parameter word, as a line, to the file log.txt.</do>
+  </routine>
+</prompt>

@@ -1,0 +1,11 @@
+<prompt>
+  <routine name="main">
+    <do>Append the line "early" to log.txt, creating the file if it does not exist.</do>
+    <if>
+      <test>log.txt holds a line that is exactly "early"</test>
+      <say>that you are stopping</say>
+      <exit/>
+    </if>
+    <do>Append the line "late" to log.txt.</do>
+  </routine>
+</prompt>
