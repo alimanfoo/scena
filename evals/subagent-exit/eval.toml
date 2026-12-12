@@ -1,5 +1,5 @@
 purpose = "An exit in a subagent's prompt ends the subagent's execution, and the caller carries on after the subagent element."
-description = "a prompt that has a subagent execute the prompt in early.scena.xml, then appends the line after to log.txt; early.scena.xml appends the line early to log.txt, then, if log.txt holds the line early, says that it is stopping and stops executing the prompt, and otherwise appends the line late to log.txt"
+description = 'a prompt that has a subagent execute the prompt in early.scena.xml, then appends the line "after" to log.txt; early.scena.xml appends the line "early" to log.txt, then, if log.txt holds the line "early", says that it is stopping and stops executing the prompt, and otherwise appends the line "late" to log.txt'
 
 [expect]
 subagents = 1

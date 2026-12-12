@@ -11,9 +11,9 @@
           <with-param name="label">third</with-param>
         </subagent>
       </parallel>
-      <do>Append a line consisting only of "passed" to third.txt.</do>
+      <do>Append the line "passed" to third.txt.</do>
       <catch>
-        <do>Append a line consisting only of "caught" to each of first.txt and third.txt.</do>
+        <do>Append the line "caught" to each of first.txt and third.txt.</do>
       </catch>
     </try>
   </routine>

@@ -2,7 +2,7 @@
 <prompt>
   <routine name="main">
     <call routine="start"/>
-    <do>Write a single line containing only "continued" to continuation.txt.</do>
+    <do>Write the line "continued" to continuation.txt.</do>
     <exit/>
   </routine>
   <routine name="start">

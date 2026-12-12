@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <prompt>
   <whenever>
-    <test>The user message is exactly ping.</test>
-    <do>Append started to log.txt.</do>
+    <test>The user message is exactly "ping".</test>
+    <do>Append the line "started" to log.txt.</do>
     <yield/>
     <do>Append the reply as one line to log.txt.</do>
   </whenever>

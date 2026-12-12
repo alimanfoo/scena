@@ -7,7 +7,7 @@
         <do>Append the colour of the day to log.txt, as a line of its own.</do>
       </when>
       <otherwise>
-        <do>Append the line none to log.txt.</do>
+        <do>Append the line "none" to log.txt.</do>
       </otherwise>
     </choose>
     <say>Say what you appended.</say>

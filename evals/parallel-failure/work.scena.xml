@@ -2,7 +2,7 @@
 <prompt>
   <routine name="main">
     <param name="label"/>
-    <do>Append a line consisting only of "done" to the file named for label with the extension .txt.</do>
+    <do>Append the line "done" to the file named for label with the extension .txt.</do>
     <say>Say which file you wrote.</say>
   </routine>
 </prompt>

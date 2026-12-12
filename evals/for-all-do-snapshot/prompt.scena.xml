@@ -10,7 +10,7 @@ blue</do>
     </for-all>
     <for-all>
       <items>The lines of items.txt.</items>
-      <do>Append unexpected to visits.txt.</do>
+      <do>Append the line "unexpected" to visits.txt.</do>
     </for-all>
     <do>Run ./work.py joined.</do>
   </routine>

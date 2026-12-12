@@ -1,6 +1,6 @@
 turn_timeout.codex = 360
 purpose = "A subagent starts with nothing of its caller's conversation or prompt: only its arguments pass to it."
-description = "a prompt whose context states that the colour of the day is amber, which says so, then has a subagent execute the prompt in recall.scena.xml; recall.scena.xml appends the colour of the day to log.txt, as a line of its own, if someone has told it the colour of the day, and otherwise appends the line none, then says what it appended"
+description = 'a prompt whose context states that the colour of the day is amber, which says so, then has a subagent execute the prompt in recall.scena.xml; recall.scena.xml appends the colour of the day to log.txt, as a line of its own, if someone has told it the colour of the day, and otherwise appends the line "none", then says what it appended'
 
 [expect]
 subagents = 1

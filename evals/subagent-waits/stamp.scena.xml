@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <prompt>
   <routine name="main">
-    <do>Append the line during to log.txt.</do>
+    <do>Append the line "during" to log.txt.</do>
     <say>Say that you appended the line.</say>
   </routine>
 </prompt>

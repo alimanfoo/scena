@@ -3,7 +3,7 @@
   <routine name="main">
     <param name="pr"/>
     <do>Append the decimal digits of the PR number to visits.txt on a line of their own.</do>
-    <do>Replace the contents of milestone.txt with the single line 99.</do>
+    <do>Replace the contents of milestone.txt with the line "99".</do>
     <say>Say which number you appended.</say>
   </routine>
 </prompt>

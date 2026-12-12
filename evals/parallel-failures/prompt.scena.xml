@@ -12,7 +12,7 @@
       </parallel>
       <catch>
         <test>The first child failed because red.txt was missing and the second because blue.txt was missing.</test>
-        <do>Write caught to result.txt.</do>
+        <do>Write the line "caught" to result.txt.</do>
       </catch>
     </try>
   </routine>

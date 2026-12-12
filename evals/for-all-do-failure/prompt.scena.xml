@@ -1,6 +1,6 @@
 <prompt>
   <routine name="main">
-    <do>Write heron to present.txt.</do>
+    <do>Write the line "heron" to present.txt.</do>
     <try>
       <for-all max-concurrent="1">
         <items>The filenames absent.txt, absent.txt and present.txt, in order.</items>
@@ -8,7 +8,7 @@
       </for-all>
       <catch>
         <test>The group identified both positions 1 and 2, each for missing absent.txt.</test>
-        <do>Append caught to visits.txt.</do>
+        <do>Append the line "caught" to visits.txt.</do>
       </catch>
     </try>
   </routine>

@@ -4,9 +4,9 @@
     <subagent from="word.scena.xml">
       <with-param name="word">wren</with-param>
       <callback>
-        <do>Append started to first.txt.</do>
+        <do>Append the line "started" to first.txt.</do>
         <assert>The file missing.txt exists.</assert>
-        <do>Append passed to first.txt.</do>
+        <do>Append the line "passed" to first.txt.</do>
       </callback>
     </subagent>
     <subagent from="word.scena.xml">
