@@ -41,9 +41,9 @@ command reported: if it does not, the `do` has failed.
 ## say
 
 At a `say`, compose the message its text describes. Write it as
-assistant text before any tool call for the next instruction, including
-when the `say` is the first instruction of a routine. Then carry on with
-your work.
+assistant text before starting the next instruction, including when the
+`say` is the first instruction of a routine. Then carry on with your
+work.
 
 ## call
 
