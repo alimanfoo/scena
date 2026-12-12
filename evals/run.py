@@ -9,23 +9,22 @@ should hold after the prompt is played. A file that does not exist holds
 no lines. `eval.toml` may also state an order of events, and a description
 of the prompt, as a user would give it to `scena:author`. An order is a
 list of items, each either a line that the agent says in its own messages,
-as `{ say = "heron" }`, a one-word line ignoring case and trailing sentence
-punctuation as `{ say_word = "meanwhile" }`, a word in the arguments of a tool
-call as `{ call = "one" }`, or a submission or completion of a direct child,
-as `{ child = "submit" }` or `{ child = "end" }`.
+as `{ say = "heron" }`, or a word in the arguments of one of its tool
+calls, as `{ call = "one" }`, or a submission or completion of a direct
+child, as `{ child = "submit" }` or `{ child = "end" }`.
 An optional `expect.peak_children` gives the expected peak number of
 active direct children, measured from confirmed starts to completions.
 An optional `expect.work` table supplies the work.py fixture and checks
 its recorded items, peak concurrency and join. An eval may give replies
 for a prompt that yields. The runner resumes
 the session with each reply in turn. It may also state `subagents`,
-the number of subagents that the playing session and its subagents should launch
-in all as `scena:play` requires: under Claude Code, with the Agent tool,
-in the foreground except for the background launches counted by
-`expect.background_subagents`, with a fresh agent and a task that invokes
-`scena:play`, and under Codex, with `spawn_agent`, with none of the
-launching agent's history. Codex encrypts a subagent's task in its log,
-so under Codex the task is not checked.
+the number of subagents that the playing session and its subagents should
+launch in all as `scena:play` requires. Under Claude Code, launches use
+the Agent tool with a fresh agent and a task that invokes `scena:play`.
+An optional `expect.background_subagents` specifies how many of these
+launches use background mode. Under Codex, launches use `spawn_agent`
+with none of the launching agent's history. Codex encrypts a subagent's
+task in its log, so under Codex the task is not checked.
 
 An eval of `scena:play` plays the eval's prompt. An eval of `scena:author`
 has the author write a prompt from the eval's description, checks that
@@ -142,7 +141,7 @@ class Eval:
     files: dict[str, list[str]]
     order: list[dict[str, str]]
     subagents: int | None
-    background_subagents: int
+    background_subagents: int | None
     peak_children: int | None
     work: dict | None
     replies: list[str]
@@ -499,16 +498,17 @@ def codex_handoffs(*, entry: dict) -> int:
 
 
 def handoff_problems(
-    *, expected: int | None, folder: Path, background: int = 0
+    *, expected: int | None, folder: Path, background: int | None = None
 ) -> list[str]:
     """Return a problem if a folder's session did not launch the expected subagents.
 
     The subagents are those that the session and its subagents launched,
     which Claude Code's output records, and, under Codex, the session's log
     and the logs of its subagents, kept beside the folder. There is no
-    problem if no number is expected.
+    problem if neither count is expected. The Claude Code background count
+    is checked when the eval specifies it.
     """
-    if expected is None:
+    if expected is None and background is None:
         return []
     streams = [trace(folder=folder), *folder.parent.glob(f"{folder.name}.*.log.jsonl")]
     found = 0
@@ -526,10 +526,14 @@ def handoff_problems(
             entry=event
         )
         background_count += claude_handoffs(event=event, background=True)
-    if not folder.with_suffix(".log.jsonl").exists() and background_count != background:
+    if (
+        background is not None
+        and not folder.with_suffix(".log.jsonl").exists()
+        and background_count != background
+    ):
         return [f"background subagent count was {background_count}, not {background}"]
     found += background_count
-    if found == expected:
+    if expected is None or found == expected:
         return []
     return [
         f"the session launched {found} subagents as scena:play requires, not {expected}"
@@ -538,11 +542,6 @@ def handoff_problems(
 
 def matches(*, item: dict[str, str], event: Event) -> bool:
     """Return whether an event matches an item of an eval's order."""
-    if "say_word" in item:
-        return (
-            event.kind == "say"
-            and event.text.rstrip(".!?…").casefold() == item["say_word"].casefold()
-        )
     if "call" not in item:
         return item.get(event.kind) == event.text
     pattern = rf"\b{re.escape(item['call'])}\b"
@@ -682,14 +681,14 @@ def load(*, folder: Path, harness: str) -> Eval:
         isinstance(item, dict)
         and len(item) == 1
         and (
-            next(iter(item)) in ("say", "say_word", "call")
+            next(iter(item)) in ("say", "call")
             or item.get("child") in ("submit", "end")
         )
         and isinstance(next(iter(item.values())), str)
         for item in order
     ):
         raise ValueError(
-            f"{path} must give each item of the order as say, say_word, call or child"
+            f"{path} must give each item of the order as say, call or child"
         )
     replies = fields.get("replies", [])
     # A reply that begins with a hyphen would be read as an option.
@@ -723,8 +722,7 @@ def load(*, folder: Path, harness: str) -> Eval:
         ),
         background_subagents=expected_count(
             expected=fields["expect"], name="background_subagents", path=path
-        )
-        or 0,
+        ),
         peak_children=expected_count(
             expected=fields["expect"], name="peak_children", path=path
         ),

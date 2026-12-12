@@ -1,10 +1,11 @@
-purpose = "The caller returns from a helper and continues before the child finishes. Its callback then uses the report."
-description = "a prompt whose main calls a helper then says meanwhile and exits. The helper launches word.scena.xml asynchronously with the word wren and returns immediately. The child reports only the word. On receipt of that report the parent appends the reported word to log.txt in lower case on its own line."
+purpose = "The caller continues after its helper launches a child asynchronously. The callback uses the child's report."
+description = 'a prompt whose main calls a helper, writes a single line containing only "continued" to continuation.txt, and exits. The helper launches word.scena.xml asynchronously with the word wren and returns immediately. The child reports only the word. On receipt of that report the parent appends the reported word to log.txt in lower case on its own line.'
 
 [expect]
 subagents = 1
 background_subagents = 1
-order = [{ child = "submit" }, { say_word = "meanwhile" }]
+order = [{ child = "submit" }, { call = "continued" }]
 
 [expect.files]
+"continuation.txt" = ["continued"]
 "log.txt" = ["wren"]
