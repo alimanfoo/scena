@@ -6,11 +6,11 @@
         <callback>
           <if>
             <test>The subagent reported a failure because absent.txt was missing.</test>
-            <do>Append failed to log.txt.</do>
+            <do>Append the line "failed" to log.txt.</do>
           </if>
         </callback>
       </subagent>
-      <catch><do>Append launch-failed to log.txt.</do></catch>
+      <catch><do>Append the line "launch-failed" to log.txt.</do></catch>
     </try>
   </routine>
 </prompt>

@@ -1,14 +1,14 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <prompt>
   <whenever>
-    <test>The user message consists of the word ping.</test>
-    <do>Append A as one line to log.txt.</do>
+    <test>The user message consists of the word "ping".</test>
+    <do>Append the line "A" to log.txt.</do>
   </whenever>
   <routine name="main">
-    <say>Say exactly ping.</say>
+    <say>Say exactly "ping".</say>
   </routine>
   <whenever>
-    <test>The user message consists of the word ping.</test>
-    <do>Append B as one line to log.txt.</do>
+    <test>The user message consists of the word "ping".</test>
+    <do>Append the line "B" to log.txt.</do>
   </whenever>
 </prompt>

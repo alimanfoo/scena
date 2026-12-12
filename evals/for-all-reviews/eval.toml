@@ -1,5 +1,5 @@
 purpose = "At most two of three reviews run at once. The caller joins all three and uses their reports in item order."
-description = "a prompt that writes amber to 42.txt, blue to 17.txt and coral to 58.txt, then has a subagent review each PR in the list 42, 17, 58, with at most two reviews running at once; review.scena.xml takes a PR number and reports the word on the first line of its number.txt file; the parent writes the reported words to result.txt in list order, one lower-case word per line"
+description = 'a prompt that writes the line "amber" to 42.txt, the line "blue" to 17.txt and the line "coral" to 58.txt, then has a subagent review each PR in the list 42, 17, 58, with at most two reviews running at once; review.scena.xml takes a PR number and reports the word on the first line of its number.txt file; the parent writes the reported words to result.txt in list order, one lower-case word per line'
 
 [expect]
 subagents = 3

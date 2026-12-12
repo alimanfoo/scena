@@ -8,6 +8,6 @@
         <with-param name="pr">The current number.</with-param>
       </subagent>
     </for-all>
-    <say>Say finished.</say>
+    <say>Say "finished".</say>
   </routine>
 </prompt>

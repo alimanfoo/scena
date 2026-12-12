@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <prompt>
   <routine name="main">
-    <do>Append the line two to log.txt.</do>
+    <do>Append the line "two" to log.txt.</do>
     <subagent from="inner.scena.xml"/>
-    <do>Append the line four to log.txt.</do>
+    <do>Append the line "four" to log.txt.</do>
     <say>Say that you appended the lines.</say>
   </routine>
 </prompt>
