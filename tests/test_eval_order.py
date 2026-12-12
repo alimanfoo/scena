@@ -6,7 +6,12 @@ import run
 
 @pytest.mark.parametrize(
     ("message", "matches"),
-    [("Meanwhile.", True), ("Meanwhile we wait.", False)],
+    [
+        ("Meanwhile.", True),
+        ("Meanwhile...", True),
+        ("Meanwhile…", True),
+        ("Meanwhile we wait…", False),
+    ],
 )
 def test_callback_marker(*, message: str, matches: bool) -> None:
     """Accept punctuation and case without accepting longer messages."""

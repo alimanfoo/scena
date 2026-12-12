@@ -9,10 +9,10 @@ should hold after the prompt is played. A file that does not exist holds
 no lines. `eval.toml` may also state an order of events, and a description
 of the prompt, as a user would give it to `scena:author`. An order is a
 list of items, each either a line that the agent says in its own messages,
-as `{ say = "heron" }`, a one-word line ignoring case and trailing
-punctuation as `{ say_word = "meanwhile" }`, a word in the arguments of a
-tool call as `{ call = "one" }`, or a submission or completion of a direct
-child, as `{ child = "submit" }` or `{ child = "end" }`.
+as `{ say = "heron" }`, a one-word line ignoring case and trailing sentence
+punctuation as `{ say_word = "meanwhile" }`, a word in the arguments of a tool
+call as `{ call = "one" }`, or a submission or completion of a direct child,
+as `{ child = "submit" }` or `{ child = "end" }`.
 An optional `expect.peak_children` gives the expected peak number of
 active direct children, measured from confirmed starts to completions.
 An optional `expect.work` table supplies the work.py fixture and checks
@@ -541,7 +541,7 @@ def matches(*, item: dict[str, str], event: Event) -> bool:
     if "say_word" in item:
         return (
             event.kind == "say"
-            and event.text.rstrip(".!?").casefold() == item["say_word"].casefold()
+            and event.text.rstrip(".!?…").casefold() == item["say_word"].casefold()
         )
     if "call" not in item:
         return item.get(event.kind) == event.text
