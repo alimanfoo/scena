@@ -8,7 +8,8 @@ Each release of Scena, newest first, with what it changed for a user.
 `scena:author` reviews arguments for ambiguous wording, and `scena:play`
 clarifies when to bind an argument's value and when to deliver a `say`
 message. For grouped work, it reads files only when needed to resolve an
-argument. The language is unchanged.
+argument. A group containing only subagents can use either foreground or
+background launches in Claude Code. The language is unchanged.
 ([#115](https://github.com/alimanfoo/scena/pull/115),
 [#116](https://github.com/alimanfoo/scena/pull/116))
 

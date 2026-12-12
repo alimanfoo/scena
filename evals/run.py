@@ -18,13 +18,13 @@ An optional `expect.work` table supplies the work.py fixture and checks
 its recorded items, peak concurrency and join. An eval may give replies
 for a prompt that yields. The runner resumes
 the session with each reply in turn. It may also state `subagents`,
-the number of subagents that the playing session and its subagents should launch
-in all as `scena:play` requires: under Claude Code, with the Agent tool,
-in the foreground except for the background launches counted by
-`expect.background_subagents`, with a fresh agent and a task that invokes
-`scena:play`, and under Codex, with `spawn_agent`, with none of the
-launching agent's history. Codex encrypts a subagent's task in its log,
-so under Codex the task is not checked.
+the number of subagents that the playing session and its subagents should
+launch in all as `scena:play` requires. Under Claude Code, launches use
+the Agent tool with a fresh agent and a task that invokes `scena:play`.
+An optional `expect.background_subagents` specifies how many of these
+launches use background mode. Under Codex, launches use `spawn_agent`
+with none of the launching agent's history. Codex encrypts a subagent's
+task in its log, so under Codex the task is not checked.
 
 An eval of `scena:play` plays the eval's prompt. An eval of `scena:author`
 has the author write a prompt from the eval's description, checks that
@@ -141,7 +141,7 @@ class Eval:
     files: dict[str, list[str]]
     order: list[dict[str, str]]
     subagents: int | None
-    background_subagents: int
+    background_subagents: int | None
     peak_children: int | None
     work: dict | None
     replies: list[str]
@@ -498,14 +498,15 @@ def codex_handoffs(*, entry: dict) -> int:
 
 
 def handoff_problems(
-    *, expected: int | None, folder: Path, background: int = 0
+    *, expected: int | None, folder: Path, background: int | None = None
 ) -> list[str]:
     """Return a problem if a folder's session did not launch the expected subagents.
 
     The subagents are those that the session and its subagents launched,
     which Claude Code's output records, and, under Codex, the session's log
     and the logs of its subagents, kept beside the folder. There is no
-    problem if no number is expected.
+    problem if no number is expected. The Claude Code background count is
+    checked when the eval specifies it.
     """
     if expected is None:
         return []
@@ -525,7 +526,11 @@ def handoff_problems(
             entry=event
         )
         background_count += claude_handoffs(event=event, background=True)
-    if not folder.with_suffix(".log.jsonl").exists() and background_count != background:
+    if (
+        background is not None
+        and not folder.with_suffix(".log.jsonl").exists()
+        and background_count != background
+    ):
         return [f"background subagent count was {background_count}, not {background}"]
     found += background_count
     if found == expected:
@@ -717,8 +722,7 @@ def load(*, folder: Path, harness: str) -> Eval:
         ),
         background_subagents=expected_count(
             expected=fields["expect"], name="background_subagents", path=path
-        )
-        or 0,
+        ),
         peak_children=expected_count(
             expected=fields["expect"], name="peak_children", path=path
         ),

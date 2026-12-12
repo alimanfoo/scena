@@ -93,3 +93,35 @@ def test_refused_launch_uses_no_slot(*, tmp_path, lifetime):
         "\n".join(json.dumps(e) for e in [request, result]), encoding="utf-8"
     )
     assert not run.peak_problems(expected=0, trace_events=run.events(stream=stream))
+
+
+def test_background_launch_count_is_optional(*, tmp_path) -> None:
+    """Check the total launch count and any explicit background count."""
+    evaluation = run.load(folder=run.EVALS / "for-all-reviews", harness="claude")
+    folder = tmp_path / "session"
+    event = {
+        "type": "assistant",
+        "message": {
+            "content": [
+                {
+                    "type": "tool_use",
+                    "name": "Agent",
+                    "input": {
+                        "prompt": "/scena:play review.scena.xml",
+                        "run_in_background": background,
+                    },
+                }
+                for background in (False, False, True)
+            ]
+        },
+    }
+    folder.with_suffix(".jsonl").write_text(json.dumps(event), encoding="utf-8")
+
+    assert not run.handoff_problems(
+        expected=evaluation.subagents,
+        folder=folder,
+        background=evaluation.background_subagents,
+    )
+    assert not run.handoff_problems(expected=3, folder=folder, background=1)
+    assert run.handoff_problems(expected=3, folder=folder, background=0)
+    assert run.handoff_problems(expected=4, folder=folder)

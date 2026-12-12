@@ -97,10 +97,10 @@ completion notices. A `max-concurrent` slot stays occupied until the
 requested work finishes.
 
 For a mixed group in Claude Code, set `run_in_background: true` on each
-Agent call and carry on with the caller's work. For a group containing
-only subagents, keep every Agent call in the foreground. Submit the
-children that fit in one response, wait for them, then submit the next
-batch. Under Codex release finished slots.
+Agent call and carry on with the caller's work. For a group of only
+subagents, you can submit foreground Agent calls in batches that fit the
+available slots or use background Agent calls and track their completion
+notices. Under Codex release finished slots.
 
 Attempt every child even after a failure. Wait for all started work
 before a catch or the next instruction. Propagate one failure with each
