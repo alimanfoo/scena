@@ -1,9 +1,9 @@
 <prompt>
   <routine name="main">
-    <do>Create colours.txt as an empty file.</do>
+    <do>Create colours.txt as an empty file, truncating it if it already exists.</do>
     <for-each>
       <items>The lines of colours.txt, in file order.</items>
-      <do>Append the current line to log.txt as a line.</do>
+      <do>Append the current line as a line to log.txt.</do>
     </for-each>
     <do>Append the line "end" to log.txt.</do>
   </routine>

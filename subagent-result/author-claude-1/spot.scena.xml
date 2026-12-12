@@ -1,6 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
 <prompt>
   <routine name="main">
-    <do>Append the line "spotted" to log.txt, as a line of its own.</do>
+    <do>Append the line "spotted" to log.txt.</do>
     <say>The bird is a heron.</say>
   </routine>
 </prompt>

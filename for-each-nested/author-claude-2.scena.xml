@@ -4,7 +4,9 @@
       <items>The letters "a" and "b", in that order</items>
       <for-each>
         <items>The digits "1" and "2", in that order</items>
-        <do>Append one line to log.txt that holds the letter of the iteration over letters, then the digit of the iteration over digits, with nothing between them.</do>
+        <do>Append a line to log.txt that holds the letter of the current
+        letter iteration, then the digit of the current digit iteration,
+        with nothing between them.</do>
       </for-each>
     </for-each>
     <do>Append the line "end" to log.txt.</do>

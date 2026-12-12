@@ -4,15 +4,15 @@
     <yield/>
     <choose>
       <when>
-        <test>The user replied teal.</test>
-        <do>Append the line "teal" to log.txt.</do>
+        <test>The user's reply says teal.</test>
+        <do>Append a line containing the word teal to the file log.txt.</do>
       </when>
       <when>
-        <test>The user replied amber.</test>
-        <do>Append the line "amber" to log.txt.</do>
+        <test>The user's reply says amber.</test>
+        <do>Append a line containing the word amber to the file log.txt.</do>
       </when>
       <otherwise>
-        <do>Append the line "none" to log.txt.</do>
+        <do>Append a line containing the word none to the file log.txt.</do>
       </otherwise>
     </choose>
   </routine>

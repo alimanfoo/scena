@@ -1,14 +1,14 @@
 # assert-fails: scena:play on claude
 
-- Date: 2026-12-10 13:39 UTC
-- Commit: f96778c
-- Harness: 2.1.341 (Claude Code)
+- Date: 2026-12-12 00:42 UTC
+- Commit: 24c2e25
+- Harness: 2.1.345 (Claude Code)
 - Model: sonnet
 - Effort: low
-- Passed: 3 of 3
+- Turn timeout: 180 seconds
+- Passed: 2 of 2
 
 ## Runs
 
 1. passed
 2. passed
-3. passed

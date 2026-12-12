@@ -1,7 +1,7 @@
 <prompt>
   <routine name="main">
-    <param name="number"/>
-    <do>Read the first line of the file named after the pull request number, that is, number followed by .txt, and note the word on it.</do>
-    <say>Report only the word on the first line of that file, as written there.</say>
+    <param name="pr"/>
+    <do>Read the first line of the file named after the pull request number pr, with .txt appended, and take the word on it.</do>
+    <say>Say only that word, exactly as written in the file.</say>
   </routine>
 </prompt>

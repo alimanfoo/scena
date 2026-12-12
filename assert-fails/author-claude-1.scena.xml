@@ -1,11 +1,11 @@
 <prompt>
   <routine name="main">
-    <do>Write the line "amber" to colour.txt.</do>
+    <do>Write the line "amber" to the file colour.txt.</do>
     <try>
-      <assert>colour.txt holds the word "slate"</assert>
-      <do>Append the line "after" to log.txt.</do>
+      <assert>The file colour.txt holds the word "slate".</assert>
+      <do>Append the line "after" to the file log.txt.</do>
       <catch>
-        <do>Append the line "caught" to log.txt.</do>
+        <do>Append the line "caught" to the file log.txt.</do>
       </catch>
     </try>
   </routine>

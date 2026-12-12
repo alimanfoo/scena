@@ -1,15 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
 <prompt>
   <routine name="main">
     <call routine="helper"/>
-    <say>Say exactly: meanwhile</say>
+    <say>Meanwhile.</say>
     <exit/>
   </routine>
   <routine name="helper">
     <subagent from="word.scena.xml">
-      <with-param name="word">wren</with-param>
+      <with-param name="word">The word wren, which is the name of a small bird.</with-param>
       <callback>
-        <do>Append the word that the child reported, in lower case, to log.txt on its own line.</do>
+        <do>Append the word that the child reported to the file log.txt, in lower case, on its own line, creating the file if it does not exist.</do>
       </callback>
     </subagent>
+    <return/>
   </routine>
 </prompt>

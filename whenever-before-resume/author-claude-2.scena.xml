@@ -1,11 +1,11 @@
 <prompt>
   <whenever>
-    <test>The user's message is exactly "ping".</test>
-    <do>Append the line "handled" to the file log.txt, as one line.</do>
+    <test>The user's message consists of exactly the text ping, and nothing else</test>
+    <do>Append the line handled to the file log.txt, as one line</do>
   </whenever>
   <routine name="main">
     <say>Ask the user for a reply.</say>
     <yield/>
-    <do>Append the user's reply to the file log.txt, as one line.</do>
+    <do>Append the user's reply, as one line, to the file log.txt</do>
   </routine>
 </prompt>

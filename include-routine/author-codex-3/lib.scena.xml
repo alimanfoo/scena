@@ -1,6 +1,0 @@
-<prompt>
-  <routine name="append-word">
-    <param name="word"/>
-    <do>Append the word to log.txt, followed by a newline, creating the file if needed.</do>
-  </routine>
-</prompt>

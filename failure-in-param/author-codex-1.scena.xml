@@ -6,10 +6,10 @@
   <routine name="main">
     <try>
       <call routine="append-word">
-        <with-param name="word">The first line of missing.txt.</with-param>
+        <with-param name="word">The contents of the first line of missing.txt.</with-param>
       </call>
       <catch>
-        <do>Append the line "caught" to log.txt.</do>
+        <do>Append the literal line "caught" to log.txt.</do>
       </catch>
     </try>
   </routine>

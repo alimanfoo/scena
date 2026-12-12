@@ -1,5 +1,0 @@
-<prompt>
-  <routine name="append-right">
-    <do>Append the line "right" to the file log.txt.</do>
-  </routine>
-</prompt>

@@ -1,8 +1,0 @@
-<prompt>
-  <include from="first.scena.xml"/>
-  <include from="second.scena.xml"/>
-  <routine name="main">
-    <call routine="first"/>
-    <call routine="second"/>
-  </routine>
-</prompt>

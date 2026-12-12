@@ -2,13 +2,12 @@
   <routine name="append-to-log">
     <param name="badge"/>
     <param name="token"/>
-    <do>Append the badge to log.txt.</do>
-    <do>Append the token to log.txt, after the badge.</do>
+    <do>Append the value of badge to the file log.txt, then append the value of token to the same file, so that the badge comes before the token.</do>
   </routine>
   <routine name="main">
     <call routine="append-to-log">
-      <with-param name="token">pencil</with-param>
-      <with-param name="badge">harbour</with-param>
+      <with-param name="token">The literal text "pencil", without the quotation marks.</with-param>
+      <with-param name="badge">The literal text "harbour", without the quotation marks.</with-param>
     </call>
   </routine>
 </prompt>

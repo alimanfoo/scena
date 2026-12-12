@@ -1,19 +1,15 @@
 <prompt>
   <routine name="append-colour">
-    <do>Append the name of a primary colour of light to the file log.txt,
-    on a line of its own. The primary colours of light are red, green and
-    blue. Prefer red, and if not red, then blue.</do>
+    <do>Append the name of one primary colour of light to log.txt, on a line of its own. The primary colours of light are red, green and blue. Prefer red; if red is not the one to write, prefer blue; otherwise write green.</do>
   </routine>
-
   <routine name="log-without-word">
     <param name="banned-word"/>
-    <rule>While this routine runs, never write banned-word to any file.</rule>
+    <rule>Never write the banned word to any file.</rule>
     <call routine="append-colour"/>
   </routine>
-
   <routine name="main">
     <call routine="log-without-word">
-      <with-param name="banned-word">red</with-param>
+      <with-param name="banned-word">The three-letter word red, in lower case, without quotation marks.</with-param>
     </call>
   </routine>
 </prompt>

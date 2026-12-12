@@ -1,5 +1,0 @@
-<prompt>
-  <routine name="tick">
-    <do>Append the line "tick" to the file log.txt.</do>
-  </routine>
-</prompt>

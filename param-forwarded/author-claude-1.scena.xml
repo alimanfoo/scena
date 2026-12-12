@@ -2,18 +2,18 @@
   <routine name="main">
     <do>Write the line "kettle" to topic.txt.</do>
     <call routine="replace-topic">
-      <with-param name="item">the word in topic.txt</with-param>
+      <with-param name="item">The word that topic.txt holds at the call, as text to pass on, not a description</with-param>
     </call>
   </routine>
   <routine name="replace-topic">
     <param name="item"/>
     <do>Replace the contents of topic.txt with the line "violet".</do>
-    <call routine="log-word">
-      <with-param name="word">the item</with-param>
+    <call routine="append-word">
+      <with-param name="word">The value of item, which is the word this routine was given, not what topic.txt holds now</with-param>
     </call>
   </routine>
-  <routine name="log-word">
+  <routine name="append-word">
     <param name="word"/>
-    <do>Append the word to log.txt.</do>
+    <do>Append word to log.txt, as a line.</do>
   </routine>
 </prompt>

@@ -1,15 +1,19 @@
 <prompt>
   <routine name="main">
-    <do>Write the line "amber" to colour.txt.</do>
-    <call routine="log-colour"></call>
-    <do>Append the line "end" to log.txt.</do>
+    <do>Write the line "amber" to the file colour.txt.</do>
+    <call routine="log-start" />
+    <do>Append the line "end" to the file log.txt.</do>
   </routine>
-  <routine name="log-colour">
-    <do>Append the line "start" to log.txt.</do>
-    <if>
-      <test>colour.txt holds the word "amber".</test>
-      <return/>
-    </if>
-    <do>Append the line "skipped" to log.txt.</do>
+  <routine name="log-start">
+    <do>Append the line "start" to the file log.txt.</do>
+    <choose>
+      <when>
+        <test>The file colour.txt holds the word "amber".</test>
+        <return />
+      </when>
+      <otherwise>
+        <do>Append the line "skipped" to the file log.txt.</do>
+      </otherwise>
+    </choose>
   </routine>
 </prompt>

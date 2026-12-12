@@ -1,10 +1,10 @@
 <prompt>
   <routine name="main">
-    <do>Write the lines "red", "green" and "blue", in that order, to colours.txt.</do>
+    <do>Write the three lines "red", "green" and "blue", in that order, to the file colours.txt.</do>
     <for-each>
-      <items>the lines of colours.txt, in order</items>
-      <do>Append the line to log.txt.</do>
+      <items>The lines of colours.txt, in order</items>
+      <do>Append the line to the file log.txt.</do>
     </for-each>
-    <do>Append the line "end" to log.txt.</do>
+    <do>Append the line "end" to the file log.txt.</do>
   </routine>
 </prompt>

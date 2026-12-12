@@ -3,11 +3,11 @@
     <try>
       <do>Copy missing.txt to copy.txt.</do>
       <catch>
-        <test>The failure was because colour.txt does not exist.</test>
+        <test>The copy failed because colour.txt does not exist.</test>
         <do>Append the line "colour" to log.txt.</do>
       </catch>
       <catch>
-        <test>The failure was because missing.txt does not exist.</test>
+        <test>The copy failed because missing.txt does not exist.</test>
         <do>Append the line "missing" to log.txt.</do>
       </catch>
       <catch>

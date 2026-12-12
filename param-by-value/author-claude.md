@@ -1,14 +1,14 @@
 # param-by-value: scena:author on claude
 
-- Date: 2026-12-10 13:39 UTC
-- Commit: f96778c
-- Harness: 2.1.341 (Claude Code)
+- Date: 2026-12-12 00:45 UTC
+- Commit: 24c2e25
+- Harness: 2.1.345 (Claude Code)
 - Model: sonnet
 - Effort: low
-- Passed: 1 of 3
+- Turn timeout: 180 seconds
+- Passed: 2 of 2
 
 ## Runs
 
 1. passed
-2. playing: log.txt holds ['The word in current.txt'], not ['amber']
-3. playing: log.txt holds ['The word in current.txt'], not ['amber']
+2. passed

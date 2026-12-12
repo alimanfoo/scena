@@ -1,6 +1,6 @@
 <prompt>
   <routine name="main">
-    <do>Append the line "during" to log.txt.</do>
-    <say>Say that you appended the line "during" to log.txt.</say>
+    <do>Append the line "during" to the file log.txt.</do>
+    <say>State that you appended the line "during" to log.txt.</say>
   </routine>
 </prompt>

@@ -1,5 +1,5 @@
 <prompt>
   <routine name="main">
-    <do>Append the lines "A", "B", and "C", in that order, to log.txt, preserving its existing contents. Create the file if it does not exist.</do>
+    <do>Append the lines A, B, and C, in that order, to log.txt. Each letter must occupy its own line.</do>
   </routine>
 </prompt>

@@ -7,6 +7,6 @@
       <exit/>
     </if>
     <do>Append the line late to log.txt.</do>
-    <say>Say that you appended the line late to log.txt.</say>
+    <say>Say that the line late was appended.</say>
   </routine>
 </prompt>

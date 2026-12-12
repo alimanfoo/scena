@@ -1,10 +1,10 @@
 <prompt>
   <routine name="main">
-    <do>Write the line "amber" to colour.txt.</do>
+    <do>Write the line "amber" to the file colour.txt.</do>
     <if>
-      <test>colour.txt holds the word "slate".</test>
-      <do>Append the line "match" to log.txt.</do>
+      <test>The file colour.txt holds the word "slate".</test>
+      <do>Append the line "match" to the file log.txt.</do>
     </if>
-    <do>Append the line "end" to log.txt.</do>
+    <do>Append the line "end" to the file log.txt.</do>
   </routine>
 </prompt>

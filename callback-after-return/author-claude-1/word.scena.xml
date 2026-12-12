@@ -1,6 +1,6 @@
 <prompt>
   <routine name="main">
     <param name="word"/>
-    <say>Say the word, exactly as given, and nothing else.</say>
+    <say>The value of word, and nothing else.</say>
   </routine>
 </prompt>

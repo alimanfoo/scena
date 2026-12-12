@@ -1,7 +1,0 @@
-<prompt>
-  <routine name="main">
-    <param name="pr"/>
-    <do>Read the first line of the file named after the number pr, with the extension .txt, such as 42.txt for pull request 42, and find the word on it.</do>
-    <say>Report only the word on that first line, as it is written there.</say>
-  </routine>
-</prompt>

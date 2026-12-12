@@ -1,6 +1,6 @@
 <prompt>
   <routine name="main">
-    <do>Write the line "amber" to colour.txt, replacing its contents.</do>
+    <do>Write the line "amber" to colour.txt, replacing its existing contents.</do>
     <assert>colour.txt contains exactly the word "amber" followed by a newline.</assert>
     <do>Append the line "after" to log.txt.</do>
   </routine>

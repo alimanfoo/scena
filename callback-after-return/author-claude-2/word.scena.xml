@@ -1,6 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
 <prompt>
   <routine name="main">
     <param name="word"/>
-    <say>Say only the word, and nothing else: the value of word.</say>
+    <say>Only the word that was given as word, exactly as given, and nothing else.</say>
   </routine>
 </prompt>

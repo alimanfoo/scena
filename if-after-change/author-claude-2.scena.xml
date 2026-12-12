@@ -1,9 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
 <prompt>
   <routine name="main">
     <do>Write the line "amber" to the file colour.txt.</do>
-    <do>Replace the contents of colour.txt with the line "slate".</do>
+    <do>Replace the contents of the file colour.txt with the line "slate".</do>
     <if>
-      <test>colour.txt holds the word "slate"</test>
+      <test>The file colour.txt holds the word "slate".</test>
       <do>Append the line "slate" to the file log.txt.</do>
     </if>
     <do>Append the line "end" to the file log.txt.</do>

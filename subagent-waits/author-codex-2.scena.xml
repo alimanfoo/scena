@@ -1,7 +1,7 @@
 <prompt>
   <routine name="main">
-    <do>Append the line "before" to log.txt in the current working directory.</do>
-    <subagent from="stamp.scena.xml" />
-    <do>Append the line "after" to log.txt in the current working directory.</do>
+    <do>Append the line "before" to log.txt.</do>
+    <subagent from="stamp.scena.xml"/>
+    <do>Append the line "after" to log.txt.</do>
   </routine>
 </prompt>

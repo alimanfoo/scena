@@ -1,10 +1,10 @@
 <prompt>
   <routine name="main">
-    <do>Write the line "amber" to colour.txt, replacing its contents.</do>
+    <do>Write the line "amber" to colour.txt, replacing its previous contents.</do>
     <if>
       <test>colour.txt holds the word "amber".</test>
       <do>Append the line "one" to log.txt.</do>
-      <say>Say "heron" on a line of its own.</say>
+      <say>Say the word "heron" on a line of its own.</say>
       <do>Append the line "two" to log.txt.</do>
     </if>
     <do>Append the line "end" to log.txt.</do>

@@ -1,8 +1,0 @@
-<prompt>
-  <routine name="main">
-    <do>Append the line "asked" to log.txt, creating the file if needed.</do>
-    <say>Which colour should I record?</say>
-    <yield/>
-    <do>Append the colour given in the user's reply to log.txt as a line of its own.</do>
-  </routine>
-</prompt>

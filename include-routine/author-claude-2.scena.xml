@@ -2,7 +2,7 @@
   <include from="lib.scena.xml"/>
   <routine name="main">
     <call routine="append-word">
-      <with-param name="word">kettle</with-param>
+      <with-param name="word">The word kettle, that is, the six letters k, e, t, t, l, e.</with-param>
     </call>
   </routine>
 </prompt>

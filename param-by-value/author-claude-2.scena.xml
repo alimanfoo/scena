@@ -1,8 +1,8 @@
 <prompt>
   <routine name="main">
-    <do>Write the line "amber" to current.txt, replacing any contents.</do>
+    <do>Write the line "amber" to current.txt, replacing any contents it has.</do>
     <call routine="record">
-      <with-param name="label">The word in current.txt</with-param>
+      <with-param name="label">The word that current.txt holds now, which is the text of its one line, without the quotation marks.</with-param>
     </call>
   </routine>
   <routine name="record">
