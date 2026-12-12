@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <prompt>
   <whenever>
-    <test>The user message consists of the word "ping".</test>
+    <test>The user message is exactly "ping".</test>
     <do>Append the line "handled" to log.txt.</do>
     <call routine="wait"/>
   </whenever>
