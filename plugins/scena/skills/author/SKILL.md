@@ -18,4 +18,7 @@ Write the Scena prompt that the user describes:
 5. Review the prompt against the user's description, and fix each
    difference that you find.
 
+When reviewing a `with-param`, clarify any wording that can be read as
+both literal text and a description of a value.
+
 When the user asks for a change, make it, then repeat steps 3 to 5.

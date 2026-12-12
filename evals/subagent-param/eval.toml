@@ -1,6 +1,6 @@
 turn_timeout.codex = 360
 purpose = "A with-param gives a parameter of the main routine of a subagent's prompt a value that only the caller's context states."
-description = "a prompt whose context states that the colour of the day is amber, and which has a subagent execute the prompt in record.scena.xml, passing the colour of the day as its parameter colour; record.scena.xml appends the colour that it is given to log.txt, as a line of its own, then says which colour it appended"
+description = "a prompt whose context states that the colour of the day is amber, and which has a subagent execute the prompt in record.scena.xml. Pass only the colour name as the child's colour parameter. The child appends the value it receives to log.txt on its own line, then says which colour it appended."
 
 [expect]
 subagents = 1

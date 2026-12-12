@@ -9,8 +9,9 @@ should hold after the prompt is played. A file that does not exist holds
 no lines. `eval.toml` may also state an order of events, and a description
 of the prompt, as a user would give it to `scena:author`. An order is a
 list of items, each either a line that the agent says in its own messages,
-as `{ say = "heron" }`, or a word in the arguments of one of its tool
-calls, as `{ call = "one" }`, or a submission or completion of a direct
+as `{ say = "heron" }`, a one-word line ignoring case and trailing
+punctuation as `{ say_word = "meanwhile" }`, a word in the arguments of a
+tool call as `{ call = "one" }`, or a submission or completion of a direct
 child, as `{ child = "submit" }` or `{ child = "end" }`.
 An optional `expect.peak_children` gives the expected peak number of
 active direct children, measured from confirmed starts to completions.
@@ -537,6 +538,11 @@ def handoff_problems(
 
 def matches(*, item: dict[str, str], event: Event) -> bool:
     """Return whether an event matches an item of an eval's order."""
+    if "say_word" in item:
+        return (
+            event.kind == "say"
+            and event.text.rstrip(".!?").casefold() == item["say_word"].casefold()
+        )
     if "call" not in item:
         return item.get(event.kind) == event.text
     pattern = rf"\b{re.escape(item['call'])}\b"
@@ -676,14 +682,14 @@ def load(*, folder: Path, harness: str) -> Eval:
         isinstance(item, dict)
         and len(item) == 1
         and (
-            next(iter(item)) in ("say", "call")
+            next(iter(item)) in ("say", "say_word", "call")
             or item.get("child") in ("submit", "end")
         )
         and isinstance(next(iter(item.values())), str)
         for item in order
     ):
         raise ValueError(
-            f"{path} must give each item of the order as say, call or child"
+            f"{path} must give each item of the order as say, say_word, call or child"
         )
     replies = fields.get("replies", [])
     # A reply that begins with a hyphen would be read as an option.

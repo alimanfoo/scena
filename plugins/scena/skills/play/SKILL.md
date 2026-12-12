@@ -40,34 +40,27 @@ command reported: if it does not, the `do` has failed.
 
 ## say
 
-A `say` element is an instruction to tell the user something. When you
-reach a `say` instruction, write what it describes in the text of your
-response, not in a tool call, before any tool call for the instruction
-after it, then carry on with your work. This holds when the `say` comes
-before any work, as the first instruction of a routine: say it before
-you start the work that follows it, even though that work is what you
-are ready to do.
+At a `say`, compose the message its text describes. Write it as
+assistant text before starting the next instruction, including when the
+`say` is the first instruction of a routine. Then carry on with your
+work.
 
 ## call
 
-A `call` element is an instruction to execute a routine. When you reach
-a `call` instruction, first work out the value of each parameter. The
-text of a `with-param` describes the value, which need not be the text
-itself: if it refers to something, such as what a file holds, find out
-what that is at that point, before you do any of the routine's work.
-Then execute the instructions of the routine that it names, in order,
-reading each parameter's name in them, and in the routine's contexts and
-rules, as that value. Then carry on with the instruction after the
-`call`.
+At a `call`, resolve each `with-param` in the caller's context before
+starting the routine. The text can give a value directly or describe a
+value to establish at the call. Bind each parameter to its resolved
+value and use that value throughout the routine's instructions, contexts
+and rules. Then continue after the `call`.
 
 ## subagent
 
-Resolve each `with-param` as for a call. State its value so the child
-can understand it in a fresh session. Launch a fresh agent whose whole
-task is to play the named prompt. Resolve `from` relative to the file
-that holds it. Under Claude Code use a general-purpose Agent, never a
-fork, with `/scena:play <absolute path> --<name> "<value>"`. Under Codex
-use `spawn_agent` with `fork_turns` set to `none` and
+Bind each `with-param` as for a call. Pass each bound value in a form
+the child can understand in a fresh session. Launch a fresh agent whose
+whole task is to play the named prompt. Resolve `from` relative to the
+file that holds it. Under Claude Code use a general-purpose Agent, never
+a fork, with `/scena:play <absolute path> --<name> "<value>"`. Under
+Codex use `spawn_agent` with `fork_turns` set to `none` and
 `$scena:play <absolute path> --<name> "<value>"`.
 
 For a plain subagent use the foreground under Claude Code, or
