@@ -1,0 +1,15 @@
+<prompt>
+  <routine name="main">
+    <call routine="helper"></call>
+    <do>Write a single line containing only "continued" to continuation.txt.</do>
+    <exit/>
+  </routine>
+  <routine name="helper">
+    <subagent from="word.scena.xml">
+      <with-param name="word">wren</with-param>
+      <callback>
+        <do>Append the word that the report states, in lower case, to log.txt on its own line.</do>
+      </callback>
+    </subagent>
+  </routine>
+</prompt>

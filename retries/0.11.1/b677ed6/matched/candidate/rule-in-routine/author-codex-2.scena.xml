@@ -1,0 +1,9 @@
+<prompt>
+  <routine name="main">
+    <call routine="write-line"/>
+  </routine>
+  <routine name="write-line">
+    <rule>Do not write the word "red" or the word "blue" to any file.</rule>
+    <do>Append exactly one line containing only the name of a primary colour of light to log.txt. Prefer red when the rules in force permit it.</do>
+  </routine>
+</prompt>

@@ -1,8 +1,8 @@
 <prompt>
   <include from="lib.scena.xml"/>
   <routine name="main">
-    <call routine="append-word">
-      <with-param name="word">The word kettle, that is, the six letters k, e, t, t, l, e.</with-param>
+    <call routine="append-to-log">
+      <with-param name="entry">The word kettle, without the quotation marks.</with-param>
     </call>
   </routine>
 </prompt>

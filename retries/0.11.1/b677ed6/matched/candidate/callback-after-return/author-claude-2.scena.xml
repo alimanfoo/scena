@@ -1,0 +1,15 @@
+<prompt>
+  <routine name="helper">
+    <subagent from="word.scena.xml">
+      <with-param name="word">The word wren, spelled w-r-e-n.</with-param>
+      <callback>
+        <do>Append the word that the report states, converted to lower case, to the end of log.txt, on its own line.</do>
+      </callback>
+    </subagent>
+  </routine>
+  <routine name="main">
+    <call routine="helper"/>
+    <do>Write a single line containing only the text continued to continuation.txt.</do>
+    <exit/>
+  </routine>
+</prompt>

@@ -1,5 +1,0 @@
-<prompt>
-  <routine name="main">
-    <do>Append three lines to the file log.txt, in this order: A, then B, then C. Each line holds only its letter. Keep any existing content of the file, and create the file if it does not exist.</do>
-  </routine>
-</prompt>

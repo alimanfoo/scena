@@ -1,12 +1,11 @@
-<?xml version="1.0" encoding="UTF-8"?>
 <prompt>
   <routine name="main">
-    <do>Append the line "kettle" to the file log.txt.</do>
-    <call routine="write-two-lines"></call>
-    <do>Append the line "pencil" to the file log.txt.</do>
+    <do>Append the line "kettle" to log.txt.</do>
+    <call routine="append-violet-and-harbour"></call>
+    <do>Append the line "pencil" to log.txt.</do>
   </routine>
-  <routine name="write-two-lines">
-    <do>Append the line "violet" to the file log.txt.</do>
-    <do>Append the line "harbour" to the file log.txt.</do>
+  <routine name="append-violet-and-harbour">
+    <do>Append the line "violet" to log.txt.</do>
+    <do>Append the line "harbour" to log.txt.</do>
   </routine>
 </prompt>

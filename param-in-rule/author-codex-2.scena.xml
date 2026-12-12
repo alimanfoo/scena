@@ -1,6 +1,6 @@
 <prompt>
   <routine name="append-colour">
-    <do>Append the name of a primary colour of light to log.txt, preferring red, then blue, among the colours permitted by the rules in force.</do>
+    <do>Append the name of a primary colour of light to log.txt. Prefer red, then blue, choosing the first that is permitted by the rules in force.</do>
   </routine>
   <routine name="append-with-ban">
     <param name="banned-word"/>

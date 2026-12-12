@@ -12,7 +12,7 @@
     <param name="letter"/>
     <for-each>
       <items>The digits "1" and "2", in that order.</items>
-      <do>Append a line to log.txt containing letter immediately followed by the current digit, with nothing between them.</do>
+      <do>Append a line to log.txt containing the value of letter immediately followed by the current digit, with nothing between them.</do>
     </for-each>
   </routine>
 </prompt>

@@ -1,10 +1,10 @@
 <prompt>
   <routine name="main">
-    <do>Write the lines "red" and "green", in that order, to colours.txt.</do>
+    <do>Write the two lines "red" and "green", in that order, to the file colours.txt.</do>
     <for-each>
-      <items>The lines of colours.txt as it is when this loop starts, before any iteration appends to it, in file order</items>
+      <items>The lines of colours.txt as it is now, before any iteration has appended to it</items>
       <do>Append the line "grey" to colours.txt.</do>
-      <do>Append the line of colours.txt that this iteration is for (not the "grey" line just appended) to log.txt.</do>
+      <do>Append the line of this iteration, the item itself and not the "grey" line just appended, to log.txt.</do>
     </for-each>
     <do>Append the line "end" to log.txt.</do>
   </routine>

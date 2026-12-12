@@ -1,14 +1,14 @@
 # subagent-nested: scena:author on claude
 
-- Date: 2026-12-12 00:45 UTC
-- Commit: 24c2e25
+- Date: 2026-12-12 01:04 UTC
+- Commit: b677ed6
 - Harness: 2.1.345 (Claude Code)
 - Model: sonnet
 - Effort: low
 - Turn timeout: 180 seconds
-- Passed: 1 of 2
+- Passed: 0 of 2
 
 ## Runs
 
-1. playing: log.txt holds ['two', 'three', 'four'], not ['one', 'two', 'three', 'four', 'five']
-2. passed
+1. writing: the harness exited with status 1
+2. writing: the harness exited with status 1

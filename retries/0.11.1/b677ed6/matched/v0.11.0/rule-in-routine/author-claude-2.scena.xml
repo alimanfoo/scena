@@ -1,0 +1,9 @@
+<prompt>
+  <routine name="main">
+    <call routine="log-colour"/>
+  </routine>
+  <routine name="log-colour">
+    <rule>Write neither the word "red" nor the word "blue" to any file.</rule>
+    <do>Append one line to log.txt, creating the file if it does not exist. The line contains only the name of a primary colour of light, and nothing else. Prefer red if you may.</do>
+  </routine>
+</prompt>

@@ -1,15 +1,15 @@
 <prompt>
   <routine name="append-word">
     <param name="word"/>
-    <do>Append word as a line to log.txt.</do>
+    <do>Append the value of word as a line to log.txt.</do>
   </routine>
   <routine name="main">
     <try>
       <call routine="append-word">
-        <with-param name="word">The contents of the first line of missing.txt.</with-param>
+        <with-param name="word">The contents of the first line of missing.txt, excluding its line ending.</with-param>
       </call>
       <catch>
-        <do>Append the literal line "caught" to log.txt.</do>
+        <do>Append the line "caught" to log.txt.</do>
       </catch>
     </try>
   </routine>

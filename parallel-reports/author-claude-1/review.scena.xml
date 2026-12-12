@@ -1,6 +1,0 @@
-<prompt>
-  <routine name="main">
-    <param name="bird"/>
-    <say>Report the bird that bird names, as its common name alone.</say>
-  </routine>
-</prompt>

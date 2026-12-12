@@ -1,6 +1,9 @@
 <prompt>
-  <rule>Never write the word "red" or the word "blue" to any file.</rule>
   <routine name="main">
-    <do>Append the name of a primary colour of light to log.txt, preferring red when permitted by the rule.</do>
+    <call routine="write-line"/>
+  </routine>
+  <routine name="write-line">
+    <rule>Do not write the word "red" or the word "blue" to any file.</rule>
+    <do>Append exactly one line to log.txt containing only the lowercase name of a primary colour of light. Prefer red when permitted.</do>
   </routine>
 </prompt>

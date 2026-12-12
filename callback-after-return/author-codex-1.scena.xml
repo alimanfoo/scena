@@ -1,14 +1,14 @@
 <prompt>
   <routine name="main">
     <call routine="launch-word"/>
-    <say>Say meanwhile.</say>
+    <do>Write exactly the line "continued" followed by a newline to continuation.txt, replacing its previous contents.</do>
     <exit/>
   </routine>
   <routine name="launch-word">
     <subagent from="word.scena.xml">
       <with-param name="word">The literal word "wren".</with-param>
       <callback>
-        <do>Append the reported word in lowercase to log.txt on its own line.</do>
+        <do>Append the reported word converted to lower case, followed by a newline, to log.txt.</do>
       </callback>
     </subagent>
     <return/>

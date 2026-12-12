@@ -1,17 +1,17 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <prompt>
   <routine name="main">
-    <call routine="helper"/>
-    <say>Meanwhile.</say>
+    <call routine="launch-word">
+    </call>
+    <do>Write a single line containing only the text "continued" to the file continuation.txt, replacing any content that the file has.</do>
     <exit/>
   </routine>
-  <routine name="helper">
+  <routine name="launch-word">
     <subagent from="word.scena.xml">
-      <with-param name="word">The word wren, which is the name of a small bird.</with-param>
+      <with-param name="word">The literal word "wren", without the quotation marks</with-param>
       <callback>
-        <do>Append the word that the child reported to the file log.txt, in lower case, on its own line, creating the file if it does not exist.</do>
+        <do>Take the word that the child reported, which is the input of this callback, convert it to lower case, and append it to the file log.txt as its own line, leaving the file's existing content unchanged.</do>
       </callback>
     </subagent>
-    <return/>
   </routine>
 </prompt>

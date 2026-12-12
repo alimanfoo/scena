@@ -1,9 +1,0 @@
-<prompt>
-  <routine name="main">
-    <parallel>
-      <do>Run the command ./work.py amber.</do>
-      <do>Run the command ./work.py blue.</do>
-    </parallel>
-    <do>Run the command ./work.py joined.</do>
-  </routine>
-</prompt>

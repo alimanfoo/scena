@@ -1,7 +1,7 @@
 <prompt>
   <include from="shared.scena.xml"/>
   <routine name="first">
-    <do>Append the line "first" to log.txt, creating the file if it does not exist.</do>
+    <do>Append the line "first" to log.txt.</do>
     <call routine="shared"/>
   </routine>
 </prompt>

@@ -1,6 +1,0 @@
-<prompt>
-  <routine name="main">
-    <param name="bird"/>
-    <say>State the name of the bird that bird means, and nothing else.</say>
-  </routine>
-</prompt>

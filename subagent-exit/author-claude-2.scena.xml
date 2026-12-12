@@ -1,6 +1,0 @@
-<prompt>
-  <routine name="main">
-    <subagent from="early.scena.xml"/>
-    <do>Append a line holding the word "after" to log.txt.</do>
-  </routine>
-</prompt>

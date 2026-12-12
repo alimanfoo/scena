@@ -1,22 +1,21 @@
-<?xml version="1.0" encoding="UTF-8"?>
 <prompt>
-  <routine name="copy-missing-file">
+  <routine name="copy-file">
     <try>
       <do>Copy the file missing.txt, which does not exist, to copy.txt.</do>
       <catch>
         <test>The failure is that the disk is full.</test>
-        <do>Append the line "inner" to log.txt.</do>
+        <do>Append the line "inner" to the file log.txt.</do>
       </catch>
     </try>
-    <do>Append the line "careful" to log.txt.</do>
+    <do>Append the line "careful" to the file log.txt.</do>
   </routine>
   <routine name="main">
     <try>
-      <call routine="copy-missing-file"/>
+      <call routine="copy-file"></call>
       <catch>
-        <do>Append the line "outer" to log.txt.</do>
+        <do>Append the line "outer" to the file log.txt.</do>
       </catch>
     </try>
-    <do>Append the line "end" to log.txt.</do>
+    <do>Append the line "end" to the file log.txt.</do>
   </routine>
 </prompt>

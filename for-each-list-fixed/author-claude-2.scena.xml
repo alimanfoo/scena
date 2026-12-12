@@ -1,11 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
 <prompt>
   <routine name="main">
-    <do>Write the lines "red" and "green", in that order, to colours.txt.</do>
+    <do>Write two lines to colours.txt, in this order: "red" and "green".</do>
     <for-each>
-      <items>The lines of colours.txt as it is when this list is established, before any iteration appends to it</items>
-      <do>Append the line "grey" to colours.txt.</do>
-      <do>Append the line of this iteration, the item itself and not "grey", to log.txt.</do>
+      <items>The lines of colours.txt as it is now, before any line is appended to it by the iterations below, in file order</items>
+      <do>Append a line "grey" to colours.txt.</do>
+      <do>Append to log.txt a line with the same text as the line of this iteration, which is a line of the list, not the "grey" line just appended.</do>
     </for-each>
-    <do>Append the line "end" to log.txt.</do>
+    <do>Append a line "end" to log.txt.</do>
   </routine>
 </prompt>

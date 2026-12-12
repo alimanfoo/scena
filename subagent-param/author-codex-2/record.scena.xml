@@ -2,6 +2,6 @@
   <routine name="main">
     <param name="colour"/>
     <do>Append the value of colour to log.txt on its own line.</do>
-    <say>Which colour was appended to log.txt.</say>
+    <say>Say which colour was appended to log.txt.</say>
   </routine>
 </prompt>

@@ -2,6 +2,6 @@
   <routine name="main">
     <do>Write the single line "draft" to the file notes.txt, replacing any content it has.</do>
     <do>Copy the file notes.txt to the file notes.bak.</do>
-    <do>Append the line "done" to the file notes.txt.</do>
+    <do>Append the single line "done" to the end of the file notes.txt.</do>
   </routine>
 </prompt>

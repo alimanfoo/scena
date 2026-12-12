@@ -1,9 +1,0 @@
-<prompt>
-  <routine name="main">
-    <do>Append a line containing "one" to the file log.txt.</do>
-    <say>The word "heron", on a line of its own, with no other text on that line.</say>
-    <do>Append a line containing "two" to the file log.txt.</do>
-    <say>The word "wren", on a line of its own, with no other text on that line.</say>
-    <do>Append a line containing "three" to the file log.txt.</do>
-  </routine>
-</prompt>

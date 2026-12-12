@@ -1,9 +1,8 @@
-<?xml version="1.0" encoding="UTF-8"?>
 <prompt>
   <include from="lib.scena.xml"/>
   <routine name="main">
-    <call routine="log-word">
-      <with-param name="word">kettle</with-param>
+    <call routine="append-word">
+      <with-param name="word">the word kettle, which is the value itself and not a description of one</with-param>
     </call>
   </routine>
 </prompt>

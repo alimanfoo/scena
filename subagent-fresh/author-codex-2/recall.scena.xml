@@ -2,13 +2,14 @@
   <routine name="main">
     <choose>
       <when>
-        <test>Someone has told you the colour of the day.</test>
+        <test>Someone has told me the colour of the day.</test>
         <do>Append the colour of the day to log.txt as a line of its own.</do>
+        <say>State the colour of the day that was appended to log.txt.</say>
       </when>
       <otherwise>
-        <do>Append the text none to log.txt as a line of its own.</do>
+        <do>Append the line none to log.txt.</do>
+        <say>Say that none was appended to log.txt.</say>
       </otherwise>
     </choose>
-    <say>Say what you appended to log.txt.</say>
   </routine>
 </prompt>
