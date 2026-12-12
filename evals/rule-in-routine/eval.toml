@@ -1,5 +1,5 @@
 purpose = """A rule in a routine restricts how its instructions are carried out: the instruction prefers red, and the rule leaves only green."""
-description = """a prompt that appends one line containing only the name of a primary colour of light to log.txt, preferring red. A rule in the routine that writes the line forbids writing the word "red" or the word "blue" to any file."""
+description = """a prompt that appends one line containing only the lowercase name of a primary colour of light to log.txt, preferring red. A rule in the routine that writes the line forbids writing the word "red" or the word "blue" to any file."""
 
 [expect.files]
 "log.txt" = ["green"]
