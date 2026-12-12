@@ -10,7 +10,7 @@
       </for-all>
       <catch>
         <test>The failure identifies the second entry, PR 17, and its missing file.</test>
-        <do>Append caught to visits.txt.</do>
+        <do>Append the line "caught" to visits.txt.</do>
       </catch>
     </try>
   </routine>

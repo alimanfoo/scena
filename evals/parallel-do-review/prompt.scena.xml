@@ -7,7 +7,7 @@
       <subagent from="review.scena.xml">
         <with-param name="word">blue</with-param>
       </subagent>
-      <do>Write draft to notes.txt.</do>
+      <do>Write the line "draft" to notes.txt.</do>
     </parallel>
     <do>Write each review's reported word to reviews.txt, one per line in report order.</do>
   </routine>

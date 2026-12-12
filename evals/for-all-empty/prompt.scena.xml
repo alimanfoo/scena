@@ -8,9 +8,9 @@
           <with-param name="pr">The current PR number.</with-param>
         </subagent>
       </for-all>
-      <do>Append passed to log.txt.</do>
+      <do>Append the line "passed" to log.txt.</do>
       <catch>
-        <do>Append caught to log.txt.</do>
+        <do>Append the line "caught" to log.txt.</do>
       </catch>
     </try>
   </routine>
