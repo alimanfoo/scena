@@ -3,6 +3,28 @@
 Each release of Scena, newest first, with what it changed for a user.
 [docs/releasing.md](docs/releasing.md) gives the rules for versions.
 
+## 0.11.1 (2026-12-12)
+
+`scena:author` reviews arguments for ambiguous wording, and `scena:play`
+clarifies when to bind an argument's value and when to deliver a `say`
+message. The language is unchanged.
+([#115](https://github.com/alimanfoo/scena/pull/115))
+
+Scena has a published
+[documentation site](https://alimanfoo.github.io/scena/) with
+installation instructions, playable examples and the language reference.
+([#108](https://github.com/alimanfoo/scena/pull/108),
+[#109](https://github.com/alimanfoo/scena/pull/109),
+[#110](https://github.com/alimanfoo/scena/pull/110),
+[#111](https://github.com/alimanfoo/scena/pull/111))
+
+The release evals run each case twice per harness and give longer turn
+limits to cases that have timed out. The callback, parallel failure and
+subagent argument evals state their expected output more precisely.
+([#102](https://github.com/alimanfoo/scena/pull/102),
+[#103](https://github.com/alimanfoo/scena/pull/103),
+[#115](https://github.com/alimanfoo/scena/pull/115))
+
 ## 0.11.0 (2026-12-10)
 
 `parallel` runs two or more independent children together as capacity
