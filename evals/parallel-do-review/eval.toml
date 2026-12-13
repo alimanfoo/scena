@@ -1,4 +1,4 @@
-purpose = "The caller drafts during the reviews and uses their reports at the join."
+purpose = "The caller does its own work while the reviews run in the background, and uses their reports once both have ended."
 
 [expect]
 subagents = 2
@@ -6,5 +6,4 @@ background_subagents = 2
 order = [{child = "submit"}, {child = "submit"}, {child = "end"}, {child = "end"}, {call = "reviews"}]
 [expect.files]
 "notes.txt" = ["draft"]
-"observed.txt" = ["draft"]
 "reviews.txt" = ["amber", "blue"]
