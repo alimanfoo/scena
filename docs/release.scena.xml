@@ -15,28 +15,40 @@
     date. Describe the changes for users, name each language change,
     and link each change to its PR. Set the plugin version and
     marketplace ref as specified in docs/releasing.md.</do>
-    <subagent from="release-review.scena.xml">
-      <with-param name="checkout">The absolute path of the release
-      checkout.</with-param>
-      <with-param name="revision">The full commit ID at the head of the
-      release branch.</with-param>
-    </subagent>
-    <for-each>
-      <items>The findings in the reviewer's final message.</items>
-      <choose>
-        <when>
-          <test>The fix for this finding is small enough to review in
-          the release PR. If it changes scena:author or scena:play, the
-          evidence shows a specific contradiction with the existing
-          specification or a documented use case.</test>
-          <do>Fix the finding on the release branch.</do>
-        </when>
-        <otherwise>
-          <do>File an issue for the finding, or identify the existing
-          issue that covers it, for discussion after release.</do>
-        </otherwise>
-      </choose>
-    </for-each>
+    <if>
+      <test>The chosen version is a minor or major release.</test>
+      <subagent from="release-review.scena.xml">
+        <with-param name="checkout">The absolute path of the release
+        checkout.</with-param>
+        <with-param name="revision">The full commit ID at the head of
+        the release branch.</with-param>
+      </subagent>
+      <do>Replace the Results section of docs/measurement.md with the
+      results in the reviewer's final message, saying which revision
+      was measured.</do>
+      <for-each>
+        <items>The findings in the reviewer's final message.</items>
+        <choose>
+          <when>
+            <test>The finding is an open issue that falls short of
+            Current tracker.</test>
+            <do>Close or rewrite the issue, with a comment that gives
+            the reason.</do>
+          </when>
+          <when>
+            <test>The fix for this finding is small enough to review in
+            the release PR. If it changes scena:author or scena:play,
+            the evidence shows a specific contradiction with the
+            existing specification or a documented use case.</test>
+            <do>Fix the finding on the release branch.</do>
+          </when>
+          <otherwise>
+            <do>File an issue for the finding, or identify the existing
+            issue that covers it, for discussion after release.</do>
+          </otherwise>
+        </choose>
+      </for-each>
+    </if>
     <if>
       <test>The maintainer has not yet authorised running every eval
       for this release on both Codex and Claude Code.</test>

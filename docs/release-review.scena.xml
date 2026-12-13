@@ -2,13 +2,15 @@
   <routine name="main">
     <param name="checkout" />
     <param name="revision" />
-    <do>Review the tracked files at revision in checkout against
-    docs/standard.md at that revision. The scope is every file except
-    poc/, uv.lock and the eval records.</do>
-    <say>Report each finding with its file, the criterion it violates,
-    and the evidence. For a proposed change to scena:author or
-    scena:play, identify any existing requirement it violates and
-    describe the incorrect behavior. If there are no findings, say
-    so.</say>
+    <do>Measure every criterion of docs/standard.md at revision in
+    checkout, by the method in docs/measurement.md at that revision,
+    reading the enduring documents against the repository and the open
+    issues against Current tracker.</do>
+    <say>Report the results in the form that docs/measurement.md gives.
+    Then report each finding with its file or issue, the criterion it
+    falls short of, and the evidence. For a proposed change to
+    scena:author or scena:play, identify any existing requirement it
+    violates and describe the incorrect behavior. If there are no
+    findings, say so.</say>
   </routine>
 </prompt>

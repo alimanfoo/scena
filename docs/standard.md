@@ -122,13 +122,26 @@ A rule that review keeps missing is checked by a machine.
 - **Bar:** zero.
 - **Check:** review of each violation that an earlier review missed.
 
+#### Current tracker
+
+The open issues are consistent with the repository and its documents.
+
+- **Measure:** open issues that ask for work already done, concern
+  something the repository no longer holds, ask for behaviour that a use
+  case excludes, or name a thing by a term that the enduring documents
+  do not use for it.
+- **Bar:** zero.
+- **Check:** review, in the measurement before each minor or major
+  release.
+
 #### Reviewed changes
 
 Every pull request is reviewed against this standard.
 
-- **Measure:** pull requests merged since the previous release whose
-  description omits any of these: what it changes and why, a link to any
-  issue it relates to, and answers to the definition of done.
+- **Measure:** pull requests merged since the previous minor or major
+  release whose description omits any of these: what it changes and why,
+  a link to any issue it relates to, and answers to the definition of
+  done.
 - **Bar:** zero.
 - **Check:** review, which reads the answers before the pull request
   merges.
@@ -162,6 +175,15 @@ A criterion may be waived for one place, never in general. The waiver is
 written where the check will read it, such as a tool's configuration,
 with a comment that gives its reason. A waiver with no reason a reader
 can find is a violation.
+
+## Measurement
+
+Before each minor or major release, every criterion is measured and the
+enduring documents are read against the repository. The results replace
+the previous ones in [the measurement](measurement.md), which records
+how each measure was taken, so that the next measurement can repeat it.
+Each shortfall is filed as an issue unless an open issue already covers
+it. A shortfall does not hold a release back.
 
 ## Definition of done
 
