@@ -83,16 +83,24 @@ as [releasing](releasing.md) describes.
 
 ## Tests and evals
 
-`tests/` holds deterministic tests of the checker and the eval runner.
-CI runs them on every pull request and every push to main. The suite
-requires full line and branch coverage of the checker. The runner tests
-use harness traces to check how it counts active subagents.
+The tests are deterministic, and CI runs them on every pull request and
+every push to main. `tests/` holds the tests of what the plugin ships:
+the checker and the schema. They must run every line and every branch of
+the checker.
 
 `tests/schema/` holds prompts that the schema should accept and prompts
 that it should reject. In `tests/check/`, each prompt sits beside its
 expected checker output. The tests compare the actual output with that
 file. Prompts included by a test prompt are in `tests/check/includes/`.
 Prompts that its subagents execute are in `tests/check/subagents/`.
+
+`evals/tests/` holds the tests of the eval runner, which no user runs.
+The runner decides whether each eval passes, so a bug in it would make
+the evals' results wrong, and nothing else would show it. Its tests
+cover the parts of that decision that are easy to get wrong: how it
+reads each harness's trace to count active subagents, checks the work
+fixture's records, and applies each eval's time limits. They need not
+run every line of the runner, but the fix for a bug in it brings a test.
 
 Each eval in `evals/` has an agent execute a prompt and checks what the
 agent did. The eval's folder holds the prompt, any other prompt files it
