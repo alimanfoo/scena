@@ -2,7 +2,8 @@
 
 This standard sets the quality criteria that the contents of this
 repository must meet: its documents, code and configuration. For each
-criterion it gives how the criterion is measured and what checks it.
+criterion it gives how the criterion is measured and what checks it, and
+it ends with the definition of done that every pull request answers.
 
 ## Qualities
 
@@ -93,6 +94,17 @@ field has one.
 - **Bar:** zero.
 - **Check:** review.
 
+#### Reviewed changes
+
+Every pull request is reviewed against this standard.
+
+- **Measure:** pull requests merged since the previous release whose
+  description omits any of these: what it changes and why, a link to any
+  issue it relates to, and answers to the definition of done.
+- **Bar:** zero.
+- **Check:** review, which reads the answers before the pull request
+  merges.
+
 ### Elegance
 
 #### True generality
@@ -115,3 +127,20 @@ The tests run every line and every branch of the checker.
   run, as coverage.py counts them.
 - **Bar:** zero.
 - **Check:** tests.
+
+## Definition of done
+
+A pull request is done when its author can answer yes to each of these
+questions.
+
+1. **Explained.** It says what it changes and why, and links any issue
+   it relates to.
+2. **Checks pass.** The hooks and the tests pass, locally and in CI, and
+   none is skipped or bypassed.
+3. **Documents still true.** Any enduring document it makes false, it
+   corrects.
+4. **Replaced things removed.** It removes what it replaces.
+
+The description answers each question under a "Definition of done"
+heading, starting with the question's title in bold, not its number, and
+giving its evidence. "Yes" alone is not an answer.

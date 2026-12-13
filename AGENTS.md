@@ -64,6 +64,22 @@ PRE_COMMIT_ALLOW_NO_CONFIG=1 git -C .eval-results commit -m "Record ..."
 git -C .eval-results push
 ```
 
+## Pull requests
+
+Before you open a pull request, review its diff against
+[the standard](docs/standard.md), as its Review check requires, and fix
+what you find. Answer
+[the definition of done](docs/standard.md#definition-of-done) in every
+pull request description, as the standard specifies. Keep the rest of
+the description short and current: say what the pull request does and
+why, and leave line-by-line detail to the diff. Update the description
+whenever a later commit changes what the pull request does.
+
+Say what the pull request changes for a user, and whether it changes
+[the interface](docs/releasing.md#versions): a release chooses its
+version and writes the changelog from these descriptions. Leave the
+version and the changelog alone, since both change only at a release.
+
 ## Releases
 
 To make a release, follow [docs/releasing.md](docs/releasing.md).
