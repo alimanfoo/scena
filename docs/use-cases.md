@@ -92,3 +92,11 @@ Codex, and the checker finds no error in the prompt.
 **Success guarantee:** the player has executed the prompt, as the
 specification defines, which includes reporting each uncaught task
 failure.
+
+## Sources
+
+- Alistair Cockburn, _Writing Effective Use Cases_, Addison-Wesley,
+  2001: the form of each use case, from his fully dressed template, with
+  its primary actor, goal, preconditions, main success scenario,
+  extensions numbered by the step they branch from, and success
+  guarantee.

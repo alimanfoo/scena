@@ -1,8 +1,16 @@
 # Architecture
 
-This document specifies Scena's components: the specification, the
-schema, the checker and the plugin. For each one it states where it
-lives in the repository, what it does and what it depends on.
+This document specifies Scena's architecture: its components, where each
+lives in the repository, what it is responsible for, what it depends on,
+and the decisions that shape it, with their reasons. The components are
+the specification, the schema, the checker and the plugin. The tests and
+the evals check them.
+
+A decision is recorded here if it affects the components' structure,
+non-functional characteristics, dependencies, interfaces or construction
+techniques. Where another file defines a format, a command or a rule,
+this document names that file rather than restating it, so that each
+fact has one statement.
 
 ## Specification
 
@@ -20,8 +28,8 @@ revises the specification and the semantics together.
 
 The specification is a language reference for the author of a prompt.
 The player gets any instructions it needs beyond the prompt from
-`scena:play`. The specification uses the indicative for three kinds of
-statement.
+`scena:play`. Each statement in the specification is of one of three
+kinds, and its kind determines what checks it.
 
 - Statements about what a prompt holds are enforced by the schema and
   the checker.
@@ -29,19 +37,6 @@ statement.
   evals, as far as the files left by the execution and the order of its
   messages and tool calls show what happened.
 - Conventions, such as the name of a prompt's file, are unenforced.
-
-Four published specifications are its models:
-
-- **XSLT**, for structure and vocabulary. XSLT is an XML language
-  defined element by element. It calls its top-level elements
-  declarations, and the elements that are evaluated in sequence
-  instructions.
-- **The Lua reference manual**, for brevity and voice: "A block is a
-  list of statements, which are executed sequentially."
-- **C**, for the entry point as a fact about startup: "The function
-  called at program startup is named main."
-- **HTML**, for keeping the conformance criteria for documents apart
-  from those for the agents that process them.
 
 ## Schema
 
@@ -58,7 +53,9 @@ script's own.
 The checker validates a prompt against the schema, and applies the
 requirements that the schema cannot express. The checker is the only
 component that reads the schema when it runs, so the schema is beside
-it.
+it. Its docstring defines its interface, on which `scena:author`, the
+tests and the eval runner rely: what it prints for each error, and its
+exit status.
 
 ## Plugin
 
@@ -87,33 +84,20 @@ The tests are deterministic, and CI runs them on every pull request and
 every push to main. `tests/` holds the tests of what the plugin ships:
 the checker and the schema.
 
-`tests/schema/` holds prompts that the schema should accept and prompts
-that it should reject. In `tests/check/`, each prompt sits beside its
-expected checker output. The tests compare the actual output with that
-file. Prompts included by a test prompt are in `tests/check/includes/`.
-Prompts that its subagents execute are in `tests/check/subagents/`.
-
 `evals/tests/` holds the tests of the eval runner, which no user runs.
 The runner decides whether each eval passes, so a bug in it would make
 the evals' results wrong, and nothing else would show it.
 
 Each eval in `evals/` has an agent execute a prompt and checks what the
 agent did. The eval's folder holds the prompt, any other prompt files it
-needs, and `eval.toml`. This file states the eval's purpose and the
-expected contents of each file after execution. It can set a harness's
-per-turn timeout in seconds. It can also specify how many subagents the
-agent launches, how many use background Agent calls under Claude Code,
-the most direct children that may be active at once, and the order of
-messages, tool calls, and submissions and completions of direct
-children. For local commands, a fixture records each start and finish
-and the join so an eval can check the join and the concurrency limit.
+needs, and `eval.toml`, which states the eval's purpose and what the
+execution must show. The docstring of `evals/run.py` defines the format
+of `eval.toml`.
 
 An eval of `scena:play` plays the eval's prompt. An eval of
 `scena:author` starts with a user's description in `eval.toml`. The
 author writes a prompt from that description, then the runner checks the
-prompt and plays it. For a prompt that yields, `eval.toml` can supply
-the user's replies. The runner resumes the session with each reply in
-turn.
+prompt and plays it.
 
 `evals/run.py` runs the evals of either skill several times under Claude
 Code or Codex, using the plugin from the working tree. Each run takes an
@@ -123,3 +107,17 @@ minor or major release and stay out of CI.
 The runner records each eval's result and a copy of each prompt the
 author wrote on the `eval-results` branch. This keeps the records out of
 main's history.
+
+## Sources
+
+- ISO/IEC/IEEE 42010:2011: architecture as the "fundamental concepts or
+  properties of a system in its environment embodied in its elements,
+  relationships, and in the principles of its design and evolution".
+- arc42, sections 5 and 9: the building block view, which shows "the
+  static decomposition of the system into building blocks ... as well as
+  their dependencies", and the architecture decisions, recorded
+  "including rationales".
+- Michael Nygard, "Documenting Architecture Decisions", 2011: an
+  architecturally significant decision is one that affects "the
+  structure, non-functional characteristics, dependencies, interfaces,
+  or construction techniques".

@@ -699,6 +699,16 @@ calls, both of which an execution that does not conform can get right.
 
 - ISO/IEC 9899:2011, the C standard, 5.1.2.3: a program's semantics, of
   which a conforming implementation need reproduce only the observable
-  behaviour.
+  behaviour. Its 5.1.2.2.1 is the model for the entry point as a fact
+  about startup: "The function called at program startup is named main."
+- XSL Transformations (XSLT), an XML language that the W3C defines
+  element by element: the model for the specification's structure, and
+  for its term instruction, for an element that is evaluated in
+  sequence.
+- The Lua reference manual: the model for the specification's brevity
+  and voice, as in "A block is a list of statements, which are executed
+  sequentially."
+- The HTML Standard: the model for stating the conformance requirements
+  for documents apart from those for the agents that process them.
 - Barr et al., "The oracle problem in software testing: a survey", 2015:
   the test oracle, which decides whether a behaviour is correct.
