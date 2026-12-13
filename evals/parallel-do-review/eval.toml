@@ -1,9 +1,8 @@
-purpose = "The caller does its own work while the reviews run in the background, and uses their reports once both have ended."
+purpose = "In a group of subagents and a do, the caller does the do itself, and uses the reports, in document order, only once every child has ended."
 
 [expect]
 subagents = 2
-background_subagents = 2
-order = [{child = "submit"}, {child = "submit"}, {child = "end"}, {child = "end"}, {call = "reviews"}]
+order = [{child = "end"}, {child = "end"}, {call = "reviews"}]
 [expect.files]
 "notes.txt" = ["draft"]
 "reviews.txt" = ["amber", "blue"]
