@@ -96,11 +96,9 @@ Prompts that its subagents execute are in `tests/check/subagents/`.
 
 `evals/tests/` holds the tests of the eval runner, which no user runs.
 The runner decides whether each eval passes, so a bug in it would make
-the evals' results wrong, and nothing else would show it. Its tests
-cover the parts of that decision that are easy to get wrong: how it
-reads each harness's trace to count active subagents, checks the work
-fixture's records, and applies each eval's time limits. They need not
-run every line of the runner, but the fix for a bug in it brings a test.
+the evals' results wrong, and nothing else would show it. Its tests need
+not run every line of the runner, but the fix for a bug in it brings a
+test.
 
 Each eval in `evals/` has an agent execute a prompt and checks what the
 agent did. The eval's folder holds the prompt, any other prompt files it

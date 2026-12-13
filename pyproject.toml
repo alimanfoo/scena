@@ -16,8 +16,6 @@ dev = [
 ]
 
 [tool.pytest.ini_options]
-# tests/ holds the tests of the checker and the schema, and evals/tests/
-# those of the eval runner.
 testpaths = ["tests", "evals/tests"]
 # The checker is a script in the plugin, which its tests import as `check`,
 # and the runner is a script in evals/, which its tests import as `run`.
