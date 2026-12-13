@@ -20,15 +20,22 @@ The criteria are grouped by the quality they serve:
 
 Each criterion has one of three checks:
 
-- **Hooks**: a criterion that a machine can decide cheaply and exactly
-  is checked by a hook in `.pre-commit-config.yaml`. The hooks run on
-  every commit, and CI runs them on every pull request and every push to
-  main.
+- **Hooks**: a criterion that a hook in `.pre-commit-config.yaml`
+  decides is checked when the hooks run. They run on every commit, and
+  CI runs them on every pull request and every push to main.
 - **Tests**: a criterion that the tests decide is checked when they run.
   CI runs them on every pull request and every push to main.
 - **Review**: every other criterion is checked by review of a pull
   request whose hooks and tests pass. An agent reviews it first, then
   the maintainer.
+
+Review is a check in its own right, not a gap waiting for a tool. An
+existing tool is preferred to a script that this repository holds, and
+configuration to a script. A mechanical check is code, so it meets this
+standard like any other code, and it earns its place only when a
+criterion has failed in review more than once and the check would be
+small and exact. Adding checks is not progress towards the standard.
+Meeting the criteria is.
 
 ## Criteria
 
@@ -58,6 +65,17 @@ tokens of each skill that has been invoked.
   `plugins/scena/skills/`.
 - **Bar:** at most 10,000 bytes. A skill that is larger is flagged, and
   an issue is filed to reduce it.
+- **Check:** review.
+
+#### No suppressions
+
+Nothing is suppressed.
+
+- **Measure:** comments that suppress a tool's rule in the file that it
+  checks, such as `noqa`, `pragma: no cover`, `markdownlint-disable` and
+  `prettier-ignore`.
+- **Bar:** zero. A rule that does not suit a file is waived in the
+  tool's configuration, as [Exceptions](#exceptions) says.
 - **Check:** review.
 
 ### Clarity
@@ -94,6 +112,16 @@ field has one.
 - **Bar:** zero.
 - **Check:** review.
 
+#### Machine-checked rules
+
+A rule that review keeps missing is checked by a machine.
+
+- **Measure:** rules that have failed review more than once, that a
+  small and exact mechanical check could enforce, and that no mechanical
+  check enforces.
+- **Bar:** zero.
+- **Check:** review of each violation that an earlier review missed.
+
 #### Reviewed changes
 
 Every pull request is reviewed against this standard.
@@ -127,6 +155,13 @@ The tests run every line and every branch of the checker.
   run, as coverage.py counts them.
 - **Bar:** zero.
 - **Check:** tests.
+
+## Exceptions
+
+A criterion may be waived for one place, never in general. The waiver is
+written where the check will read it, such as a tool's configuration,
+with a comment that gives its reason. A waiver with no reason a reader
+can find is a violation.
 
 ## Definition of done
 

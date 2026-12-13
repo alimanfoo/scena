@@ -53,17 +53,19 @@
 .scena-home {
   display: grid;
   grid-template-columns: minmax(12rem, 0.75fr) minmax(0, 1.5fr);
-  gap: clamp(1.5rem, 5vw, 4rem);
+  grid-template-rows: auto 1fr;
+  column-gap: clamp(1.5rem, 5vw, 4rem);
   align-items: start;
   margin: clamp(.25rem, 1vw, 1rem) clamp(.35rem, 2vw, 1.5rem) 3rem;
 }
-.scena-home .scena-intro h1 {
+.scena-home > h1 {
   font-size: clamp(4.2rem, 8vw, 6.5rem);
   letter-spacing: -.065em;
   line-height: 1;
   margin: -.1em 0 .16em;
 }
-.scena-intro > h1 + p {
+.scena-home > .scena-script { grid-column: 2; grid-row: 1 / span 2; }
+.scena-intro > p:first-child {
   font: italic 1.4rem/1.25 var(--scena-serif);
   margin: 0 0 1.2rem;
 }
@@ -106,7 +108,8 @@
   color: var(--md-default-fg-color--light);
 }
 @media (max-width: 48em) {
-  .scena-home { grid-template-columns: 1fr; gap: 1.6rem; margin-inline: 0; }
-  .scena-intro > h1 + p { margin-bottom: .6rem; }
+  .scena-home { grid-template-columns: 1fr; margin-inline: 0; }
+  .scena-home > .scena-script { grid-column: 1; grid-row: auto; margin-top: 1.6rem; }
+  .scena-intro > p:first-child { margin-bottom: .6rem; }
   .scena-script pre > code { font-size: .68rem; }
 }

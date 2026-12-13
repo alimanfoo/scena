@@ -5,11 +5,9 @@ hide:
   - toc
 ---
 
-<!-- markdownlint-disable MD033 -->
-<!-- markdownlint-disable-next-line MD041 -->
-<section class="scena-intro" markdown="1">
-
 # Scena
+
+<section class="scena-intro" markdown="1">
 
 Prompt control flow for coding agents.
 
