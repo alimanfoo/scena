@@ -4,7 +4,11 @@ config:
   # A skill's front matter names it, so its body needs no heading.
   MD041:
     front_matter_title: "^\\s*name\\s*:"
+  # The home page lays out its sections in these elements.
+  MD033:
+    allowed_elements: [section, figure, figcaption]
 ignores:
   # CLAUDE.md is a one-line import of AGENTS.md, not a document.
   - "CLAUDE.md"
+  # poc/ is the proof of concept, kept unchanged as a record.
   - "poc/**"

@@ -90,6 +90,9 @@ max-positional-args = 0
 convention = "pep257"
 
 [tool.ruff.lint.per-file-ignores]
+# A test is named for what it checks, so it needs no docstring; pytest
+# supplies its arguments and ignores its result, so it needs no
+# annotations; and it checks with assert.
 "tests/**" = ["D", "ANN", "assert"]
 # The eval runner's work is to launch the harnesses.
 "evals/**" = [
