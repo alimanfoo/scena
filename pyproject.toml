@@ -16,8 +16,9 @@ dev = [
 ]
 
 [tool.pytest.ini_options]
-testpaths = ["tests"]
-# The checker is a script in the plugin, which the tests import as `check`.
+testpaths = ["tests", "evals/tests"]
+# The checker is a script in the plugin, which its tests import as `check`,
+# and the runner is a script in evals/, which its tests import as `run`.
 pythonpath = ["plugins/scena/skills/author/scripts", "evals"]
 addopts = ["--cov"]
 # A test with no cases fails, so that a folder of prompts cannot go missing
@@ -93,7 +94,7 @@ convention = "pep257"
 # A test is named for what it checks, so it needs no docstring; pytest
 # supplies its arguments and ignores its result, so it needs no
 # annotations; and it checks with assert.
-"tests/**" = ["D", "ANN", "assert"]
+"{tests,evals/tests}/**" = ["D", "ANN", "assert"]
 # The eval runner's work is to launch the harnesses.
 "evals/**" = [
     "suspicious-subprocess-import",
