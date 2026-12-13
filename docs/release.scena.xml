@@ -100,7 +100,8 @@
     <assert>Merging the release PR into current main would leave every
     file in plugins/scena/, other than the plugin's version, as it is
     in the revision that the evals measured, or, for a patch release,
-    as it is at the previous release's tag.</assert>
+    would leave the specification and each skill's SKILL.md as they are
+    at the previous release's tag.</assert>
     <do>Merge the verified release PR into main with a merge
     commit.</do>
     <do>Tag the release PR's merge commit v followed by the chosen
