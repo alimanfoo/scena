@@ -1,4 +1,4 @@
-purpose = "In a group of subagents and a do, the caller does the do itself, and uses the reports, in document order, only once every child has ended."
+purpose = "In a group of subagents and a do, the caller does the do itself, and uses the reports, in document order, only once both subagents have ended."
 
 [expect]
 subagents = 2

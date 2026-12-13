@@ -572,7 +572,7 @@ def work_problems(*, folder: Path, expected: dict | None) -> list[str]:
             return [f"unexpected local work event {event!r}"]
     if active.total() or completed != Counter(expected["items"]):
         return [f"local work finished {dict(completed)} with {active.total()} active"]
-    if peak > expected.get("peak", peak):
+    if "peak" in expected and peak > expected["peak"]:
         return [f"peak active local commands was {peak}, more than {expected['peak']}"]
     return []
 
@@ -710,7 +710,9 @@ def load(*, folder: Path, harness: str) -> Eval:
         and all(isinstance(item, str) for item in work["items"])
         and ("peak" not in work or (type(work["peak"]) is int and work["peak"] >= 0))
     ):
-        raise ValueError(f"{path} must give expect.work an item list, and any peak")
+        raise ValueError(
+            f"{path} must give expect.work an item list, and any peak as a whole number"
+        )
     return Eval(
         work=work,
         turn_timeout=turn_timeout(fields=fields, harness=harness, path=path),
