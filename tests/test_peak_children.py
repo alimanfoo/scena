@@ -71,7 +71,8 @@ def test_peak_counts_each_active_direct_child(*, tmp_path, lifetime, schedule, p
     stream.write_text("\n".join(json.dumps(e) for e in records), encoding="utf-8")
     events = run.events(stream=stream)
     assert not run.peak_problems(expected=peak, trace_events=events)
-    assert run.peak_problems(expected=peak + 1, trace_events=events)
+    assert not run.peak_problems(expected=peak + 1, trace_events=events)
+    assert run.peak_problems(expected=peak - 1, trace_events=events)
 
 
 @pytest.mark.parametrize("lifetime", [claude_lifetime, codex_lifetime])
