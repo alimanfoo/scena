@@ -24,8 +24,9 @@ hide content from the schema.
 import argparse
 import sys
 from collections import defaultdict
-from collections.abc import Sequence
+from collections.abc import Iterator, Sequence
 from dataclasses import dataclass
+from itertools import chain
 from operator import attrgetter
 from pathlib import Path
 
@@ -385,20 +386,29 @@ def cycle_errors(
     routine that calls itself is a cycle of one.
     """
     lines, calls = call_graph(prompts=prompts, visible=visible)
-    order = list(lines)
+    rank = {name: index for index, name in enumerate(lines)}
+
+    def callees(*, name: str) -> Iterator[str]:
+        return iter(sorted(calls[name] & lines.keys(), key=rank.__getitem__))
+
     cycles = []
-
-    def search(*, path: list[str]) -> None:
-        # Each cycle is found once, from its first routine, by following
-        # calls only to routines after that one.
-        for callee in sorted(calls[path[-1]] & lines.keys(), key=order.index):
-            if callee == path[0]:
-                cycles.append(path)
-            elif order.index(callee) > order.index(path[0]) and callee not in path:
-                search(path=[*path, callee])
-
-    for name in order:
-        search(path=[name])
+    # Each cycle is found once, from its first routine, by following calls
+    # only to routines after that one. The search keeps its own stack, since
+    # a valid prompt's chain of calls can be deeper than Python's, and holds
+    # its path in a dict, which keeps the routines in order.
+    for first in lines:
+        path = dict.fromkeys([first])
+        pending = [callees(name=first)]
+        while pending:
+            callee = next(pending[-1], None)
+            if callee is None:
+                pending.pop()
+                path.popitem()
+            elif callee == first:
+                cycles.append(list(path))
+            elif rank[callee] > rank[first] and callee not in path:
+                path[callee] = None
+                pending.append(callees(name=callee))
     errors = defaultdict(list)
     for cycle in cycles:
         names = [f'"{name}"' for name in cycle]
@@ -459,7 +469,9 @@ class Reader:
     names the file by that path. It keeps each file that is valid, by its
     identity, in the order in which an include or a subagent first reaches
     it, and the errors in each file that it reads, by its name. A file that
-    more than one include or subagent names is read once.
+    more than one include or subagent names is read once. It keeps its own
+    stack of the files that it is reading, since a valid prompt's chain of
+    includes or subagents can be deeper than Python's.
     """
 
     def __init__(self) -> None:
@@ -467,6 +479,12 @@ class Reader:
         self.prompts: dict[FileId, Prompt] = {}
         self.errors: dict[str, list[Error]] = {}
         self.seen: set[FileId] = set()
+        # Each file being read: its prompt, its path, the file and the files
+        # whose includes lead to it, and the includes and subagents that it
+        # has still to follow.
+        self.reading: list[
+            tuple[Prompt, Path, list[FileId], Iterator[etree._Element]]
+        ] = []
 
     def read(self, *, path: Path) -> None:
         """Read a prompt's file, as named on the command line."""
@@ -477,13 +495,27 @@ class Reader:
             self.errors[str(path)] = [Error(line=None, message=failure.strerror)]
             return
         self.visit(file=file, path=path, source=source, stack=[])
+        while self.reading:
+            prompt, where, stack, elements = self.reading[-1]
+            element = next(elements, None)
+            if element is None:
+                self.reading.pop()
+                continue
+            include = element.tag == "include"
+            target = self.follow(
+                element=element, path=where, stack=stack if include else None
+            )
+            if target in self.prompts:
+                found = prompt.includes if include else prompt.subagents
+                found.append((element, target))
 
     def visit(
         self, *, file: FileId, path: Path, source: bytes, stack: list[FileId]
     ) -> None:
-        """Parse and validate a file, then read the files that it names.
+        """Parse and validate a file, and start reading the files that it names.
 
-        The stack holds the files whose includes lead to this one.
+        The stack holds the files whose includes lead to this one. The file's
+        includes come first, then its subagents.
         """
         self.seen.add(file)
         name = str(path)
@@ -492,14 +524,8 @@ class Reader:
             return
         prompt = Prompt(name=name, root=root, includes=[], subagents=[])
         self.prompts[file] = prompt
-        for element in root.iterchildren("include"):
-            target = self.follow(element=element, path=path, stack=[*stack, file])
-            if target in self.prompts:
-                prompt.includes.append((element, target))
-        for element in root.iter("subagent"):
-            target = self.follow(element=element, path=path, stack=None)
-            if target in self.prompts:
-                prompt.subagents.append((element, target))
+        elements = chain(root.iterchildren("include"), root.iter("subagent"))
+        self.reading.append((prompt, path, [*stack, file], elements))
 
     def follow(
         self, *, element: etree._Element, path: Path, stack: list[FileId] | None
@@ -540,14 +566,15 @@ class Reader:
 
 def closure(*, prompt: Prompt, prompts: dict[FileId, Prompt]) -> list[Prompt]:
     """Return a prompt and the prompts that it includes, directly or not."""
-    reached = [prompt]
+    reached = {prompt.name: prompt}
     pending = [prompt]
     while pending:
         for _, target in pending.pop().includes:
-            if prompts[target] not in reached:
-                reached.append(prompts[target])
-                pending.append(prompts[target])
-    return reached
+            included = prompts[target]
+            if included.name not in reached:
+                reached[included.name] = included
+                pending.append(included)
+    return list(reached.values())
 
 
 def check(*, path: Path) -> dict[str, list[Error]]:
