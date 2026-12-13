@@ -2,9 +2,9 @@
 
 This page holds the latest measurement of Scena against
 [the standard](standard.md). Before each minor or major release, the
-[release prompt](release.scena.xml) has a fresh agent take every measure
-by the method below, and replaces the results. Earlier measurements are
-in Git history.
+[release prompt](release.scena.xml) takes every measure by the method
+below, and replaces the results. Earlier measurements are in Git
+history.
 
 ## Results
 
@@ -24,8 +24,9 @@ The scope is every tracked file except `poc/` and `uv.lock`.
 `docs/reference.md` is a link to the specification, so it is read once,
 as `plugins/scena/spec.md`.
 
-- **Nothing unnecessary, Precise register, One vocabulary and True
-  generality.** Read every file in the scope, largest first:
+- **Nothing unnecessary, Precise register, One vocabulary, True
+  generality and Fair evals.** Read every file in the scope, largest
+  first:
 
   ```sh
   git ls-files -z -- ':!poc' ':!uv.lock' | xargs -0 wc -l | sort -rn
@@ -81,6 +82,16 @@ as `plugins/scena/spec.md`.
   ```sh
   uv run pytest -q
   ```
+
+- **Conforming executions.** The release prompt takes this measure after
+  the evals run, from their records in `.eval-results/`. Every eval of
+  `scena:play`, and every eval of `scena:author` that has a description,
+  has a record for each harness, `<eval>/<skill>-<harness>.md`, that
+  names the revision measured: count those that do not. For each skill
+  and harness, add up the passed and total runs in those records.
+  Diagnose each failing run from its record, and name the open issue
+  that owns its cause. A diagnosis that finds the eval at fault is also
+  a shortfall of Fair evals.
 
 The results give, for each criterion, what was measured, with the
 previous measurement's figure in brackets, and whether it meets its bar.

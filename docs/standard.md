@@ -14,17 +14,20 @@ The criteria are grouped by the quality they serve:
   the text alone.
 - **Consistency**: the same idea is expressed the same way everywhere.
 - **Elegance**: each statement holds generally, not for a single case.
-- **Correctness**: the code does what the documents say it does.
+- **Correctness**: the plugin does what the documents say it does.
 
 ## Checks
 
-Each criterion has one of three checks:
+Each criterion has one of four checks:
 
 - **Hooks**: a criterion that a hook in `.pre-commit-config.yaml`
   decides is checked when the hooks run. They run on every commit, and
   CI runs them on every pull request and every push to main.
 - **Tests**: a criterion that the tests decide is checked when they run.
   CI runs them on every pull request and every push to main.
+- **Evals**: a criterion that the evals decide is checked when they run,
+  before each minor or major release. Each run of an eval takes agent
+  sessions, so CI does not run them.
 - **Review**: every other criterion is checked by review of a pull
   request whose hooks and tests pass. An agent reviews it first, then
   the maintainer.
@@ -41,7 +44,7 @@ Meeting the criteria is.
 
 Each criterion opens with its statement, then gives its **measure**,
 what is read; its **bar**, what value passes; and its **check**, hooks,
-tests or review.
+tests, evals or review.
 
 ### Simplicity
 
@@ -168,6 +171,27 @@ The tests run every line and every branch of the checker.
   run, as coverage.py counts them.
 - **Bar:** zero.
 - **Check:** tests.
+
+#### Conforming executions
+
+Agents that use Scena's skills do what the specification and the use
+cases define.
+
+- **Measure:** failing runs of the evals, at the revision measured, that
+  no open issue owns, and evals that have no record for that revision.
+- **Bar:** zero.
+- **Check:** evals.
+
+#### Fair evals
+
+An eval fails only when the behaviour that it tests fails.
+
+- **Measure:** evals whose expectations an execution that conforms to
+  the specification can fail, or whose wording admits a reading other
+  than the one that they check.
+- **Bar:** zero.
+- **Check:** review, which includes the diagnosis of each failing run of
+  the evals.
 
 ## Exceptions
 

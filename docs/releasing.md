@@ -29,9 +29,10 @@ The major part stays 0 while the language is built, until the maintainer
 judges it stable and releases 1.0.0. Until then, a release takes the
 highest of these increments that any of its changes calls for:
 
-- **Minor**: it changes the interface, or what a skill does.
-- **Patch**: it makes the plugin do what it was meant to, or rewords a
-  file without changing what it does.
+- **Minor**: it changes the interface, or a file in `plugins/scena/`
+  other than the plugin's version.
+- **Patch**: it changes neither. The evals measure the plugin, so a
+  patch release does not run them.
 
 ## Running a release
 
