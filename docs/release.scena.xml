@@ -23,12 +23,15 @@
         <with-param name="revision">The full commit ID at the head of
         the release branch.</with-param>
       </subagent>
-      <do>Replace the Results section of docs/measurement.md with the
-      results in the reviewer's final message, saying which revision
-      was measured.</do>
       <for-each>
         <items>The findings in the reviewer's final message.</items>
+        <do>Verify the finding.</do>
         <choose>
+          <when>
+            <test>The finding did not hold.</test>
+            <say>Tell the maintainer which finding did not hold, and
+            why.</say>
+          </when>
           <when>
             <test>The finding is an open issue that falls short of
             Current tracker.</test>
@@ -48,6 +51,9 @@
           </otherwise>
         </choose>
       </for-each>
+      <do>Replace the Results section of docs/measurement.md with the
+      results in the reviewer's final message, leaving out the findings
+      that did not hold, and saying which revision was measured.</do>
     </if>
     <if>
       <test>The maintainer has not yet authorised running every eval
