@@ -7,6 +7,7 @@ At the start of every session, read these documents in full:
 - [docs/goal.md](docs/goal.md)
 - [docs/use-cases.md](docs/use-cases.md)
 - [docs/standard.md](docs/standard.md)
+- [docs/proposals.md](docs/proposals.md)
 - [docs/architecture.md](docs/architecture.md)
 - [docs/semantics.md](docs/semantics.md)
 - [plugins/scena/spec.md](plugins/scena/spec.md)
@@ -63,6 +64,11 @@ git -C .eval-results add -A
 PRE_COMMIT_ALLOW_NO_CONFIG=1 git -C .eval-results commit -m "Record ..."
 git -C .eval-results push
 ```
+
+## Proposals
+
+Before you propose a change, however small, answer the questions in
+[docs/proposals.md](docs/proposals.md) for it.
 
 ## Pull requests
 
