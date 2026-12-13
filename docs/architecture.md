@@ -114,8 +114,8 @@ turn.
 
 `evals/run.py` runs the evals of either skill several times under Claude
 Code or Codex, using the plugin from the working tree. Each run takes an
-agent session and its outcome can vary, so the evals run before a
-release and stay out of CI.
+agent session and its outcome can vary, so the evals run before each
+minor or major release and stay out of CI.
 
 The runner records each eval's result and a copy of each prompt the
 author wrote on the `eval-results` branch. This keeps the records out of

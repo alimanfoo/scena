@@ -29,9 +29,11 @@ The major part stays 0 while the language is built, until the maintainer
 judges it stable and releases 1.0.0. Until then, a release takes the
 highest of these increments that any of its changes calls for:
 
-- **Minor**: it changes the interface, or what a skill does.
-- **Patch**: it makes the plugin do what it was meant to, or rewords a
-  file without changing what it does.
+- **Minor**: it changes the interface, the specification or a skill's
+  `SKILL.md`.
+- **Patch**: it changes none of them. The evals measure what those files
+  make an agent do, so a patch release does not run them. The tests
+  cover a fix to the checker or the schema.
 
 ## Running a release
 

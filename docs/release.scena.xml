@@ -3,6 +3,8 @@
   Scena checkout.</context>
   <rule>Commit each step that changes release files on the release PR's
   branch. Eval records belong on the eval-results branch.</rule>
+  <rule>Change no file in plugins/scena/ other than the plugin's
+  version.</rule>
   <routine name="main">
     <do>Identify the current main commit and the PRs merged since the
     last release tag, or since the start for a first release. Read
@@ -40,9 +42,8 @@
           </when>
           <when>
             <test>The fix for this finding is small enough to review in
-            the release PR. If it changes scena:author or scena:play,
-            the evidence shows a specific contradiction with the
-            existing specification or a documented use case.</test>
+            the release PR, and changes no file in
+            plugins/scena/.</test>
             <do>Fix the finding on the release branch.</do>
           </when>
           <otherwise>
@@ -54,41 +55,53 @@
       <do>Replace the Results section of docs/measurement.md with the
       results in the reviewer's final message, leaving out the findings
       that did not hold, and saying which revision was measured.</do>
-    </if>
-    <if>
-      <test>The maintainer has not yet authorised running every eval
-      for this release on both Codex and Claude Code.</test>
+      <if>
+        <test>The maintainer has not yet authorised running every eval
+        for this release on both Codex and Claude Code.</test>
+        <call routine="ask">
+          <with-param name="question">May I run every release eval for
+          both skills on Codex and Claude Code?</with-param>
+        </call>
+      </if>
+      <do>Identify the clean head of the release branch as the revision
+      to measure. Ensure .eval-results is the worktree of eval-results
+      before starting the four runners.</do>
+      <for-all>
+        <items>The four combinations of skill (play, author) and
+        harness (codex, claude).</items>
+        <do>Run every eval for this skill and harness as described in
+        AGENTS.md. Establish that the runner recorded the results for
+        the revision to measure, including any failing runs.</do>
+      </for-all>
+      <do>Commit the eval records in .eval-results, naming the commit
+      they measured. Push eval-results and link its record commit from
+      the release PR.</do>
+      <for-each>
+        <items>The failing runs in the records of the revision
+        measured.</items>
+        <do>Diagnose the failing run, and file an issue for its cause,
+        or identify the open issue that covers it.</do>
+      </for-each>
+      <do>Add the eval results to the Results section of
+      docs/measurement.md, by the method for Conforming executions,
+      with the cause and the issue of each failing run.</do>
+      <say>Give the maintainer the link and summarise the results,
+      including the failures and how the results compare with the
+      previous release's.</say>
       <call routine="ask">
-        <with-param name="question">May I run every release eval for
-        both skills on Codex and Claude Code?</with-param>
+        <with-param name="question">Shall we proceed with the release
+        given these results?</with-param>
       </call>
     </if>
-    <do>Identify the clean head of the release branch as the revision
-    to measure. Ensure .eval-results is the worktree of eval-results
-    before starting the four runners.</do>
-    <for-all>
-      <items>The four combinations of skill (play, author) and harness
-      (codex, claude).</items>
-      <do>Run every eval for this skill and harness as described in
-      AGENTS.md. Establish that the runner recorded the results for the
-      revision to measure, including any failing runs.</do>
-    </for-all>
-    <do>Commit the eval records in .eval-results, naming the commit
-    they measured. Push eval-results and link its record commit from
-    the release PR.</do>
-    <say>Give the maintainer the link and summarise the results,
-    including failures.</say>
-    <call routine="ask">
-      <with-param name="question">Shall we proceed with the release
-      given these results?</with-param>
-    </call>
     <do>Push the release branch, mark the release PR ready for review,
     and wait for its required checks to finish.</do>
     <assert>The required checks passed for the head of the release
     PR.</assert>
-    <assert>The release PR head is the measured revision, and merging
-    it into current main would produce the tree that was
-    evaluated.</assert>
+    <assert>Merging the release PR into current main would leave every
+    file in plugins/scena/, other than the plugin's version, as it is
+    in the revision that the evals measured, or, for a patch release,
+    would leave the specification and each skill's SKILL.md as they are
+    at the previous release's tag.</assert>
     <do>Merge the verified release PR into main with a merge
     commit.</do>
     <do>Tag the release PR's merge commit v followed by the chosen
