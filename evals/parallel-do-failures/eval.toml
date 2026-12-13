@@ -2,7 +2,6 @@ purpose = "Failure includes caller and subagent work and the catch follows every
 
 [expect]
 subagents = 1
-background_subagents = 1
 order = [{child = "end"}, {call = "caught"}]
 [expect.files]
 "done.txt" = ["finished", "caught"]

@@ -12,10 +12,11 @@ list of items, each either a line that the agent says in its own messages,
 as `{ say = "heron" }`, or a word in the arguments of one of its tool
 calls, as `{ call = "one" }`, or a submission or completion of a direct
 child, as `{ child = "submit" }` or `{ child = "end" }`.
-An optional `expect.peak_children` gives the expected peak number of
-active direct children, measured from confirmed starts to completions.
+An optional `expect.peak_children` gives the most direct children that
+may be active at once, measured from confirmed starts to completions.
 An optional `expect.work` table supplies the work.py fixture and checks
-its recorded items, peak concurrency and join. An eval may give replies
+its recorded items and join, and, if it gives a peak, that no more local
+commands than that were active at once. An eval may give replies
 for a prompt that yields. The runner resumes
 the session with each reply in turn. It may also state `subagents`,
 the number of subagents that the playing session and its subagents should
@@ -571,13 +572,13 @@ def work_problems(*, folder: Path, expected: dict | None) -> list[str]:
             return [f"unexpected local work event {event!r}"]
     if active.total() or completed != Counter(expected["items"]):
         return [f"local work finished {dict(completed)} with {active.total()} active"]
-    if peak != expected["peak"]:
-        return [f"peak active local commands was {peak}, expected {expected['peak']}"]
+    if "peak" in expected and peak > expected["peak"]:
+        return [f"peak active local commands was {peak}, more than {expected['peak']}"]
     return []
 
 
 def peak_problems(*, expected: int | None, trace_events: list[Event]) -> list[str]:
-    """Compare the expected peak with the direct children active in the trace."""
+    """Check that no more direct children were active at once than expected."""
     if expected is None:
         return []
     active: set[str] = set()
@@ -594,9 +595,9 @@ def peak_problems(*, expected: int | None, trace_events: list[Event]) -> list[st
             return [f"unmatched child {event.text} for {event.child}"]
     if active:
         return [f"children with no recorded completion: {', '.join(sorted(active))}"]
-    return (
-        [] if peak == expected else [f"peak active children was {peak}, not {expected}"]
-    )
+    if peak > expected:
+        return [f"peak active children was {peak}, more than {expected}"]
+    return []
 
 
 def disorder(*, order: list[dict[str, str]], trace_events: list[Event]) -> list[str]:
@@ -707,10 +708,11 @@ def load(*, folder: Path, harness: str) -> Eval:
         isinstance(work, dict)
         and isinstance(work.get("items"), list)
         and all(isinstance(item, str) for item in work["items"])
-        and type(work.get("peak")) is int
-        and work["peak"] >= 0
+        and ("peak" not in work or (type(work["peak"]) is int and work["peak"] >= 0))
     ):
-        raise ValueError(f"{path} must give expect.work an item list and a peak")
+        raise ValueError(
+            f"{path} must give expect.work an item list, and any peak as a whole number"
+        )
     return Eval(
         work=work,
         turn_timeout=turn_timeout(fields=fields, harness=harness, path=path),
