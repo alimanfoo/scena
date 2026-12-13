@@ -3,7 +3,7 @@
 The plugin's entry in `.claude-plugin/marketplace.json` must name the tag
 `v<version>`, where the version is the one that
 `plugins/scena/.claude-plugin/plugin.json` sets, and the newest section of
-`CHANGELOG.md` must be headed by the version.
+`docs/changelog.md` must be headed by the version.
 """
 
 import json
@@ -13,7 +13,7 @@ from pathlib import Path
 
 PLUGIN = Path("plugins/scena/.claude-plugin/plugin.json")
 MARKETPLACE = Path(".claude-plugin/marketplace.json")
-CHANGELOG = Path("CHANGELOG.md")
+CHANGELOG = Path("docs/changelog.md")
 
 
 def errors() -> list[str]:

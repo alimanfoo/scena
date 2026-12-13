@@ -13,9 +13,9 @@
     <do>Start a release branch from that main commit and open a draft
     release PR for the chosen version. Use an empty opening commit if
     needed to open the PR.</do>
-    <do>Add the newest section to CHANGELOG.md with the version and
-    date. Describe the changes for users, name each language change,
-    and link each change to its PR. Set the plugin version and
+    <do>Add the newest section to docs/changelog.md with the version
+    and date. Describe the changes for users, name each language
+    change, and link each change to its PR. Set the plugin version and
     marketplace ref as specified in docs/releasing.md.</do>
     <if>
       <test>The chosen version is a minor or major release.</test>

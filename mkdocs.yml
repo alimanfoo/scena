@@ -59,6 +59,7 @@ nav:
   - User guide:
       - Tutorial: guide.md
       - Language reference: reference.md
+      - Changelog: changelog.md
   - Development:
       - Goal: goal.md
       - Use cases: use-cases.md
