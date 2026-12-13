@@ -131,3 +131,47 @@ def test_check_reports_an_error_in_a_file_that_two_prompts_include_once(
     status = check.main(argv=names)
     assert capsys.readouterr().out == expected(name=names[0])
     assert status == 1
+
+
+def chain(*, kind, depth):
+    """Return the files of a valid chain of calls, includes or subagents, by name.
+
+    The chain starts in `0.scena.xml`, and each link leads to the next, to
+    the given depth.
+    """
+    if kind == "call":
+        routines = [
+            f'  <routine name="r{i}"><call routine="r{i + 1}"/></routine>'
+            for i in range(depth)
+        ]
+        last = f'  <routine name="r{depth}"><do>Stop.</do></routine>'
+        return {"0.scena.xml": prompt(body="\n".join([*routines, last]))}
+    links = {
+        "include": '  <include from="{next}.scena.xml"/>\n'
+        '  <routine name="r{this}"><do>Work.</do></routine>',
+        "subagent": '  <routine name="main">'
+        '<subagent from="{next}.scena.xml"/></routine>',
+    }
+    files = {
+        f"{i}.scena.xml": prompt(body=links[kind].format(this=i, next=i + 1))
+        for i in range(depth)
+    }
+    # An included prompt has no routine named main.
+    last = f"r{depth}" if kind == "include" else "main"
+    files[f"{depth}.scena.xml"] = prompt(
+        body=f'  <routine name="{last}"><do>Stop.</do></routine>'
+    )
+    return files
+
+
+@pytest.mark.parametrize("kind", ["call", "include", "subagent"])
+def test_check_follows_a_chain_deeper_than_python_recursion(
+    *, kind, tmp_path, monkeypatch, capsys
+):
+    # The specification sets no limit on the depth of a chain of calls,
+    # includes or subagents.
+    for name, text in chain(kind=kind, depth=sys.getrecursionlimit()).items():
+        (tmp_path / name).write_text(text)
+    monkeypatch.chdir(tmp_path)
+    assert check.main(argv=["0.scena.xml"]) == 0
+    assert capsys.readouterr().out == ""
