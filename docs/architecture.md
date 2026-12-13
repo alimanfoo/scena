@@ -85,8 +85,7 @@ as [releasing](releasing.md) describes.
 
 The tests are deterministic, and CI runs them on every pull request and
 every push to main. `tests/` holds the tests of what the plugin ships:
-the checker and the schema. They must run every line and every branch of
-the checker.
+the checker and the schema.
 
 `tests/schema/` holds prompts that the schema should accept and prompts
 that it should reject. In `tests/check/`, each prompt sits beside its
@@ -96,9 +95,7 @@ Prompts that its subagents execute are in `tests/check/subagents/`.
 
 `evals/tests/` holds the tests of the eval runner, which no user runs.
 The runner decides whether each eval passes, so a bug in it would make
-the evals' results wrong, and nothing else would show it. Its tests need
-not run every line of the runner, but the fix for a bug in it brings a
-test.
+the evals' results wrong, and nothing else would show it.
 
 Each eval in `evals/` has an agent execute a prompt and checks what the
 agent did. The eval's folder holds the prompt, any other prompt files it
