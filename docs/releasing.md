@@ -35,6 +35,5 @@ highest of these increments that any of its changes calls for:
 
 ## Running a release
 
-In Codex, invoke `$release` from this repository. The
-[release prompt](release.scena.xml) runs the procedure and calls a fresh
-agent to [review the repository](release-review.scena.xml).
+In Codex, invoke `$release` from this repository, which plays the
+[release prompt](release.scena.xml).

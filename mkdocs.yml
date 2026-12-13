@@ -65,4 +65,5 @@ nav:
       - Architecture: architecture.md
       - Semantics: semantics.md
       - Engineering standard: standard.md
+      - Measurement: measurement.md
       - Releasing: releasing.md
