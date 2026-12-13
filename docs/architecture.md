@@ -3,8 +3,8 @@
 This document specifies Scena's architecture: its components, where each
 lives in the repository, what it is responsible for, what it depends on,
 and the decisions that shape it, with their reasons. The components are
-the specification, the schema, the checker and the plugin, and the tests
-and evals that check them.
+the specification, the schema, the checker and the plugin. The tests and
+the evals check them.
 
 A decision is recorded here if it affects the components' structure,
 non-functional characteristics, dependencies, interfaces or construction
