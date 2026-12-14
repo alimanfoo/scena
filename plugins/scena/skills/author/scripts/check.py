@@ -137,6 +137,15 @@ def same_name_errors(*, root: etree._Element) -> list[Error]:
     return errors
 
 
+def no_text_message(*, tag: str) -> str:
+    """Return the error for an element that holds no text, by its tag.
+
+    A with-param could have a select in place of text, so its error says so.
+    """
+    lacks = "has no select and holds" if tag == "with-param" else "holds"
+    return f"<{tag}> {lacks} no text other than white space"
+
+
 def text_errors(*, root: etree._Element) -> list[Error]:
     """Return an error for each element or select that holds only white space.
 
@@ -151,7 +160,7 @@ def text_errors(*, root: etree._Element) -> list[Error]:
     elements = [
         Error(
             line=element.sourceline,
-            message=f"<{element.tag}> holds no text other than white space",
+            message=no_text_message(tag=element.tag),
         )
         for element in root.iter(
             "context",

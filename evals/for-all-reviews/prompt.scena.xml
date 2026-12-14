@@ -9,7 +9,7 @@
         <item>58</item>
       </items>
       <subagent from="review.scena.xml">
-        <with-param name="pr" select="The current PR number."/>
+        <with-param name="pr" select="The current item."/>
       </subagent>
     </for-all>
     <do>Write the reported words to result.txt in list order, one lower-case word per line.</do>

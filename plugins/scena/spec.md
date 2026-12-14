@@ -14,9 +14,8 @@ By convention, a prompt's file name ends in `.scena.xml`.
 Playing a prompt installs its handlers and executes its routine named
 `main` if it has one. Any other routine is executed only when called. A
 request to execute a prompt gives an argument for each parameter of its
-routine named `main`: text that states the parameter's value. A request
-that lacks one of them, or gives any other argument, cannot be executed
-as it states.
+routine named `main`: the parameter's value. A request that lacks one of
+them, or gives any other argument, cannot be executed as it states.
 
 ## Includes
 
@@ -72,11 +71,11 @@ element ends the execution early; or the execution is suspended at a
 A parameter is a `param` element, which holds no content, and whose
 `name` attribute is a name, as a routine's is. No two parameters of a
 routine have the same name. Each time a routine is executed, each of its
-parameters has a value, which, for the routine named `main`, is what the
-parameter's argument states, and the parameter's name, in the text of
-the routine's instructions, contexts and rules, means that value,
-including while one of those contexts or rules is in force in a routine
-that it calls.
+parameters has a value, which, for the routine named `main`, is the
+parameter's argument, and the parameter's name, in the text of the
+routine's instructions, contexts and rules, means that value, including
+while one of those contexts or rules is in force in a routine that it
+calls.
 
 ## Instructions
 
@@ -236,11 +235,11 @@ A `for-all` element holds an `items` element followed by one `do` or
 integer written as for the `limit` of a `while`.
 
 The agent establishes the list once. Each entry gives one child,
-including repeated entries. In its `do` text or its `with-param`
-elements the current item means that entry. The agent establishes
-subagent arguments in list order and, within each entry, in document
-order. Failure to establish the list or an argument propagates before
-any child starts.
+including repeated entries. In its `do` text or the `select` attributes
+of its `with-param` elements the current item means that entry. The
+agent establishes subagent arguments in list order and, within each
+entry, in document order. Failure to establish the list or an argument
+propagates before any child starts.
 
 The children execute as for `parallel`, in list order. At most
 `max-concurrent` iterations may be active at once if the attribute is
@@ -336,7 +335,8 @@ A literal value is the content of its element exactly as written, except
 that white space at the start of its first line is removed, as is the
 indentation that its later lines share, other than blank lines, and so
 are blank lines at its start and end. It can hold several lines, and it
-holds text other than white space.
+holds text other than white space. It means only itself: a parameter's
+name or a reference to an item in it is part of the value as written.
 
 A `select` attribute holds text other than white space, which describes
 the value or the list. The agent finds out what value the text refers

@@ -5,7 +5,7 @@
   <rule>Never push to the default branch.</rule>
   <routine name="main">
     <call routine="fix">
-      <with-param name="target">the failing tests</with-param>
+      <with-param name="target" select="the failing tests"/>
     </call>
   </routine>
   <routine name="fix">

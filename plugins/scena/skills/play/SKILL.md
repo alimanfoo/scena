@@ -50,10 +50,11 @@ work.
 
 At a `call`, bind each parameter before starting the routine. A
 `with-param`'s content is its value, exactly as written, less its
-indentation. A `select` describes the value: find out now, in the
-caller's context, what it refers to, and use that, never the description
-itself. Use each value throughout the routine's instructions, contexts
-and rules. Then continue after the `call`.
+indentation and the blank lines around it. A `select` describes the
+value: find out now, in the caller's context, what it refers to, and use
+that, never the description itself. Use each value throughout the
+routine's instructions, contexts and rules. Then continue after the
+`call`.
 
 ## subagent
 
@@ -88,12 +89,12 @@ turn, or wait with `wait_agent` on Codex. Never sleep or poll.
 ## parallel and for-all
 
 First establish the `for-all` list once, as for `for-each`, keeping
-duplicates. Bind the current entry in its `do` or arguments. Before
-doing even the first child's work, bind every `with-param` across the
-entire group in order. If finding out a value requires reading a file,
-do that now. Propagate any argument failure before starting a child.
-Once all arguments are ready, start the children in list or document
-order, each once.
+duplicates. Bind the current entry in its `do` or selects. Before doing
+even the first child's work, bind every `with-param` across the entire
+group in order. If finding out a value requires reading a file, do that
+now. Propagate any argument failure before starting a child. Once all
+arguments are ready, start the children in list or document order, each
+once.
 
 Do local work yourself, concurrently as capacity permits. For concurrent
 Claude Code Bash calls set `run_in_background: true` and wait for their
