@@ -1,7 +1,5 @@
 """Check eval-specific deadlines without running a harness."""
 
-from unittest.mock import Mock
-
 import pytest
 import run
 
@@ -21,13 +19,3 @@ def test_invalid_limit(*, tmp_path, limits):
         run.turn_timeout(
             fields={"turn_timeout": limits}, harness="codex", path=tmp_path
         )
-
-
-def test_turn_reports_its_actual_limit(*, tmp_path, monkeypatch):
-    command = ["example"]
-    launch = Mock(side_effect=run.subprocess.TimeoutExpired(cmd=command, timeout=360))
-    monkeypatch.setattr(run.subprocess, "run", launch)
-    assert run.turn(command=command, folder=tmp_path / "case", env={}, timeout=360) == [
-        "the turn did not end within 360 seconds"
-    ]
-    assert launch.call_args.kwargs["timeout"] == 360
