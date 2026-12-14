@@ -89,6 +89,10 @@ change the order in which instructions are executed, other than through
 the truth value of a test, the list that the `items` element of a
 `for-each` or `for-all` element describes, or a failure.
 
+By convention, text that the agent must write or say exactly is in
+double quotes, so that it cannot be read as part of the sentence:
+`Add the heading "Release notes" to README.md.`, for instance.
+
 ### Do
 
 A `do` element is an instruction that holds text stating a piece of
