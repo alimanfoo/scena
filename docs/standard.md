@@ -1,9 +1,7 @@
 # Engineering standard
 
-This standard sets the quality criteria for Scena's code and
-documentation. For each criterion it gives how the criterion is measured
-and what checks it. It ends with the definition of done for pull
-requests.
+This standard sets the quality criteria for Scena's code, documentation
+and product configuration.
 
 The repository's infrastructure, such as its workflows, its dependency
 updates and the hooks that check them, is held in place by its own
@@ -149,7 +147,7 @@ Pull requests are reviewed against this standard.
   release whose description omits any of these: what it changes and why,
   a link to any issue it relates to, and answers to the definition of
   done.
-- **Bar:** zero, apart from dependency updates raised by Dependabot.
+- **Bar:** zero among [covered pull requests](#definition-of-done).
 - **Check:** review, which reads the answers before the pull request
   merges.
 
