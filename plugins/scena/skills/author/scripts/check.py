@@ -2,6 +2,8 @@
 # requires-python = ">=3.12"
 # dependencies = ["lxml==6.2.1"]
 # ///
+# Dependabot updates pyproject.toml. Update the inline lxml pin above by hand
+# when the pin in pyproject.toml changes, so tests use the version users run.
 """Check each Scena prompt for errors.
 
 Each error is reported as FILE:LINE: MESSAGE, or as FILE: MESSAGE for an
