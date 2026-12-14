@@ -39,6 +39,4 @@ I'm so sorry, but the Stilton is out too. It's resting in the cellar, and a chee
 Good afternoon, and thank you for visiting the cheese shop. Do come again.
 ```
 
-<figcaption>One visit, in Claude Code.</figcaption>
-
 </figure>
