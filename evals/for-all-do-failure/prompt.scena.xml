@@ -8,7 +8,7 @@
           <item>absent.txt</item>
           <item>present.txt</item>
         </items>
-        <do>Append one line containing the current filename to visits.txt, then copy the first line of the file named by the current item into result.txt.</do>
+        <do>Append the current filename to visits.txt, as a line of its own, then copy the first line of the file named by the current item into result.txt.</do>
       </for-all>
       <catch>
         <test>The group identified both positions 1 and 2, each for missing absent.txt.</test>

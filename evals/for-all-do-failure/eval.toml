@@ -1,4 +1,4 @@
-purpose = "Group failure identifies both missing entries and is caught after the successful last entry."
+purpose = "The group's failure gives both entries whose file is missing, and is caught after the last entry succeeds."
 
 [expect]
 subagents = 0
