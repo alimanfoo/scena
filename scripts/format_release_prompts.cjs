@@ -3,9 +3,7 @@ const { tidy } = require("htmltidy2");
 
 const options = {
   inputXml: true,
-  charEncoding: "utf8",
   indent: true,
-  indentSpaces: 2,
   wrap: 72,
   quiet: true,
   showWarnings: true,

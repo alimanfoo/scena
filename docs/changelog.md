@@ -3,6 +3,46 @@
 Each release of Scena, newest first, with what it changed for a user.
 [Releasing](releasing.md) gives the rules for versions.
 
+## 0.12.0 (2026-12-14)
+
+This release changes the language, and breaks some prompts. A
+`with-param` or an `items` element now gives its value in one of two
+ways. A `select` attribute describes a value, which the agent finds out
+when the element is executed, as `select="the word in current.txt"`
+does. Content is a literal value, which the agent uses exactly as
+written, less its indentation: a `with-param` holds the value, and an
+`items` element holds one `item` element for each entry of its list. A
+`with-param` whose content describes its value now passes the
+description itself, so move the description to `select`. An `items`
+element that holds text is now an error. An argument of `main` is the
+parameter's value, and a value in double quotes can span lines.
+`scena:play` passes a literal value to a subagent exactly.
+([#142](https://github.com/alimanfoo/scena/pull/142))
+
+The specification gains a convention: text that the agent must write or
+say exactly is in double quotes, so that it cannot be read as part of
+the sentence. ([#141](https://github.com/alimanfoo/scena/pull/141))
+
+The checker accepts valid prompts with chains of calls, includes or
+subagents of any depth, where it crashed on chains deeper than about
+1,000. ([#135](https://github.com/alimanfoo/scena/pull/135))
+
+The changelog is a page of the documentation site, and Scena is
+described everywhere as a scripting language for agents, with a real
+session on the home page.
+([#134](https://github.com/alimanfoo/scena/pull/134),
+[#140](https://github.com/alimanfoo/scena/pull/140))
+
+The evals quote the literals they check, and require no concurrency that
+the specification does not guarantee. The eval runner stops commands
+left running when a turn times out. Each minor or major release now
+measures every criterion of the standard and records the results.
+([#121](https://github.com/alimanfoo/scena/pull/121),
+[#124](https://github.com/alimanfoo/scena/pull/124),
+[#125](https://github.com/alimanfoo/scena/pull/125),
+[#128](https://github.com/alimanfoo/scena/pull/128),
+[#138](https://github.com/alimanfoo/scena/pull/138))
+
 ## 0.11.1 (2026-12-12)
 
 `scena:author` reviews arguments for ambiguous wording, and `scena:play`

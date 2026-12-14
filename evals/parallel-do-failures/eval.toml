@@ -1,4 +1,4 @@
-purpose = "Failure includes caller and subagent work and the catch follows every child."
+purpose = "The group's failure names both the caller's failed do and the failed subagent, and the catch follows every child."
 
 [expect]
 subagents = 1

@@ -53,7 +53,7 @@ visit, Claude Code explained the shortage of Wensleydale like this:
 
 ### [`<prompt>`](reference.md#prompts)
 
-Everything between `<prompt>` and `</prompt>` belongs to one script.
+Everything between `<prompt>` and `</prompt>` belongs to one prompt.
 Save it in a file ending in `.scena.xml`. The agent reads it directly.
 
 ### [`<context>`](reference.md#context)
@@ -77,7 +77,7 @@ shop with just its first and last instructions:
 ```
 
 This proprietor welcomes you and immediately thanks you for your visit.
-The intervening lines in the full script give you time to be a customer.
+The intervening lines in the full prompt give you time to be a customer.
 
 ### [`<say>`](reference.md#say) and [`<yield>`](reference.md#yield)
 
@@ -167,7 +167,7 @@ that announcement. Nobody gets credit for nearly opening a tin.
 ### [`<try>`](reference.md#try) and [`<catch>`](reference.md#try)
 
 The assertion sits inside a `<try>`. Its failure passes control to the
-first matching `<catch>`. The one in the script has no test, so it
+first matching `<catch>`. The one in the prompt has no test, so it
 accepts any failure from the body. The agent still has to announce a
 course. It has mustard and the entire French language at its disposal.
 

@@ -165,7 +165,7 @@ def chain(*, kind, depth):
 
 
 @pytest.mark.parametrize("kind", ["call", "include", "subagent"])
-def test_check_follows_a_chain_deeper_than_python_recursion(
+def test_check_follows_a_chain_deeper_than_the_recursion_limit(
     *, kind, tmp_path, monkeypatch, capsys
 ):
     # The specification sets no limit on the depth of a chain of calls,

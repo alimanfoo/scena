@@ -1,4 +1,4 @@
-purpose = "A group completes in turn when the caller has one available slot."
+purpose = "Under a rule that allows one active subagent at a time, the children of a group run one after another and the group completes."
 
 [expect]
 subagents = 2

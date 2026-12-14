@@ -8,6 +8,5 @@
         <with-param name="pr" select="The current number."/>
       </subagent>
     </for-all>
-    <say>The word "finished", on a line of its own.</say>
   </routine>
 </prompt>

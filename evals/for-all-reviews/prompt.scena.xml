@@ -12,6 +12,6 @@
         <with-param name="pr" select="The current item."/>
       </subagent>
     </for-all>
-    <do>Write the reported words to result.txt in list order, one lower-case word per line.</do>
+    <do>Write the reported words to result.txt in list order, one lowercase word per line.</do>
   </routine>
 </prompt>

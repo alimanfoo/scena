@@ -11,7 +11,7 @@
         "source": "git-subdir",
         "url": "https://github.com/alimanfoo/scena.git",
         "path": "plugins/scena",
-        "ref": "v0.11.1"
+        "ref": "v0.12.0"
       },
       "description": "Scena, a scripting language for agents that makes control flow explicit and checkable."
     }
