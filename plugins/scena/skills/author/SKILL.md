@@ -19,6 +19,8 @@ Write the Scena prompt that the user describes:
    difference that you find.
 
 When reviewing a `with-param`, clarify any wording that can be read as
-both literal text and a description of a value.
+both literal text and a description of a value. In any other element,
+put literal text in double quotes, as in
+`Add the heading "Release notes" to README.md.`
 
 When the user asks for a change, make it, then repeat steps 3 to 5.
