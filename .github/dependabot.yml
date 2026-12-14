@@ -1,8 +1,9 @@
 version: 2
 
-# Each ecosystem groups its weekly version updates and its security updates
-# separately. The version cooldown gives maintainers a week to discover and
-# withdraw a compromised release. Security updates are exempt from the cooldown.
+# Group weekly version updates by ecosystem. The version cooldown gives
+# maintainers a week to discover and withdraw a compromised release.
+# GitHub supports security updates for uv and GitHub Actions. Those updates
+# have separate groups and are exempt from the cooldown.
 updates:
   - package-ecosystem: "uv"
     directory: "/"
@@ -25,9 +26,6 @@ updates:
       default-days: 7
     groups:
       pre-commit:
-        patterns: ["*"]
-      pre-commit-security:
-        applies-to: security-updates
         patterns: ["*"]
 
   - package-ecosystem: "github-actions"
