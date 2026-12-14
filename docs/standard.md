@@ -1,9 +1,13 @@
 # Engineering standard
 
-This standard sets the quality criteria that the contents of this
-repository must meet: its documents, code and configuration. For each
-criterion it gives how the criterion is measured and what checks it, and
-it ends with the definition of done that every pull request answers.
+This standard sets the quality criteria for Scena's code and
+documentation. For each criterion it gives how the criterion is measured
+and what checks it. It ends with the definition of done for pull
+requests.
+
+The repository's infrastructure, such as its workflows, its dependency
+updates and the hooks that check them, is held in place by its own
+checks, and each check is explained where it is configured.
 
 ## Qualities
 
@@ -34,11 +38,11 @@ Each criterion has one of four checks:
 
 Review is a check in its own right, not a gap waiting for a tool. An
 existing tool is preferred to a script that this repository holds, and
-configuration to a script. A mechanical check is code, so it meets this
-standard like any other code, and it earns its place only when a
-criterion has failed in review more than once and the check would be
-small and exact. Adding checks is not progress towards the standard.
-Meeting the criteria is.
+configuration to a script. A mechanical check of a criterion meets this
+standard like any other code. It earns its place only when the criterion
+has failed in review more than once and the check would be small and
+exact. Adding checks is not progress towards the standard. Meeting the
+criteria is.
 
 ## Criteria
 
@@ -139,13 +143,13 @@ The open issues are consistent with the repository and its documents.
 
 #### Reviewed changes
 
-Every pull request is reviewed against this standard.
+Pull requests are reviewed against this standard.
 
 - **Measure:** pull requests merged since the previous minor or major
   release whose description omits any of these: what it changes and why,
   a link to any issue it relates to, and answers to the definition of
   done.
-- **Bar:** zero.
+- **Bar:** zero, apart from dependency updates raised by Dependabot.
 - **Check:** review, which reads the answers before the pull request
   merges.
 
@@ -211,8 +215,9 @@ it. A shortfall does not hold a release back.
 
 ## Definition of done
 
-A pull request is done when its author can answer yes to each of these
-questions.
+The definition of done applies to pull requests other than dependency
+updates raised by Dependabot. A pull request is done when its author can
+answer yes to each of these questions.
 
 1. **Explained.** It says what it changes and why, and links any issue
    it relates to.

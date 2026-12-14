@@ -105,7 +105,8 @@ Run the commands from the root of a checkout of the revision measured.
 last=$(git tag --sort=-v:refname | grep -E '^v[0-9]+\.[0-9]+\.0$' | head -1)
 ```
 
-The scope is every tracked file except `poc/` and `uv.lock`.
+For the file checks below, read the tracked files within the standard's
+scope. Omit `poc/`, which is kept unchanged as a record.
 `docs/reference.md` is a link to the specification, so it is read once,
 as `plugins/scena/spec.md`.
 
@@ -128,7 +129,7 @@ as `plugins/scena/spec.md`.
   ```
 
 - **No suppressions.** Search for suppression comments, then read each
-  hit. The standard and this page name them without using them:
+  hit in scope. The standard and this page name them without using them:
 
   ```sh
   git grep -n -E 'noqa|pragma: no ?cover|markdownlint-disable|prettier-ignore|fmt: ?(off|skip)' -- ':!poc' ':!docs/standard.md' ':!docs/measurement.md'
@@ -152,11 +153,11 @@ as `plugins/scena/spec.md`.
   ```
 
 - **Reviewed changes.** List the pull requests merged since `$last`,
-  then read each one's description:
+  then apply the criterion to the author and description of each:
 
   ```sh
   git log --first-parent --merges --format=%s "$last"..HEAD | sed -n 's/^Merge pull request #\([0-9]*\).*/\1/p'
-  gh api repos/alimanfoo/scena/pulls/<number> --jq .body
+  gh api repos/alimanfoo/scena/pulls/<number> --jq '{author: .user.login, body}'
   ```
 
   A pull request is held to the definition of done only if the standard
