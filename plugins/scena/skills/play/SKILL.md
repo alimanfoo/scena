@@ -15,7 +15,8 @@ results before starting its successor. Never do two instructions' work
 in one tool call.
 
 The arguments after the file, `--<name> <value>`, bind the parameters of
-`main`. If any are missing or extra, say so and execute nothing.
+`main`. A value in double quotes can span lines, with `\"` for `"` and
+`\\` for `\`. If any are missing or extra, say so and execute nothing.
 Otherwise install the handlers, then execute `main` if present. Other
 routines run only when called.
 
@@ -47,20 +48,22 @@ work.
 
 ## call
 
-At a `call`, resolve each `with-param` in the caller's context before
-starting the routine. The text can give a value directly or describe a
-value to establish at the call. Bind each parameter to its resolved
-value and use that value throughout the routine's instructions, contexts
+At a `call`, bind each parameter before starting the routine. A
+`with-param`'s content is its value, exactly as written, less its
+indentation. A `select` describes the value: find out now, in the
+caller's context, what it refers to, and use that, never the description
+itself. Use each value throughout the routine's instructions, contexts
 and rules. Then continue after the `call`.
 
 ## subagent
 
-Bind each `with-param` as for a call. Pass each bound value in a form
-the child can understand in a fresh session. Launch a fresh agent whose
-whole task is to play the named prompt. Resolve `from` relative to the
-file that holds it. Under Claude Code use a general-purpose Agent, never
-a fork, with `/scena:play <absolute path> --<name> "<value>"`. Under
-Codex use `spawn_agent` with `fork_turns` set to `none` and
+Bind each `with-param` as for a call. Pass a literal value exactly, and
+a value that a `select` describes in a form the child can understand in
+a fresh session. Quote each value as for `main`. Launch a fresh agent
+whose whole task is to play the named prompt. Resolve `from` relative to
+the file that holds it. Under Claude Code use a general-purpose Agent,
+never a fork, with `/scena:play <absolute path> --<name> "<value>"`.
+Under Codex use `spawn_agent` with `fork_turns` set to `none` and
 `$scena:play <absolute path> --<name> "<value>"`.
 
 For a plain subagent use the foreground under Claude Code, or
@@ -84,12 +87,13 @@ turn, or wait with `wait_agent` on Codex. Never sleep or poll.
 
 ## parallel and for-all
 
-First read the `for-all` list once, keeping duplicates. Bind the current
-entry in its `do` or arguments. Before doing even the first child's
-work, resolve every `with-param` across the entire group in order. If
-resolving a value requires reading a file, do that now. Propagate any
-argument failure before starting a child. Once all arguments are ready,
-start the children in list or document order, each once.
+First establish the `for-all` list once, as for `for-each`, keeping
+duplicates. Bind the current entry in its `do` or arguments. Before
+doing even the first child's work, bind every `with-param` across the
+entire group in order. If finding out a value requires reading a file,
+do that now. Propagate any argument failure before starting a child.
+Once all arguments are ready, start the children in list or document
+order, each once.
 
 Do local work yourself, concurrently as capacity permits. For concurrent
 Claude Code Bash calls set `run_in_background: true` and wait for their
@@ -129,10 +133,11 @@ instruction after the `choose`.
 
 ## for-each
 
-Establish the list described by `items` at this point, as for a test.
-Keep that list for all iterations. For each entry in list order, execute
-the instructions after `items` with that entry as the current item.
-Finish each iteration before starting the next.
+Take the list that `items` gives: its `item` elements, each a literal
+value, or what its `select` describes at this point, as for a test. Keep
+that list for all iterations. For each entry in list order, execute the
+instructions after `items` with that entry as the current item. Finish
+each iteration before starting the next.
 
 ## while
 
@@ -181,17 +186,16 @@ it says. A child report starts its callback and does not answer a yield.
 
 ## failure
 
-A `do` fails when its work is not achieved, and a `test`, an `items` or
-a `with-param` fails when you cannot establish what it asks for: do not
-guess. A plain `subagent` fails when its subagent cannot be launched,
-ends with no last message, or reports that its execution failed. Do not
-count work that a `rule` forbids as failed: do not do it, and say so.
-When a child of a group fails, finish the group as above. When a failure
-propagates, do nothing more of the instructions that hold it, and
-propagate the failure outward, through the routines that called its
-routine, to the nearest `try` whose instructions before its `catch`
-elements hold it. If no `try` catches it, end that task, and say which
-element failed, and why.
+A `do` fails when its work is not achieved, and a `test` or a `select`
+fails when you cannot establish what it asks for: do not guess. A plain
+`subagent` fails when its subagent cannot be launched, ends with no last
+message, or reports that its execution failed. Do not count work that a
+`rule` forbids as failed: do not do it, and say so. When a child of a
+group fails, finish the group as above. When a failure propagates, do
+nothing more of the instructions that hold it, and propagate the failure
+outward, through the routines that called its routine, to the nearest
+`try` whose instructions before its `catch` elements hold it. If no
+`try` catches it, end that task, and say which element failed, and why.
 
 ## context
 
