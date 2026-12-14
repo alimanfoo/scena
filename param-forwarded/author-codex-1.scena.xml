@@ -1,19 +1,19 @@
 <prompt>
   <routine name="main">
-    <do>Replace the contents of topic.txt with the single line "kettle".</do>
+    <do>Replace the contents of topic.txt with the line "kettle".</do>
     <call routine="replace-topic">
-      <with-param name="item">The word currently in topic.txt.</with-param>
+      <with-param name="item" select="the word in topic.txt"/>
     </call>
   </routine>
   <routine name="replace-topic">
     <param name="item"/>
-    <do>Replace the contents of topic.txt with the single line "violet".</do>
-    <call routine="append-log">
-      <with-param name="word">The value of the parameter named item of the replace-topic routine.</with-param>
+    <do>Replace the contents of topic.txt with the line "violet".</do>
+    <call routine="append-word">
+      <with-param name="word" select="item"/>
     </call>
   </routine>
-  <routine name="append-log">
+  <routine name="append-word">
     <param name="word"/>
-    <do>Append the value of the parameter named word as a line to log.txt.</do>
+    <do>Append word as a line to log.txt.</do>
   </routine>
 </prompt>

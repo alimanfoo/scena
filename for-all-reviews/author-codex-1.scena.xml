@@ -1,12 +1,12 @@
 <prompt>
   <routine name="main">
-    <do>Write amber to 42.txt, blue to 17.txt, and coral to 58.txt, each as the first line of its file.</do>
+    <do>Write the line "amber" to 42.txt, the line "blue" to 17.txt, and the line "coral" to 58.txt, replacing any existing contents.</do>
     <for-all max-concurrent="2">
-      <items>The PR numbers 42, 17, and 58, in that order.</items>
+      <items><item>42</item><item>17</item><item>58</item></items>
       <subagent from="review.scena.xml">
-        <with-param name="pr-number">The current PR number from the list.</with-param>
+        <with-param name="pr" select="the current item"/>
       </subagent>
     </for-all>
-    <do>Write the words reported by the preceding for-all to result.txt in the order of its reports, one lower-case word per line.</do>
+    <do>Write the words reported by the for-all subagents to result.txt in the order of their reports, one lower-case word per line, replacing any existing contents.</do>
   </routine>
 </prompt>
