@@ -212,9 +212,11 @@ enquiry stays on file until called.
 ```
 
 The enquiry declares a parameter named `subject`. This call supplies
-_income_ with `<with-param>`, so the agent asks about your means. The
-next call supplies _parentage_. Both calls run in the interviewer's
-session. She remembers what you told her about the money.
+_income_ as the content of `<with-param>`, a value taken exactly as
+written, so the agent asks about your means. The next call supplies
+_parentage_. A `select` attribute in place of the content would describe
+a value for the agent to find out instead. Both calls run in the
+interviewer's session. She remembers what you told her about the money.
 
 ### [`<rule>`](reference.md#rule)
 
@@ -285,26 +287,29 @@ muster.
 
 ### [`<for-each>`](reference.md#for-each)
 
-The Bellman reads the list described by `<items>` once. He calls the
-Barrister and marks that recruit present before calling the Broker. Each
-entry gets a turn and each turn finishes before the next begins.
+`<items>` gives the list as written, one `<item>` per recruit, and the
+Bellman reads it once. He calls the Barrister and marks that recruit
+present before calling the Broker. Each entry gets a turn and each turn
+finishes before the next begins.
 
 ### [`<subagent>`](reference.md#subagent)
 
 Each application goes to a fresh agent with its own session. The
 subagent plays the file named in `from`. Its only clue to which recruit
-it represents is the profession passed with `<with-param>`. Its last
+it represents is the profession passed with `<with-param>`, whose
+`select` describes the value for the Bellman to find out. Its last
 message is the report the Bellman receives. To audition for one part on
 its own, give `scena:play` the file `application.scena.xml` followed by
 `--profession Barrister`.
 
 ### [`<for-all>`](reference.md#for-all)
 
-The same crew list now supplies one independent job per entry.
-`max-concurrent="2"` lets two recruits write while the third waits for a
-pencil. The Bellman waits for all the started work and gets the reports
-back in muster order, whoever finishes first. A `<for-all>` can also
-hold a single `<do>` when the current agent can do the work itself.
+Here `<items>` describes the same crew list with `select`, and it
+supplies one independent job per entry. `max-concurrent="2"` lets two
+recruits write while the third waits for a pencil. The Bellman waits for
+all the started work and gets the reports back in muster order, whoever
+finishes first. A `<for-all>` can also hold a single `<do>` when the
+current agent can do the work itself.
 
 ### The sailing orders
 
