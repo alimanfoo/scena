@@ -102,10 +102,10 @@
 }
 .md-typeset .scena-script figcaption {
   max-width: none;
-  margin: .8rem 0 0;
-  border-top: 1px solid var(--scena-line);
-  padding-top: .55rem;
-  font: italic .9rem/1.35 var(--scena-serif);
+  margin: 0 0 .8rem;
+  border-bottom: 1px solid var(--scena-line);
+  padding-bottom: .45rem;
+  font: .7rem/1.35 var(--md-code-font);
   color: var(--md-default-fg-color--light);
 }
 .md-typeset .scena-trace {

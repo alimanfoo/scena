@@ -15,11 +15,11 @@ A scripting language for agents.
 
 <figure class="scena-script" markdown="1">
 
+<figcaption>cheese-shop.scena.xml</figcaption>
+
 ```xml
 --8<-- "cheese-shop.scena.xml"
 ```
-
-<figcaption>Ask for a cheese.</figcaption>
 
 </figure>
 
