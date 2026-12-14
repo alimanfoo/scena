@@ -68,6 +68,11 @@ PRE_COMMIT_ALLOW_NO_CONFIG=1 git -C .eval-results commit -m "Record ..."
 git -C .eval-results push
 ```
 
+Then report the results on the pull request whose change the evals
+measured: the commit measured, each eval's passed and total runs for
+each skill and harness, the cause of each failing run, and a link to the
+records' commit on `eval-results`.
+
 ## Proposals
 
 Before you propose a change, however small, answer the questions in
