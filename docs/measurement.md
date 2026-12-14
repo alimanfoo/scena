@@ -105,17 +105,17 @@ Run the commands from the root of a checkout of the revision measured.
 last=$(git tag --sort=-v:refname | grep -E '^v[0-9]+\.[0-9]+\.0$' | head -1)
 ```
 
-For the file checks below, read the tracked files within the standard's
-scope. Omit `poc/`, which is kept unchanged as a record.
-`docs/reference.md` is a link to the specification, so it is read once,
-as `plugins/scena/spec.md`.
+The file checks below read the tracked files within the standard's
+scope. `docs/reference.md` is a link to the specification, so it is read
+once, as `plugins/scena/spec.md`.
 
 - **Nothing unnecessary, Precise register, One vocabulary, True
   generality and Fair evals.** Read every file in the scope, largest
   first:
 
   ```sh
-  git ls-files -z -- ':!poc' ':!uv.lock' | xargs -0 wc -l | sort -rn
+  git ls-files -z -- ':!poc' ':!uv.lock' ':!.github' ':!.pre-commit-config.yaml' \
+    | xargs -0 wc -l | sort -rn
   ```
 
   A file that `git diff --stat "$last" HEAD` shows unchanged may carry
@@ -132,7 +132,9 @@ as `plugins/scena/spec.md`.
   hit in scope. The standard and this page name them without using them:
 
   ```sh
-  git grep -n -E 'noqa|pragma: no ?cover|markdownlint-disable|prettier-ignore|fmt: ?(off|skip)' -- ':!poc' ':!docs/standard.md' ':!docs/measurement.md'
+  git grep -n -E 'noqa|pragma: no ?cover|markdownlint-disable|prettier-ignore|fmt: ?(off|skip)' -- \
+    ':!poc' ':!uv.lock' ':!.github' ':!.pre-commit-config.yaml' \
+    ':!docs/standard.md' ':!docs/measurement.md'
   ```
 
 - **True documents.** Read each enduring document that `AGENTS.md` lists
