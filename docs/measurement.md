@@ -11,7 +11,8 @@ history.
 Measured at c6e7175, the head of the release pull request for 0.12.0
 (#144), with `$last` at v0.11.0. This is the first measurement, so no
 criterion has a previous figure. A shortfall marked "fixed in #144" was
-fixed on the release branch after the measurement.
+fixed on the release branch after the measurement. The evals ran
+afterwards, at 764193f, the release branch with those fixes.
 
 | Criterion             | Measured (previous)                 | Bar met |
 | --------------------- | ----------------------------------- | ------- |
@@ -26,7 +27,7 @@ fixed on the release branch after the measurement.
 | Reviewed changes      | 3 of 24 pull requests (none)        | No      |
 | True generality       | 7 statements (none)                 | No      |
 | Full coverage         | 0 lines or branches missed (none)   | Yes     |
-| Conforming executions | taken after the evals run           |         |
+| Conforming executions | 0 of 352 records missing (none)     | Yes     |
 | Fair evals            | 7 evals (none)                      | No      |
 
 ### Shortfalls
@@ -74,6 +75,20 @@ fixed on the release branch after the measurement.
   - Five eval purposes said that an exit, a return, an uncaught failure
     or a yield ends more than the spec says, or claimed of every prompt
     what holds for one: fixed in #144.
+- **Conforming executions.** Every record names 764193f. Runs passed:
+
+  | Skill  | Claude Code | Codex      |
+  | ------ | ----------- | ---------- |
+  | play   | 201 of 202  | 202 of 202 |
+  | author | 149 of 150  | 150 of 150 |
+
+  Each failing run has an open issue that owns its cause:
+  - `say-in-order`, play, Claude Code: the player wrote the opening
+    `say` after the first append: #40.
+  - `for-all-reviews`, author, Claude Code: the play was right, but the
+    player scheduled a wakeup while it waited for its subagents, which
+    kept the session open past the time limit: #151.
+
 - **Fair evals.**
   - Five rule evals asked for a colour's name but checked it in lower
     case, and `for-all-do-failure` asked for a line containing a
