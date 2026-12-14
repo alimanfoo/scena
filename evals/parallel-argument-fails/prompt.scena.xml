@@ -8,7 +8,7 @@
           <with-param name="bird">heron</with-param>
         </subagent>
         <subagent from="review.scena.xml">
-          <with-param name="bird">The bird named in missing.txt.</with-param>
+          <with-param name="bird" select="The bird named in missing.txt."/>
         </subagent>
       </parallel>
       <do>Append the line "passed" to log.txt.</do>

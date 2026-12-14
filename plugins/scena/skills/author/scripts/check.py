@@ -138,25 +138,42 @@ def same_name_errors(*, root: etree._Element) -> list[Error]:
 
 
 def text_errors(*, root: etree._Element) -> list[Error]:
-    """Return an error for each element with no text other than white space.
+    """Return an error for each element or select that holds only white space.
 
     The elements are those that hold text: context, rule, do, say, assert,
-    test, items and with-param.
+    test, item, and with-param when it has no select attribute. A select
+    attribute holds text too.
 
     An element's text is its XPath string value, so a comment in it is not
     text. White space is as `str.isspace` defines it, which takes in the
     Unicode spaces as well as XML's four characters.
     """
-    return [
+    elements = [
         Error(
             line=element.sourceline,
             message=f"<{element.tag}> holds no text other than white space",
         )
         for element in root.iter(
-            "context", "rule", "do", "say", "assert", "test", "items", "with-param"
+            "context",
+            "rule",
+            "do",
+            "say",
+            "assert",
+            "test",
+            "item",
+            "with-param",
         )
-        if not element.xpath("string()").strip()
+        if element.get("select") is None and not element.xpath("string()").strip()
     ]
+    selects = [
+        Error(
+            line=element.sourceline,
+            message=f"<{element.tag}> has a select with no text other than white space",
+        )
+        for element in root.xpath("//*[@select]")
+        if not element.get("select").strip()
+    ]
+    return [*elements, *selects]
 
 
 # The article that comes before each element that ends a sequence early.

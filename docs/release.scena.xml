@@ -20,13 +20,13 @@
     <if>
       <test>The chosen version is a minor or major release.</test>
       <subagent from="release-review.scena.xml">
-        <with-param name="checkout">The absolute path of the release
-        checkout.</with-param>
-        <with-param name="revision">The full commit ID at the head of
-        the release branch.</with-param>
+        <with-param name="checkout"
+        select="The absolute path of the release checkout." />
+        <with-param name="revision"
+        select="The full commit ID at the head of the release branch." />
       </subagent>
       <for-each>
-        <items>The findings in the reviewer's final message.</items>
+        <items select="The findings in the reviewer's final message." />
         <do>Verify the finding.</do>
         <choose>
           <when>
@@ -67,8 +67,12 @@
       to measure. Ensure .eval-results is the worktree of eval-results
       before starting the four runners.</do>
       <for-all>
-        <items>The four combinations of skill (play, author) and
-        harness (codex, claude).</items>
+        <items>
+          <item>play on codex</item>
+          <item>play on claude</item>
+          <item>author on codex</item>
+          <item>author on claude</item>
+        </items>
         <do>Run every eval for this skill and harness as described in
         AGENTS.md. Establish that the runner recorded the results for
         the revision to measure, including any failing runs.</do>
@@ -77,8 +81,7 @@
       they measured. Push eval-results and link its record commit from
       the release PR.</do>
       <for-each>
-        <items>The failing runs in the records of the revision
-        measured.</items>
+        <items select="The failing runs in the records of the revision measured." />
         <do>Diagnose the failing run, and file an issue for its cause,
         or identify the open issue that covers it.</do>
       </for-each>

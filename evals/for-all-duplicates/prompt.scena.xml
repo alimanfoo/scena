@@ -3,9 +3,9 @@
   <routine name="main">
     <do>Write the numbers 42, 17 and 42 to milestone.txt, one per line.</do>
     <for-all max-concurrent="1">
-      <items>The numbers in milestone.txt, in file order.</items>
+      <items select="The numbers in milestone.txt, in file order."/>
       <subagent from="review.scena.xml">
-        <with-param name="pr">The current number.</with-param>
+        <with-param name="pr" select="The current number."/>
       </subagent>
     </for-all>
     <say>The word "finished", on a line of its own.</say>

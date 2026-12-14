@@ -78,9 +78,10 @@ Codex, and the checker finds no error in the prompt.
   failures together after the others end.
 - **2g. The player reaches a `for-all`.** It reads the list once and
   prepares one child per entry, binding the current item in the `do` or
-  subagent arguments. It starts children as capacity permits, respecting
-  the cap if one is specified, and waits for all that started. Reports
-  follow list order and failures identify the affected entries.
+  in the `select` of each subagent argument. It starts children as
+  capacity permits, respecting the cap if one is specified, and waits
+  for all that started. Reports follow list order and failures identify
+  the affected entries.
 - **2h. The subagent has a callback.** After launch the player carries
   on. It runs that launch's callback once when the child finishes, even
   after the main task has ended.

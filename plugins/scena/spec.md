@@ -14,9 +14,8 @@ By convention, a prompt's file name ends in `.scena.xml`.
 Playing a prompt installs its handlers and executes its routine named
 `main` if it has one. Any other routine is executed only when called. A
 request to execute a prompt gives an argument for each parameter of its
-routine named `main`: text that states the parameter's value. A request
-that lacks one of them, or gives any other argument, cannot be executed
-as it states.
+routine named `main`: the parameter's value. A request that lacks one of
+them, or gives any other argument, cannot be executed as it states.
 
 ## Includes
 
@@ -72,11 +71,11 @@ element ends the execution early; or the execution is suspended at a
 A parameter is a `param` element, which holds no content, and whose
 `name` attribute is a name, as a routine's is. No two parameters of a
 routine have the same name. Each time a routine is executed, each of its
-parameters has a value, which, for the routine named `main`, is what the
-parameter's argument states, and the parameter's name, in the text of
-the routine's instructions, contexts and rules, means that value,
-including while one of those contexts or rules is in force in a routine
-that it calls.
+parameters has a value, which, for the routine named `main`, is the
+parameter's argument, and the parameter's name, in the text of the
+routine's instructions, contexts and rules, means that value, including
+while one of those contexts or rules is in force in a routine that it
+calls.
 
 ## Instructions
 
@@ -87,11 +86,14 @@ can refer to other instructions, and to what they produced. The text
 cannot cause an instruction to be executed, skipped or repeated, or
 change the order in which instructions are executed, other than through
 the truth value of a test, the list that the `items` element of a
-`for-each` or `for-all` element describes, or a failure.
+`for-each` or `for-all` element gives, or a failure.
 
 By convention, text that the agent must write or say exactly is in
 double quotes, so that it cannot be read as part of the sentence:
-`Add the heading "Release notes" to README.md.`, for instance.
+`Add the heading "Release notes" to README.md.`, for instance. A literal
+value is not in quotes, since it is the value itself. A `select`
+attribute whose text holds double quotes is delimited with single
+quotes: `select='the line after "start" in log.txt'`.
 
 ### Do
 
@@ -112,13 +114,12 @@ thinking or in a tool call.
 A `call` element is an instruction whose `routine` attribute names a
 routine of the prompt, and which holds one `with-param` element for each
 parameter of that routine, and nothing else. A `with-param` element's
-`name` attribute names one of the routine's parameters, and it holds
-text, which gives the parameter's value: what the text refers to when
-the call is executed, before any of the routine's instructions are, read
-at the call. When a `call` element is executed, the instructions of the
-routine that it names are executed in place of the call, with those
-values. No routine calls itself, either directly or through the routines
-that it calls.
+`name` attribute names one of the routine's parameters, and the element
+gives the parameter's value, as the section on values describes, when
+the call is executed, before any of the routine's instructions are. When
+a `call` element is executed, the instructions of the routine that it
+names are executed in place of the call, with those values. No routine
+calls itself, either directly or through the routines that it calls.
 
 ### Subagent
 
@@ -128,9 +129,10 @@ that holds the `subagent` element if it is not absolute. That prompt has
 a routine named `main`, and the `subagent` element holds one
 `with-param` element for each parameter of that routine, optionally
 followed by one `callback`. A `with-param` element gives the parameter's
-value as it does in a `call` element, and the agent states that value,
-as the argument, in text that the subagent can read without the agent's
-context: "pull request 42", for instance, rather than "this pull
+value as it does in a `call` element, and the agent passes that value as
+the argument: a literal value exactly, and a value that a `select`
+attribute describes in text that the subagent can read without the
+agent's context, "pull request 42", for instance, rather than "this pull
 request".
 
 When a `subagent` element is executed, the agent has another agent, a
@@ -215,16 +217,16 @@ element is executed. If none holds, the sequence of instructions of the
 ### For-each
 
 A `for-each` element is an instruction that holds an `items` element,
-then a sequence of one or more instructions. The `items` element holds
-text that describes a list. When a `for-each` element is executed, the
-agent finds out what list the text describes at that point, and the
-sequence of instructions is executed once for each item of the list, in
-the list's order. Each of these executions is an iteration. In an
-iteration, a reference to an item of the list, in the text of the
-elements that the `for-each` element holds, means the item of that
-iteration, and where `for-each` elements are nested, a reference that
-could mean the item of more than one of them means the item of the
-innermost. What the iterations do does not change the list.
+then a sequence of one or more instructions. The `items` element gives a
+list, as the section on values describes. When a `for-each` element is
+executed, the agent establishes the list at that point, and the sequence
+of instructions is executed once for each item of the list, in the
+list's order. Each of these executions is an iteration. In an iteration,
+a reference to an item of the list, in the text of the elements that the
+`for-each` element holds, means the item of that iteration, and where
+`for-each` elements are nested, a reference that could mean the item of
+more than one of them means the item of the innermost. What the
+iterations do does not change the list.
 
 ### For-all
 
@@ -233,11 +235,11 @@ A `for-all` element holds an `items` element followed by one `do` or
 integer written as for the `limit` of a `while`.
 
 The agent establishes the list once. Each entry gives one child,
-including repeated entries. In its `do` text or its `with-param`
-elements the current item means that entry. The agent establishes
-subagent arguments in list order and, within each entry, in document
-order. Failure to establish the list or an argument propagates before
-any child starts.
+including repeated entries. In its `do` text or the `select` attributes
+of its `with-param` elements the current item means that entry. The
+agent establishes subagent arguments in list order and, within each
+entry, in document order. Failure to establish the list or an argument
+propagates before any child starts.
 
 The children execute as for `parallel`, in list order. At most
 `max-concurrent` iterations may be active at once if the attribute is
@@ -319,6 +321,28 @@ When a test is decided, the agent finds out whether the condition holds
 at that point, and uses its judgement as to how, but does nothing to
 make the condition hold, or not hold.
 
+## Values
+
+A `with-param` element gives a value, and an `items` element gives a
+list of values, which are its items.
+
+A `with-param` element either holds a literal value as its content, or
+has a `select` attribute and no content. An `items` element either holds
+one or more `item` elements, each of which holds a literal value as its
+content, or has a `select` attribute and no content.
+
+A literal value is the content of its element exactly as written, except
+that white space at the start of its first line is removed, as is the
+indentation that its later lines share, other than blank lines, and so
+are blank lines at its start and end. It can hold several lines, and it
+holds text other than white space. It means only itself: a parameter's
+name or a reference to an item in it is part of the value as written.
+
+A `select` attribute holds text other than white space, which describes
+the value or the list. The agent finds out what value the text refers
+to, or what list it describes, at the point where the element gives it,
+as for a test, and that is the element's value or list.
+
 ## Failure
 
 A `do`, a test, an `items`, a `with-param`, an `assert` or a `subagent`
@@ -327,8 +351,8 @@ against that element alone:
 
 - a `do` element, when its work is not achieved: when the state that it
   asks for does not hold after it, whatever a command reported;
-- a test, an `items` element or a `with-param` element, when the agent
-  cannot establish what it asks for;
+- a test, or an `items` or a `with-param` element with a `select`
+  attribute, when the agent cannot establish what it asks for;
 - an `assert` element, when its condition does not hold, or cannot be
   established;
 - a `subagent` element without a callback, when the subagent's execution

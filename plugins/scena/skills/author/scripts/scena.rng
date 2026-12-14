@@ -188,8 +188,21 @@
 
   <define name="items">
     <element name="items">
-      <text/>
+      <choice>
+        <ref name="select"/>
+        <oneOrMore>
+          <element name="item">
+            <text/>
+          </element>
+        </oneOrMore>
+      </choice>
     </element>
+  </define>
+
+  <define name="select">
+    <attribute name="select">
+      <text/>
+    </attribute>
   </define>
 
   <define name="positive-integer">
@@ -260,7 +273,10 @@
       <attribute name="name">
         <ref name="name"/>
       </attribute>
-      <text/>
+      <choice>
+        <ref name="select"/>
+        <text/>
+      </choice>
     </element>
   </define>
 

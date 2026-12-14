@@ -1,0 +1,2 @@
+select-without-text.scena.xml:5: <with-param> has a select with no text other than white space
+select-without-text.scena.xml:8: <items> has a select with no text other than white space

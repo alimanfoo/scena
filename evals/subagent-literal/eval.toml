@@ -1,0 +1,8 @@
+turn_timeout.codex = 360
+purpose = 'A literal value of several lines, with a double quote in it, reaches a subagent as written, less its indentation.'
+
+[expect]
+subagents = 1
+
+[expect.files]
+"note.txt" = ["The ferry leaves at noon.", 'Say "ahoy" to the captain.']

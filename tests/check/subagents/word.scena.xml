@@ -3,7 +3,7 @@
   <routine name="main">
     <param name="word"/>
     <call routine="stamp">
-      <with-param name="line">the word</with-param>
+      <with-param name="line" select="the word"/>
     </call>
   </routine>
   <routine name="stamp">

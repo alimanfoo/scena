@@ -2,7 +2,7 @@
 <prompt>
   <routine name="main">
     <for-all>
-      <items>All files.</items>
+      <items select="All files."/>
       <subagent from="main-only.scena.xml"/>
       <subagent from="main-only.scena.xml"/>
     </for-all>

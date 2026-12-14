@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<prompt>
+  <routine name="main">
+    <for-all>
+      <items>
+        <item>42</item>
+        <item>17</item>
+        <item>
+          A pull request
+          of two lines
+        </item>
+      </items>
+      <do>Append the item to log.txt.</do>
+    </for-all>
+  </routine>
+</prompt>
