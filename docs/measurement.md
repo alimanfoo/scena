@@ -8,8 +8,78 @@ history.
 
 ## Results
 
-No measurement has been taken yet. The first is taken at the next minor
-or major release.
+Measured at c6e7175, the head of the release pull request for 0.12.0
+(#144), with `$last` at v0.11.0. This is the first measurement, so no
+criterion has a previous figure. A shortfall marked "fixed in #144" was
+fixed on the release branch after the measurement.
+
+| Criterion             | Measured (previous)                 | Bar met |
+| --------------------- | ----------------------------------- | ------- |
+| Nothing unnecessary   | 8 removable lines or files (none)   | No      |
+| Small skills          | play 9,825 bytes, author 843 (none) | Yes     |
+| No suppressions       | 0 comments, 3 waivers short (none)  | No      |
+| Precise register      | 5 places (none)                     | No      |
+| True documents        | 4 statements (none)                 | No      |
+| One vocabulary        | 11 things (none)                    | No      |
+| Machine-checked rules | 0 rules (none)                      | Yes     |
+| Current tracker       | 3 of 17 open issues (none)          | No      |
+| Reviewed changes      | 3 of 24 pull requests (none)        | No      |
+| True generality       | 7 statements (none)                 | No      |
+| Full coverage         | 0 lines or branches missed (none)   | Yes     |
+| Conforming executions | taken after the evals run           |         |
+| Fair evals            | 7 evals (none)                      | No      |
+
+### Shortfalls
+
+- **Nothing unnecessary.** Fixed in #144:
+  - a stylesheet rule that matched nothing;
+  - `--strict` in the docs workflow, which `mkdocs.yml` already sets;
+  - two Tidy options set to their defaults;
+  - `pyi` in the ruff hooks' types;
+  - a repeated case in `say-without-text`;
+  - a schema fixture that `for-each` already covers;
+  - a second fault in `while-with-items`;
+  - a `say` that `for-all-duplicates` never checks.
+- **No suppressions.** Two waivers with no reason, for `poc/` in ruff's
+  and Prettier's configuration: fixed in #144. The MD033 waiver applies
+  to every Markdown file, though only the home page needs it: #150.
+- **Precise register.**
+  - The tutorial's comic register: #148.
+  - "Under Codex release finished slots." in `scena:play`: #145.
+  - Figurative purposes in four evals, "a modest model" in the runner,
+    and a test named for "python recursion": fixed in #144.
+- **True documents.**
+  - The architecture said that the runner's docstring defines
+    `eval.toml`, which it did not fully do.
+  - The architecture and the semantics said that evals test only files
+    and the order of messages and tool calls.
+  - The architecture said that the runner records results on the
+    `eval-results` branch.
+
+  These three were fixed in #144. The spec and the semantics may
+  disagree on whether a caller continues past a callback launch: #146.
+
+- **One vocabulary.**
+  - In the spec and `scena:play`, five things have several terms: #145.
+  - The tutorial called a prompt a script, and the use cases and evals
+    used "resolve", "prepare" and "lower-case": fixed in #144.
+  - The runner's "handoff" and "launch", and the fixtures' names: #149.
+- **Current tracker.** #54 and #69 quoted text that `scena:play` no
+  longer holds, and #70 did not say that #103 had done part of its first
+  option. Each was rewritten, with a comment.
+- **Reviewed changes.** #109 gives no reason, and #110 and #111 have no
+  description. They merged before the definition of done.
+- **True generality.**
+  - The checker's docstrings name includes but not subagents: #145.
+  - Five eval purposes said that an exit, a return, an uncaught failure
+    or a yield ends more than the spec says, or claimed of every prompt
+    what holds for one: fixed in #144.
+- **Fair evals.**
+  - Five rule evals asked for a colour's name but checked it in lower
+    case, and `for-all-do-failure` asked for a line containing a
+    filename but checked for the filename alone: fixed in #144.
+  - The runner's order check rejects one tool call that realizes two
+    occurrences, which the semantics allow: #147.
 
 ## Method
 
