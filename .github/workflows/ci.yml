@@ -21,8 +21,7 @@ jobs:
         with:
           persist-credentials: false
       - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
-      - run: uv sync --locked
-      - run: uv run pre-commit run --all-files --show-diff-on-failure
+      - run: uv run --locked --exact pre-commit run --all-files --show-diff-on-failure
 
   test:
     name: Checker tests (${{ matrix.os }}, Python ${{ matrix.python }})
@@ -39,8 +38,7 @@ jobs:
       - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
         with:
           python-version: ${{ matrix.python }}
-      - run: uv sync --locked
-      - run: uv run pytest -q tests
+      - run: uv run --locked --exact pytest -q tests
 
   # The eval runner uses POSIX process and resource APIs.
   eval-runner:
@@ -51,8 +49,7 @@ jobs:
         with:
           persist-credentials: false
       - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
-      - run: uv sync --locked
-      - run: uv run pytest -q --no-cov evals/tests
+      - run: uv run --locked --exact pytest -q --no-cov evals/tests
 
   build:
     name: Build documentation
@@ -62,8 +59,7 @@ jobs:
         with:
           persist-credentials: false
       - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
-      - run: uv sync --locked
-      - run: uv run mkdocs build
+      - run: uv run --locked --exact mkdocs build
 
   # Branch protection requires this check. Add each new CI job to `needs`.
   # Run even when a dependency fails or is skipped. GitHub treats a skipped
