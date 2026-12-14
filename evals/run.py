@@ -4,41 +4,63 @@
         [--model M] [--effort E] [--out DIR] [EVAL...]
 
 Each eval is a folder that holds `prompt.scena.xml`, a prompt, and
-`eval.toml`, which states the eval's purpose and the lines that each file
-should hold after the prompt is played. A file that does not exist holds
-no lines. `eval.toml` may also state an order of events, and a description
-of the prompt, as a user would give it to `scena:author`. An order is a
-list of items, each either a line that the agent says in its own messages,
-as `{ say = "heron" }`, or a word in the arguments of one of its tool
-calls, as `{ call = "one" }`, or a submission or completion of a direct
-child, as `{ child = "submit" }` or `{ child = "end" }`.
-An optional `expect.peak_children` gives the most direct children that
-may be active at once, measured from confirmed starts to completions.
-An optional `expect.work` table supplies the work.py fixture and checks
-its recorded items and join, and, if it gives a peak, that no more local
-commands than that were active at once. An eval may give replies
-for a prompt that yields. The runner resumes
-the session with each reply in turn. It may also state `subagents`,
-the number of subagents that the playing session and its subagents should
-launch in all as `scena:play` requires. Under Claude Code, launches use
-the Agent tool with a fresh agent and a task that invokes `scena:play`.
-An optional `expect.background_subagents` specifies how many of these
-launches use background mode. Under Codex, launches use `spawn_agent`
-with none of the launching agent's history. Codex encrypts a subagent's
-task in its log, so under Codex the task is not checked.
+`eval.toml`, which states the eval's `purpose` and, in `[expect]`, as
+`files` or the table `[expect.files]`, the lines that each file should
+hold after the prompt is played. A file that does not exist holds no
+lines. `eval.toml` may also give:
+
+- `description`, a description of the prompt, as a user would give it to
+  `scena:author`.
+- `replies`, for a prompt that yields. The runner resumes the session
+  with each reply in turn.
+- `turn_timeout`, a time limit for each turn under a harness, as
+  described below.
+
+`[expect]` may also give:
+
+- `order`, an order of events. An order is a list of items, each either
+  a line that the agent says in its own messages, as `{ say = "heron" }`,
+  or a word in the arguments of one of its tool calls, as
+  `{ call = "one" }`, or a submission or completion of a direct child, as
+  `{ child = "submit" }` or `{ child = "end" }`.
+- `subagents`, the number of subagents that the playing session and its
+  subagents should launch in all as `scena:play` requires. Under Claude
+  Code, launches use the Agent tool with a fresh agent and a task that
+  invokes `scena:play`. Under Codex, launches use `spawn_agent` with none
+  of the launching agent's history. Codex encrypts a subagent's task in
+  its log, so under Codex the task is not checked.
+- `background_subagents`, the number of these launches that use
+  background mode under Claude Code. It is not checked under Codex.
+- `peak_children`, the most direct children that may be active at once,
+  measured from confirmed starts to completions.
+- `work`, a table that supplies the work.py fixture. Its `items` are the
+  items that the fixture's local commands should complete before the
+  join that the fixture records, and its optional `peak` is the most
+  local commands that may be active at once.
 
 An eval of `scena:play` plays the eval's prompt. An eval of `scena:author`
 has the author write a prompt from the eval's description, checks that
 the checker finds no error in it, then plays it. In each case the eval's
-run passes if the files then hold the expected lines, the session that
-played the prompt has events that match the items of the order, each
-after the one before, with no two matched tool calls in one response,
-since a harness can run those concurrently, and it launched as many
-subagents as the eval states, if it states a number. Codex's log records
-each item of a response apart, so under Codex the check of tool calls in
-one response cannot fail. The events of a subagent are not the session's,
-though Claude Code's output holds them. When no eval is named, every eval
-of the skill is run: for `scena:author`, every eval with a description.
+run passes if each of these holds, of those that the eval states:
+
+- no step of the run failed, as described below;
+- the files then hold the expected lines;
+- the session that played the prompt has events that match the items of
+  the order, each after the one before, with no two matched tool calls
+  in one response, since a harness can run those concurrently;
+- it launched `subagents` subagents, and `background_subagents` of them
+  in background mode;
+- every direct child that started ended, and no more than
+  `peak_children` were active at once;
+- the local commands completed exactly the `work` items, with none still
+  active, before the join, and no more than its `peak` were active at
+  once.
+
+Codex's log records each item of a response apart, so under Codex the
+check of tool calls in one response cannot fail. The events of a subagent
+are not the session's, though Claude Code's output holds them. When no
+eval is named, every eval of the skill is run: for `scena:author`, every
+eval with a description.
 
 Each session runs in a new folder with a random name, so that the agent
 takes no hints from the name, and the harness's output is kept beside the
@@ -60,7 +82,7 @@ than 64 MiB, so that a runaway command cannot fill the disk. Claude Code
 does not update itself during the evals, since its new version would pass
 that limit.
 
-By default the agent is a modest model at low reasoning effort: `sonnet`
+By default the agent runs at low reasoning effort, with the model `sonnet`
 under Claude Code, and `gpt-6.1-terra` under Codex. The author may run the
 checker with `uv run`: under Claude Code, the author may use Bash, and
 under Codex, the author's sandbox allows network access and writes to uv's

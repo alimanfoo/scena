@@ -34,8 +34,8 @@ kinds, and its kind determines what checks it.
 - Statements about what a prompt holds are enforced by the schema and
   the checker.
 - Statements about what happens when a prompt is executed are tested by
-  evals, as far as the files left by the execution and the order of its
-  messages and tool calls show what happened.
+  evals, as far as the files left by the execution and the events that
+  its harness records show what happened.
 - Conventions, such as the name of a prompt's file, are unenforced.
 
 ## Schema
@@ -104,9 +104,9 @@ Code or Codex, using the plugin from the working tree. Each run takes an
 agent session and its outcome can vary, so the evals run before each
 minor or major release and stay out of CI.
 
-The runner records each eval's result and a copy of each prompt the
-author wrote on the `eval-results` branch. This keeps the records out of
-main's history.
+The runner writes each eval's result and a copy of each prompt the
+author wrote to a worktree of the `eval-results` branch, where they are
+committed. This keeps the records out of main's history.
 
 ## Sources
 
