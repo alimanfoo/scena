@@ -1,4 +1,4 @@
-"""Check that a command an agent runs cannot outlive its turn or fill the disk."""
+"""Check that a runaway command cannot outlive its turn's limit or fill the disk."""
 
 import os
 import subprocess
@@ -26,7 +26,7 @@ def running(*, pid):
 def test_turn_that_exceeds_its_limit_kills_what_it_started(*, tmp_path):
     folder = tmp_path / "case"
     folder.mkdir()
-    # Like a harness, it runs a command in a session of its own.
+    # Like a harness, it runs a command in a process group of its own.
     harness = (
         "import subprocess, time; "
         "command = subprocess.Popen(['sleep', '60'], start_new_session=True); "

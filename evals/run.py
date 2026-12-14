@@ -54,9 +54,9 @@ to resume when there is a reply, or if a turn of a session, or the
 checker, exceeds its time limit. The default is 180 seconds. An eval can
 set a per-turn limit for a harness, for example `turn_timeout.codex = 360`
 at the top of eval.toml. The checker always has 180 seconds. A turn that
-exceeds its limit is stopped, with every process that it started, and no
-process that the runner starts may write a file larger than 1 GiB, so that
-a runaway command cannot fill the disk.
+exceeds its limit is stopped, with every process that descends from its
+harness, and no process that the runner starts may write a file larger
+than 1 GiB, so that a runaway command cannot fill the disk.
 
 By default the agent is a modest model at low reasoning effort: `sonnet`
 under Claude Code, and `gpt-6.1-terra` under Codex. The author may run the
@@ -127,7 +127,8 @@ TOOLS = {
     "author": "Read Write Edit Skill Bash",
 }
 TIMEOUT = 180
-# The largest file that a run may write, far beyond any that a session needs.
+# The largest file that a process the runner starts may write, far beyond any
+# that a session needs.
 FILE_SIZE = 2**30
 # Set when the runner stops, so that no new session starts after an interrupt.
 STOPPED = threading.Event()
@@ -864,8 +865,8 @@ def turn(
 def kill_tree(*, pid: int) -> None:
     """Kill a process and every process that descends from it.
 
-    A harness can run an agent's command in a session of its own, as Claude
-    Code does, out of reach of a signal to the harness's process group, so
+    A harness can run an agent's command in a process group of its own, as
+    Claude Code does, out of reach of a signal to the harness's group, so
     the processes are found by their parents, before any is killed.
     """
     listing = subprocess.run(
@@ -890,8 +891,8 @@ def limit_file_size() -> None:
     """Limit the size of each file that the runner, or any process it starts, writes.
 
     Every process that descends from the runner inherits the limit, in
-    whatever session it runs, so a runaway command fails at the limit rather
-    than fill the disk.
+    whatever process group it runs, so a runaway command fails at the limit
+    rather than fill the disk.
     """
     _, hard = resource.getrlimit(resource.RLIMIT_FSIZE)
     soft = FILE_SIZE if hard == resource.RLIM_INFINITY else min(FILE_SIZE, hard)
