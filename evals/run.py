@@ -56,7 +56,9 @@ set a per-turn limit for a harness, for example `turn_timeout.codex = 360`
 at the top of eval.toml. The checker always has 180 seconds. A turn that
 exceeds its limit is stopped, with every process that descends from its
 harness, and no process that the runner starts may write a file larger
-than 1 GiB, so that a runaway command cannot fill the disk.
+than 64 MiB, so that a runaway command cannot fill the disk. Claude Code
+does not update itself during the evals, since its new version would pass
+that limit.
 
 By default the agent is a modest model at low reasoning effort: `sonnet`
 under Claude Code, and `gpt-6.1-terra` under Codex. The author may run the
@@ -129,7 +131,7 @@ TOOLS = {
 TIMEOUT = 180
 # The largest file that a process the runner starts may write, far beyond any
 # that a session needs.
-FILE_SIZE = 2**30
+FILE_SIZE = 2**26
 # Set when the runner stops, so that no new session starts after an interrupt.
 STOPPED = threading.Event()
 
@@ -336,7 +338,7 @@ def harness_env(*, args: argparse.Namespace) -> Generator[dict[str, str]]:
         with codex_home(config=config) as env:
             yield env
     else:
-        yield dict(os.environ)
+        yield {**os.environ, "DISABLE_AUTOUPDATER": "1"}
 
 
 def differences(*, expected: dict[str, list[str]], folder: Path) -> list[str]:

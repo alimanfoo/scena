@@ -1,5 +1,6 @@
 """Check that a runaway command cannot outlive its turn's limit or fill the disk."""
 
+import argparse
 import os
 import subprocess
 import sys
@@ -57,3 +58,9 @@ def test_no_process_that_the_runner_starts_writes_beyond_the_limit(*, tmp_path):
         check=True,
     )
     assert (tmp_path / "big").stat().st_size == 1000
+
+
+def test_claude_code_does_not_update_itself():
+    args = argparse.Namespace(harness="claude", skill="play")
+    with run.harness_env(args=args) as env:
+        assert env["DISABLE_AUTOUPDATER"] == "1"
