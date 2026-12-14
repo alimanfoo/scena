@@ -13,6 +13,9 @@
         <with-param name="pr" select="the current item, as a pull request number"/>
       </subagent>
     </for-all>
-    <do>Write the words that the reviews reported to the file result.txt, in the order of the list 42, 17, 58, one word per line, each in lower case.</do>
+    <do>
+      Write the words that the reviews reported to the file result.txt,
+      in the order of the list 42, 17, 58, one lowercase word per line.
+    </do>
   </routine>
 </prompt>

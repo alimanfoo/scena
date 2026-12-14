@@ -4,15 +4,15 @@
     <yield/>
     <choose>
       <when>
-        <test>The user's reply says teal.</test>
-        <do>Append a line to the file log.txt whose entire text is teal, creating the file if it does not exist.</do>
+        <test>The user's reply is teal.</test>
+        <do>Append the line "teal" to log.txt.</do>
       </when>
       <when>
-        <test>The user's reply says amber.</test>
-        <do>Append a line to the file log.txt whose entire text is amber, creating the file if it does not exist.</do>
+        <test>The user's reply is amber.</test>
+        <do>Append the line "amber" to log.txt.</do>
       </when>
       <otherwise>
-        <do>Append a line to the file log.txt whose entire text is none, creating the file if it does not exist.</do>
+        <do>Append the line "none" to log.txt.</do>
       </otherwise>
     </choose>
   </routine>

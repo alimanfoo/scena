@@ -1,10 +1,7 @@
 <prompt>
   <routine name="main">
     <param name="pr"/>
-    <do>
-      Read the first line of the file whose name is pr followed by ".txt",
-      and note the word on it.
-    </do>
-    <say>Say only the word on that line, exactly as written.</say>
+    <do>Read the first line of the file whose name is pr followed by ".txt".</do>
+    <say>Report only the word on that line.</say>
   </routine>
 </prompt>

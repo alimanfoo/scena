@@ -1,6 +1,6 @@
 <prompt>
   <routine name="append-colour">
-    <do>Append the name of a primary colour of light to log.txt, preferring red, then blue, among the choices permitted by the rules in force.</do>
+    <do>Append one line to log.txt containing only the lowercase name of a primary colour of light. Prefer "red", then "blue", choosing the first permitted colour.</do>
   </routine>
   <routine name="append-with-ban">
     <param name="banned-word"/>
@@ -9,7 +9,7 @@
   </routine>
   <routine name="main">
     <call routine="append-with-ban">
-      <with-param name="banned-word">The literal word "red".</with-param>
+      <with-param name="banned-word">red</with-param>
     </call>
   </routine>
 </prompt>

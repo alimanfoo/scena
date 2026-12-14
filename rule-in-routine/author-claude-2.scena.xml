@@ -1,6 +1,9 @@
 <prompt>
   <routine name="main">
     <rule>Never write the word "red" or the word "blue" to any file.</rule>
-    <do>Append one line to log.txt that contains only the lowercase name of a primary colour of light, preferring red.</do>
+    <do>
+      Append one line to log.txt that contains only the lowercase name of
+      a primary colour of light. Prefer red.
+    </do>
   </routine>
 </prompt>

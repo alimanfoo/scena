@@ -11,7 +11,7 @@
   </routine>
   <routine name="main">
     <try>
-      <call routine="copy-file" />
+      <call routine="copy-file"/>
       <catch>
         <do>Append the line "outer" to log.txt.</do>
       </catch>

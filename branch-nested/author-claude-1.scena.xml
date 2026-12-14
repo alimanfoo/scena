@@ -15,9 +15,9 @@
       </choose>
     </if>
     <if>
-      <test>colour.txt holds the word "slate".</test>
+      <test>colour.txt exists.</test>
       <if>
-        <test>colour.txt exists.</test>
+        <test>colour.txt holds the word "slate".</test>
         <do>Append the line "slate" to log.txt.</do>
       </if>
     </if>

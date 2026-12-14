@@ -2,7 +2,7 @@
   <include from="first.scena.xml"/>
   <include from="second.scena.xml"/>
   <routine name="main">
-    <call routine="first"/>
-    <call routine="second"/>
+    <call routine="log-first"/>
+    <call routine="log-second"/>
   </routine>
 </prompt>

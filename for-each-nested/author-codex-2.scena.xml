@@ -2,13 +2,13 @@
   <routine name="main">
     <for-each>
       <items><item>a</item><item>b</item></items>
-      <call routine="append-digits">
+      <call routine="digits">
         <with-param name="letter" select="the current item"/>
       </call>
     </for-each>
     <do>Append the line "end" to log.txt.</do>
   </routine>
-  <routine name="append-digits">
+  <routine name="digits">
     <param name="letter"/>
     <for-each>
       <items><item>1</item><item>2</item></items>

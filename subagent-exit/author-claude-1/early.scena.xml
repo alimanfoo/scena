@@ -1,15 +1,12 @@
 <prompt>
   <routine name="main">
-    <do>Append a line holding exactly the text "early" to the file log.txt.</do>
-    <choose>
-      <when>
-        <test>The file log.txt holds a line that is exactly "early".</test>
-        <say>Say that you are stopping.</say>
-        <exit/>
-      </when>
-      <otherwise>
-        <do>Append a line holding exactly the text "late" to the file log.txt.</do>
-      </otherwise>
-    </choose>
+    <do>Append the line "early" to log.txt.</do>
+    <if>
+      <test>log.txt holds the line "early"</test>
+      <say>Say that you are stopping: "Stopping."</say>
+      <exit/>
+    </if>
+    <do>Append the line "late" to log.txt.</do>
+    <say>Say that the prompt has appended "late" to log.txt.</say>
   </routine>
 </prompt>

@@ -1,6 +1,6 @@
 <prompt>
   <routine name="main">
-    <do>Replace the contents of topic.txt with the line "kettle".</do>
+    <do>Write the line "kettle" to topic.txt, replacing its contents.</do>
     <call routine="replace-topic">
       <with-param name="item" select="the word in topic.txt"/>
     </call>

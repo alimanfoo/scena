@@ -10,12 +10,12 @@
     <param name="item"/>
     <do>Replace the contents of topic.txt with the line "violet".</do>
     <call routine="log-word">
-      <with-param name="word" select="the item"/>
+      <with-param name="word" select="the value of item"/>
     </call>
   </routine>
 
   <routine name="log-word">
     <param name="word"/>
-    <do>Append the word to log.txt.</do>
+    <do>Append word to log.txt.</do>
   </routine>
 </prompt>

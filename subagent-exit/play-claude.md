@@ -1,14 +1,14 @@
 # subagent-exit: scena:play on claude
 
-- Date: 2026-12-12 10:20 UTC
-- Commit: f24cc01
-- Harness: 2.1.345 (Claude Code)
+- Date: 2026-12-14 19:31 UTC
+- Commit: 764193f
+- Harness: 2.1.347 (Claude Code)
 - Model: sonnet
 - Effort: low
 - Turn timeout: 180 seconds
-- Passed: 1 of 2
+- Passed: 2 of 2
 
 ## Runs
 
 1. passed
-2. log.txt holds ['early', 'the line after'], not ['early', 'after']
+2. passed

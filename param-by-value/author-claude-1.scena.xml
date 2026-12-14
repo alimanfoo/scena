@@ -1,13 +1,14 @@
 <prompt>
   <routine name="main">
     <do>Write the line "amber" to current.txt.</do>
-    <call routine="record">
+    <call routine="log-label">
       <with-param name="label" select="the word in current.txt"/>
     </call>
   </routine>
-  <routine name="record">
+
+  <routine name="log-label">
     <param name="label"/>
     <do>Replace the contents of current.txt with the line "slate".</do>
-    <do>Append label to log.txt as a line.</do>
+    <do>Append label to log.txt.</do>
   </routine>
 </prompt>

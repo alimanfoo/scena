@@ -7,8 +7,8 @@
   </routine>
   <routine name="main">
     <call routine="append-values">
-      <with-param name="token">The literal text "pencil".</with-param>
-      <with-param name="badge">The literal text "harbour".</with-param>
+      <with-param name="token">pencil</with-param>
+      <with-param name="badge">harbour</with-param>
     </call>
   </routine>
 </prompt>

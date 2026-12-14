@@ -1,19 +1,20 @@
 <prompt>
   <routine name="append-word">
     <param name="word"/>
-    <do>Append a line to the file log.txt, whose text is the value of word.</do>
+    <do>Append the line word to log.txt.</do>
   </routine>
+
   <routine name="main">
-    <do>Write two lines to the file colours.txt: the line "red", then the line "green".</do>
+    <do>Write the lines "red" and "green", in that order, to colours.txt.</do>
     <if>
-      <test>The file colours.txt exists.</test>
+      <test>colours.txt exists</test>
       <for-each>
-        <items>The lines of the file colours.txt, in order</items>
+        <items select="the lines of colours.txt"/>
         <call routine="append-word">
-          <with-param name="word">The text of the current line of colours.txt</with-param>
+          <with-param name="word" select="the line"/>
         </call>
       </for-each>
     </if>
-    <do>Append the line "end" to the file log.txt.</do>
+    <do>Append the line "end" to log.txt.</do>
   </routine>
 </prompt>

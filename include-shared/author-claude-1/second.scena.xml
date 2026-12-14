@@ -1,7 +1,7 @@
 <prompt>
   <include from="shared.scena.xml"/>
-  <routine name="second">
-    <do>Append the line "second" to the file log.txt.</do>
-    <call routine="tick"/>
+  <routine name="log-second">
+    <do>Append the line "second" to log.txt.</do>
+    <call routine="log-tick"/>
   </routine>
 </prompt>
