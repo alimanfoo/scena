@@ -35,6 +35,7 @@ show_missing = true
 skip_covered = true
 
 [tool.ruff]
+# poc/ is the proof of concept, kept unchanged as a record.
 extend-exclude = ["poc"]
 
 [tool.ruff.lint]
