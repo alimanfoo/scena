@@ -51,19 +51,27 @@ uv run evals/run.py --harness claude --skill play --runs 2
 ```
 
 Each run of an eval starts agent sessions, which take time and cost
-money, so ask the maintainer before running every eval. To try an eval
-that is new or has changed, name it, as in
+money, so ask the maintainer before running the whole suite. The evals
+that are new or have changed, or that cover a feature that is, need no
+permission: name them, as in
 `uv run evals/run.py --harness claude --skill play evals/routine-main`.
 
-The runner writes each eval's record to `.eval-results/`, a worktree of
-the branch `eval-results`. To keep the records, commit them there,
-naming the commit of main that they measured, and push the branch:
+The runner writes each eval's record to `.eval-results/` in the main
+checkout, a worktree of the branch `eval-results`, even when it runs
+from another worktree. Commit the records of the evals you ran there,
+naming the commit that they measured, and push the branch. Run these
+commands from the main checkout, which `git worktree list` lists first:
 
 ```sh
 git -C .eval-results add -A
 PRE_COMMIT_ALLOW_NO_CONFIG=1 git -C .eval-results commit -m "Record ..."
 git -C .eval-results push
 ```
+
+Then report the results on the pull request whose change the evals
+measured: the commit measured, each eval's passed and total runs for
+each skill and harness, the cause of each failing run, and a link to the
+records' commit on `eval-results`.
 
 ## Proposals
 

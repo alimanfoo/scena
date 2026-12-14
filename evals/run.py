@@ -103,17 +103,20 @@ have ended, it deletes the Codex home.
 
 The runner prints each run's result. It records each eval's result on the
 branch `eval-results`, in `.eval-results/`, a worktree of the branch that
-it adds if there is none. The record is `<eval>/<skill>-<harness>.md`, in
-place of the last, so that an eval can be run, and its result recorded,
-apart from the others. The runner does not commit the records. A record
-gives the commit that was checked out when the runs began, and whether the
-working tree had changes that were not committed. It lists each run with
-its problems, numbered in the order in which the runs were made. For an
-eval of `scena:author`, the prompt that the author wrote in run n, if any,
-is copied beside the record, as `<eval>/author-<harness>-<n>.scena.xml`,
-and each other prompt file that the author wrote, such as one that the
-prompt includes, into the folder `<eval>/author-<harness>-<n>/`, at the
-same path, in place of those of the last run.
+it adds if there is none. That folder is in the repository's main checkout,
+even when the runner runs from another of its worktrees, so that every
+worktree's records reach the one branch. The record is
+`<eval>/<skill>-<harness>.md`, in place of the last, so that an eval can be
+run, and its result recorded, apart from the others. The runner does not
+commit the records. A record gives the commit that was checked out when the
+runs began, and whether the working tree had changes that were not
+committed. It lists each run with its problems, numbered in the order in
+which the runs were made. For an eval of `scena:author`, the prompt that
+the author wrote in run n, if any, is copied beside the record, as
+`<eval>/author-<harness>-<n>.scena.xml`, and each other prompt file that
+the author wrote, such as one that the prompt includes, into the folder
+`<eval>/author-<harness>-<n>/`, at the same path, in place of those of the
+last run.
 """
 
 import argparse
@@ -140,7 +143,6 @@ REPOSITORY = Path(__file__).resolve().parent.parent
 PLUGIN = REPOSITORY / "plugins" / "scena"
 CHECKER = PLUGIN / "skills" / "author" / "scripts" / "check.py"
 EVALS = REPOSITORY / "evals"
-RECORDS = REPOSITORY / ".eval-results"
 SUFFIX = ".scena.xml"
 PROMPT = f"prompt{SUFFIX}"
 TOML = "eval.toml"
@@ -1052,11 +1054,31 @@ def commit() -> str:
     return f"{head}, with uncommitted changes" if changes else head
 
 
+@cache
+def records(*, checkout: Path) -> Path:
+    """Return the folder of the records: .eval-results in the main checkout.
+
+    The checkout is any worktree of the repository. Its common Git directory
+    is the main checkout's .git, whatever worktree it is. The answer is kept,
+    so that once the runner has found the folder, before the runs, writing
+    the records after them asks Git nothing.
+    """
+    common = subprocess.run(
+        ["git", "rev-parse", "--path-format=absolute", "--git-common-dir"],
+        cwd=checkout,
+        capture_output=True,
+        text=True,
+        check=True,
+    ).stdout.strip()
+    return Path(common).parent / ".eval-results"
+
+
 def add_worktree() -> None:
     """Add the worktree of the branch eval-results, if there is none."""
-    if not RECORDS.is_dir():
+    folder = records(checkout=REPOSITORY)
+    if not folder.is_dir():
         subprocess.run(
-            ["git", "worktree", "add", "--quiet", str(RECORDS), "eval-results"],
+            ["git", "worktree", "add", "--quiet", str(folder), "eval-results"],
             cwd=REPOSITORY,
             check=True,
         )
@@ -1076,7 +1098,11 @@ def record(
     each is copied beside the record, with the other prompt files that its
     author wrote in a folder of their own.
     """
-    path = RECORDS / evaluation.folder.name / f"{args.skill}-{args.harness}.md"
+    path = (
+        records(checkout=REPOSITORY)
+        / evaluation.folder.name
+        / f"{args.skill}-{args.harness}.md"
+    )
     passed = sum(not run_result.problems for run_result in run_results)
     lines = [
         f"# {evaluation.folder.name}: scena:{args.skill} on {args.harness}",
