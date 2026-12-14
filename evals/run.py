@@ -53,7 +53,10 @@ fails if the harness exits with an error status, if its output names no session
 to resume when there is a reply, or if a turn of a session, or the
 checker, exceeds its time limit. The default is 180 seconds. An eval can
 set a per-turn limit for a harness, for example `turn_timeout.codex = 360`
-at the top of eval.toml. The checker always has 180 seconds.
+at the top of eval.toml. The checker always has 180 seconds. A turn that
+exceeds its limit is stopped, with every process that it started, and no
+process that the runner starts may write a file larger than 1 GiB, so that
+a runaway command cannot fill the disk.
 
 By default the agent is a modest model at low reasoning effort: `sonnet`
 under Claude Code, and `gpt-6.1-terra` under Codex. The author may run the
@@ -64,10 +67,11 @@ cache, which `uv run` needs.
 Under Codex, the plugin is installed in a temporary Codex home, from a
 marketplace that holds a copy of the plugin in this working tree, since
 the repository's marketplace names a release. The home holds a copy of
-the user's `auth.json`, and is deleted after the evals. Codex's output
-omits some tool calls, so each session's log, from the home, is copied
-beside its folder, and events are read from the log. So is the log of
-each subagent that the session launched, directly or not, with the
+the user's `auth.json`, and a configuration that sets the model, the
+reasoning effort and the sandbox, and is deleted after the evals. Codex's
+output omits some tool calls, so each session's log, from the home, is
+copied beside its folder, and events are read from the log. So is the log
+of each subagent that the session launched, directly or not, with the
 subagent's thread in its name.
 When the runner is interrupted or terminated, it drops the runs that have
 not started and starts no new session, and once the sessions under way
@@ -92,16 +96,17 @@ import argparse
 import json
 import os
 import re
+import resource
 import shutil
 import signal
 import subprocess
 import tempfile
 import threading
 import tomllib
-from collections import Counter
+from collections import Counter, defaultdict
 from collections.abc import Generator
 from concurrent.futures import ThreadPoolExecutor
-from contextlib import contextmanager
+from contextlib import contextmanager, suppress
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from functools import cache
@@ -122,6 +127,8 @@ TOOLS = {
     "author": "Read Write Edit Skill Bash",
 }
 TIMEOUT = 180
+# The largest file that a run may write, far beyond any that a session needs.
+FILE_SIZE = 2**30
 # Set when the runner stops, so that no new session starts after an interrupt.
 STOPPED = threading.Event()
 
@@ -197,37 +204,46 @@ def uv_cache() -> str:
     ).stdout.strip()
 
 
-def codex_command(*, model: str, effort: str, skill: str, arguments: str) -> list[str]:
-    """Return the command that runs a skill under Codex."""
-    access = []
+def codex_config(*, model: str, effort: str, skill: str) -> str:
+    """Return the Codex configuration for sessions of a skill, as TOML.
+
+    Codex's commands take the reasoning effort, and the sandbox of a resumed
+    session, only through an option that is deprecated, so the configuration
+    sets them, and the model with them.
+    """
+    settings = [
+        f"model = {json.dumps(model)}",
+        f"model_reasoning_effort = {json.dumps(effort)}",
+        'sandbox_mode = "workspace-write"',
+    ]
     if skill == "author":
         # uv run fetches the checker's dependency and writes to uv's cache.
-        access = [
-            "--config",
-            "sandbox_workspace_write.network_access=true",
-            "--config",
-            f"sandbox_workspace_write.writable_roots=[{json.dumps(uv_cache())}]",
+        settings += [
+            "[sandbox_workspace_write]",
+            "network_access = true",
+            f"writable_roots = [{json.dumps(uv_cache())}]",
         ]
+    return "".join(f"{setting}\n" for setting in settings)
+
+
+def codex_command(*, skill: str, arguments: str) -> list[str]:
+    """Return the command that runs a skill under Codex."""
     return [
         "codex",
         "exec",
-        "--model",
-        model,
-        "--config",
-        f'model_reasoning_effort="{effort}"',
-        *access,
         "--json",
         "--skip-git-repo-check",
-        "--sandbox",
-        "workspace-write",
         f"$scena:{skill} {arguments}",
     ]
 
 
 def command(*, args: argparse.Namespace, skill: str, arguments: str) -> list[str]:
     """Return the command that runs a skill under the chosen harness."""
-    build = {"claude": claude_command, "codex": codex_command}[args.harness]
-    return build(model=args.model, effort=args.effort, skill=skill, arguments=arguments)
+    if args.harness == "claude":
+        return claude_command(
+            model=args.model, effort=args.effort, skill=skill, arguments=arguments
+        )
+    return codex_command(skill=skill, arguments=arguments)
 
 
 def resume_command(*, args: argparse.Namespace, identity: str, reply: str) -> list[str]:
@@ -243,13 +259,6 @@ def resume_command(*, args: argparse.Namespace, identity: str, reply: str) -> li
         "codex",
         "exec",
         "resume",
-        "--model",
-        args.model,
-        "--config",
-        f'model_reasoning_effort="{args.effort}"',
-        # codex exec resume takes no --sandbox option.
-        "--config",
-        'sandbox_mode="workspace-write"',
         "--json",
         "--skip-git-repo-check",
         identity,
@@ -277,11 +286,16 @@ def identity(*, output: Path) -> str | None:
 
 
 @contextmanager
-def codex_home() -> Generator[dict[str, str]]:
-    """Yield an environment whose Codex home has the working tree's plugin installed."""
+def codex_home(*, config: str) -> Generator[dict[str, str]]:
+    """Yield an environment whose Codex home has the working tree's plugin installed.
+
+    The home's configuration holds the given TOML, to which installing the
+    plugin adds.
+    """
     user_home = Path(os.environ.get("CODEX_HOME", Path.home() / ".codex"))
     with tempfile.TemporaryDirectory() as home:
         shutil.copy(user_home / "auth.json", home)
+        (Path(home) / "config.toml").write_text(config, encoding="utf-8")
         marketplace = Path(home) / "marketplace"
         shutil.copytree(
             PLUGIN,
@@ -314,10 +328,11 @@ def codex_home() -> Generator[dict[str, str]]:
 
 
 @contextmanager
-def harness_env(*, harness: str) -> Generator[dict[str, str]]:
-    """Yield the environment in which the harness runs a skill."""
-    if harness == "codex":
-        with codex_home() as env:
+def harness_env(*, args: argparse.Namespace) -> Generator[dict[str, str]]:
+    """Yield the environment in which the chosen harness runs the chosen skill."""
+    if args.harness == "codex":
+        config = codex_config(model=args.model, effort=args.effort, skill=args.skill)
+        with codex_home(config=config) as env:
             yield env
     else:
         yield dict(os.environ)
@@ -827,21 +842,60 @@ def turn(
     """
     if STOPPED.is_set():
         return ["the runner was interrupted"]
-    with folder.with_suffix(".jsonl").open("a", encoding="utf-8") as output:
+    with (
+        folder.with_suffix(".jsonl").open("a", encoding="utf-8") as output,
+        subprocess.Popen(
+            command,
+            cwd=folder,
+            env=env,
+            stdin=subprocess.DEVNULL,
+            stdout=output,
+            stderr=subprocess.STDOUT,
+        ) as harness,
+    ):
         try:
-            status = subprocess.run(
-                command,
-                cwd=folder,
-                env=env,
-                stdin=subprocess.DEVNULL,
-                stdout=output,
-                stderr=subprocess.STDOUT,
-                timeout=timeout,
-                check=False,
-            ).returncode
+            status = harness.wait(timeout=timeout)
         except subprocess.TimeoutExpired:
+            kill_tree(pid=harness.pid)
             return [f"the turn did not end within {timeout} seconds"]
     return [f"the harness exited with status {status}"] if status else []
+
+
+def kill_tree(*, pid: int) -> None:
+    """Kill a process and every process that descends from it.
+
+    A harness can run an agent's command in a session of its own, as Claude
+    Code does, out of reach of a signal to the harness's process group, so
+    the processes are found by their parents, before any is killed.
+    """
+    listing = subprocess.run(
+        ["ps", "-A", "-o", "pid=,ppid="], capture_output=True, text=True, check=True
+    ).stdout
+    children = defaultdict(list)
+    for line in listing.splitlines():
+        child, parent = map(int, line.split())
+        children[parent].append(child)
+    tree = []
+    pending = [pid]
+    while pending:
+        process = pending.pop()
+        tree.append(process)
+        pending.extend(children[process])
+    for process in tree:
+        with suppress(ProcessLookupError):
+            os.kill(process, signal.SIGKILL)
+
+
+def limit_file_size() -> None:
+    """Limit the size of each file that the runner, or any process it starts, writes.
+
+    Every process that descends from the runner inherits the limit, in
+    whatever session it runs, so a runaway command fails at the limit rather
+    than fill the disk.
+    """
+    _, hard = resource.getrlimit(resource.RLIMIT_FSIZE)
+    soft = FILE_SIZE if hard == resource.RLIM_INFINITY else min(FILE_SIZE, hard)
+    resource.setrlimit(resource.RLIMIT_FSIZE, (soft, hard))
 
 
 def new_folder(*, parent: Path) -> Path:
@@ -1089,6 +1143,7 @@ def parse_args() -> argparse.Namespace:
 def main() -> None:
     """Run each eval the given number of times, and record the results."""
     args = parse_args()
+    limit_file_size()
     checkout = commit()
     add_worktree()
     run_results = {evaluation.folder.name: [] for evaluation in args.evals}
@@ -1096,7 +1151,7 @@ def main() -> None:
     # environment is removed.
     signal.signal(signal.SIGTERM, signal.default_int_handler)
     pool = ThreadPoolExecutor(max_workers=args.jobs)
-    with harness_env(harness=args.harness) as env:
+    with harness_env(args=args) as env:
         try:
             runs = [
                 (
