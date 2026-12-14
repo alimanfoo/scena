@@ -2,7 +2,7 @@
 <prompt>
   <routine name="main">
     <for-all>
-      <items>All files.</items>
+      <items select="All files."/>
       <say>List the files.</say>
     </for-all>
   </routine>

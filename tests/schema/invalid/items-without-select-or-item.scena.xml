@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<prompt>
+  <routine name="main">
+    <for-each>
+      <items/>
+      <do>Append the item to log.txt.</do>
+    </for-each>
+  </routine>
+</prompt>

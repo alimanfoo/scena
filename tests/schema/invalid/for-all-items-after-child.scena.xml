@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <prompt>
   <routine name="main">
-    <for-all><subagent from="main-only.scena.xml"/><items>All files.</items></for-all>
+    <for-all><subagent from="main-only.scena.xml"/><items select="All files."/></for-all>
   </routine>
 </prompt>

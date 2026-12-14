@@ -2,7 +2,7 @@
 <prompt>
   <routine name="main">
     <for-all>
-      <items>Words.</items>
+      <items select="Words."/>
       <subagent from="word.scena.xml">
         <callback>
           <return/>

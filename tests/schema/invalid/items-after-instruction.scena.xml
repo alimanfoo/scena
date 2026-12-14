@@ -3,7 +3,7 @@
   <routine name="main">
     <for-each>
       <do>Append the line to log.txt.</do>
-      <items>the lines of colours.txt</items>
+      <items select="the lines of colours.txt"/>
     </for-each>
   </routine>
 </prompt>

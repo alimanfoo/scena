@@ -141,8 +141,8 @@ def text_errors(*, root: etree._Element) -> list[Error]:
     """Return an error for each element or select that holds only white space.
 
     The elements are those that hold text: context, rule, do, say, assert,
-    test, item, and items and with-param when they have no select attribute
-    and, for items, no item. A select attribute holds text too.
+    test, item, and with-param when it has no select attribute. A select
+    attribute holds text too.
 
     An element's text is its XPath string value, so a comment in it is not
     text. White space is as `str.isspace` defines it, which takes in the
@@ -161,12 +161,9 @@ def text_errors(*, root: etree._Element) -> list[Error]:
             "assert",
             "test",
             "item",
-            "items",
             "with-param",
         )
-        if element.get("select") is None
-        and element.find("item") is None
-        and not element.xpath("string()").strip()
+        if element.get("select") is None and not element.xpath("string()").strip()
     ]
     selects = [
         Error(

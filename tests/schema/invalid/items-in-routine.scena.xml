@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <prompt>
   <routine name="main">
-    <items>the lines of colours.txt</items>
+    <items select="the lines of colours.txt"/>
     <do>Append the line A to log.txt.</do>
   </routine>
 </prompt>

@@ -2,7 +2,7 @@
 <prompt>
   <routine name="main">
     <for-all>
-      <items>The open issues.</items>
+      <items select="The open issues."/>
       <subagent from="main-only.scena.xml"/>
     </for-all>
   </routine>

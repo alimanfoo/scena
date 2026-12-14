@@ -2,7 +2,7 @@
 <prompt>
   <routine name="main">
     <for-each>
-      <items>the lines of colours.txt</items>
+      <items select="the lines of colours.txt"/>
     </for-each>
   </routine>
 </prompt>
