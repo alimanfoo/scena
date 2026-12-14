@@ -13,7 +13,7 @@
         "path": "plugins/scena",
         "ref": "v0.11.1"
       },
-      "description": "Scena, a language for prompts that makes their control flow explicit and checkable."
+      "description": "Scena, a scripting language for agents that makes control flow explicit and checkable."
     }
   ]
 }

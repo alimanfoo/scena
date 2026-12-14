@@ -9,7 +9,7 @@ hide:
 
 <section class="scena-intro" markdown="1">
 
-Prompt control flow for coding agents.
+A scripting language for agents.
 
 Scena uses XML to express the order and conditions of the work. Write
 the instructions in prose and run the prompt in Claude Code or Codex.

@@ -1,6 +1,6 @@
 {
   "name": "scena",
-  "description": "Scena, a language for prompts that makes their control flow explicit and checkable.",
+  "description": "Scena, a scripting language for agents that makes control flow explicit and checkable.",
   "version": "0.11.1",
   "author": {
     "name": "Alistair Miles"
