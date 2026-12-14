@@ -86,9 +86,9 @@ The intervening lines in the full prompt give you time to be a customer.
 ```
 
 The first line tells the proprietor what to say and leaves the wording
-to them. The second gives you the floor. At `<yield/>` the task waits
-for your next message, then resumes on the following line with your
-reply available to it.
+to them. At the second, `<yield/>`, the task waits for your next
+message, then resumes on the following line with your reply available to
+it.
 
 ### [`<while>`](reference.md#while)
 
@@ -203,7 +203,7 @@ together and play the interview.
 The first file includes `enquiry.scena.xml`, so Lady Bracknell can call
 the routine defined in the second file. The path is relative to the file
 containing the include. Playing the interview starts its `main`. The
-enquiry stays on file until called.
+enquiry's routine runs only when called.
 
 ### [`<call>`](reference.md#call) and [`<param>`](reference.md#parameters)
 
@@ -305,11 +305,11 @@ its own, give `scena:play` the file `application.scena.xml` followed by
 ### [`<for-all>`](reference.md#for-all)
 
 Here `<items>` describes the same crew list with `select`, and it
-supplies one independent job per entry. `max-concurrent="2"` lets two
-recruits write while the third waits for a pencil. The Bellman waits for
-all the started work and gets the reports back in muster order, whoever
-finishes first. A `<for-all>` can also hold a single `<do>` when the
-current agent can do the work itself.
+supplies one independent job per entry. `max-concurrent="2"` lets at
+most two recruits write at once. The Bellman waits for all the started
+work and gets the reports back in muster order, whoever finishes first.
+A `<for-all>` can also hold a single `<do>` when the current agent can
+do the work itself.
 
 ### The sailing orders
 
