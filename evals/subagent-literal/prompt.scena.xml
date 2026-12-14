@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<prompt>
+  <routine name="main">
+    <subagent from="record.scena.xml">
+      <with-param name="note">
+        The ferry leaves at noon.
+        Say "ahoy" to the captain.
+      </with-param>
+    </subagent>
+  </routine>
+</prompt>
