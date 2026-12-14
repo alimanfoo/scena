@@ -8,6 +8,5 @@
     <say><!-- The word heron, on a line of its own. --></say>
     <say>&#xA0;</say>
     <say>The word <!-- wren, not --> heron, on a line of its own.</say>
-    <do/>
   </routine>
 </prompt>

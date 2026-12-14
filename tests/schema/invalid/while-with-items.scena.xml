@@ -2,6 +2,7 @@
 <prompt>
   <routine name="main">
     <while limit="5">
+      <test>count.txt holds a number less than 3</test>
       <items select="the lines of colours.txt"/>
       <do>Append the line to log.txt.</do>
     </while>
