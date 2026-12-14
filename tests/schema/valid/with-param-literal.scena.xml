@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<prompt>
+  <routine name="main">
+    <call routine="announce">
+      <with-param name="message">
+        Scena 0.12.0 is out.
+
+        Thanks to everyone who tested the release candidate.
+      </with-param>
+    </call>
+  </routine>
+  <routine name="announce">
+    <param name="message"/>
+    <do>Write the message to announcement.txt.</do>
+  </routine>
+</prompt>

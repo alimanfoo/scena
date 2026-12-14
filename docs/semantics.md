@@ -95,12 +95,12 @@ Every instruction is one of these elements:
 
 - a `do`, a `say` or an `assert` element, which holds text;
 - a `return`, an `exit` or a `yield` element, which holds nothing;
-- a `call` element, which names a routine and holds text for each of its
-  parameters, in a `with-param` element;
-- a `subagent` element, which names another prompt's file and holds text
-  for each parameter of that prompt's routine named `main`, in a
-  `with-param` element, optionally followed by a callback holding a list
-  of instructions;
+- a `call` element, which names a routine and holds a `with-param`
+  element for each of its parameters;
+- a `subagent` element, which names another prompt's file and holds a
+  `with-param` element for each parameter of that prompt's routine named
+  `main`, optionally followed by a callback holding a list of
+  instructions;
 - a `parallel` element with two or more children, each a `do` or a
   `subagent` without a callback;
 - a `for-all` element, which holds an `items` element and one such
@@ -109,8 +109,8 @@ Every instruction is one of these elements:
 - a `choose` element, which holds a list of `when` elements, each with a
   test and a list of instructions, and may hold an `otherwise` element,
   with a list of instructions;
-- a `for-each` element, which holds an `items` element, which holds
-  text, and a list of instructions;
+- a `for-each` element, which holds an `items` element and a list of
+  instructions;
 - a `while` element, which has a positive integer, its limit, and holds
   a test and a list of instructions;
 - a `try` element, which holds a list of instructions and a list of
@@ -118,6 +118,11 @@ Every instruction is one of these elements:
   the last have a test, and the last may.
 
 A test is a `test` element, which holds text.
+
+A `with-param` element either holds a value, which is text, or has a
+`select` attribute, which holds text. An `items` element either holds a
+list of values, or has a `select` attribute, which holds text. An
+element that holds its value or its list is **literal**.
 
 A prompt can also hold includes, each of which names another prompt's
 file. The abstract syntax of a prompt with includes is that of the
@@ -154,7 +159,7 @@ occurrence, other than one of a `say` element, the occurrence takes an
 - an occurrence of a test takes a **truth value**: true if its condition
   holds, and false if it does not;
 - an occurrence of an `items` element takes a **list**: the finite
-  sequence of items that its text describes;
+  sequence of items that the text of its `select` attribute describes;
 - an occurrence of a `do`, a `with-param` or an `assert` element takes
   **success**: that what it requests is achieved;
 - an occurrence of a `subagent` with a callback takes success when the
@@ -204,6 +209,8 @@ sequence of its instructions, in order, with:
   the expansion of the instructions of that `catch` element, or, if
   there is none, of the `catch` element with no test, the **catch-all**,
   if there is one;
+- each literal `with-param` or `items` element replaced by nothing,
+  since the prompt gives its value or its list;
 - each `return` or `exit` element replaced by nothing, the expansion
   ending there, as below;
 - each `yield` element kept, and, if its outcome is none, the expansion
@@ -277,13 +284,13 @@ Each occurrence requests something of the agent:
 - an occurrence of a `say` element requests a message that says what its
   text describes;
 - an occurrence of a `with-param` element requests that the agent find
-  out what its text refers to;
+  out what the text of its `select` attribute refers to;
 - an occurrence of a `test` element requests that the agent find out
   whether the condition that its text describes holds, doing nothing to
   make it hold or not hold, where the condition of a `catch` element's
   test is one of the failure that the `try` element caught;
 - an occurrence of an `items` element requests that the agent find out
-  what list its text describes;
+  what list the text of its `select` attribute describes;
 - an occurrence of an `assert` element requests that the agent establish
   that the condition that its text describes holds, doing nothing to
   make it hold;
@@ -293,9 +300,9 @@ Each occurrence requests something of the agent:
   its arguments and registration of the callback;
 - an occurrence of a `subagent` without a callback requests that the
   agent have a subagent execute the prompt that the element names, with
-  the values of the occurrences of its `with-param` elements as the
-  arguments, without a failure that no `try` element catches, and wait
-  until that execution has ended;
+  the values of its `with-param` elements as the arguments, without a
+  failure that no `try` element catches, and wait until that execution
+  has ended;
 - an occurrence of a `parallel` element requests each child's work once,
   in the caller for a `do` and in a fresh session with the established
   arguments for a `subagent`;
@@ -330,10 +337,12 @@ failed child's position and reason, and its item for a `for-all`. A
 failure of an argument, which precedes the group occurrence, propagates
 by the ordinary expansion rule.
 
-What the text of a `with-param` element refers to when its occurrence is
-realized is the **value** that the occurrence gives its parameter. The
-outcome that an occurrence takes from the sequence is the occurrence's
-outcome.
+The **value** of a `with-param` element is the value that it holds, if
+it is literal, and otherwise what the text of its `select` attribute
+refers to when its occurrence is realized. The list of an `items`
+element is the list that it holds, if it is literal, and otherwise its
+occurrence's outcome. The outcome that an occurrence takes from the
+sequence is the occurrence's outcome.
 
 ### Parameters and items
 
@@ -342,13 +351,14 @@ An occurrence belongs to the routine that holds its element, and a
 element. In what an occurrence requests, the name of each parameter of
 its routine means the value that the parameter is given by the expansion
 of that routine that holds the occurrence, of which there is at most
-one, since no routine calls itself: the value of the occurrence of the
-parameter's `with-param` element that precedes that expansion, or, for
-the routine named `main`, the parameter's argument.
+one, since no routine calls itself: the value of the parameter's
+`with-param` element in the `call` element that the expansion replaces,
+or, for the routine named `main`, the parameter's argument.
 
-In a `for-all` child's `do` or `with-param` text the current item means
-the entry for which the child is executed, even inside a `for-each`. In
-the `items` element an enclosing iteration still binds its own item.
+In a `for-all` child's `do` text or `select` attribute the current item
+means the entry for which the child is executed, even inside a
+`for-each`. In the `items` element an enclosing iteration still binds
+its own item.
 
 In an occurrence of an element that a `for-each` element holds, a
 reference to an item of its list means the item of the iteration that
@@ -586,9 +596,9 @@ A trace **conforms** to a prompt when it has a witness under which:
    only its first input. The subagent's session begins with an input
    that requests the execution of the prompt that the element names,
    with the values of that child's or single subagent's `with-param`
-   occurrences as its arguments, and its context window holds nothing
-   else of the calling session. The subagent's execution conforms to
-   that prompt, given those arguments.
+   elements as its arguments, and its context window holds nothing else
+   of the calling session. The subagent's execution conforms to that
+   prompt, given those arguments.
 
 An execution conforms to a prompt when its trace does.
 

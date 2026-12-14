@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<prompt>
+  <routine name="main">
+    <call routine="stamp">
+      <with-param name="word" select=" "/>
+    </call>
+    <for-each>
+      <items select=""/>
+      <do>Append the item to log.txt.</do>
+    </for-each>
+  </routine>
+  <routine name="stamp">
+    <param name="word"/>
+    <do>Append the word to log.txt.</do>
+  </routine>
+</prompt>
