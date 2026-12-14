@@ -5,9 +5,9 @@
     <if>
       <test>colours.txt exists</test>
       <for-each>
-        <items>the lines of colours.txt</items>
+        <items select="the lines of colours.txt"/>
         <call routine="record">
-          <with-param name="word">the line</with-param>
+          <with-param name="word" select="the line"/>
         </call>
       </for-each>
     </if>

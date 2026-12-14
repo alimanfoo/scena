@@ -3,7 +3,7 @@
   <routine name="main">
     <do>Write the line "amber" to current.txt.</do>
     <call routine="keep">
-      <with-param name="label">the word in current.txt</with-param>
+      <with-param name="label" select="the word in current.txt"/>
     </call>
   </routine>
   <routine name="keep">

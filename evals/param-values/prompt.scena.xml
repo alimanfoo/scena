@@ -11,7 +11,7 @@
   <routine name="outer">
     <param name="item"/>
     <call routine="stamp">
-      <with-param name="word">the item</with-param>
+      <with-param name="word" select="the item"/>
     </call>
   </routine>
   <routine name="stamp">

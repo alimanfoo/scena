@@ -5,7 +5,7 @@
     <do>Write the lines "a.txt", "missing.txt" and "c.txt", in that order, to files.txt.</do>
     <try>
       <for-each>
-        <items>the lines of files.txt</items>
+        <items select="the lines of files.txt"/>
         <do>Append the first line of the file that the line names to log.txt.</do>
       </for-each>
       <catch>

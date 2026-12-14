@@ -3,7 +3,7 @@
   <routine name="main">
     <do>Write the lines "red", "green" and "blue", in that order, to colours.txt.</do>
     <for-each>
-      <items>the lines of colours.txt</items>
+      <items select="the lines of colours.txt"/>
       <do>Append the line to log.txt.</do>
     </for-each>
     <do>Append the line "end" to log.txt.</do>
