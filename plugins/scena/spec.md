@@ -333,9 +333,10 @@ one or more `item` elements, each of which holds a literal value as its
 content, or has a `select` attribute and no content.
 
 A literal value is the content of its element exactly as written, except
-that a first or last line that holds only white space is removed, as is
-the indentation that every remaining line shares. It can hold several
-lines, and it holds text other than white space.
+that white space at the start of its first line is removed, as is the
+indentation that its later lines share, other than blank lines, and so
+are blank lines at its start and end. It can hold several lines, and it
+holds text other than white space.
 
 A `select` attribute holds text other than white space, which describes
 the value or the list. The agent finds out what value the text refers
