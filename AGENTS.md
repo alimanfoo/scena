@@ -83,9 +83,9 @@ Before you propose a change, however small, answer the questions in
 Before you open a pull request, review its diff against
 [the standard](docs/standard.md), as its Review check requires, and fix
 what you find. Answer
-[the definition of done](docs/standard.md#definition-of-done) in every
-pull request description, as the standard specifies. Keep the rest of
-the description short and current: say what the pull request does and
+[the definition of done](docs/standard.md#definition-of-done) in the
+pull request description where the standard requires it. Keep the rest
+of the description short and current: say what the pull request does and
 why, and leave line-by-line detail to the diff. Update the description
 whenever a later commit changes what the pull request does.
 
