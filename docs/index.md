@@ -11,9 +11,6 @@ hide:
 
 A scripting language for agents.
 
-Scena uses XML to express the order and conditions of the work. Write
-the instructions in prose and run the prompt in Claude Code or Codex.
-
 </section>
 
 <figure class="scena-script" markdown="1">
