@@ -64,7 +64,10 @@ eval with a description.
 
 Each session runs in a new folder with a random name, so that the agent
 takes no hints from the name, and the harness's output is kept beside the
-folder, under the same name, for inspection. A prompt is played in a
+folder, under the same name, for inspection. The default output directory
+is `$XDG_CACHE_HOME/scena-evals` or `~/.cache/scena-evals` when
+`XDG_CACHE_HOME` is unset or empty. The runner leaves this directory in
+place, and it can be deleted freely. A prompt is played in a
 folder that holds the optional work.py fixture and the prompt files of the eval's
 folder, or of the author's: each file whose name ends in `.scena.xml`, at the
 same path, so that the files that the prompt includes are there. An author's run
@@ -1215,7 +1218,9 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--model", help="default: sonnet or gpt-6.1-terra")
     parser.add_argument("--effort", default="low")
     parser.add_argument(
-        "--out", type=Path, default=Path(tempfile.gettempdir()) / "scena-evals"
+        "--out",
+        type=Path,
+        help="default: $XDG_CACHE_HOME/scena-evals or ~/.cache/scena-evals",
     )
     parser.add_argument(
         "evals", type=Path, nargs="*", help="default: every eval of the skill"
@@ -1224,6 +1229,11 @@ def parse_args() -> argparse.Namespace:
     if args.runs < 1:
         parser.error("--runs must be at least 1")
     args.model = args.model or MODELS[args.harness]
+    if args.out is None:
+        cache_home = os.environ.get("XDG_CACHE_HOME")
+        args.out = (
+            Path(cache_home) if cache_home else Path.home() / ".cache"
+        ) / "scena-evals"
     named = bool(args.evals)
     args.evals = [path.resolve() for path in args.evals] or sorted(
         path.parent for path in EVALS.glob(f"*/{PROMPT}")
