@@ -111,7 +111,10 @@ run, and its result recorded, apart from the others. The runner does not
 commit the records. A record gives the commit that was checked out when the
 runs began, and whether the working tree had changes that were not
 committed. It lists each run with its problems, numbered in the order in
-which the runs were made. For an eval of `scena:author`, the prompt that
+which the runs were made. Each entry gives the run's start time in UTC,
+its duration in whole seconds and the paths of its session logs, with
+Codex subagent logs listed after their session's log. An author's sessions
+are labelled `write` and `play`. For an eval of `scena:author`, the prompt that
 the author wrote in run n, if any, is copied beside the record, as
 `<eval>/author-<harness>-<n>.scena.xml`, and each other prompt file that
 the author wrote, such as one that the prompt includes, into the folder
@@ -138,6 +141,7 @@ from dataclasses import dataclass
 from datetime import UTC, datetime
 from functools import cache
 from pathlib import Path
+from time import monotonic
 
 REPOSITORY = Path(__file__).resolve().parent.parent
 PLUGIN = REPOSITORY / "plugins" / "scena"
@@ -185,13 +189,12 @@ class Eval:
 
 @dataclass(frozen=True)
 class RunResult:
-    """The problems of one run of an eval, and the prompt that its author wrote.
+    """One run's timing, session folders in execution order and problems."""
 
-    The prompt is None in a run of scena:play, or when the author wrote none.
-    """
-
+    started: datetime
+    duration: int
+    folders: list[Path]
     problems: list[str]
-    prompt: Path | None
 
 
 def claude_command(*, model: str, effort: str, skill: str, arguments: str) -> list[str]:
@@ -553,7 +556,7 @@ def handoff_problems(
     """
     if expected is None and background is None:
         return []
-    streams = [trace(folder=folder), *folder.parent.glob(f"{folder.name}.*.log.jsonl")]
+    streams = [trace(folder=folder), *child_logs(folder=folder)]
     found = 0
     background_count = 0
     for line in (
@@ -821,6 +824,11 @@ def trace(*, folder: Path) -> Path:
     return log if log.exists() else folder.with_suffix(".jsonl")
 
 
+def child_logs(*, folder: Path) -> list[Path]:
+    """Return the retained Codex subagent logs for a session's folder."""
+    return sorted(folder.parent.glob(f"{folder.name}.*.log.jsonl"))
+
+
 def session(
     *,
     args: argparse.Namespace,
@@ -1015,18 +1023,25 @@ def author_once(
 
 def run_once(
     *, evaluation: Eval, out: Path, args: argparse.Namespace, env: dict[str, str]
-) -> tuple[list[Path], list[str]]:
-    """Run the eval once for the chosen skill, and return its folders and problems."""
+) -> RunResult:
+    """Run the eval once and measure its duration from when the worker starts."""
+    started = datetime.now(UTC)
+    before = monotonic()
     if args.skill == "author":
-        return author_once(evaluation=evaluation, out=out, args=args, env=env)
-    folder, problems = play_once(
-        source=evaluation.folder,
-        evaluation=evaluation,
-        out=out,
-        args=args,
-        env=env,
+        folders, problems = author_once(
+            evaluation=evaluation, out=out, args=args, env=env
+        )
+    else:
+        folder, problems = play_once(
+            source=evaluation.folder, evaluation=evaluation, out=out, args=args, env=env
+        )
+        folders = [folder]
+    return RunResult(
+        started=started,
+        duration=round(monotonic() - before),
+        folders=folders,
+        problems=problems,
     )
-    return [folder], problems
 
 
 @cache
@@ -1089,6 +1104,34 @@ def add_worktree() -> None:
         )
 
 
+def display_path(*, path: Path) -> str:
+    """Write an absolute log path, using ~ for the user's home."""
+    absolute = path.resolve()
+    if absolute.is_relative_to(Path.home()):
+        return f"~/{absolute.relative_to(Path.home())}"
+    return str(absolute)
+
+
+def run_lines(*, number: int, result: RunResult, skill: str) -> list[str]:
+    """Write one numbered run result with its timing and logs."""
+    marker = f"{number}. "
+    indent = " " * len(marker)
+    started = f"{result.started:%Y-%m-%d %H:%M:%S} UTC"
+    lines = [
+        marker + ("; ".join(result.problems) or "passed"),
+        f"{indent}- started {started}, {result.duration} s",
+    ]
+    labels = ("write", "play") if skill == "author" else ("play",)
+    for label, folder in zip(labels, result.folders, strict=False):
+        path = display_path(path=trace(folder=folder))
+        lines.append(f"{indent}- {label}: `{path}`")
+        lines.extend(
+            f"{indent}  - subagent: `{display_path(path=log)}`"
+            for log in child_logs(folder=folder)
+        )
+    return lines
+
+
 def record(
     *,
     args: argparse.Namespace,
@@ -1123,10 +1166,6 @@ def record(
         "## Runs",
         "",
     ]
-    lines += [
-        f"{number}. {'; '.join(run_result.problems) or 'passed'}"
-        for number, run_result in enumerate(run_results, start=1)
-    ]
     path.parent.mkdir(exist_ok=True)
     for copy in path.parent.glob(f"{path.stem}-*"):
         if copy.is_dir():
@@ -1134,12 +1173,12 @@ def record(
         else:
             copy.unlink()
     for number, run_result in enumerate(run_results, start=1):
-        if run_result.prompt:
-            shutil.copy(
-                run_result.prompt, path.parent / f"{path.stem}-{number}{SUFFIX}"
-            )
+        lines.extend(run_lines(number=number, result=run_result, skill=args.skill))
+        prompt = run_result.folders[0] / PROMPT
+        if args.skill == "author" and prompt.is_file():
+            shutil.copy(prompt, path.parent / f"{path.stem}-{number}{SUFFIX}")
             others = path.parent / f"{path.stem}-{number}"
-            copy_prompts(source=run_result.prompt.parent, folder=others)
+            copy_prompts(source=prompt.parent, folder=others)
             (others / PROMPT).unlink()
             if not any(others.iterdir()):
                 others.rmdir()
@@ -1224,17 +1263,14 @@ def main() -> None:
                 for _ in range(args.runs)
             ]
             for name, run in runs:
-                folders, problems = run.result()
-                verdict = "FAIL" if problems else "PASS"
+                result = run.result()
+                verdict = "FAIL" if result.problems else "PASS"
                 print(
-                    " ".join([verdict, name, *map(str, folders)]), *problems, sep="\n  "
+                    " ".join([verdict, name, *map(str, result.folders)]),
+                    *result.problems,
+                    sep="\n  ",
                 )
-                # In an author's run, the first folder is the author's.
-                prompt = folders[0] / PROMPT
-                written = args.skill == "author" and prompt.is_file()
-                run_results[name].append(
-                    RunResult(problems=problems, prompt=prompt if written else None)
-                )
+                run_results[name].append(result)
         finally:
             # The runs that have not started are dropped, no new session
             # starts, and those under way end before the environment is
