@@ -3,6 +3,8 @@
     uv run evals/run.py --harness claude --skill play [--runs N] [--jobs N]
         [--model M] [--effort E] [--out DIR] [EVAL...]
 
+    uv run evals/run.py --show LOG
+
 Each eval is a folder that holds `prompt.scena.xml`, a prompt, and
 `eval.toml`, which states the eval's `purpose` and, in `[expect]`, as
 `files` or the table `[expect.files]`, the lines that each file should
@@ -126,6 +128,11 @@ the author wrote in run n, if any, is copied beside the record, as
 the author wrote, such as one that the prompt includes, into the folder
 `<eval>/author-<harness>-<n>/`, at the same path, in place of those of the
 last run.
+
+`--show LOG` prints agent messages, tool inputs and shortened results
+from a Claude Code stream or a Codex session log. Claude Code's embedded
+subagent activity and Codex's child logs and reports carry subagent
+labels. Open a Codex subagent's own log to read its tool activity.
 """
 
 import argparse
@@ -148,6 +155,8 @@ from datetime import UTC, datetime
 from functools import cache
 from pathlib import Path
 from time import monotonic
+
+from session_log import Event, entries, events, show
 
 REPOSITORY = Path(__file__).resolve().parent.parent
 PLUGIN = REPOSITORY / "plugins" / "scena"
@@ -307,13 +316,7 @@ def identity(*, output: Path) -> str | None:
 
     Claude Code's output names the session, and Codex's names its thread.
     """
-    for line in output.read_text(encoding="utf-8").splitlines():
-        try:
-            event = json.loads(line)
-        except json.JSONDecodeError:
-            continue
-        if not isinstance(event, dict):
-            continue
+    for event in entries(stream=output):
         if event.get("type") == "thread.started":
             return event["thread_id"]
         if "session_id" in event:
@@ -385,148 +388,6 @@ def differences(*, expected: dict[str, list[str]], folder: Path) -> list[str]:
     return problems
 
 
-@dataclass(frozen=True)
-class Event:
-    """A message line, tool call, or direct child submission or completion.
-
-    The text is the line, or the tool call's arguments as JSON. The response
-    identifies the response, or the child notification for a completion.
-    """
-
-    kind: str
-    text: str
-    response: str
-    child: str | None = None
-    tool: str | None = None
-
-
-def lines(*, text: str, response: str) -> list[Event]:
-    """Return the lines of a message as events."""
-    return [
-        Event(kind="say", text=line.strip(), response=response)
-        for line in text.splitlines()
-    ]
-
-
-def claude_events(*, event: dict, children: set[str]) -> list[Event]:
-    """Return the events in one of Claude Code's output events.
-
-    Children holds the IDs of the parent's Agent calls awaiting completion.
-    Claude Code also reports progress of other tools and of nested agents.
-    """
-    if event.get("parent_tool_use_id"):
-        return []
-    child = event.get("tool_use_id")
-    if child in children:
-        if event.get("subtype") == "task_started":
-            return [Event(kind="child", text="start", response=child, child=child)]
-        if event.get("subtype") == "task_notification" and event.get("status") in (
-            "completed",
-            "failed",
-            "stopped",
-        ):
-            children.remove(child)
-            return [Event(kind="child", text="end", response=child, child=child)]
-    if event.get("type") != "assistant":
-        return []
-    return claude_response(message=event["message"], children=children)
-
-
-def claude_response(*, message: dict, children: set[str]) -> list[Event]:
-    """Read a response and remember the tools that submit children."""
-    response = message["id"]
-    found = []
-    for block in message["content"]:
-        if block["type"] == "text":
-            found += lines(text=block["text"], response=response)
-        elif block["type"] == "tool_use":
-            if block["name"] == "Agent":
-                children.add(block["id"])
-                found.append(Event(kind="child", text="submit", response=response))
-            found.append(
-                Event(
-                    kind="call",
-                    text=json.dumps(block["input"]),
-                    response=response,
-                    tool=block["name"],
-                )
-            )
-    return found
-
-
-def codex_child_start(*, output: object, response: str) -> list[Event]:
-    """Read the task name from a successful spawn result."""
-    if not isinstance(output, str):
-        return []
-    try:
-        result = json.loads(output)
-    except json.JSONDecodeError:
-        return []
-    if isinstance(result, dict) and isinstance(child := result.get("task_name"), str):
-        return [Event(kind="child", text="start", response=response, child=child)]
-    return []
-
-
-def codex_events(*, entry: dict, response: str, spawns: set[str]) -> list[Event]:
-    """Return the events in one entry of Codex's session log.
-
-    The log records each item of a response apart, so each item is a
-    response of its own.
-    """
-    if entry.get("type") != "response_item":
-        return []
-    item = entry["payload"]
-    if item["type"] == "function_call_output" and item.get("call_id") in spawns:
-        spawns.remove(item["call_id"])
-        return codex_child_start(output=item["output"], response=response)
-    if item["type"] == "message" and item["role"] == "assistant":
-        text = "".join(part.get("text", "") for part in item["content"])
-        return lines(text=text, response=response)
-    if item["type"] == "agent_message" and any(
-        part.get("text", "").startswith("Message Type: FINAL_ANSWER\n")
-        for part in item["content"]
-    ):
-        return [
-            Event(kind="child", text="end", response=response, child=item.get("author"))
-        ]
-    if item["type"].endswith("_call"):
-        call = Event(
-            kind="call",
-            text=json.dumps(item),
-            response=response,
-            tool=item.get("name", item["type"]),
-        )
-        found = [call]
-        if item.get("name") == "spawn_agent":
-            spawns.add(item["call_id"])
-            found.insert(0, Event(kind="child", text="submit", response=response))
-        return found
-    return []
-
-
-def events(*, stream: Path, offset: int = 0) -> list[Event]:
-    """Return the lines of the agent's messages and its tool calls, in order.
-
-    The stream is Claude Code's output, or Codex's session log. Thinking is
-    not an event. Lines that are not JSON, such as warnings, are skipped.
-    """
-    found = []
-    children: set[str] = set()
-    spawns: set[str] = set()
-    with stream.open(encoding="utf-8", errors="replace") as lines:
-        lines.seek(offset)
-        for number, line in enumerate(lines):
-            try:
-                entry = json.loads(line)
-            except json.JSONDecodeError:
-                continue
-            if isinstance(entry, dict):
-                found += claude_events(event=entry, children=children) + codex_events(
-                    entry=entry, response=str(number), spawns=spawns
-                )
-    return found
-
-
 def claude_handoffs(*, event: dict, background: bool) -> int:
     """Return the number of subagents that one of Claude Code's output events launches.
 
@@ -579,15 +440,7 @@ def handoff_problems(
     streams = [trace(folder=folder), *child_logs(folder=folder)]
     found = 0
     background_count = 0
-    for line in (
-        line
-        for stream in streams
-        for line in stream.read_text(encoding="utf-8").splitlines()
-    ):
-        try:
-            event = json.loads(line)
-        except json.JSONDecodeError:
-            continue
+    for event in (event for stream in streams for event in entries(stream=stream)):
         found += claude_handoffs(event=event, background=False) + codex_handoffs(
             entry=event
         )
@@ -878,7 +731,7 @@ def timeout_problem(*, timeout: int, stream: Path, offset: int) -> str:
     """Describe the timeout and the timed-out turn's last tool call."""
     problem = f"the turn did not end within {timeout} seconds"
     for event in reversed(events(stream=stream, offset=offset)):
-        if event.tool is not None:
+        if event.kind == "call" and event.subagent is None:
             return f"{problem}; last call: {event.tool}"
     return f"{problem}; no tool call recorded"
 
@@ -1056,7 +909,9 @@ def play_once(
         env=env,
         evaluation=evaluation,
     )
-    trace_events = events(stream=trace(folder=folder))
+    trace_events = [
+        event for event in events(stream=trace(folder=folder)) if event.subagent is None
+    ]
     return folder, [
         *problems,
         *differences(expected=evaluation.files, folder=folder),
@@ -1285,8 +1140,10 @@ def selected(*, args: argparse.Namespace, named: bool) -> list[Eval]:
 def parse_args() -> argparse.Namespace:
     """Parse the command line."""
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("--harness", choices=["claude", "codex"], required=True)
-    parser.add_argument("--skill", choices=["play", "author"], required=True)
+    mode = parser.add_mutually_exclusive_group(required=True)
+    mode.add_argument("--harness", choices=["claude", "codex"])
+    mode.add_argument("--show", type=Path, help="print a session log as a conversation")
+    parser.add_argument("--skill", choices=["play", "author"])
     parser.add_argument("--runs", type=int, default=3)
     parser.add_argument("--jobs", type=int, default=8)
     parser.add_argument("--model", help="default: sonnet or gpt-6.1-terra")
@@ -1300,6 +1157,10 @@ def parse_args() -> argparse.Namespace:
         "evals", type=Path, nargs="*", help="default: every eval of the skill"
     )
     args = parser.parse_args()
+    if args.show is not None:
+        return args
+    if args.skill is None:
+        parser.error("--skill is required when running evals")
     if args.runs < 1:
         parser.error("--runs must be at least 1")
     args.model = args.model or MODELS[args.harness]
@@ -1322,6 +1183,12 @@ def parse_args() -> argparse.Namespace:
 def main() -> None:
     """Run each eval the given number of times, and record the results."""
     args = parse_args()
+    if args.show is not None:
+        try:
+            show(stream=args.show.expanduser())
+        except OSError as error:
+            raise SystemExit(str(error)) from error
+        return
     limit_file_size()
     checkout = commit()
     add_worktree()
