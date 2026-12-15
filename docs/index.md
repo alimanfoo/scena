@@ -7,25 +7,14 @@ hide:
 
 # Scena
 
-<section class="scena-intro" markdown="1">
-
 A scripting language for agents.
+{ .scena-intro }
 
-</section>
-
-<figure class="scena-script" markdown="1">
-
-<figcaption>cheese-shop.scena.xml</figcaption>
-
-```xml
+```{ .xml .scena-script title="cheese-shop.scena.xml" }
 --8<-- "cheese-shop.scena.xml"
 ```
 
-</figure>
-
-<figure class="scena-trace" markdown="1">
-
-```text
+```{ .text .scena-trace }
 > /scena:play cheese-shop.scena.xml
 Welcome to the cheese shop! Which cheese would you like today?
 
@@ -38,5 +27,3 @@ I'm so sorry, but the Stilton is out too. It's resting in the cellar, and a chee
 > Good afternoon.
 Good afternoon, and thank you for visiting the cheese shop. Do come again.
 ```
-
-</figure>

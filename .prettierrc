@@ -1,4 +1,10 @@
 {
   "proseWrap": "always",
-  "printWidth": 72
+  "printWidth": 72,
+  "overrides": [
+    {
+      "files": "docs/index.md",
+      "options": { "proseWrap": "preserve" }
+    }
+  ]
 }
