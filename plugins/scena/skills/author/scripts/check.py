@@ -600,8 +600,7 @@ def check(*, path: Path) -> dict[str, list[Error]]:
     The prompts that it reaches are those that it includes and those that
     its subagents run, and theirs. The routines of a prompt and of the
     prompts that it includes are checked together, for each prompt that is
-    run: the prompt itself and each that a subagent runs. A file that more
-    than one of those prompts includes reports each error once.
+    run: the prompt itself and each that a subagent runs.
     """
     reader = Reader()
     reader.read(path=path)

@@ -304,12 +304,12 @@ receives its report. To audition for one part on its own, give
 
 ### [`<for-all>`](reference.md#for-all)
 
-Here `<items>` describes the same crew list with `select`, and it
-supplies one child per entry. `max-concurrent="2"` lets at most two
-recruits write at once. The Bellman waits for all the started work and
-gets the reports back in muster order, whoever finishes first. A
-`<for-all>` can also hold a single `<do>` when the current agent can do
-the work itself.
+Here `<items>` describes the same crew list with `select`. The
+`<for-all>` starts one child per entry. `max-concurrent="2"` lets at
+most two recruits write at once. The Bellman waits for all the started
+work and gets the reports back in muster order, whoever finishes first.
+A `<for-all>` can also hold a single `<do>` when the current agent can
+do the work itself.
 
 ### The sailing orders
 

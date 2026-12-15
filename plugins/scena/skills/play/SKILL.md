@@ -104,15 +104,16 @@ until its work finishes.
 For mixed groups in Claude Code, use `run_in_background: true` on Agent
 calls and continue local work. For groups of only subagents, use
 foreground Agent calls in batches of no more children than may be active
-at once, or use background Agent calls and wait for notices. Under
-Codex, if `close_agent` is available, close each finished subagent after
-collecting its report or failure so it no longer counts against the
-limit on open subagents.
+at once, or use background Agent calls and wait for notices.
+
+Under Codex, save each subagent's report or failure as it finishes. If
+`close_agent` is available, close it then so it stops counting against
+the limit on open subagents.
 
 Attempt every child even after a failure. Wait for all started work
 before a catch or the next instruction. Propagate one failure with each
 failed child's position and reason (also its item for `for-all`).
-Otherwise collect only the subagent reports, in child order.
+Otherwise the group produces the subagent reports in child order.
 
 ## if
 
