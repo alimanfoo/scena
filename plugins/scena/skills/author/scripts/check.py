@@ -662,7 +662,10 @@ def reported(*, name: str, error: Error) -> str:
 
 
 def report(*, path: Path) -> list[str]:
-    """Return the lines that report the errors in a prompt and its includes."""
+    """Return the lines that report the errors in a prompt.
+
+    Include errors in the files that the prompt includes or that its subagents run.
+    """
     return [
         reported(name=name, error=error)
         for name, errors in check(path=path).items()
@@ -676,7 +679,7 @@ def main(*, argv: Sequence[str] | None = None) -> int:
         description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
     )
     parser.add_argument("files", nargs="+", type=Path, metavar="FILE")
-    # Prompts that include one file report its errors once.
+    # An error in a file that several prompts include or run is reported once.
     found = list(
         dict.fromkeys(
             line for path in parser.parse_args(argv).files for line in report(path=path)
