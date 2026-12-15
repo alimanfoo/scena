@@ -4,8 +4,8 @@
     checkout.
   </context>
   <rule>
-    Commit each step that changes release files on the release PR's
-    branch. Eval records belong on the eval-results branch.
+    Commit each step that changes release files on the release branch.
+    Eval records belong on the eval-results branch.
   </rule>
   <rule>
     Change no file in plugins/scena/ other than the plugin's version.
@@ -36,7 +36,7 @@
         <with-param name="revision" select="The full commit ID at the head of the release branch."/>
       </subagent>
       <for-each>
-        <items select="The findings in the reviewer's final message."/>
+        <items select="The findings in the reviewer's report."/>
         <do>Verify the finding.</do>
         <choose>
           <when>
@@ -72,9 +72,8 @@
       </for-each>
       <do>
         Replace the Results section of docs/measurement.md with the
-        results in the reviewer's final message, leaving out the
-        findings that did not hold, and saying which revision was
-        measured.
+        results in the reviewer's report, leaving out the findings that
+        did not hold, and saying which revision was measured.
       </do>
       <if>
         <test>

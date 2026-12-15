@@ -1,7 +1,13 @@
 <prompt>
   <routine name="main">
     <do>
-      Write these three lines verbatim to items.txt: amber amber blue
+      Write these three lines exactly to items.txt:
+
+      ```text
+      amber
+      amber
+      blue
+      ```
     </do>
     <for-all max-concurrent="1">
       <items select="The lines of items.txt."/>

@@ -1,4 +1,4 @@
-purpose = "A yield inside a called routine suspends one handler. Both previously waiting tasks resume on the next input."
+purpose = "A yield inside a called routine suspends one handler's task. Both previously waiting tasks resume on the next input."
 replies = ["ping", "pong"]
 
 [expect.files]

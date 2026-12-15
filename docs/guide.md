@@ -90,8 +90,8 @@ The intervening lines in the full prompt give you time to be a customer.
 --8<-- "cheese-shop.scena.xml:5:8"
 ```
 
-The first line tells the proprietor what to say and leaves the wording
-to them. At the second, `<yield/>`, the task waits for your next
+The `<say>` element tells the proprietor what to say and leaves the
+wording to them. At the `<yield/>`, the task waits for your next
 message, then resumes on the following line with your reply available to
 it.
 

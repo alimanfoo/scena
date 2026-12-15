@@ -8,93 +8,94 @@ history.
 
 ## Results
 
-Measured at c6e7175, the head of the release pull request for 0.12.0
-(#144), with `$last` at v0.11.0. This is the first measurement, so no
-criterion has a previous figure. A shortfall marked "fixed in #144" was
+Measured at 820c567, the head of the release pull request for 0.13.0
+(#188), with `$last` at v0.12.0. A shortfall marked "fixed in #188" was
 fixed on the release branch after the measurement. The evals ran
-afterwards, at 764193f, the release branch with those fixes.
+afterwards, at 904d543, the release branch with those fixes.
 
-| Criterion             | Measured (previous)                 | Bar met |
-| --------------------- | ----------------------------------- | ------- |
-| Nothing unnecessary   | 8 removable lines or files (none)   | No      |
-| Small skills          | play 9,825 bytes, author 843 (none) | Yes     |
-| No suppressions       | 0 comments, 3 waivers short (none)  | No      |
-| Precise register      | 5 places (none)                     | No      |
-| True documents        | 4 statements (none)                 | No      |
-| One vocabulary        | 11 things (none)                    | No      |
-| Machine-checked rules | 0 rules (none)                      | Yes     |
-| Current tracker       | 3 of 17 open issues (none)          | No      |
-| Reviewed changes      | 3 of 24 pull requests (none)        | No      |
-| True generality       | 7 statements (none)                 | No      |
-| Full coverage         | 0 lines or branches missed (none)   | Yes     |
-| Conforming executions | 0 of 352 records missing (none)     | Yes     |
-| Fair evals            | 7 evals (none)                      | No      |
+| Criterion             | Measured (previous)                                                            | Bar met |
+| --------------------- | ------------------------------------------------------------------------------ | ------- |
+| Nothing unnecessary   | 3 removable lines or files (8)                                                 | No      |
+| Small skills          | play 9,957 bytes, author 1,111, check 384, format 298 (play 9,825, author 843) | Yes     |
+| No suppressions       | 0 comments, 2 waivers short (0 comments, 3 waivers short)                      | No      |
+| Precise register      | 1 place (5)                                                                    | No      |
+| True documents        | 7 statements (4)                                                               | No      |
+| One vocabulary        | 23 things (11)                                                                 | No      |
+| Machine-checked rules | 0 rules (0)                                                                    | Yes     |
+| Current tracker       | 2 of 4 open issues (3 of 17)                                                   | No      |
+| Reviewed changes      | 0 of 22 pull requests (3 of 24)                                                | Yes     |
+| True generality       | 8 statements (7)                                                               | No      |
+| Full coverage         | 0 lines or branches missed (0)                                                 | Yes     |
+| Conforming executions | 0 failing runs without an issue, 0 of 354 records unusable (0 of 352 missing)  | Yes     |
+| Fair evals            | 7 (7)                                                                          | No      |
 
 ### Shortfalls
 
-- **Nothing unnecessary.** Fixed in #144:
-  - a stylesheet rule that matched nothing;
-  - `--strict` in the docs workflow, which `mkdocs.yml` already sets;
-  - two Tidy options set to their defaults;
-  - `pyi` in the ruff hooks' types;
-  - a repeated case in `say-without-text`;
-  - a schema fixture that `for-each` already covers;
-  - a second fault in `while-with-items`;
-  - a `say` that `for-all-duplicates` never checks.
-- **No suppressions.** Two waivers with no reason, for `poc/` in ruff's
-  and Prettier's configuration: fixed in #144. The MD033 waiver applies
-  to every Markdown file, though only the home page needs it: #150.
-- **Precise register.**
-  - The tutorial's comic register: #148.
-  - "Under Codex release finished slots." in `scena:play`: #145.
-  - Figurative purposes in four evals, "a modest model" in the runner,
-    and a test named for "python recursion": fixed in #144.
+- **Nothing unnecessary.** Fixed in #188: a ruff ignore of a rule that
+  fires nowhere, a try in `callback-child-failure` that the eval never
+  needs, and a schema fixture that `branches-nested` already covers.
+- **No suppressions.** The ruff ignore above applied to every file, and
+  the eval runner's subprocess waiver covered its tests with a reason
+  that did not apply to them: fixed in #188.
+- **Precise register.** A metaphor in the standard: fixed in #188.
 - **True documents.**
-  - The architecture said that the runner's docstring defines
-    `eval.toml`, which it did not fully do.
-  - The architecture and the semantics said that evals test only files
-    and the order of messages and tool calls.
-  - The architecture said that the runner records results on the
-    `eval-results` branch.
-
-  These three were fixed in #144. The spec and the semantics may
-  disagree on whether a caller continues past a callback launch: #146.
-
+  - The semantics' overview said that a yield suspends the execution;
+    the architecture called the specification the only statement of the
+    language, which `scena:play` partly restates; the standard said that
+    review is only of pull requests; a use case gave the checker's
+    preconditions differently from another: fixed in #188.
+  - The semantics disagree on where an execution ends: #192.
+  - The specification's examples and the repository's prompts break its
+    convention for code spans: #190.
+  - The tutorial's examples break the convention on consecutive `say`
+    elements: #191.
 - **One vocabulary.**
-  - In the spec and `scena:play`, five things have several terms: #145.
-  - The tutorial called a prompt a script, and the use cases and evals
-    used "resolve", "prepare" and "lower-case": fixed in #144.
-  - The runner's "handoff" and "launch", and the fixtures' names: #149.
-- **Current tracker.** #54 and #69 quoted text that `scena:play` no
-  longer holds, and #70 did not say that #103 had done part of its first
-  option. Each was rewritten, with a comment.
-- **Reviewed changes.** #109 gives no reason, and #110 and #111 have no
-  description. They merged before the definition of done.
+  - Terms in the plugin's files, such as item and entry: #189.
+  - Terms in the eval runner, such as launch and submission: #193.
+  - Terms in the architecture, use cases, changelog, release prompts,
+    semantics, eval purposes and prompts, and three fixture names: fixed
+    in #188.
+- **Current tracker.** #174 named the checker's old place and the
+  formatter and `scena:check` as pending, and #184 used a term that the
+  documents do not. Each was rewritten, with a comment.
 - **True generality.**
-  - The checker's docstrings name includes but not subagents: #145.
-  - Five eval purposes said that an exit, a return, an uncaught failure
-    or a yield ends more than the spec says, or claimed of every prompt
-    what holds for one: fixed in #144.
-- **Conforming executions.** Every record names 764193f. Runs passed:
+  - A sentence in `scena:play` that narrows the one before it: #189.
+  - A clause in `scena:play`'s `say` section that the general one
+    covers: #40.
+  - The release instructions named only Codex, a comment in
+    `pyproject.toml` left out the formatter, the changelog called the
+    tests the checker's, and three eval purposes said more or less than
+    the evals check: fixed in #188.
+  - The runner says "the session launched" of subagents at every depth:
+    #193.
+- **Fair evals.**
+  - `for-all-do-snapshot` gave three lines on one line, and two failure
+    evals required positions numbered from 1: fixed in #188.
+  - `check-invalid-prompt` rejects an equivalent relative path: #187.
+  - The runner's Claude Code launch check requires `scena:play`'s exact
+    wording: #194.
+  - `parallel-do-review` checks a reported word's case, which its child
+    is not asked to keep, and `param-by-name` checks two lines, which
+    its description does not ask for: #197.
+- **Conforming executions.** Every record names 904d543. Runs passed:
 
   | Skill  | Claude Code | Codex      |
   | ------ | ----------- | ---------- |
-  | play   | 201 of 202  | 202 of 202 |
-  | author | 149 of 150  | 150 of 150 |
+  | play   | 200 of 202  | 202 of 202 |
+  | author | 148 of 150  | 150 of 150 |
+  | check  | 2 of 2      | 2 of 2     |
 
   Each failing run has an open issue that owns its cause:
-  - `say-in-order`, play, Claude Code: the player wrote the opening
-    `say` after the first append: #40.
-  - `for-all-reviews`, author, Claude Code: the play was right, but the
-    player scheduled a wakeup while it waited for its subagents, which
-    kept the session open past the time limit: #151.
+  - `parallel-do-review`, play, Claude Code, runs 1 and 2: a child
+    reported its word capitalised, and the eval checks lower case: #197.
+  - `param-by-name`, author, Claude Code: the author wrote both values
+    on one line, as the description allows: #197.
+  - `exit-from-call`, author, Claude Code: the player took an `exit` in
+    a called routine to end only the routine, and carried on in `main`:
+    #196.
 
-- **Fair evals.**
-  - Five rule evals asked for a colour's name but checked it in lower
-    case, and `for-all-do-failure` asked for a line containing a
-    filename but checked for the filename alone: fixed in #144.
-  - The runner's order check rejects one tool call that realizes two
-    occurrences, which the semantics allow: #147.
+The method's search for suppressions reads no tool configuration, and it
+counts Conforming executions in three units: #195.
 
 ## Method
 
@@ -114,7 +115,7 @@ once, as `plugins/scena/spec.md`.
   first:
 
   ```sh
-  git ls-files -z -- ':!poc' ':!uv.lock' ':!.github' ':!.pre-commit-config.yaml' \
+  git ls-files -z -- ':!poc' ':!uv.lock' ':!.agents/skills/uncoded-*' ':!.github' ':!.pre-commit-config.yaml' \
     | xargs -0 wc -l | sort -rn
   ```
 
@@ -133,7 +134,7 @@ once, as `plugins/scena/spec.md`.
 
   ```sh
   git grep -n -E 'noqa|pragma: no ?cover|markdownlint-disable|prettier-ignore|fmt: ?(off|skip)' -- \
-    ':!poc' ':!uv.lock' ':!.github' ':!.pre-commit-config.yaml' \
+    ':!poc' ':!uv.lock' ':!.agents/skills/uncoded-*' ':!.github' ':!.pre-commit-config.yaml' \
     ':!docs/standard.md' ':!docs/measurement.md'
   ```
 

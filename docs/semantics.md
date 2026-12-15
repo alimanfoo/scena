@@ -20,7 +20,7 @@ The semantics has five components:
    instructions, and each instruction holds text, calls a routine,
    branches on a test, repeats a list of instructions for each item of a
    list or while a test holds, catches a failure, ends its routine or
-   the run, suspends the execution until the next input, or delegates
+   the run, suspends its task until the next user turn, or delegates
    prompts to subagents or groups independent work for parallel
    execution.
 2. **Dynamic semantics**: the run of a task is the sequence of
@@ -403,7 +403,7 @@ execution, which of them there are.
 ## Executions
 
 An **execution** begins with the input that requests the prompt and
-gives its arguments. With standing handlers the execution lasts for the
+gives its arguments. With installed handlers the execution lasts for the
 session. Otherwise it ends when all tasks and pending callbacks finish
 or the session ends, whichever comes first. A task may span turns. A
 child report can arrive in the current turn or start a later one. When

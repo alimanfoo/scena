@@ -9,15 +9,15 @@
           <item>present.txt</item>
         </items>
         <do>
-          Append the current filename to visits.txt, as a line of its
-          own, then copy the first line of the file named by the current
-          item into result.txt.
+          Append the current item to visits.txt, as a line of its own,
+          then copy the first line of the file named by the current item
+          into result.txt.
         </do>
       </for-all>
       <catch>
         <test>
-          The group identified both positions 1 and 2, each for missing
-          absent.txt.
+          The group's failure identified the first and the second child,
+          each for missing absent.txt.
         </test>
         <do>Append the line "caught" to visits.txt.</do>
       </catch>
