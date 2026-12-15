@@ -7,15 +7,24 @@ requires-python = ">=3.12"
 
 [dependency-groups]
 dev = [
+    "complexipy==9.0.0",
     # Keep the inline pin in plugins/scena/skills/author/scripts/check.py in sync.
     # Dependabot updates this manifest. Update the checker pin by hand.
     "lxml==6.2.1",
+    "lxml-stubs==0.5.1",
     "mkdocs-material>=9.6,<10",
     "pre-commit>=4.7.0",
     "pytest>=9.2.0",
     "pytest-cov>=7.1.0",
     "ruff==0.17.6",
+    "ty==0.0.105",
 ]
+
+[tool.ty.environment]
+# Match the import paths pytest supplies for the checker and eval runner.
+extra-paths = ["plugins/scena/skills/author/scripts", "evals"]
+# Match the Linux CI job for the POSIX-only eval runner on any host.
+python-platform = "linux"
 
 [tool.pytest.ini_options]
 testpaths = ["tests", "evals/tests"]
@@ -35,6 +44,9 @@ source = ["plugins/scena/skills/author/scripts"]
 fail_under = 100
 show_missing = true
 skip_covered = true
+
+[tool.complexipy]
+max-complexity-allowed = 15
 
 [tool.ruff]
 # poc/ is the proof of concept, kept unchanged as a record.

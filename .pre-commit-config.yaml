@@ -8,6 +8,25 @@ repos:
       - id: trailing-whitespace
       - id: end-of-file-fixer
       - id: check-merge-conflict
+      # Catch malformed YAML configuration.
+      - id: check-yaml
+      # Catch malformed TOML configuration.
+      - id: check-toml
+      # Prevent private keys from being committed.
+      - id: detect-private-key
+      # Check file sizes in CI, where no additions are staged.
+      - id: check-added-large-files
+        args: [--enforce-all]
+      # Remove UTF-8 byte-order marks from the start of files.
+      - id: fix-byte-order-marker
+      # Keep tracked paths usable in Windows checkouts.
+      - id: check-illegal-windows-names
+
+  # Validate pyproject.toml against the Python packaging schemas.
+  - repo: https://github.com/abravalheri/validate-pyproject
+    rev: 82d21874c3242e4dc27bb47641c996902ef64eef # frozen: v0.27
+    hooks:
+      - id: validate-pyproject
 
   - repo: https://github.com/DavidAnson/markdownlint-cli2
     rev: c01a1853c19b175aee6a09f24e2ad9b748c485ad # frozen: v0.24.1
@@ -41,6 +60,20 @@ repos:
         entry: uv run ruff format
         language: system
         types: [python]
+      # Type-check all Scena Python so changes to imports are checked too.
+      - id: ty
+        name: ty check
+        entry: uv run ty check
+        args: &scena-python [plugins/scena/skills/author/scripts, evals, tests, scripts]
+        language: system
+        pass_filenames: false
+      # Limit cognitive complexity, which weights nesting in control flow.
+      - id: complexipy
+        name: complexipy
+        entry: uv run complexipy --plain --failed
+        args: *scena-python
+        language: system
+        pass_filenames: false
       # Agents emit invisible characters by accident, and no reviewer spots
       # them in a diff. pygrep matches bytes, so the pattern spells out the
       # UTF-8 encoding of U+00A0 NO-BREAK SPACE, U+061C ARABIC LETTER MARK,
