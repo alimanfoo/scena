@@ -139,12 +139,12 @@ When a `subagent` element is executed, the agent has another agent, a
 subagent, which starts with nothing of the agent's conversation, execute
 that prompt with those values as its arguments. For a single subagent
 without a callback, the agent waits until the subagent's execution has
-ended. The subagent's last message is what the `subagent` element
-produced, and the text of later instructions can refer to it. Nothing
-else of the subagent's conversation reaches the agent, so, by
-convention, a prompt that a subagent executes ends with a `say` element
-that states what its caller needs. What the subagent changes, such as
-files, stays changed.
+ended. The subagent's last message is its report, which is what the
+`subagent` element produced. The text of later instructions can refer to
+that report. Nothing else of the subagent's conversation reaches the
+agent, so, by convention, a prompt that a subagent executes ends with a
+`say` element that states what its caller needs. What the subagent
+changes, such as files, stays changed.
 
 Only the values of the `with-param` elements pass to the subagent. The
 routines of the prompt that holds the `subagent` element are not part of
@@ -165,9 +165,9 @@ the caller continues its work. When the report arrives, the calling
 agent executes the callback once as a separate task in the same session,
 even if the launching work has ended. Its input is that launch's report,
 including a report of failure. If a launched child ends without a
-message, the callback receives notice that it ended without a report.
-Failure to establish an argument or launch the child propagates at the
-launch site and starts no callback.
+report, the callback receives notice of the missing report. Failure to
+establish an argument or launch the child propagates at the launch site
+and starts no callback.
 
 Each task has its own sequence of instructions and routine calls. The
 callback starts with the prompt's contexts and rules in force and no
@@ -194,8 +194,8 @@ completions can occur in any order.
 The agent attempts every child, even after a failure, and waits for all
 started work to finish. If any child failed, the group fails once,
 giving each failed child's position and reason. Otherwise it produces
-the subagents' last messages in document order. A `do` contributes no
-message to this list. Later instructions can refer to its work as usual.
+the subagents' reports in document order. A `do` contributes no report
+to this list. Later instructions can refer to its work as usual.
 
 ### If
 
@@ -358,7 +358,7 @@ against that element alone:
 - a `subagent` element without a callback, when the subagent's execution
   is terminated by a failure that no `try` element catches, when the
   agent cannot have a subagent execute the prompt, or when the
-  subagent's execution ends with no last message.
+  subagent's execution ends without a report.
 
 A `say` element does not fail. Nor does a `do` element whose work the
 agent does not attempt because a rule in force forbids it: such a prompt

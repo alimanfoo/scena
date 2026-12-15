@@ -59,9 +59,9 @@ follows:
   runs a command or edits a file, and the harness returns a **result**.
 - A **subagent** is an agent that the harness starts at a tool call, in
   a session of its own, which begins with an input that the tool call
-  gives. The harness returns the subagent's last message to the session
-  that made the tool call, as the result of a tool call or as an input
-  within or at the start of a turn.
+  gives. The harness returns the subagent's report to the session that
+  made the tool call, as the result of a tool call or as an input within
+  or at the start of a turn.
 - The **transcript** of a session is the harness's log of the session's
   inputs, the messages and tool calls of the model's responses, and the
   results of the tool calls.
@@ -163,10 +163,10 @@ occurrence, other than one of a `say` element, the occurrence takes an
 - an occurrence of a `do`, a `with-param` or an `assert` element takes
   **success**: that what it requests is achieved;
 - an occurrence of a `subagent` with a callback takes success when the
-  launch succeeds; one without a callback takes a **message**: the last
-  message of the subagent's execution;
+  launch succeeds; one without a callback takes a **message**: the
+  subagent's report;
 - an occurrence of a `parallel` or `for-all` element takes a **list of
-  messages**: the last message of each subagent child, in child order;
+  messages**: the reports of the subagent children, in child order;
 - any of these occurrences takes a **failure** instead, when what it
   requests is not achieved;
 - an occurrence of a `yield` element takes an **input**: the input that
@@ -249,11 +249,11 @@ finite, so each expansion is finite, and takes finitely many outcomes.
 Program order is local to a **task**, which has its own expansion and
 call stack. The initial task starts in `main`. A successful launch with
 a callback associates the callback body with that particular child.
-Delivery of its last message starts a task whose run is the expansion of
-that body and whose input is that message. A child that ends silently
-supplies notice of the missing report instead. A failed launch creates
-no task. Each callback starts once, after the child ends. There is no
-further ordering between its run and other ready tasks.
+Delivery of its report starts a task whose run is the expansion of that
+body and whose input is that report. A child that ends silently supplies
+notice of the missing report instead. A failed launch creates no task.
+Each callback starts once, after the child ends. There is no further
+ordering between its run and other ready tasks.
 
 A subsequent user input beginning a turn requests one test occurrence
 per installed `whenever`, in declaration order. For each true outcome,
@@ -326,10 +326,10 @@ element, when its condition does not hold, or cannot be established; and
 for a `subagent` with a callback, when the launch fails; for one without
 a callback, when the run of the subagent's execution fails, when the
 agent cannot have a subagent execute the prompt, or when the subagent's
-execution ends with no last message. A `do` occurrence whose work the
-agent does not attempt, because a rule in force forbids it, does not
-take a failure: what it requests is in conflict with the prompt's rules,
-and no execution conforms to such a prompt.
+execution ends without a report. A `do` occurrence whose work the agent
+does not attempt, because a rule in force forbids it, does not take a
+failure: what it requests is in conflict with the prompt's rules, and no
+execution conforms to such a prompt.
 
 A `parallel` or `for-all` occurrence takes a failure if any child would
 have failed as an individual `do` or `subagent`. Its failure gives each
@@ -443,8 +443,8 @@ external state, since one occurrence can write a file that a later one
 reads. A call makes explicit only what a routine is given, as the values
 of its parameters, and a `subagent` element only what a subagent is
 given, as the arguments of its execution. Between agents, data flows
-only through those arguments, the subagent's last message and the
-external state.
+only through those arguments, the subagent's report and the external
+state.
 
 The children of a group can overlap and share external state. The
 calling agent's work for each `do`, and its launches and waits for

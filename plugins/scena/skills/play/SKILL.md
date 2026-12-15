@@ -69,7 +69,7 @@ Under Codex use `spawn_agent` with `fork_turns` set to `none` and
 
 For a plain subagent use the foreground under Claude Code, or
 `wait_agent` under Codex, waiting again until finished. Give the child
-no further input. Its last message is its report.
+no further input. Use its last message as the report.
 
 ## callback
 
@@ -189,8 +189,8 @@ it says. A child report starts its callback and does not answer a yield.
 
 A `do` fails when its work is not achieved, and a `test` or a `select`
 fails when you cannot establish what it asks for: do not guess. A plain
-`subagent` fails when its subagent cannot be launched, ends with no last
-message, or reports that its execution failed. Do not count work that a
+`subagent` fails when its subagent cannot be launched, ends without a
+report, or reports that its execution failed. Do not count work that a
 `rule` forbids as failed: do not do it, and say so. When a child of a
 group fails, finish the group as above. When a failure propagates, do
 nothing more of the instructions that hold it, and propagate the failure
