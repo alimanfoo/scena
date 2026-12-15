@@ -15,8 +15,6 @@ lines. `eval.toml` may also give:
   `scena:author`.
 - `replies`, for a prompt that yields. The runner resumes the session
   with each reply in turn.
-- `turn_timeout`, a time limit for each turn under a harness, as
-  described below.
 
 `[expect]` may also give:
 
@@ -44,8 +42,9 @@ run passes if each of these holds, of those that the eval states:
 - no step of the run failed, as described below;
 - the files then hold the expected lines;
 - the session that played the prompt has events that match the items of
-  the order, each after the one before, with no two matched tool calls
-  in one response, since a harness can run those concurrently;
+  the order, each after the one before. Consecutive call items can match
+  words in one call, but distinct matched calls cannot be in one
+  response, since a harness can run those concurrently;
 - it launched `subagents` subagents, and `background_subagents` of them
   in background mode;
 - every direct child that started ended, and no more than
@@ -80,10 +79,9 @@ skills, and the checker that the author runs, come from the plugin in this
 working tree. Several runs are made at once, 8 by default. An eval's run
 fails if the harness exits with an error status, if its output names no session
 to resume when there is a reply, or if a turn of a session, or the
-checker, exceeds its time limit. The default is 180 seconds. An eval can
-set a per-turn limit for a harness, for example `turn_timeout.codex = 360`
-at the top of eval.toml. The checker always has 180 seconds. A turn that
-exceeds its limit is stopped, with every process that descends from its
+checker, exceeds its time limit. Each turn has 360 seconds, and the checker
+has 180 seconds. A turn that exceeds its limit is stopped, with every process
+that descends from its
 harness, and the runner reports its last recorded tool call. An order
 failure names the first unmatched item and the preceding match, or the
 two tool calls matched in one response. No process the runner starts
@@ -174,7 +172,8 @@ TOOLS = {
     "play": "Read Write Edit Skill Agent",
     "author": "Read Write Edit Skill Bash",
 }
-TIMEOUT = 180
+TURN_TIMEOUT = 360
+CHECKER_TIMEOUT = 180
 # The largest file that a process the runner starts may write, far beyond any
 # that a session needs.
 FILE_SIZE = 2**26
@@ -194,7 +193,6 @@ class Eval:
     """
 
     folder: Path
-    turn_timeout: int
     files: dict[str, list[str]]
     order: list[dict[str, str]]
     subagents: int | None
@@ -480,32 +478,47 @@ def peak_problems(*, expected: int | None, launches: list[Launch]) -> list[str]:
     return []
 
 
+def order_matches(
+    *, order: list[dict[str, str]], trace_events: list[Event]
+) -> Generator[tuple[dict[str, str], Event | None, bool]]:
+    """Yield each item with its first match and whether it reused a call."""
+    remaining = iter(trace_events)
+    event = None
+    for item in order:
+        reused = (
+            event is not None
+            and event.kind == "call"
+            and matches(item=item, event=event)
+        )
+        if not reused:
+            event = next(
+                (event for event in remaining if matches(item=item, event=event)), None
+            )
+        yield item, event, reused
+
+
 def disorder(*, order: list[dict[str, str]], trace_events: list[Event]) -> list[str]:
     """Return a problem if the session's events do not match the order.
 
-    Each item is matched by the first event that matches it after the event
-    that matched the item before. No two matched tool calls may be in one
-    response.
+    Each item matches the first event after the preceding match, or, for
+    consecutive call items, a word in the same call. Distinct matched
+    tool calls may not be in one response.
     """
-    remaining = iter(trace_events)
     calls: dict[str, str] = {}
     previous = "the start of the session"
     batched = None
-    for item in order:
+    for item, event, reused in order_matches(order=order, trace_events=trace_events):
         kind, text = next(iter(item.items()))
         expected = f"{kind} {text!r}"
-        event = next(
-            (event for event in remaining if matches(item=item, event=event)), None
-        )
         if event is None:
             return [f"no event matched {expected} after {previous}"]
         previous = expected
-        if event.kind == "call":
+        if event.kind == "call" and not reused:
             if (first := calls.get(event.response)) is not None and batched is None:
                 batched = f"{first} and {expected} are in one response"
             calls.setdefault(event.response, expected)
-            if event.tool:
-                previous = f"{expected} ({event.tool})"
+        if event.kind == "call" and event.tool:
+            previous = f"{expected} ({event.tool})"
     return [batched] if batched else []
 
 
@@ -517,11 +530,11 @@ def checker_errors(*, folder: Path) -> list[str]:
             cwd=folder,
             capture_output=True,
             text=True,
-            timeout=TIMEOUT,
+            timeout=CHECKER_TIMEOUT,
             check=False,
         )
     except subprocess.TimeoutExpired:
-        return [f"the checker did not end within {TIMEOUT} seconds"]
+        return [f"the checker did not end within {CHECKER_TIMEOUT} seconds"]
     if not result.returncode:
         return []
     output = (result.stdout + result.stderr).splitlines()
@@ -534,19 +547,6 @@ def expected_count(*, expected: dict, name: str, path: Path) -> int | None:
     if count is not None and (type(count) is not int or count < 0):
         raise ValueError(f"{path} must give {name} as a number of zero or more")
     return count
-
-
-def turn_timeout(*, fields: dict, harness: str, path: Path) -> int:
-    """Read the turn limit in seconds for this eval and harness."""
-    limits = fields.get("turn_timeout", {})
-    if not isinstance(limits, dict) or any(
-        name not in MODELS or type(seconds) is not int or seconds < 1
-        for name, seconds in limits.items()
-    ):
-        raise ValueError(
-            f"{path} must give turn_timeout in positive seconds per harness"
-        )
-    return limits.get(harness, TIMEOUT)
 
 
 def expected_order(*, expected: dict, path: Path) -> list[dict[str, str]]:
@@ -568,7 +568,7 @@ def expected_order(*, expected: dict, path: Path) -> list[dict[str, str]]:
     return order
 
 
-def load(*, folder: Path, harness: str) -> Eval:
+def load(*, folder: Path) -> Eval:
     """Return the eval in a folder.
 
     Raise ValueError if the folder is not an eval.
@@ -609,7 +609,6 @@ def load(*, folder: Path, harness: str) -> Eval:
         )
     return Eval(
         work=work,
-        turn_timeout=turn_timeout(fields=fields, harness=harness, path=path),
         folder=folder,
         files=files,
         order=order,
@@ -717,9 +716,7 @@ def session(
         if args.harness == "claude" and work_fixture:
             options = command.index("--allowedTools") + 1
             command[options] += " Bash(./work.py:*)"
-        return turn(
-            command=command, folder=folder, env=env, timeout=evaluation.turn_timeout
-        )
+        return turn(command=command, folder=folder, env=env, timeout=TURN_TIMEOUT)
 
     try:
         try:
@@ -749,7 +746,7 @@ def session(
         stream = trace(folder=folder)
         return [
             timeout_problem(
-                timeout=evaluation.turn_timeout,
+                timeout=TURN_TIMEOUT,
                 stream=stream,
                 offset=output_offset if stream == output else log_offset,
             )
@@ -1056,7 +1053,7 @@ def record(
         f"- Harness: {version(harness=args.harness)}",
         f"- Model: {args.model}",
         f"- Effort: {args.effort}",
-        f"- Turn timeout: {evaluation.turn_timeout} seconds",
+        f"- Turn timeout: {TURN_TIMEOUT} seconds",
         f"- Passed: {passed} of {len(run_results)}",
         "",
         "## Runs",
@@ -1089,7 +1086,7 @@ def selected(*, args: argparse.Namespace, named: bool) -> list[Eval]:
     Raise ValueError if a folder is not an eval, if two evals have the same
     name, or if an eval named for scena:author has no description.
     """
-    evals = [load(folder=folder, harness=args.harness) for folder in args.evals]
+    evals = [load(folder=folder) for folder in args.evals]
     if len({evaluation.folder.name for evaluation in evals}) < len(evals):
         raise ValueError("two of the evals have the same name")
     if args.skill == "play":

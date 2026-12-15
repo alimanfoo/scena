@@ -590,15 +590,17 @@ A trace **conforms** to a prompt when it has a witness under which:
    a yielded task.
 8. **Subagents**: for each subagent child, the agent attempts a fresh
    launch. After a successful launch it waits for the execution to end,
-   except that a launch with a callback lets the caller continue. Every
-   delivered callback input is handled once, even after the caller ends,
-   returns or fails. The calling session gives each launched subagent
-   only its first input. The subagent's session begins with an input
-   that requests the execution of the prompt that the element names,
-   with the values of that child's or single subagent's `with-param`
-   elements as its arguments, and its context window holds nothing else
-   of the calling session. The subagent's execution conforms to that
-   prompt, given those arguments.
+   except that, for a launch with a callback, the tool call that
+   launches the child returns before the child's execution ends, and the
+   caller does not wait for that execution before realizing its next
+   occurrence, if it has one. Every delivered callback input is handled
+   once, even after the caller ends, returns or fails. The calling
+   session gives each launched subagent only its first input. The
+   subagent's session begins with an input that requests the execution
+   of the prompt that the element names, with the values of that child's
+   or single subagent's `with-param` elements as its arguments, and its
+   context window holds nothing else of the calling session. The
+   subagent's execution conforms to that prompt, given those arguments.
 
 An execution conforms to a prompt when its trace does.
 
@@ -661,8 +663,10 @@ Eight consequences follow:
    gives the subagent its own context, does not conform, by the
    condition on subagents. Nor does one that carries on past a
    synchronous subagent or group before its children end. The ordering
-   and subagent conditions require the join in that task. The caller
-   gives the child no further input.
+   and subagent conditions require the join in that task. A callback
+   launch returns before the child ends and does not wait for it before
+   the caller's next occurrence; the child may nevertheless end first.
+   The caller gives the child no further input.
 
 ### Sequential executions
 

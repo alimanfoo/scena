@@ -1,4 +1,3 @@
-turn_timeout.claude = 360
 purpose = "The caller runs both local commands of a group itself, and goes on only once both have finished."
 description = "a prompt that runs the provided commands ./work.py amber and ./work.py blue in parallel in the caller, waits for both to finish, then runs ./work.py joined"
 
