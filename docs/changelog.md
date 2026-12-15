@@ -3,6 +3,53 @@
 Each release of Scena, newest first, with what it changed for a user.
 [Releasing](releasing.md) gives the rules for versions.
 
+## 0.13.0 (2026-12-15)
+
+This release adds two skills. `scena:format` lays out a prompt file: it
+indents the XML, puts a blank line between routines and handlers, and
+wraps prose at 72 columns, but keeps Markdown blocks, code spans, quoted
+text and literal values as written. `scena:author` formats each prompt
+that it writes or changes, once it has checked and reviewed it.
+`scena:check` runs the checker on a prompt and reports its errors, and
+changes nothing. ([#182](https://github.com/alimanfoo/scena/pull/182),
+[#186](https://github.com/alimanfoo/scena/pull/186))
+
+The language is unchanged, and existing prompts stay valid. The
+specification gains three conventions. A prompt has the layout that
+`scena:format` gives it. Code, such as a command or a path, is a
+Markdown code span, and text whose line breaks and indentation must be
+kept is a fenced code block. A `say` element is not followed in the run
+by another `say` element, even across a branch: one `say` describes both
+messages instead. The specification also states that an element with no
+content can hold white space, and uses one term for each thing, such as
+a subagent's report, a task's body and inputs within a turn.
+([#169](https://github.com/alimanfoo/scena/pull/169),
+[#172](https://github.com/alimanfoo/scena/pull/172),
+[#177](https://github.com/alimanfoo/scena/pull/177))
+
+`scena:play` uses the same terms. While it waits for child reports, it
+never schedules a wakeup, which had kept a Claude Code session running
+after its prompt had finished. Under Codex, it closes each finished
+subagent of a group, where it can, so that the subagent no longer counts
+against the limit on open subagents.
+([#177](https://github.com/alimanfoo/scena/pull/177))
+
+The semantics agree with the specification that a callback launch
+returns before its child ends, and the tutorial states three behaviours
+plainly instead of through metaphor. Vulnerabilities can be reported
+privately, as the security policy describes.
+([#152](https://github.com/alimanfoo/scena/pull/152),
+[#156](https://github.com/alimanfoo/scena/pull/156),
+[#178](https://github.com/alimanfoo/scena/pull/178))
+
+The checker is tested on Linux, macOS and Windows. The eval runner
+records each run as it finishes, stops when a harness's quota is spent,
+keeps the session logs that explain a failing run, and summarises a
+release's results. ([#160](https://github.com/alimanfoo/scena/pull/160),
+[#166](https://github.com/alimanfoo/scena/pull/166),
+[#183](https://github.com/alimanfoo/scena/pull/183),
+[#185](https://github.com/alimanfoo/scena/pull/185))
+
 ## 0.12.0 (2026-12-14)
 
 This release changes the language, and breaks some prompts. A
