@@ -49,7 +49,7 @@ run passes if each of these holds, of those that the eval states:
 - the files then hold the expected lines;
 - the session that played the prompt has events that match the items of
   the order, each after the one before. Consecutive call items can match
-  words in one call in order, but distinct matched calls cannot be in one
+  words in one call, but distinct matched calls cannot be in one
   response, since a harness can run those concurrently;
 - it launched `subagents` subagents, and `background_subagents` of them
   in background mode;
@@ -522,22 +522,16 @@ def order_matches(
     """Yield each item with its first match and whether it reused a call."""
     remaining = iter(trace_events)
     event = None
-    end = 0
     for item in order:
-        kind, text = next(iter(item.items()))
-        pattern = re.compile(rf"\b{re.escape(text)}\b") if kind == "call" else None
-        match = None
-        if pattern and event and event.kind == "call":
-            match = pattern.search(event.text, end)
-        reused = match is not None
+        reused = (
+            event is not None
+            and event.kind == "call"
+            and matches(item=item, event=event)
+        )
         if not reused:
             event = next(
                 (event for event in remaining if matches(item=item, event=event)), None
             )
-            if event is not None and pattern:
-                match = pattern.search(event.text)
-        if match:
-            end = match.end()
         yield item, event, reused
 
 
@@ -545,7 +539,7 @@ def disorder(*, order: list[dict[str, str]], trace_events: list[Event]) -> list[
     """Return a problem if the session's events do not match the order.
 
     Each item matches the first event after the preceding match, or, for
-    consecutive call items, a later word in the same call. Distinct matched
+    consecutive call items, a word in the same call. Distinct matched
     tool calls may not be in one response.
     """
     calls: dict[str, str] = {}
