@@ -99,19 +99,19 @@ the checker, the schema and the formatter.
 The runner decides whether each eval passes, so a bug in it would make
 the evals' results wrong, and nothing else would show it.
 
-Each eval in `evals/` has an agent execute a prompt and checks what the
-agent did. The eval's folder holds the prompt, any other prompt files it
-needs, and `eval.toml`, which states the eval's purpose and what the
-execution must show. The docstring of `evals/run.py` defines the format
-of `eval.toml`.
+Each eval in `evals/` runs a skill and checks what the agent did. The
+eval's folder holds the prompt, any other prompt files it needs, and
+`eval.toml`, which states the eval's purpose and what the execution must
+show. The docstring of `evals/run.py` defines the format of `eval.toml`.
 
 An eval of `scena:play` plays the eval's prompt. An eval of
 `scena:author` starts with a user's description in `eval.toml`. The
 author writes a prompt from that description, then the runner checks the
-prompt and plays it.
+prompt and plays it. An eval of `scena:check` checks the eval's prompt
+and verifies the reported diagnostic and the prompt's bytes.
 
-`evals/run.py` runs the evals of either skill several times under Claude
-Code or Codex, using the plugin from the working tree. Each run takes an
+`evals/run.py` runs each skill's evals several times under Claude Code
+or Codex, using the plugin from the working tree. Each run takes an
 agent session and its outcome can vary, so the evals run before each
 minor or major release and stay out of CI.
 

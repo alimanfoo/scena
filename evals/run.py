@@ -2,6 +2,7 @@
 
     uv run evals/run.py --harness claude --skill play [--runs N] [--jobs N]
         [--model M] [--effort E] [--out DIR] [EVAL...]
+    uv run evals/run.py --harness claude --skill check evals/check-invalid-prompt
 
     uv run evals/run.py --show LOG
     uv run evals/run.py --report
@@ -14,6 +15,7 @@ lines. `eval.toml` may also give:
 
 - `description`, a description of the prompt, as a user would give it to
   `scena:author`.
+- `check_only = true` for a prompt that is evaluated only with `scena:check`.
 - `replies`, for a prompt that yields. The runner resumes the session
   with each reply in turn.
 
@@ -37,13 +39,15 @@ lines. `eval.toml` may also give:
 
 An eval of `scena:play` plays the eval's prompt. An eval of `scena:author`
 has the author write a prompt from the eval's description, checks that
-the checker finds no error in it, then plays it. In each case the eval's
-run passes if each of these holds, of those that the eval states:
+the checker finds no error in it, then plays it. An eval of `scena:check`
+checks the eval's prompt and requires its bytes to be unchanged. In each
+case the eval's run passes if each of these holds, of those that the
+eval states:
 
 - no step of the run failed, as described below;
 - the files then hold the expected lines;
-- the session that played the prompt has events that match the items of
-  the order, each after the one before. Consecutive call items can match
+- the session that played or checked the prompt has events that match the
+  items of the order, each after the one before. Consecutive call items can match
   words in one call, but distinct matched calls cannot be in one
   response, since a harness can run those concurrently;
 - it launched `subagents` subagents, and `background_subagents` of them
@@ -63,15 +67,15 @@ task in its log, so the runner only checks the mode.
 Codex's log records each item of a response apart, so under Codex the
 check of tool calls in one response cannot fail. The events of a subagent
 are not the session's, though Claude Code's output holds them. When no
-eval is named, every eval of the skill is run: for `scena:author`, every
-eval with a description.
+eval is named, `scena:check` runs every check-only eval, `scena:play` runs
+the other evals, and `scena:author` runs the play evals with a description.
 
 Each session runs in a new folder with a random name, so that the agent
 takes no hints from the name, and the harness's output is kept beside the
 folder, under the same name, for inspection. The default output directory
 is `$XDG_CACHE_HOME/scena-evals` or `~/.cache/scena-evals` when
 `XDG_CACHE_HOME` is unset or empty. The runner leaves this directory in
-place, and it can be deleted freely. A prompt is played in a
+place, and it can be deleted freely. A prompt is played or checked in a
 folder that holds the optional work.py fixture and the prompt files of the eval's
 folder, or of the author's: each file whose name ends in `.scena.xml`, at the
 same path, so that the files that the prompt includes are there. An author's run
@@ -92,10 +96,10 @@ does not update itself during the evals, since its new version would pass
 that limit.
 
 By default the agent runs at low reasoning effort, with the model `sonnet`
-under Claude Code, and `gpt-6.1-terra` under Codex. The author may run the
-checker with `uv run`: under Claude Code, the author may use Bash, and
-under Codex, the author's sandbox allows network access and writes to uv's
-cache, which `uv run` needs.
+under Claude Code, and `gpt-6.1-terra` under Codex. The check and author
+skills run the checker with `uv run`. Under Claude Code they may use Bash,
+and under Codex their sandbox allows network access and writes to uv's
+cache.
 
 Under Codex, the plugin is installed in a temporary Codex home, from a
 marketplace that holds a copy of the plugin in this working tree, since
@@ -137,7 +141,7 @@ activity and Codex's child logs and reports carry subagent labels. Open a
 Codex subagent's own log to read its tool activity.
 
 `--report` summarizes the records for HEAD of this checkout, across the
-whole suite for both skills and harnesses. It lists failed runs and their
+whole suite for all applicable skills and harnesses. It lists failed runs and their
 recorded reasons. A missing, unreadable or mismatched record, or one made
 with uncommitted changes, makes the report incomplete and the exit status
 nonzero. A complete report exits zero even when it lists failed runs.
@@ -180,6 +184,7 @@ MODELS = {"claude": "sonnet", "codex": "gpt-6.1-terra"}
 TOOLS = {
     "play": "Read Write Edit Skill Agent",
     "author": "Read Write Edit Skill Bash",
+    "check": "Read Skill Bash",
 }
 TURN_TIMEOUT = 360
 CHECKER_TIMEOUT = 180
@@ -211,6 +216,7 @@ class Eval:
     work: dict | None
     replies: list[str]
     description: str | None
+    check_only: bool
 
 
 @dataclass(frozen=True)
@@ -272,7 +278,7 @@ def codex_config(*, model: str, effort: str, skill: str) -> str:
         f"model_reasoning_effort = {json.dumps(effort)}",
         'sandbox_mode = "workspace-write"',
     ]
-    if skill == "author":
+    if skill in ("author", "check"):
         # uv run fetches the checker's dependency and writes to uv's cache.
         settings += [
             "[sandbox_workspace_write]",
@@ -631,6 +637,7 @@ def load(*, folder: Path) -> Eval:
         ),
         replies=replies,
         description=description,
+        check_only=fields.get("check_only") is True,
     )
 
 
@@ -731,7 +738,7 @@ def session(
     try:
         try:
             arguments = (
-                PROMPT if skill == "play" else f"{PROMPT} {evaluation.description}"
+                f"{PROMPT} {evaluation.description}" if skill == "author" else PROMPT
             )
             problems = run_turn(
                 command=command(args=args, skill=skill, arguments=arguments)
@@ -846,7 +853,7 @@ def copy_prompts(*, source: Path, folder: Path) -> None:
         shutil.copy(file, target)
 
 
-def play_once(
+def prompt_once(
     *,
     source: Path,
     evaluation: Eval,
@@ -854,22 +861,29 @@ def play_once(
     args: argparse.Namespace,
     env: dict[str, str],
 ) -> tuple[Path, list[str]]:
-    """Play the prompt in a folder once, and return the run's folder and its problems.
+    """Play or check the prompt and return the run's folder and problems.
 
     The prompt's files are copied from the source folder.
     """
+    skill = "check" if evaluation.check_only else "play"
     folder = new_folder(parent=out)
     copy_prompts(source=source, folder=folder)
     if evaluation.work is not None:
         shutil.copy(EVALS / "fixtures" / "work.py", folder)
+    prompt = folder / PROMPT
+    original = prompt.read_bytes() if skill == "check" else None
 
     problems = session(
         args=args,
-        skill="play",
+        skill=skill,
         folder=folder,
         env=env,
         evaluation=evaluation,
     )
+    if original is not None and (
+        not prompt.is_file() or prompt.read_bytes() != original
+    ):
+        problems.append(f"{PROMPT} changed during the check")
     parent, *children = read_sessions(
         stream=trace(folder=folder), child_streams=child_logs(folder=folder)
     )
@@ -918,7 +932,7 @@ def author_once(
         return sessions, [f"writing: {problem}" for problem in problems]
     if errors := checker_errors(folder=folder):
         return sessions, [f"checking: {error}" for error in errors]
-    played, problems = play_once(
+    played, problems = prompt_once(
         source=folder, evaluation=evaluation, out=out, args=args, env=env
     )
     sessions["play"] = played
@@ -936,10 +950,14 @@ def run_once(
             evaluation=evaluation, out=out, args=args, env=env
         )
     else:
-        folder, problems = play_once(
-            source=evaluation.folder, evaluation=evaluation, out=out, args=args, env=env
+        folder, problems = prompt_once(
+            source=evaluation.folder,
+            evaluation=evaluation,
+            out=out,
+            args=args,
+            env=env,
         )
-        sessions = {"play": folder}
+        sessions = {args.skill: folder}
     return RunResult(
         started=started,
         duration=round(monotonic() - before),
@@ -1222,19 +1240,25 @@ def selected(*, folders: list[Path], skill: str, named: bool) -> list[Eval]:
     """Return the evals to run for the chosen skill.
 
     Raise ValueError if a folder is not an eval, if two evals have the same
-    name, or if an eval named for scena:author has no description.
+    name, or if a named eval does not apply to the chosen skill.
     """
     evals = [load(folder=folder) for folder in folders]
     if len({evaluation.folder.name for evaluation in evals}) < len(evals):
         raise ValueError("two of the evals have the same name")
-    if skill == "play":
-        return evals
-    undescribed = [
-        evaluation.folder.name for evaluation in evals if evaluation.description is None
+    applicable = [
+        evaluation
+        for evaluation in evals
+        if evaluation.check_only == (skill == "check")
+        and (skill != "author" or evaluation.description is not None)
     ]
-    if named and undescribed:
-        raise ValueError(f"no description of the prompt in {', '.join(undescribed)}")
-    return [evaluation for evaluation in evals if evaluation.description is not None]
+    if named and len(applicable) != len(evals):
+        names = ", ".join(
+            evaluation.folder.name
+            for evaluation in evals
+            if evaluation not in applicable
+        )
+        raise ValueError(f"no scena:{skill} eval in {names}")
+    return applicable
 
 
 def measured_record(*, path: Path, title: str, checkout: str) -> EvalRecord | str:

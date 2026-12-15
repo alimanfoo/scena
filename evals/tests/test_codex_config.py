@@ -7,7 +7,7 @@ import pytest
 import run
 
 
-@pytest.mark.parametrize("skill", ["play", "author"])
+@pytest.mark.parametrize("skill", ["play", "author", "check"])
 def test_config_sets_the_model_effort_and_sandbox(*, skill, monkeypatch):
     monkeypatch.setattr(run, "uv_cache", lambda: "/cache/uv")
     expected = {
@@ -15,7 +15,7 @@ def test_config_sets_the_model_effort_and_sandbox(*, skill, monkeypatch):
         "model_reasoning_effort": "low",
         "sandbox_mode": "workspace-write",
     }
-    if skill == "author":
+    if skill in ("author", "check"):
         expected["sandbox_workspace_write"] = {
             "network_access": True,
             "writable_roots": ["/cache/uv"],

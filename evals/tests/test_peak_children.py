@@ -204,7 +204,7 @@ def test_wrong_mode_launch_counts_even_when_zero_expected(
 
     monkeypatch.setattr(run, "session", session)
     evaluation = replace(run.load(folder=run.EVALS / "parallel-do"), work=None)
-    _, problems = run.play_once(
+    _, problems = run.prompt_once(
         source=evaluation.folder,
         evaluation=evaluation,
         out=tmp_path,
@@ -353,7 +353,7 @@ def test_codex_without_a_native_log_has_no_background_count(*, tmp_path, monkeyp
         files={},
         background_subagents=1,
     )
-    _, problems = run.play_once(
+    _, problems = run.prompt_once(
         source=evaluation.folder,
         evaluation=evaluation,
         out=tmp_path,

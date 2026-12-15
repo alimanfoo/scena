@@ -83,13 +83,13 @@
         </test>
         <call routine="ask">
           <with-param name="question">May I run every release eval for
-          both skills on Codex and Claude Code?</with-param>
+          each applicable skill on Codex and Claude Code?</with-param>
         </call>
       </if>
       <do>
         Identify the clean head of the release branch as the revision to
         measure. Ensure .eval-results is the worktree of eval-results
-        before starting the four runners.
+        before starting the runners.
       </do>
       <for-all>
         <items>
@@ -97,6 +97,8 @@
           <item>play on claude</item>
           <item>author on codex</item>
           <item>author on claude</item>
+          <item>check on codex</item>
+          <item>check on claude</item>
         </items>
         <do>
           Run every eval for this skill and harness as described in
