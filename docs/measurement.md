@@ -171,15 +171,12 @@ once, as `plugins/scena/spec.md`.
   uv run pytest -q
   ```
 
-- **Conforming executions.** The release prompt takes this measure after
-  the evals run, from their records in `.eval-results/`. Every eval of
-  `scena:play`, and every eval of `scena:author` that has a description,
-  has a record for each harness, `<eval>/<skill>-<harness>.md`, that
-  names the revision measured: count those that do not. For each skill
-  and harness, add up the passed and total runs in those records.
-  Diagnose each failing run from its record, and name the open issue
-  that owns its cause. A diagnosis that finds the eval at fault is also
-  a shortfall of Fair evals.
+- **Conforming executions.** After the evals run, use
+  `uv run evals/run.py --report` from the checkout of the revision
+  measured. Take the count of unusable records and the run totals from
+  the report. Diagnose each failed run in the report from its record,
+  and name the open issue that owns its cause. A diagnosis that finds
+  the eval at fault is also a shortfall of Fair evals.
 
 The results give, for each criterion, what was measured, with the
 previous measurement's figure in brackets, and whether it meets its bar.

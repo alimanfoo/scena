@@ -43,7 +43,6 @@ extra_css:
   - stylesheets/scena.css
 markdown_extensions:
   - attr_list
-  - md_in_html
   - pymdownx.highlight
   - pymdownx.snippets:
       base_path: [docs/examples]

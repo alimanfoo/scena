@@ -66,17 +66,14 @@
 }
 .scena-home > .scena-script { grid-column: 2; grid-row: 1 / span 2; }
 .scena-home > .scena-trace { grid-column: 2; grid-row: 3; }
-.scena-intro > p:first-child {
+.md-typeset .scena-intro {
   font: italic 1.4rem/1.25 var(--scena-serif);
   margin: 0 0 1.2rem;
 }
 
 .md-typeset .scena-script {
-  display: block;
-  width: 100%;
   min-width: 0;
   margin: 0;
-  text-align: left;
   padding: 1rem clamp(.8rem, 2vw, 1.35rem) .8rem;
 }
 .md-typeset pre > code:not(.scena-script code, .scena-trace code),
@@ -91,7 +88,6 @@
   border-bottom-right-radius: .8rem .14rem;
   box-shadow: 0 1px 2px var(--scena-shadow), .3rem .55rem .85rem -.55rem var(--scena-shadow);
 }
-.scena-script .highlight { margin: 0; }
 .scena-script pre > code {
   white-space: pre-wrap;
   overflow-wrap: anywhere;
@@ -99,22 +95,16 @@
   background: transparent;
   font-size: clamp(.62rem, 1vw, .78rem);
 }
-.md-typeset .scena-script figcaption {
-  max-width: none;
+.md-typeset .scena-script > .filename {
   margin: 0 0 .8rem;
   border-bottom: 1px solid var(--scena-line);
-  padding-bottom: .45rem;
+  border-radius: 0;
+  padding: 0 0 .45rem;
+  background: transparent;
   font: .7rem/1.35 var(--md-code-font);
   color: var(--md-default-fg-color--light);
 }
-.md-typeset .scena-trace {
-  display: block;
-  max-width: none;
-  margin: 1.6rem 0 0;
-  text-align: left;
-}
-.scena-trace .highlight { margin: 0; }
-.md-typeset .scena-trace .md-code__nav { display: none; }
+.md-typeset .scena-trace { margin: 1.6rem 0 0; }
 .scena-trace pre > code {
   white-space: pre-wrap;
   overflow-wrap: anywhere;
@@ -131,6 +121,6 @@
   .scena-home > .scena-script { grid-column: 1; grid-row: auto; margin-top: 1.6rem; }
   .scena-home > .scena-trace { grid-column: 1; grid-row: auto; }
   .scena-trace pre > code { font-size: .68rem; }
-  .scena-intro > p:first-child { margin-bottom: .6rem; }
+  .md-typeset .scena-intro { margin-bottom: .6rem; }
   .scena-script pre > code { font-size: .68rem; }
 }

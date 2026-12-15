@@ -89,7 +89,7 @@ Codex, and the checker finds no error in the prompt.
   launches a subagent, which starts with none of the player's
   conversation, to play the prompt that the `subagent` names, with the
   arguments that it gives, and waits until the subagent has finished.
-  The instructions that follow can refer to the subagent's last message.
+  The instructions that follow can refer to the subagent's report.
 - **2e. An argument is missing for a parameter of `main`, or names
   none.** The player says so, and executes nothing.
 - **2f. The player reaches a `parallel`.** It establishes the arguments
@@ -103,7 +103,7 @@ Codex, and the checker finds no error in the prompt.
   the `do` or in the `select` of each subagent argument. It starts
   children as capacity permits, respecting `max-concurrent` if it is
   given, and waits for all that started. Reports follow list order and
-  failures identify the affected entries.
+  failures identify the affected children and their items.
 - **2h. The subagent has a callback.** After launch the player carries
   on. It runs that launch's callback once when the child finishes, even
   after the main task has ended.

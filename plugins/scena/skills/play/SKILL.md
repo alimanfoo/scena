@@ -23,14 +23,14 @@ routines run only when called.
 ## whenever
 
 Keep top-level handlers for later user turns, even after `main` ends.
-The invocation, tool results, child reports and mid-turn messages do not
-trigger them. At the start of each user turn, remember which tasks are
-already at yield. Test each handler once in declaration order, expanding
-includes in place once. For each match, even if an earlier firing is
-suspended, run a fresh task with that message as input until it ends or
-yields. Then resume each of the previously waiting tasks once with the
-same message. A task that yields during this turn waits for a later user
-turn. Never wait within a turn for a future user message.
+The invocation, tool results, child reports and inputs within a turn do
+not trigger them. At the start of each user turn, remember which tasks
+are already at yield. Test each handler once in declaration order,
+expanding includes in place once. For each match, even if an earlier
+firing is suspended, run a fresh task with that message as input until
+it ends or yields. Then resume each of the previously waiting tasks once
+with the same message. A task that yields during this turn waits for a
+later user turn. Never wait within a turn for a future user message.
 
 ## do
 
@@ -69,7 +69,7 @@ Under Codex use `spawn_agent` with `fork_turns` set to `none` and
 
 For a plain subagent use the foreground under Claude Code, or
 `wait_agent` under Codex, waiting again until finished. Give the child
-no further input. Its last message is its report.
+no further input. Use its last message as the report.
 
 ## callback
 
@@ -84,7 +84,8 @@ A callback is a separate task with its own calls. Only prompt-level
 contexts and rules carry over. Return, exit or uncaught failure ends
 only the current task. Report that failure and finish other work. With
 only outstanding reports left, let Claude Code deliver them on a later
-turn, or wait with `wait_agent` on Codex. Never sleep or poll.
+turn, or wait with `wait_agent` on Codex. Never sleep, poll or schedule
+a wakeup.
 
 ## parallel and for-all
 
@@ -97,20 +98,23 @@ arguments are ready, start the children in list or document order, each
 once.
 
 Do local work yourself, concurrently as capacity permits. For concurrent
-Claude Code Bash calls set `run_in_background: true` and wait for their
-completion notices. A `max-concurrent` slot stays occupied until the
-requested work finishes.
+Claude Code Bash calls use `run_in_background: true` and wait for
+notices. A child stays active, and counts towards `max-concurrent`,
+until its work finishes.
 
-For a mixed group in Claude Code, set `run_in_background: true` on each
-Agent call and carry on with the caller's work. For a group of only
-subagents, you can submit foreground Agent calls in batches that fit the
-available slots or use background Agent calls and track their completion
-notices. Under Codex release finished slots.
+For mixed groups in Claude Code, use `run_in_background: true` on Agent
+calls and continue local work. For groups of only subagents, use
+foreground Agent calls in batches of no more children than may be active
+at once, or use background Agent calls and wait for notices.
+
+Under Codex, save each subagent's report or failure as it finishes. If
+`close_agent` is available, close it then so it stops counting against
+the limit on open subagents.
 
 Attempt every child even after a failure. Wait for all started work
 before a catch or the next instruction. Propagate one failure with each
 failed child's position and reason (also its item for `for-all`).
-Otherwise collect only the subagent reports, in child order.
+Otherwise the group produces the subagent reports in child order.
 
 ## if
 
@@ -189,8 +193,8 @@ it says. A child report starts its callback and does not answer a yield.
 
 A `do` fails when its work is not achieved, and a `test` or a `select`
 fails when you cannot establish what it asks for: do not guess. A plain
-`subagent` fails when its subagent cannot be launched, ends with no last
-message, or reports that its execution failed. Do not count work that a
+`subagent` fails when its subagent cannot be launched, ends without a
+report, or reports that its execution failed. Do not count work that a
 `rule` forbids as failed: do not do it, and say so. When a child of a
 group fails, finish the group as above. When a failure propagates, do
 nothing more of the instructions that hold it, and propagate the failure

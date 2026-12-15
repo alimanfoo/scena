@@ -297,15 +297,15 @@ finishes before the next begins.
 Each application goes to a fresh agent with its own session. The
 subagent plays the file named in `from`. Its only clue to which recruit
 it represents is the profession passed with `<with-param>`, whose
-`select` describes the value for the Bellman to find out. Its last
-message is the report the Bellman receives. To audition for one part on
-its own, give `scena:play` the file `application.scena.xml` followed by
+`select` describes the value for the Bellman to find out. The Bellman
+receives its report. To audition for one part on its own, give
+`scena:play` the file `application.scena.xml` followed by
 `--profession Barrister`.
 
 ### [`<for-all>`](reference.md#for-all)
 
-Here `<items>` describes the same crew list with `select`, and it
-supplies one independent job per entry. `max-concurrent="2"` lets at
+Here `<items>` describes the same crew list with `select`. The
+`<for-all>` starts one child per entry. `max-concurrent="2"` lets at
 most two recruits write at once. The Bellman waits for all the started
 work and gets the reports back in muster order, whoever finishes first.
 A `<for-all>` can also hold a single `<do>` when the current agent can

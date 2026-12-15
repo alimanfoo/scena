@@ -3,16 +3,17 @@
 ## Prompts
 
 A prompt is an XML file, which has no document type declaration, and
-whose root element is `prompt`. The `prompt` element holds zero or more
-includes, then zero or more contexts, then zero or more rules, then zero
-or more routines and handlers in any order. Each routine has a `name`
-attribute. A name is one of the letters `a` to `z` or `A` to `Z`,
+whose root element is `prompt`. An element that holds no content can
+hold white space, which means nothing. The `prompt` element holds zero
+or more includes, then zero or more contexts, then zero or more rules,
+then zero or more routines and handlers in any order. Each routine has a
+`name` attribute. A name is one of the letters `a` to `z` or `A` to `Z`,
 followed by any number of those letters, the digits `0` to `9` and
 hyphens, in any order. No two routines of a prompt have the same name.
 By convention, a prompt's file name ends in `.scena.xml`, and the prompt
 has the layout that `scena:format` gives it.
 
-Playing a prompt installs its handlers and executes its routine named
+Executing a prompt installs its handlers and executes its routine named
 `main` if it has one. Any other routine is executed only when called. A
 request to execute a prompt gives an argument for each parameter of its
 routine named `main`: the parameter's value. A request that lacks one of
@@ -36,10 +37,10 @@ that it includes, directly or through other files.
 
 A handler is a top-level `whenever` element holding a test followed by
 one or more instructions. Its test concerns the user message starting a
-new turn in the same session. The invocation itself, mid-turn updates,
-tool results, agent messages and child reports do not trigger handlers.
-Handlers remain installed after `main` finishes. An installed handler
-alone does not keep a turn open.
+new turn in the same session. The invocation itself, inputs within a
+turn, tool results, agent messages and child reports do not trigger
+handlers. Handlers remain installed after `main` finishes. An installed
+handler alone does not keep a turn open.
 
 For each subsequent user turn, the agent considers the handlers once in
 declaration order, as if each included file appeared in place of the
@@ -148,12 +149,12 @@ When a `subagent` element is executed, the agent has another agent, a
 subagent, which starts with nothing of the agent's conversation, execute
 that prompt with those values as its arguments. For a single subagent
 without a callback, the agent waits until the subagent's execution has
-ended. The subagent's last message is what the `subagent` element
-produced, and the text of later instructions can refer to it. Nothing
-else of the subagent's conversation reaches the agent, so, by
-convention, a prompt that a subagent executes ends with a `say` element
-that states what its caller needs. What the subagent changes, such as
-files, stays changed.
+ended. The subagent's last message is its report, which is what the
+`subagent` element produced. The text of later instructions can refer to
+that report. Nothing else of the subagent's conversation reaches the
+agent, so, by convention, a prompt that a subagent executes ends with a
+`say` element that states what its caller needs. What the subagent
+changes, such as files, stays changed.
 
 Only the values of the `with-param` elements pass to the subagent. The
 routines of the prompt that holds the `subagent` element are not part of
@@ -174,17 +175,19 @@ the caller continues its work. When the report arrives, the calling
 agent executes the callback once as a separate task in the same session,
 even if the launching work has ended. Its input is that launch's report,
 including a report of failure. If a launched child ends without a
-message, the callback receives notice that it ended without a report.
-Failure to establish an argument or launch the child propagates at the
-launch site and starts no callback.
+report, the callback receives notice of the missing report. Failure to
+establish an argument or launch the child propagates at the launch site
+and starts no callback.
 
 Each task has its own sequence of instructions and routine calls. The
-callback starts with the prompt's contexts and rules in force and no
-bindings or routine scope from the launch. It may call routines of the
-prompt. Its scheduling relative to other ready work is unspecified. A
-`return` from the task's outermost body, an `exit`, or an uncaught
-failure ends that task alone. The agent reports an uncaught failure in
-the task that incurred it. Pending callbacks still run.
+instructions that a task starts with are its body: those of `main`, of a
+handler after its test, or of a callback. The callback starts with the
+prompt's contexts and rules in force and no bindings or routine scope
+from the launch. It may call routines of the prompt. Its scheduling
+relative to other ready work is unspecified. A `return` from the task's
+outermost body, an `exit`, or an uncaught failure ends that task alone.
+The agent reports an uncaught failure in the task that incurred it.
+Pending callbacks still run.
 
 ### Parallel
 
@@ -203,8 +206,8 @@ completions can occur in any order.
 The agent attempts every child, even after a failure, and waits for all
 started work to finish. If any child failed, the group fails once,
 giving each failed child's position and reason. Otherwise it produces
-the subagents' last messages in document order. A `do` contributes no
-message to this list. Later instructions can refer to its work as usual.
+the subagents' reports in document order. A `do` contributes no report
+to this list. Later instructions can refer to its work as usual.
 
 ### If
 
@@ -251,12 +254,12 @@ entry, in document order. Failure to establish the list or an argument
 propagates before any child starts.
 
 The children execute as for `parallel`, in list order. At most
-`max-concurrent` iterations may be active at once if the attribute is
-present. An iteration is active from the start of its work until that
-work succeeds or fails, including while a background command is running
-to achieve it. A group failure gives each failed entry's position, item
-and reason. On success the reports are in list order. An empty list
-requests no work and produces an empty list of reports.
+`max-concurrent` children may be active at once if the attribute is
+present. A child is active from the start of its work until that work
+succeeds or fails, including while a background command is running to
+achieve it. A group failure gives each failed child's position, item and
+reason. On success the reports are in list order. An empty list requests
+no work and produces an empty list of reports.
 
 ### While
 
@@ -367,7 +370,7 @@ against that element alone:
 - a `subagent` element without a callback, when the subagent's execution
   is terminated by a failure that no `try` element catches, when the
   agent cannot have a subagent execute the prompt, or when the
-  subagent's execution ends with no last message.
+  subagent's execution ends without a report.
 
 A `say` element does not fail. Nor does a `do` element whose work the
 agent does not attempt because a rule in force forbids it: such a prompt
