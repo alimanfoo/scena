@@ -247,13 +247,15 @@ finite, so each expansion is finite, and takes finitely many outcomes.
 ### Run
 
 Program order is local to a **task**, which has its own expansion and
-call stack. The initial task starts in `main`. A successful launch with
-a callback associates the callback body with that particular child.
-Delivery of its report starts a task whose run is the expansion of that
-body and whose input is that report. A child that ends silently supplies
-notice of the missing report instead. A failed launch creates no task.
-Each callback starts once, after the child ends. There is no further
-ordering between its run and other ready tasks.
+call stack. The instructions that a task starts with are its body: those
+of `main`, of a handler after its test, or of a callback. The initial
+task starts in `main`. A successful launch with a callback associates
+the callback body with that particular child. Delivery of its report
+starts a task whose run is the expansion of that body and whose input is
+that report. A child that ends silently supplies notice of the missing
+report instead. A failed launch creates no task. Each callback starts
+once, after the child ends. There is no further ordering between its run
+and other ready tasks.
 
 A subsequent user input beginning a turn requests one test occurrence
 per installed `whenever`, in declaration order. For each true outcome,

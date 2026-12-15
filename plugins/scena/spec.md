@@ -170,12 +170,14 @@ establish an argument or launch the child propagates at the launch site
 and starts no callback.
 
 Each task has its own sequence of instructions and routine calls. The
-callback starts with the prompt's contexts and rules in force and no
-bindings or routine scope from the launch. It may call routines of the
-prompt. Its scheduling relative to other ready work is unspecified. A
-`return` from the task's outermost body, an `exit`, or an uncaught
-failure ends that task alone. The agent reports an uncaught failure in
-the task that incurred it. Pending callbacks still run.
+instructions that a task starts with are its body: those of `main`, of a
+handler after its test, or of a callback. The callback starts with the
+prompt's contexts and rules in force and no bindings or routine scope
+from the launch. It may call routines of the prompt. Its scheduling
+relative to other ready work is unspecified. A `return` from the task's
+outermost body, an `exit`, or an uncaught failure ends that task alone.
+The agent reports an uncaught failure in the task that incurred it.
+Pending callbacks still run.
 
 ### Parallel
 
