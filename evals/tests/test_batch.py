@@ -1,9 +1,11 @@
 """Exercise the batch runner with deterministic harness turns."""
 
 import json
+import os
 import signal
+import subprocess
 import sys
-from contextlib import nullcontext
+from contextlib import contextmanager, nullcontext
 
 import pytest
 import run
@@ -118,6 +120,57 @@ if name == 'interrupt':
     assert f"Stopped by {signum.name}." in capsys.readouterr().out
     assert {path.parent.name for path in records.glob("*/play-claude.md")} == saved
     assert len(list(output.glob("*.jsonl"))) == 2
+
+
+def test_terminal_interrupt_leaves_the_active_harness_running(*, tmp_path):
+    harness = (
+        "import os, signal; "
+        "os.killpg(os.getppid(), signal.SIGINT); "
+        "print('finished', flush=True)"
+    )
+    runner = f"""
+import os, signal, sys
+from pathlib import Path
+import run
+with run.handle_interrupts():
+    problems = run.turn(
+        command=[sys.executable, '-c', {harness!r}],
+        folder=Path.cwd(),
+        env=dict(os.environ),
+        timeout=5,
+    )
+    assert problems == []
+    assert run.interrupted_by == signal.SIGINT
+"""
+    folder = tmp_path / "turn"
+    folder.mkdir()
+    subprocess.run(
+        [sys.executable, "-c", runner],
+        cwd=folder,
+        env={**os.environ, "PYTHONPATH": str(run.EVALS)},
+        start_new_session=True,
+        timeout=10,
+        check=True,
+    )
+    assert folder.with_suffix(".jsonl").read_text(encoding="utf-8") == "finished\n"
+
+
+def test_termination_during_environment_cleanup_exits_nonzero(*, batch, monkeypatch):
+    execute, records, _ = batch
+
+    @contextmanager
+    def environment(**_):
+        try:
+            yield {}
+        finally:
+            os.kill(os.getpid(), signal.SIGTERM)
+
+    monkeypatch.setattr(run, "harness_env", environment)
+    with pytest.raises(SystemExit) as stopped:
+        execute(cases=["finished"], jobs=1, commands="")
+
+    assert stopped.value.code == 128 + signal.SIGTERM
+    assert (records / "finished" / "play-claude.md").is_file()
 
 
 CLAUDE_REJECTION = {

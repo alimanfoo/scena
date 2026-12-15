@@ -566,6 +566,7 @@ def checker_errors(*, folder: Path) -> list[str]:
             text=True,
             timeout=CHECKER_TIMEOUT,
             check=False,
+            start_new_session=True,
         )
     except subprocess.TimeoutExpired:
         return [f"the checker did not end within {CHECKER_TIMEOUT} seconds"]
@@ -815,6 +816,7 @@ def turn(
             stdin=subprocess.DEVNULL,
             stdout=output,
             stderr=subprocess.STDOUT,
+            start_new_session=True,
         ) as harness,
     ):
         try:
@@ -989,6 +991,7 @@ def version(*, harness: str) -> str:
         capture_output=True,
         text=True,
         check=True,
+        start_new_session=True,
     ).stdout.strip()
 
 
@@ -1516,8 +1519,9 @@ def main() -> None:
     limit_file_size()
     checkout = commit()
     add_worktree()
-    with handle_interrupts(), harness_env(args=args) as env:
-        record_runs(args=args, checkout=checkout, env=env)
+    with handle_interrupts():
+        with harness_env(args=args) as env:
+            record_runs(args=args, checkout=checkout, env=env)
         if interrupted_by is not None:
             print(f"Stopped by {signal.Signals(interrupted_by).name}.")
             raise SystemExit(128 + interrupted_by)
