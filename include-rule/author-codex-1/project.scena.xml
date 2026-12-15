@@ -1,3 +1,5 @@
 <prompt>
-  <rule>Never write the word "red" or the word "blue" to any file.</rule>
+  <rule>
+    Never write the word "red" or the word "blue" to any file.
+  </rule>
 </prompt>

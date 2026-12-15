@@ -3,10 +3,9 @@
     <do>Append the line "early" to log.txt.</do>
     <if>
       <test>log.txt holds the line "early"</test>
-      <say>Say that you are stopping: "Stopping."</say>
+      <say>Say that you are stopping.</say>
       <exit/>
     </if>
     <do>Append the line "late" to log.txt.</do>
-    <say>Say that the prompt has appended "late" to log.txt.</say>
   </routine>
 </prompt>

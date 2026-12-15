@@ -7,12 +7,21 @@
           <item>blue</item>
           <item>coral</item>
         </items>
-        <do>Run ./work.py with the current item as its only argument in the caller, and wait for the command to finish.</do>
+        <do>
+          Run `./work.py` with the current item as its only argument,
+          and wait for the command to finish.
+        </do>
       </for-all>
       <catch>
-        <say>Report the failures of the commands.</say>
+        <do>Record the iteration failures for reporting.</do>
       </catch>
     </try>
-    <do>Run the exact command "./work.py joined" and wait for it to finish.</do>
+    <do>
+      Run the exact command `./work.py joined` and wait for it to
+      finish.
+    </do>
+    <say>
+      Report the commands' outcomes, including any iteration failures.
+    </say>
   </routine>
 </prompt>

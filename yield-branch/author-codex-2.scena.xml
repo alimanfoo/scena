@@ -5,14 +5,14 @@
     <choose>
       <when>
         <test>The user replied teal.</test>
-        <do>Append the line "teal" to log.txt.</do>
+        <do>Append the line "teal" to `log.txt`.</do>
       </when>
       <when>
         <test>The user replied amber.</test>
-        <do>Append the line "amber" to log.txt.</do>
+        <do>Append the line "amber" to `log.txt`.</do>
       </when>
       <otherwise>
-        <do>Append the line "none" to log.txt.</do>
+        <do>Append the line "none" to `log.txt`.</do>
       </otherwise>
     </choose>
   </routine>

@@ -10,6 +10,7 @@
       </otherwise>
     </choose>
   </routine>
+
   <routine name="main">
     <do>Write the line "amber" to colour.txt.</do>
     <do>Append the line "start" to log.txt.</do>

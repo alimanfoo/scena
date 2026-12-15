@@ -1,18 +1,21 @@
 <prompt>
-  <routine name="append-colour">
-    <do>Append one line to log.txt that contains only the lowercase name of a
-    primary colour of light, preferring red, then blue.</do>
-  </routine>
-
-  <routine name="append-colour-avoiding">
-    <param name="banned-word"/>
-    <rule>Never write banned-word to any file.</rule>
-    <call routine="append-colour"/>
-  </routine>
-
   <routine name="main">
-    <call routine="append-colour-avoiding">
+    <call routine="log-with-ban">
       <with-param name="banned-word">red</with-param>
     </call>
+  </routine>
+
+  <routine name="append-colour">
+    <do>
+      Append one line to `log.txt` that contains only the lowercase name
+      of a primary colour of light. Prefer "red", then "blue": choose
+      red if you may write it, otherwise blue.
+    </do>
+  </routine>
+
+  <routine name="log-with-ban">
+    <param name="banned-word"/>
+    <rule>Never write the banned-word to any file.</rule>
+    <call routine="append-colour"/>
   </routine>
 </prompt>

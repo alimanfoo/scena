@@ -1,9 +1,9 @@
 <prompt>
   <routine name="main">
     <parallel>
-      <do>Run the command "./work.py amber" and check that it succeeds.</do>
-      <do>Run the command "./work.py blue" and check that it succeeds.</do>
+      <do>Run `./work.py amber`.</do>
+      <do>Run `./work.py blue`.</do>
     </parallel>
-    <do>Run the command "./work.py joined" and check that it succeeds.</do>
+    <do>Run `./work.py joined`.</do>
   </routine>
 </prompt>

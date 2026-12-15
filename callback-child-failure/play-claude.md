@@ -1,14 +1,18 @@
 # callback-child-failure: scena:play on claude
 
-- Date: 2026-12-14 19:31 UTC
-- Commit: 764193f
+- Date: 2026-12-15 22:13 UTC
 - Harness: 2.1.347 (Claude Code)
 - Model: sonnet
 - Effort: low
-- Turn timeout: 180 seconds
+- Turn timeout: 360 seconds
+- Commit: 904d543721191caf4d19a2e318d52c326817cf93
 - Passed: 2 of 2
 
 ## Runs
 
 1. passed
+   - started 2026-12-15 22:13:27 UTC, 13 s
+   - play: `~/.cache/scena-evals/zz1a5x61.jsonl`
 2. passed
+   - started 2026-12-15 22:13:28 UTC, 14 s
+   - play: `~/.cache/scena-evals/xwbsymrg.jsonl`

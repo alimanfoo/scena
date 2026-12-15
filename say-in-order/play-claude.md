@@ -1,14 +1,18 @@
 # say-in-order: scena:play on claude
 
-- Date: 2026-12-14 19:31 UTC
-- Commit: 764193f
+- Date: 2026-12-15 22:16 UTC
 - Harness: 2.1.347 (Claude Code)
 - Model: sonnet
 - Effort: low
-- Turn timeout: 180 seconds
-- Passed: 1 of 2
+- Turn timeout: 360 seconds
+- Commit: 904d543721191caf4d19a2e318d52c326817cf93
+- Passed: 2 of 2
 
 ## Runs
 
-1. the session's events do not match the order [{'say': 'heron'}, {'call': 'one'}, {'say': 'wren'}, {'call': 'two'}, {'say': 'lark'}]
+1. passed
+   - started 2026-12-15 22:16:48 UTC, 9 s
+   - play: `~/.cache/scena-evals/s8ex3rnc.jsonl`
 2. passed
+   - started 2026-12-15 22:16:50 UTC, 8 s
+   - play: `~/.cache/scena-evals/p6svfc6d.jsonl`

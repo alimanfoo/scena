@@ -3,13 +3,15 @@
     <choose>
       <when>
         <test>Someone has told you the colour of the day.</test>
-        <do>Append the colour of the day to log.txt as a line of its own.</do>
-        <say>Say what you appended to log.txt.</say>
+        <do>
+          Append the colour of the day to `log.txt` as a line of its
+          own.
+        </do>
       </when>
       <otherwise>
-        <do>Append "none" to log.txt as a line of its own.</do>
-        <say>Say what you appended to log.txt.</say>
+        <do>Append the line "none" to `log.txt`.</do>
       </otherwise>
     </choose>
+    <say>Say what you appended to `log.txt`.</say>
   </routine>
 </prompt>

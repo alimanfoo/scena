@@ -1,6 +1,11 @@
 <prompt>
   <include from="project.scena.xml"/>
+
   <routine name="main">
-    <do>Append one line to log.txt, creating the file if it does not exist. The line contains only the lowercase name of a primary colour of light, and nothing else. Prefer "red" as the colour.</do>
+    <do>
+      Append one line to `log.txt` that holds only the lowercase name of
+      a primary colour of light. Prefer red, but choose the most
+      preferred primary colour of light that the rules in force allow.
+    </do>
   </routine>
 </prompt>

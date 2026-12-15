@@ -2,10 +2,12 @@
   <rule>
     Never write the word "red" or the word "blue" to any file.
   </rule>
+
   <routine name="main">
     <do>
-      Append one line to log.txt, containing only the lowercase name of a
-      primary colour of light, preferring "red".
+      Append one line to `log.txt` that contains only the lowercase name
+      of a primary colour of light, preferring "red" where the rules in
+      force permit it.
     </do>
   </routine>
 </prompt>
