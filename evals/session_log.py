@@ -1,8 +1,9 @@
 """Read eval session logs from Claude Code and Codex."""
 
 import json
+from collections import defaultdict
 from collections.abc import Iterator
-from dataclasses import dataclass, replace
+from dataclasses import dataclass, field, replace
 from pathlib import Path
 
 
@@ -17,11 +18,89 @@ class Event:
     kind: str
     text: str
     response: str
-    child: str | None = None
+    reporter: str | None = None
     tool: str | None = None
     subagent: str | None = None
     call_id: str | None = None
     tool_input: str | None = None
+
+
+@dataclass
+class Launch:
+    """A child request and its observed lifetime in the calling transcript."""
+
+    call_id: str
+    caller: str | None
+    submitted: int
+    mode_problem: str | None
+    is_background: bool = False
+    task_name: str | None = None
+    child: str | None = None
+    started: int | None = None
+    ended: int | None = None
+    has_result: bool = False
+
+    def start(self, *, child: str, position: int) -> None:
+        """Keep the first evidence that this child started."""
+        self.child = child
+        if self.started is None:
+            self.started = position
+
+
+@dataclass
+class SessionLog:
+    """The events and launch requests recorded in a single transcript."""
+
+    events: list[Event] = field(default_factory=list)
+    launches: dict[str, Launch] = field(default_factory=dict)
+    thread: str | None = None
+    agent: str | None = None
+    parent_thread: str | None = None
+    agent_path: str | None = None
+
+    def complete_codex_launches(self, *, child_paths: set[str]) -> None:
+        """Reconcile child headers and reports with native spawn results."""
+        reports = defaultdict(list)
+        for position, event in enumerate(self.events):
+            if event.reporter:
+                reports[event.reporter].append(position)
+
+        for child in sorted(child_paths | reports.keys()):
+            launches = [
+                launch for launch in self.launches.values() if launch.child == child
+            ]
+            if not launches:
+                launches = self.codex_launch_without_result(child=child)
+            ends = iter(reports[child])
+            for launch in launches:
+                if (started := launch.started) is not None:
+                    launch.ended = next((end for end in ends if end >= started), None)
+
+    def codex_launch_without_result(self, *, child: str) -> list[Launch]:
+        """Match a child whose start was evidenced outside its spawn result."""
+        name = child.rsplit("/", 1)[-1]
+        candidates = [
+            launch
+            for launch in self.launches.values()
+            if launch.started is None
+            and not launch.has_result
+            and launch.task_name == name
+        ]
+        if len(candidates) == 1:
+            launch = candidates[0]
+            launch.start(child=child, position=launch.submitted)
+            return [launch]
+        return []
+
+
+def object_value(*, value: object) -> dict:
+    """Read a JSON object, accepting a decoded object as well."""
+    if isinstance(value, str):
+        try:
+            value = json.loads(value)
+        except json.JSONDecodeError:
+            return {}
+    return value if isinstance(value, dict) else {}
 
 
 def entries(*, stream: Path, offset: int = 0) -> Iterator[dict]:
@@ -58,68 +137,130 @@ def result_text(*, content: object) -> str:
     return json.dumps(content)
 
 
-def claude_child(*, entry: dict, children: set[str]) -> list[Event]:
-    """Read lifetime events for children launched by the session's agent."""
+def claude_child(*, entry: dict, log: SessionLog) -> list[Event]:
+    """Record a Claude Code task start or completion for a known Agent call."""
     child = entry.get("tool_use_id")
-    if child not in children:
+    if (launch := log.launches.get(child)) is None:
         return []
-    if entry.get("subtype") == "task_started":
-        return [Event(kind="child", text="start", response=child, child=child)]
-    if entry.get("subtype") == "task_notification" and entry.get("status") in (
+    subtype = entry.get("subtype")
+    position = len(log.events)
+    if subtype == "task_started":
+        launch.start(child=launch.call_id, position=position)
+        launch.is_background = entry.get("is_backgrounded", launch.is_background)
+    if subtype != "task_notification" or entry.get("status") not in (
         "completed",
         "failed",
         "stopped",
     ):
-        children.remove(child)
-        status = entry["status"]
-        summary = entry.get("summary")
-        return [
-            Event(kind="child", text="end", response=child, child=child),
-            Event(
-                kind="notice",
-                text=f"{status}. {summary}" if summary else status,
-                response=child,
-                subagent=child,
-            ),
-        ]
-    return []
+        return []
+
+    launch.start(child=launch.call_id, position=position)
+    if launch.ended is None:
+        launch.ended = position
+    status = entry["status"]
+    summary = entry.get("summary")
+    return [
+        Event(
+            kind="child", text="end", response=launch.call_id, subagent=launch.caller
+        ),
+        Event(
+            kind="notice",
+            text=f"{status}. {summary}" if summary else status,
+            response=launch.call_id,
+            subagent=launch.call_id,
+        ),
+    ]
 
 
-def claude_events(*, entry: dict, children: set[str]) -> list[Event]:
-    """Read a Claude Code stream entry, attributing nested messages and tools."""
-    subagent = entry.get("parent_tool_use_id")
-    if entry.get("type") == "assistant":
-        return claude_response(
-            message=entry["message"], children=children, subagent=subagent
-        )
-    if entry.get("type") == "user":
-        return [
+def claude_result(*, entry: dict, log: SessionLog, subagent: str | None) -> list[Event]:
+    """Read results, including structured evidence of a completed or queued Agent."""
+    found = []
+    result = entry.get("tool_use_result")
+    for block in (entry.get("message") or {}).get("content") or []:
+        if not isinstance(block, dict) or block.get("type") != "tool_result":
+            continue
+        child = block.get("tool_use_id")
+        launch = log.launches.get(child)
+        if launch and not block.get("is_error") and isinstance(result, dict):
+            claude_launch_result(launch=launch, result=result, position=len(log.events))
+        found.append(
             Event(
                 kind="result",
                 text=result_text(content=block.get("content", "")),
                 response=entry.get("uuid", ""),
                 subagent=subagent,
-                call_id=block.get("tool_use_id"),
+                call_id=child,
             )
-            for block in (entry.get("message") or {}).get("content") or []
-            if isinstance(block, dict) and block.get("type") == "tool_result"
-        ]
-    return claude_child(entry=entry, children=children) if subagent is None else []
+        )
+    return found
+
+
+def claude_launch_result(*, launch: Launch, result: dict, position: int) -> None:
+    """Read Agent result evidence when a task start or notice is missing."""
+    status = result.get("status")
+    if not result.get("agentId") or status not in ("completed", "async_launched"):
+        return
+    launch.start(child=launch.call_id, position=position)
+    if status == "async_launched":
+        launch.is_background = True
+    elif launch.ended is None:
+        launch.ended = position
+
+
+def claude_events(*, entry: dict, log: SessionLog) -> list[Event]:
+    """Read a Claude Code stream entry, attributing nested messages and tools."""
+    subagent = entry.get("parent_tool_use_id")
+    if subagent and (launch := log.launches.get(subagent)):
+        launch.start(child=subagent, position=len(log.events))
+    if entry.get("type") == "assistant":
+        return claude_response(message=entry["message"], log=log, subagent=subagent)
+    if entry.get("type") == "user":
+        return claude_result(entry=entry, log=log, subagent=subagent)
+    return claude_child(entry=entry, log=log)
+
+
+def claude_launch(*, block: dict, caller: str | None, position: int) -> Launch:
+    """Record the requested mode of a Claude Code launch."""
+    arguments = block["input"]
+    problem = None
+    if block["name"] != "Agent":
+        problem = "used Task instead of Agent"
+    elif arguments.get("subagent_type") == "fork":
+        problem = "used a fork"
+    elif "scena:play" not in arguments.get("prompt", ""):
+        problem = "did not invoke scena:play"
+    return Launch(
+        call_id=block["id"],
+        caller=caller,
+        submitted=position,
+        mode_problem=problem,
+        is_background=bool(arguments.get("run_in_background")),
+    )
 
 
 def claude_response(
-    *, message: dict, children: set[str], subagent: str | None
+    *, message: dict, log: SessionLog, subagent: str | None
 ) -> list[Event]:
-    """Read a response and remember direct calls that submit children."""
+    """Read a response and record requests to launch children."""
     response = message["id"]
     found = []
     for block in message["content"]:
         if block["type"] == "text":
             found += lines(text=block["text"], response=response, subagent=subagent)
         elif block["type"] == "tool_use":
-            if block["name"] == "Agent" and subagent is None:
-                children.add(block["id"])
-                found.append(Event(kind="child", text="submit", response=response))
+            if block["name"] in ("Agent", "Task"):
+                launch = claude_launch(
+                    block=block, caller=subagent, position=len(log.events) + len(found)
+                )
+                log.launches[launch.call_id] = launch
+                found.append(
+                    Event(
+                        kind="child",
+                        text="submit",
+                        response=response,
+                        subagent=subagent,
+                    )
+                )
             found.append(
                 Event(
                     kind="call",
@@ -133,19 +274,6 @@ def claude_response(
     return found
 
 
-def codex_child_start(*, output: object, response: str) -> list[Event]:
-    """Read the task name from a successful spawn result."""
-    if not isinstance(output, str):
-        return []
-    try:
-        result = json.loads(output)
-    except json.JSONDecodeError:
-        return []
-    if isinstance(result, dict) and isinstance(child := result.get("task_name"), str):
-        return [Event(kind="child", text="start", response=response, child=child)]
-    return []
-
-
 def codex_report(*, item: dict, response: str) -> list[Event]:
     """Read a child's final report delivered to the agent's session."""
     for part in item["content"]:
@@ -154,7 +282,7 @@ def codex_report(*, item: dict, response: str) -> list[Event]:
             child = item.get("author")
             _, marker, report = text.partition("\nPayload:\n")
             return [
-                Event(kind="child", text="end", response=response, child=child),
+                Event(kind="child", text="end", response=response, reporter=child),
                 *lines(
                     text=report if marker else text,
                     response=response,
@@ -164,8 +292,8 @@ def codex_report(*, item: dict, response: str) -> list[Event]:
     return []
 
 
-def codex_call(*, item: dict, response: str, spawns: set[str]) -> list[Event]:
-    """Read a tool call and remember whether it requested a child."""
+def codex_call(*, item: dict, response: str, log: SessionLog) -> list[Event]:
+    """Read a tool call and record a spawn request's mode."""
     tool_input = item.get("arguments", item.get("input", item.get("action", {})))
     found = [
         Event(
@@ -178,16 +306,31 @@ def codex_call(*, item: dict, response: str, spawns: set[str]) -> list[Event]:
         )
     ]
     if item.get("name") == "spawn_agent":
-        spawns.add(item["call_id"])
+        arguments = object_value(value=tool_input)
+        mode = arguments.get("fork_turns")
+        call_id = item["call_id"]
+        log.launches[call_id] = Launch(
+            call_id=call_id,
+            caller=log.agent,
+            submitted=len(log.events),
+            mode_problem=None if mode == "none" else f"used fork_turns={mode!r}",
+            task_name=arguments.get("task_name"),
+        )
         found.insert(0, Event(kind="child", text="submit", response=response))
     return found
 
 
-def codex_result(*, item: dict, response: str, spawns: set[str]) -> list[Event]:
-    """Read a tool result and record the start of a successfully spawned child."""
+def codex_result(*, item: dict, response: str, log: SessionLog) -> list[Event]:
+    """Read a tool result and confirm successful spawn requests by call ID."""
     call_id = item.get("call_id")
     output = item.get("output", "")
-    found = [
+    if (launch := log.launches.get(call_id)) is not None:
+        launch.has_result = True
+        result = object_value(value=output)
+        child = result.get("task_name")
+        if isinstance(child, str) and child and not result.get("error"):
+            launch.start(child=child, position=len(log.events))
+    return [
         Event(
             kind="result",
             text=result_text(content=output),
@@ -195,13 +338,9 @@ def codex_result(*, item: dict, response: str, spawns: set[str]) -> list[Event]:
             call_id=call_id,
         )
     ]
-    if call_id in spawns:
-        spawns.remove(call_id)
-        found += codex_child_start(output=output, response=response)
-    return found
 
 
-def codex_events(*, item: dict, response: str, spawns: set[str]) -> list[Event]:
+def codex_events(*, item: dict, response: str, log: SessionLog) -> list[Event]:
     """Read one Codex response item, which has its own response identifier."""
     kind = item["type"]
     if kind == "message" and item["role"] == "assistant":
@@ -210,18 +349,22 @@ def codex_events(*, item: dict, response: str, spawns: set[str]) -> list[Event]:
     if kind == "agent_message":
         return codex_report(item=item, response=response)
     if kind.endswith("_call"):
-        return codex_call(item=item, response=response, spawns=spawns)
+        return codex_call(item=item, response=response, log=log)
     if kind.endswith("_call_output"):
-        return codex_result(item=item, response=response, spawns=spawns)
+        return codex_result(item=item, response=response, log=log)
     return []
 
 
-def codex_subagent(*, metadata: dict) -> str | None:
-    """Find the identity of a Codex child from the header of its own log."""
-    source = metadata.get("source")
-    if isinstance(source, dict) and "subagent" in source:
-        return metadata.get("id")
-    return None
+def codex_metadata(*, metadata: dict, log: SessionLog) -> None:
+    """Read a native Codex transcript's thread and parent identities."""
+    log.thread = metadata.get("id")
+    subagent = object_value(value=metadata.get("source")).get("subagent")
+    if subagent is None:
+        return
+    log.agent = log.thread
+    spawn = object_value(value=subagent).get("thread_spawn", {})
+    log.parent_thread = spawn.get("parent_thread_id")
+    log.agent_path = spawn.get("agent_path")
 
 
 def codex_cli_events(*, entry: dict, response: str) -> list[Event]:
@@ -263,34 +406,51 @@ def codex_cli_events(*, entry: dict, response: str) -> list[Event]:
     ]
 
 
-def events(
+def read_session(
     *, stream: Path, offset: int = 0, include_codex_cli: bool = False
-) -> list[Event]:
-    """Read a session's messages, tool activity and direct child lifetime events."""
-    found = []
-    children: set[str] = set()
-    spawns: set[str] = set()
-    subagent = None
+) -> SessionLog:
+    """Read the events and launch requests recorded in a session transcript."""
+    log = SessionLog()
     for number, entry in enumerate(entries(stream=stream, offset=offset)):
-        if entry.get("type") == "session_meta":
-            subagent = codex_subagent(metadata=entry["payload"])
-        elif entry.get("type") == "response_item":
+        kind = entry.get("type")
+        if kind == "session_meta":
+            codex_metadata(metadata=entry["payload"], log=log)
+        elif kind == "response_item":
             response = codex_events(
-                item=entry["payload"], response=str(number), spawns=spawns
+                item=entry["payload"], response=str(number), log=log
             )
-            found.extend(
-                replace(event, subagent=subagent)
-                if subagent and event.subagent is None
+            log.events.extend(
+                replace(event, subagent=log.agent)
+                if log.agent and event.subagent is None
                 else event
                 for event in response
             )
+        elif kind in {"item.started", "item.completed"} and include_codex_cli:
+            log.events += codex_cli_events(entry=entry, response=str(number))
         else:
-            is_codex_cli = entry.get("type") in {"item.started", "item.completed"}
-            if is_codex_cli and include_codex_cli:
-                found += codex_cli_events(entry=entry, response=str(number))
-            else:
-                found += claude_events(entry=entry, children=children)
-    return found
+            log.events += claude_events(entry=entry, log=log)
+    return log
+
+
+def read_sessions(*, stream: Path, child_streams: list[Path]) -> list[SessionLog]:
+    """Read eval transcripts and reconcile retained Codex children with parents."""
+    logs = [read_session(stream=path) for path in (stream, *child_streams)]
+    paths_by_parent: dict[str | None, set[str]] = {}
+    for log in logs:
+        if log.parent_thread and log.agent_path:
+            paths_by_parent.setdefault(log.parent_thread, set()).add(log.agent_path)
+    for log in logs:
+        log.complete_codex_launches(child_paths=paths_by_parent.get(log.thread, set()))
+    return logs
+
+
+def events(
+    *, stream: Path, offset: int = 0, include_codex_cli: bool = False
+) -> list[Event]:
+    """Read the events used by transcript display and order checks."""
+    return read_session(
+        stream=stream, offset=offset, include_codex_cli=include_codex_cli
+    ).events
 
 
 def excerpt(*, text: str) -> str:

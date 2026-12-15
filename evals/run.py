@@ -26,12 +26,13 @@ lines. `eval.toml` may also give:
   `{ call = "one" }`, or a submission or completion of a direct child, as
   `{ child = "submit" }` or `{ child = "end" }`.
 - `subagents`, the number of subagents that the playing session and its
-  subagents should launch in all as `scena:play` requires. Under Claude
-  Code, launches use the Agent tool with a fresh agent and a task that
-  invokes `scena:play`. Under Codex, launches use `spawn_agent` with none
-  of the launching agent's history. Codex encrypts a subagent's task in
-  its log, so under Codex the task is not checked.
-- `background_subagents`, the number of these launches that use
+  subagents should start in all. Only launches with evidence that the
+  child started count. Launches in the wrong mode count and are reported
+  separately. Under Claude Code, a launch must use the Agent tool with a
+  fresh agent and a task that invokes `scena:play`. Under Codex, a launch
+  must use `spawn_agent` with none of the launching agent's history.
+  Codex encrypts a subagent's task in its log, so the task is not checked.
+- `background_subagents`, the number of these children that start in
   background mode under Claude Code. It is not checked under Codex.
 - `peak_children`, the most direct children that may be active at once,
   measured from confirmed starts to completions.
@@ -50,8 +51,9 @@ run passes if each of these holds, of those that the eval states:
 - the session that played the prompt has events that match the items of
   the order, each after the one before, with no two matched tool calls
   in one response, since a harness can run those concurrently;
-- it launched `subagents` subagents, and `background_subagents` of them
-  in background mode;
+- the launches use the required mode, and the session launched
+  `subagents` subagents, with `background_subagents` of them in background
+  mode;
 - every direct child that started ended, and no more than
   `peak_children` were active at once;
 - the local commands completed exactly the `work` items, with none still
@@ -157,7 +159,7 @@ from functools import cache
 from pathlib import Path
 from time import monotonic
 
-from session_log import Event, entries, events, show
+from session_log import Event, Launch, entries, events, read_sessions, show
 
 REPOSITORY = Path(__file__).resolve().parent.parent
 PLUGIN = REPOSITORY / "plugins" / "scena"
@@ -389,71 +391,26 @@ def differences(*, expected: dict[str, list[str]], folder: Path) -> list[str]:
     return problems
 
 
-def claude_handoffs(*, event: dict, background: bool) -> int:
-    """Return the number of subagents that one of Claude Code's output events launches.
-
-    A subagent counts if an agent of the session, its own or a subagent,
-    launched it with the Agent tool, in the requested mode, and not as a fork,
-    which would have the launching agent's conversation, with a task that
-    invokes scena:play.
-    """
-    if event.get("type") != "assistant":
-        return 0
-    return sum(
-        block["type"] == "tool_use"
-        and block["name"] == "Agent"
-        and bool(block["input"].get("run_in_background")) == background
-        and block["input"].get("subagent_type") != "fork"
-        and "scena:play" in block["input"].get("prompt", "")
-        for block in event["message"]["content"]
-    )
-
-
-def codex_handoffs(*, entry: dict) -> int:
-    """Return the number of subagents that one entry of Codex's session log launches.
-
-    A subagent counts if spawn_agent launched it with none of the launching
-    agent's history.
-    """
-    item = entry.get("payload", {}) if entry.get("type") == "response_item" else {}
-    if item.get("type") != "function_call" or item.get("name") != "spawn_agent":
-        return 0
-    try:
-        arguments = json.loads(item.get("arguments", ""))
-    except json.JSONDecodeError:
-        return 0
-    return int(isinstance(arguments, dict) and arguments.get("fork_turns") == "none")
-
-
-def handoff_problems(
-    *, expected: int | None, folder: Path, background: int | None = None
+def launch_problems(
+    *, launches: list[Launch], expected: int | None, background: int | None
 ) -> list[str]:
-    """Return a problem if a folder's session did not launch the expected subagents.
-
-    The subagents are those that the session and its subagents launched,
-    which Claude Code's output records, and, under Codex, the session's log
-    and the logs of its subagents, kept beside the folder. There is no
-    problem if neither count is expected. The Claude Code background count
-    is checked when the eval specifies it.
-    """
-    if expected is None and background is None:
-        return []
-    streams = [trace(folder=folder), *child_logs(folder=folder)]
-    found = 0
-    background_count = 0
-    for event in (event for stream in streams for event in entries(stream=stream)):
-        found += claude_handoffs(event=event, background=False) + codex_handoffs(
-            entry=event
-        )
-        background_count += claude_handoffs(event=event, background=True)
-    if background is not None and background_count != background:
-        return [f"background subagent count was {background_count}, not {background}"]
-    found += background_count
-    if expected is None or found == expected:
-        return []
-    return [
-        f"the session launched {found} subagents as scena:play requires, not {expected}"
+    """Check launch modes and any expected counts across all depths."""
+    started = [launch for launch in launches if launch.started is not None]
+    problems = [
+        f"subagent launch {launch.child}: {launch.mode_problem}"
+        for launch in started
+        if launch.mode_problem
     ]
+    if expected is not None and len(started) != expected:
+        problems.append(
+            f"the session launched {len(started)} subagents, not {expected}"
+        )
+    background_count = sum(launch.is_background for launch in started)
+    if background is not None and background_count != background:
+        problems.append(
+            f"background subagent count was {background_count}, not {background}"
+        )
+    return problems
 
 
 def matches(*, item: dict[str, str], event: Event) -> bool:
@@ -492,24 +449,28 @@ def work_problems(*, folder: Path, expected: dict | None) -> list[str]:
     return []
 
 
-def peak_problems(*, expected: int | None, trace_events: list[Event]) -> list[str]:
-    """Check that no more direct children were active at once than expected."""
+def peak_problems(*, expected: int | None, launches: list[Launch]) -> list[str]:
+    """Check how many direct children were active at once."""
     if expected is None:
         return []
-    active: set[str] = set()
-    peak = 0
-    for event in trace_events:
-        if event.child is None:
+    timeline = []
+    unfinished = []
+    for launch in launches:
+        if launch.caller is not None or launch.started is None:
             continue
-        if event.text == "start" and event.child not in active:
-            active.add(event.child)
-            peak = max(peak, len(active))
-        elif event.text == "end" and event.child in active:
-            active.remove(event.child)
-        else:
-            return [f"unmatched child {event.text} for {event.child}"]
-    if active:
-        return [f"children with no recorded completion: {', '.join(sorted(active))}"]
+        if launch.ended is None:
+            unfinished.append(launch.child or launch.call_id)
+            continue
+        timeline.extend(((launch.started, False), (launch.ended, True)))
+    if unfinished:
+        return [
+            f"children with no recorded completion: {', '.join(sorted(unfinished))}"
+        ]
+
+    active = peak = 0
+    for _, ended in sorted(timeline):
+        active += -1 if ended else 1
+        peak = max(peak, active)
     if peak > expected:
         return [f"peak active children was {peak}, more than {expected}"]
     return []
@@ -897,21 +858,28 @@ def play_once(
         env=env,
         evaluation=evaluation,
     )
-    trace_events = [
-        event for event in events(stream=trace(folder=folder)) if event.subagent is None
-    ]
+    parent, *children = read_sessions(
+        stream=trace(folder=folder), child_streams=child_logs(folder=folder)
+    )
+    trace_events = [event for event in parent.events if event.subagent is None]
     return folder, [
         *problems,
         *differences(expected=evaluation.files, folder=folder),
         *disorder(order=evaluation.order, trace_events=trace_events),
         *work_problems(folder=folder, expected=evaluation.work),
-        *peak_problems(expected=evaluation.peak_children, trace_events=trace_events),
-        *handoff_problems(
+        *peak_problems(
+            expected=evaluation.peak_children, launches=list(parent.launches.values())
+        ),
+        *launch_problems(
+            launches=[
+                launch
+                for log in (parent, *children)
+                for launch in log.launches.values()
+            ],
             expected=evaluation.subagents,
             background=evaluation.background_subagents
             if args.harness == "claude"
             else None,
-            folder=folder,
         ),
     ]
 
