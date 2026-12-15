@@ -92,6 +92,15 @@ repos:
         language: node
         additional_dependencies: ["prettier@3.8.1"]
         files: \.md$
+        # uncoded sync undoes prettier's changes, so the hooks cannot both pass.
+        exclude: ^\.agents/skills/uncoded-
+      # Generate uncoded's skills and index so they stay current.
+      - id: uncoded-sync
+        name: sync uncoded index and skills
+        entry: uv run uncoded sync
+        language: system
+        pass_filenames: false
+        always_run: true
       - id: remark-validate-links
         name: validate markdown links
         entry: remark --frail --quiet --no-stdout
