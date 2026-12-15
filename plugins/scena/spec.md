@@ -3,10 +3,11 @@
 ## Prompts
 
 A prompt is an XML file, which has no document type declaration, and
-whose root element is `prompt`. The `prompt` element holds zero or more
-includes, then zero or more contexts, then zero or more rules, then zero
-or more routines and handlers in any order. Each routine has a `name`
-attribute. A name is one of the letters `a` to `z` or `A` to `Z`,
+whose root element is `prompt`. An element that holds no content can
+hold white space, which means nothing. The `prompt` element holds zero
+or more includes, then zero or more contexts, then zero or more rules,
+then zero or more routines and handlers in any order. Each routine has a
+`name` attribute. A name is one of the letters `a` to `z` or `A` to `Z`,
 followed by any number of those letters, the digits `0` to `9` and
 hyphens, in any order. No two routines of a prompt have the same name.
 By convention, a prompt's file name ends in `.scena.xml`.
