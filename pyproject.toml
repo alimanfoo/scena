@@ -7,6 +7,7 @@ requires-python = ">=3.12"
 
 [dependency-groups]
 dev = [
+    "complexipy==9.0.0",
     # Keep the inline pin in plugins/scena/skills/author/scripts/check.py in sync.
     # Dependabot updates this manifest. Update the checker pin by hand.
     "lxml==6.2.1",
@@ -41,6 +42,9 @@ source = ["plugins/scena/skills/author/scripts"]
 fail_under = 100
 show_missing = true
 skip_covered = true
+
+[tool.complexipy]
+max-complexity-allowed = 15
 
 [tool.ruff]
 # poc/ is the proof of concept, kept unchanged as a record.

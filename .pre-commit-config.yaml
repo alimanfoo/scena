@@ -59,10 +59,18 @@ repos:
         entry: uv run ruff format
         language: system
         types: [python]
-      # Type-check the whole Python tree so changes to imports are checked too.
+      # Type-check all Scena Python so changes to imports are checked too.
       - id: ty
         name: ty check
-        entry: uv run ty check plugins/scena/skills/author/scripts evals tests scripts
+        entry: uv run ty check
+        args: &scena-python [plugins/scena/skills/author/scripts, evals, tests, scripts]
+        language: system
+        pass_filenames: false
+      # Limit cognitive complexity, which weights nesting in control flow.
+      - id: complexipy
+        name: complexipy
+        entry: uv run complexipy --plain --failed
+        args: *scena-python
         language: system
         pass_filenames: false
       # Agents emit invisible characters by accident, and no reviewer spots

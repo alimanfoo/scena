@@ -704,22 +704,9 @@ def turn_timeout(*, fields: dict, harness: str, path: Path) -> int:
     return limits.get(harness, TIMEOUT)
 
 
-def load(*, folder: Path, harness: str) -> Eval:
-    """Return the eval in a folder.
-
-    Raise ValueError if the folder is not an eval.
-    """
-    if not (folder / PROMPT).is_file():
-        raise ValueError(f"{folder} is not an eval: it holds no {PROMPT}")
-    path = folder / TOML
-    try:
-        fields = tomllib.loads(path.read_text(encoding="utf-8"))
-        files = fields["expect"]["files"]
-    except (OSError, tomllib.TOMLDecodeError, KeyError) as error:
-        raise ValueError(f"{path} does not state [expect.files]") from error
-    if not all(isinstance(lines, list) for lines in files.values()):
-        raise ValueError(f"{path} must give each file's lines as a list")
-    order = fields["expect"].get("order", [])
+def expected_order(*, expected: dict, path: Path) -> list[dict[str, str]]:
+    """Read the expected order of messages, calls and child events."""
+    order = expected.get("order", [])
     if not all(
         isinstance(item, dict)
         and len(item) == 1
@@ -733,6 +720,26 @@ def load(*, folder: Path, harness: str) -> Eval:
         raise ValueError(
             f"{path} must give each item of the order as say, call or child"
         )
+    return order
+
+
+def load(*, folder: Path, harness: str) -> Eval:
+    """Return the eval in a folder.
+
+    Raise ValueError if the folder is not an eval.
+    """
+    if not (folder / PROMPT).is_file():
+        raise ValueError(f"{folder} is not an eval: it holds no {PROMPT}")
+    path = folder / TOML
+    try:
+        fields = tomllib.loads(path.read_text(encoding="utf-8"))
+        expected = fields["expect"]
+        files = expected["files"]
+    except (OSError, tomllib.TOMLDecodeError, KeyError) as error:
+        raise ValueError(f"{path} does not state [expect.files]") from error
+    if not all(isinstance(lines, list) for lines in files.values()):
+        raise ValueError(f"{path} must give each file's lines as a list")
+    order = expected_order(expected=expected, path=path)
     replies = fields.get("replies", [])
     # A reply that begins with a hyphen would be read as an option.
     if not isinstance(replies, list) or not all(
@@ -745,7 +752,7 @@ def load(*, folder: Path, harness: str) -> Eval:
     description = fields.get("description")
     if description is not None and not isinstance(description, str):
         raise ValueError(f"{path} must give its description as a string")
-    work = fields["expect"].get("work")
+    work = expected.get("work")
     if work is not None and not (
         isinstance(work, dict)
         and isinstance(work.get("items"), list)
@@ -761,14 +768,12 @@ def load(*, folder: Path, harness: str) -> Eval:
         folder=folder,
         files=files,
         order=order,
-        subagents=expected_count(
-            expected=fields["expect"], name="subagents", path=path
-        ),
+        subagents=expected_count(expected=expected, name="subagents", path=path),
         background_subagents=expected_count(
-            expected=fields["expect"], name="background_subagents", path=path
+            expected=expected, name="background_subagents", path=path
         ),
         peak_children=expected_count(
-            expected=fields["expect"], name="peak_children", path=path
+            expected=expected, name="peak_children", path=path
         ),
         replies=replies,
         description=description,
