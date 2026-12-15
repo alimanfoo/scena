@@ -242,12 +242,12 @@ entry, in document order. Failure to establish the list or an argument
 propagates before any child starts.
 
 The children execute as for `parallel`, in list order. At most
-`max-concurrent` iterations may be active at once if the attribute is
-present. An iteration is active from the start of its work until that
-work succeeds or fails, including while a background command is running
-to achieve it. A group failure gives each failed entry's position, item
-and reason. On success the reports are in list order. An empty list
-requests no work and produces an empty list of reports.
+`max-concurrent` children may be active at once if the attribute is
+present. A child is active from the start of its work until that work
+succeeds or fails, including while a background command is running to
+achieve it. A group failure gives each failed child's position, item and
+reason. On success the reports are in list order. An empty list requests
+no work and produces an empty list of reports.
 
 ### While
 

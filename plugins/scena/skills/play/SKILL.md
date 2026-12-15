@@ -98,14 +98,14 @@ once.
 
 Do local work yourself, concurrently as capacity permits. For concurrent
 Claude Code Bash calls set `run_in_background: true` and wait for their
-completion notices. A `max-concurrent` slot stays occupied until the
-requested work finishes.
+completion notices. A child stays active, and counts towards
+`max-concurrent`, until its work finishes.
 
 For a mixed group in Claude Code, set `run_in_background: true` on each
 Agent call and carry on with the caller's work. For a group of only
-subagents, you can submit foreground Agent calls in batches that fit the
-available slots or use background Agent calls and track their completion
-notices. Under Codex release finished slots.
+subagents, submit foreground Agent calls in batches of no more children
+than may be active at once, or use background Agent calls and track
+their completion notices. Under Codex release finished slots.
 
 Attempt every child even after a failure. Wait for all started work
 before a catch or the next instruction. Propagate one failure with each

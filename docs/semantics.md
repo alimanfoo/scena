@@ -311,10 +311,10 @@ Each occurrence requests something of the agent:
   empty list requests no work.
 
 A group attempts all children in document or list order, starting the
-next child before waiting whenever capacity permits. An iteration is
-active from the start of its work until it succeeds or fails. An
-explicit `max-concurrent` bounds active iterations of that occurrence.
-Every child that starts must finish before the occurrence completes.
+next child before waiting whenever capacity permits. A child is active
+from the start of its work until it succeeds or fails. An explicit
+`max-concurrent` bounds active children of that occurrence. Every child
+that starts must finish before the occurrence completes.
 
 An occurrence of a `do`, a test, an `items`, a `with-param`, an `assert`
 or a `subagent` element takes a failure when what it requests is not
