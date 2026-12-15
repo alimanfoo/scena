@@ -600,8 +600,7 @@ def check(*, path: Path) -> dict[str, list[Error]]:
     The prompts that it reaches are those that it includes and those that
     its subagents run, and theirs. The routines of a prompt and of the
     prompts that it includes are checked together, for each prompt that is
-    run: the prompt itself and each that a subagent runs. A file that more
-    than one of those prompts includes reports each error once.
+    run: the prompt itself and each that a subagent runs.
     """
     reader = Reader()
     reader.read(path=path)
@@ -662,7 +661,10 @@ def reported(*, name: str, error: Error) -> str:
 
 
 def report(*, path: Path) -> list[str]:
-    """Return the lines that report the errors in a prompt and its includes."""
+    """Return the lines that report the errors in a prompt.
+
+    Include errors in the files that the prompt includes or that its subagents run.
+    """
     return [
         reported(name=name, error=error)
         for name, errors in check(path=path).items()
@@ -676,7 +678,7 @@ def main(*, argv: Sequence[str] | None = None) -> int:
         description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
     )
     parser.add_argument("files", nargs="+", type=Path, metavar="FILE")
-    # Prompts that include one file report its errors once.
+    # An error in a file that several prompts include or run is reported once.
     found = list(
         dict.fromkeys(
             line for path in parser.parse_args(argv).files for line in report(path=path)
