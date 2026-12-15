@@ -106,11 +106,12 @@ output omits some tool calls, so each session's log, from the home, is
 copied beside its folder, and events are read from the log. So is the log
 of each subagent that the session launched, directly or not, with the
 subagent's thread in its name.
-When the runner is interrupted or terminated, it drops the runs that have
-not started and starts no new session, and once the sessions under way
-have ended, it deletes the Codex home.
+When the runner is interrupted or terminated, it starts no more runs or
+turns. It waits for turns already under way, records the evals whose runs
+all finished, deletes the Codex home and exits nonzero.
 
-The runner prints each run's result. It records each eval's result on the
+The runner prints each run's result as it finishes, with counts of finished,
+passed and failed runs. It records an eval as soon as all its runs finish, on the
 branch `eval-results`, in `.eval-results/`, a worktree of the branch that
 it adds if there is none. That folder is in the repository's main checkout,
 even when the runner runs from another of its worktrees, so that every
@@ -152,7 +153,6 @@ import shutil
 import signal
 import subprocess
 import tempfile
-import threading
 import tomllib
 from collections import Counter, defaultdict
 from collections.abc import Generator
@@ -163,6 +163,7 @@ from datetime import UTC, datetime
 from functools import cache
 from itertools import product
 from pathlib import Path
+from queue import SimpleQueue
 from time import monotonic
 from typing import ClassVar
 
@@ -186,8 +187,7 @@ CHECKER_TIMEOUT = 180
 # The largest file that a process the runner starts may write, far beyond any
 # that a session needs.
 FILE_SIZE = 2**26
-# Set when the runner stops, so that no new session starts after an interrupt.
-STOPPED = threading.Event()
+interrupted_by: int | None = None
 UNCOMMITTED = ", with uncommitted changes"
 
 
@@ -221,6 +221,10 @@ class RunResult:
     duration: int
     sessions: dict[str, Path]
     problems: list[str]
+
+
+class RunInterruptedError(Exception):
+    """A run could not start or continue because the runner was interrupted."""
 
 
 def claude_command(*, model: str, effort: str, skill: str, arguments: str) -> list[str]:
@@ -771,8 +775,8 @@ def turn(
     Append the harness's output beside the folder. Raise TimeoutExpired
     after killing a turn that exceeds its limit.
     """
-    if STOPPED.is_set():
-        return ["the runner was interrupted"]
+    if interrupted_by is not None:
+        raise RunInterruptedError
     with (
         folder.with_suffix(".jsonl").open("a", encoding="utf-8") as output,
         subprocess.Popen(
@@ -1348,6 +1352,105 @@ def parse_args() -> argparse.Namespace:
     return args
 
 
+@contextmanager
+def handle_interrupts() -> Generator[None]:
+    """Stop scheduling on a signal without interrupting result collection."""
+    global interrupted_by
+
+    def stop(*notification: *tuple[int, object]) -> None:
+        global interrupted_by
+        interrupted_by = notification[0]
+
+    signals = (signal.SIGINT, signal.SIGTERM)
+    handlers = {signum: signal.signal(signum, stop) for signum in signals}
+    try:
+        yield
+    finally:
+        interrupted_by = None
+        for signum, handler in handlers.items():
+            signal.signal(signum, handler)
+
+
+def run_outcome(
+    *, args: argparse.Namespace, env: dict[str, str], evaluation: Eval
+) -> RunResult | BaseException:
+    """Capture a worker error so it reaches the collector like any other outcome."""
+    try:
+        if interrupted_by is not None:
+            raise RunInterruptedError
+        return run_once(evaluation=evaluation, out=args.out, args=args, env=env)
+    except BaseException as error:
+        return error
+
+
+def completed_runs(
+    *, args: argparse.Namespace, env: dict[str, str]
+) -> Generator[tuple[Eval, int, RunResult]]:
+    """Start at most the worker limit and yield finished runs in completion order."""
+    pending = iter(product(args.evals, range(args.runs)))
+    completed: SimpleQueue[tuple[Eval, int, RunResult | BaseException]] = SimpleQueue()
+
+    def execute(*, evaluation: Eval, number: int) -> None:
+        outcome = run_outcome(args=args, env=env, evaluation=evaluation)
+        completed.put((evaluation, number, outcome))
+
+    def submit(*, pool: ThreadPoolExecutor) -> bool:
+        if interrupted_by is not None or (run := next(pending, None)) is None:
+            return False
+        evaluation, number = run
+        pool.submit(execute, evaluation=evaluation, number=number)
+        return True
+
+    with ThreadPoolExecutor(max_workers=args.jobs) as pool:
+        active = sum(submit(pool=pool) for _ in range(args.jobs))
+        while active:
+            evaluation, number, outcome = completed.get()
+            active -= 1
+            if isinstance(outcome, RunResult):
+                yield evaluation, number, outcome
+            elif not isinstance(outcome, RunInterruptedError):
+                raise outcome
+            active += submit(pool=pool)
+
+
+def record_runs(
+    *, args: argparse.Namespace, checkout: str, env: dict[str, str]
+) -> list[Path]:
+    """Print completed runs and write each eval as soon as its results are ready."""
+    total = len(args.evals) * args.runs
+    passed = 0
+    results: dict[str, dict[int, RunResult]] = defaultdict(dict)
+    paths = []
+    for finished, (evaluation, number, result) in enumerate(
+        completed_runs(args=args, env=env), start=1
+    ):
+        name = evaluation.folder.name
+        passed += not result.problems
+        verdict = "FAIL" if result.problems else "PASS"
+        progress = f"[{finished}/{total}: {passed} passed, {finished - passed} failed]"
+        line = " ".join([progress, verdict, name, *map(str, result.sessions.values())])
+        print(
+            line,
+            *result.problems,
+            sep="\n  ",
+            flush=True,
+        )
+        runs = results[name]
+        runs[number] = result
+        if len(runs) == args.runs:
+            paths.append(
+                record(
+                    args=args,
+                    checkout=checkout,
+                    evaluation=evaluation,
+                    run_results=[runs[number] for number in range(args.runs)],
+                    when=datetime.now(UTC),
+                )
+            )
+            del results[name]
+    return paths
+
+
 def main() -> None:
     """Run each eval the given number of times, and record the results."""
     args = parse_args()
@@ -1368,54 +1471,13 @@ def main() -> None:
     limit_file_size()
     checkout = commit()
     add_worktree()
-    run_results = {evaluation.folder.name: [] for evaluation in args.evals}
-    # Termination is handled as an interrupt is, so that the harness's
-    # environment is removed.
-    signal.signal(signal.SIGTERM, signal.default_int_handler)
-    pool = ThreadPoolExecutor(max_workers=args.jobs)
-    with harness_env(args=args) as env:
-        try:
-            runs = [
-                (
-                    evaluation.folder.name,
-                    pool.submit(
-                        run_once,
-                        evaluation=evaluation,
-                        out=args.out,
-                        args=args,
-                        env=env,
-                    ),
-                )
-                for evaluation in args.evals
-                for _ in range(args.runs)
-            ]
-            for name, run in runs:
-                result = run.result()
-                verdict = "FAIL" if result.problems else "PASS"
-                print(
-                    " ".join([verdict, name, *map(str, result.sessions.values())]),
-                    *result.problems,
-                    sep="\n  ",
-                )
-                run_results[name].append(result)
-        finally:
-            # The runs that have not started are dropped, no new session
-            # starts, and those under way end before the environment is
-            # removed.
-            STOPPED.set()
-            pool.shutdown(cancel_futures=True)
-    when = datetime.now(UTC)
-    records = [
-        record(
-            args=args,
-            checkout=checkout,
-            evaluation=evaluation,
-            run_results=run_results[evaluation.folder.name],
-            when=when,
-        )
-        for evaluation in args.evals
-    ]
-    print("Recorded in", *records, sep="\n  ")
+    with handle_interrupts(), harness_env(args=args) as env:
+        paths = record_runs(args=args, checkout=checkout, env=env)
+        if paths:
+            print("Recorded in", *paths, sep="\n  ")
+        if interrupted_by is not None:
+            print(f"Stopped by {signal.Signals(interrupted_by).name}.")
+            raise SystemExit(128 + interrupted_by)
 
 
 if __name__ == "__main__":
