@@ -43,6 +43,21 @@ file that they named and the files that it includes or that its
 subagents execute. The checker finds no error, and the files the author
 wrote or changed follow the formatting convention.
 
+## Check a prompt
+
+**Goal:** find errors in an existing prompt while preserving its files.
+
+**Preconditions:** the `scena` plugin is installed in Claude Code or
+Codex, and uv has a writable cache.
+
+1. The user runs `scena:check` with the path of the prompt.
+2. The skill runs the checker on that path with `uv run`.
+3. The skill reports each diagnostic verbatim, or confirms that the
+   checker found no errors.
+
+**Success guarantee:** the user receives the check result, and the
+prompt and the files it refers to are unchanged.
+
 ## Format a prompt
 
 **Goal:** the named prompts follow Scena's layout convention.

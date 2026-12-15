@@ -83,21 +83,17 @@
         </test>
         <call routine="ask">
           <with-param name="question">May I run every release eval for
-          both skills on Codex and Claude Code?</with-param>
+          each applicable skill on Codex and Claude Code?</with-param>
         </call>
       </if>
       <do>
         Identify the clean head of the release branch as the revision to
-        measure. Ensure .eval-results is the worktree of eval-results
-        before starting the four runners.
+        measure. Ensure .eval-results is the worktree of eval-results.
+        Read the skill and harness choices from
+        `uv run evals/run.py --help`.
       </do>
       <for-all>
-        <items>
-          <item>play on codex</item>
-          <item>play on claude</item>
-          <item>author on codex</item>
-          <item>author on claude</item>
-        </items>
+        <items select="each skill and harness pairing from the help"/>
         <do>
           Run every eval for this skill and harness as described in
           AGENTS.md and wait for the runner to finish, whatever its exit

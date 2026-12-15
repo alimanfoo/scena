@@ -120,13 +120,14 @@ repos:
         entry: uv run plugins/scena/skills/format/scripts/format_prompt.py
         language: system
         files: *scena-xml
-        exclude: &prompt-errors ^tests/(schema/invalid|check)/
+        exclude: ^tests/(schema/invalid|check)/
       - id: check-prompts
         name: check prompts
-        entry: uv run plugins/scena/skills/author/scripts/check.py
+        entry: uv run plugins/scena/skills/check/scripts/check.py
         language: system
         files: *scena-xml
-        exclude: *prompt-errors
+        # The check-skill eval needs a prompt with a checker diagnostic.
+        exclude: ^(tests/(schema/invalid|check)/|evals/check-invalid-prompt/prompt\.scena\.xml$)
       # Claude Code's validator checks each manifest, but passes a skill whose
       # front matter does not parse, so validate-skills checks the skills.
       - id: validate-marketplace

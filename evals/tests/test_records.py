@@ -155,13 +155,18 @@ def test_eval_record_round_trip(*, tmp_path):
 @pytest.fixture
 def report_records(*, tmp_path, monkeypatch):
     evals = tmp_path / "evals"
-    for name in ("described", "play-only"):
+    for name in ("described", "play-only", "check-only"):
         folder = evals / name
         folder.mkdir(parents=True)
         (folder / run.PROMPT).touch()
         description = 'description = "Write a prompt."\n' if name == "described" else ""
+        diagnostic = (
+            '[expect]\ndiagnostic = "prompt.scena.xml:1: test error"\n'
+            if name == "check-only"
+            else ""
+        )
         (folder / run.TOML).write_text(
-            description + "[expect.files]\n", encoding="utf-8"
+            description + diagnostic + "[expect.files]\n", encoding="utf-8"
         )
     git("init", "--quiet", cwd=tmp_path)
     git("add", "evals", cwd=tmp_path)
@@ -184,6 +189,7 @@ def report_records(*, tmp_path, monkeypatch):
     for name, combinations in [
         ("described", ("play-claude", "play-codex", "author-claude", "author-codex")),
         ("play-only", ("play-claude", "play-codex")),
+        ("check-only", ("check-claude", "check-codex")),
     ]:
         (records / name).mkdir(parents=True)
         for combination in combinations:
@@ -218,12 +224,14 @@ def test_report_summarizes_every_applicable_record(*, report_records, capsys):
     assert "scena:play on codex — 4 of 4 runs passed" in output
     assert "scena:author on claude — 1 of 2 runs passed" in output
     assert "scena:author on codex — 2 of 2 runs passed" in output
-    assert "Overall — 11 of 12 runs passed" in output
+    assert "scena:check on claude — 2 of 2 runs passed" in output
+    assert "scena:check on codex — 2 of 2 runs passed" in output
+    assert "Overall — 15 of 16 runs passed" in output
     assert (
         "described, scena:author on claude, run 2 — "
         "playing: log.txt holds ['amber'], not ['blue']" in output
     )
-    assert "Report complete — 0 of 6 records unusable" in output
+    assert "Report complete — 0 of 8 records unusable" in output
 
 
 @pytest.mark.parametrize(
@@ -264,8 +272,8 @@ def test_report_flags_an_unusable_record(*, case, diagnostic, report_records, ca
 
     assert stopped.value.code == 1
     output = capsys.readouterr().out
-    assert "Overall — 9 of 10 runs passed" in output
-    assert "Report incomplete — 1 of 6 records unusable" in output
+    assert "Overall — 13 of 14 runs passed" in output
+    assert "Report incomplete — 1 of 8 records unusable" in output
     (problem,) = [
         line for line in output.splitlines() if "play-only, scena:play on codex" in line
     ]

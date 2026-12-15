@@ -1,0 +1,6 @@
+purpose = "Report the checker's diagnostic verbatim and leave the prompt unchanged."
+
+[expect]
+diagnostic = 'prompt.scena.xml:3: <call> names no routine of its file or of the files that it includes, "missing"'
+
+[expect.files]

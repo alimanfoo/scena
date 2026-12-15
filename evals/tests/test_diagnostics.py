@@ -2,6 +2,7 @@
 
 import argparse
 import json
+import os
 import subprocess
 from dataclasses import replace
 
@@ -64,6 +65,33 @@ def test_order_matches_consecutive_words_in_one_call():
             run.Event(kind="say", text="heron", response="2"),
         ],
     ) == ["no event matched call 'end' after say 'heron'"]
+
+
+@pytest.mark.parametrize("absolute", [False, True])
+@pytest.mark.parametrize("json_output", [False, True])
+def test_check_eval_matches_the_report_to_the_checker_result(
+    *, tmp_path, absolute, json_output
+):
+    diagnostic = 'prompt.scena.xml:3: no routine named "missing"'
+    reported = f"{tmp_path}{os.sep}{diagnostic}" if absolute else diagnostic
+    output = json.dumps({"output": reported + "\n"}) if json_output else reported
+    call = replace(
+        bash(command="uv run check.py prompt.scena.xml", response="1"), call_id="check"
+    )
+    result = run.Event(kind="result", text=output, response="2", call_id="check")
+    say = run.Event(kind="say", text=reported, response="3")
+
+    assert run.reported_diagnostic(
+        diagnostic=diagnostic, folder=tmp_path, events=[call, result, say]
+    )
+    assert not run.reported_diagnostic(
+        diagnostic=diagnostic, folder=tmp_path, events=[call, say]
+    )
+    assert not run.reported_diagnostic(
+        diagnostic=diagnostic,
+        folder=tmp_path,
+        events=[call, replace(result, call_id="another-call"), say],
+    )
 
 
 def claude_call(*, tool):
