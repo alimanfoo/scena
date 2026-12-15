@@ -3,6 +3,8 @@
     uv run evals/run.py --harness claude --skill play [--runs N] [--jobs N]
         [--model M] [--effort E] [--out DIR] [EVAL...]
 
+    uv run evals/run.py --show LOG
+
 Each eval is a folder that holds `prompt.scena.xml`, a prompt, and
 `eval.toml`, which states the eval's `purpose` and, in `[expect]`, as
 `files` or the table `[expect.files]`, the lines that each file should
@@ -64,7 +66,10 @@ eval with a description.
 
 Each session runs in a new folder with a random name, so that the agent
 takes no hints from the name, and the harness's output is kept beside the
-folder, under the same name, for inspection. A prompt is played in a
+folder, under the same name, for inspection. The default output directory
+is `$XDG_CACHE_HOME/scena-evals` or `~/.cache/scena-evals` when
+`XDG_CACHE_HOME` is unset or empty. The runner leaves this directory in
+place, and it can be deleted freely. A prompt is played in a
 folder that holds the optional work.py fixture and the prompt files of the eval's
 folder, or of the author's: each file whose name ends in `.scena.xml`, at the
 same path, so that the files that the prompt includes are there. An author's run
@@ -77,8 +82,11 @@ checker, exceeds its time limit. The default is 180 seconds. An eval can
 set a per-turn limit for a harness, for example `turn_timeout.codex = 360`
 at the top of eval.toml. The checker always has 180 seconds. A turn that
 exceeds its limit is stopped, with every process that descends from its
-harness, and no process that the runner starts may write a file larger
-than 64 MiB, so that a runaway command cannot fill the disk. Claude Code
+harness, and the runner reports its last recorded tool call. An order
+failure names the first unmatched item and the preceding match, or the
+two tool calls matched in one response. No process the runner starts
+may write a file larger than 64 MiB, so a runaway command cannot fill
+the disk. Claude Code
 does not update itself during the evals, since its new version would pass
 that limit.
 
@@ -111,12 +119,21 @@ run, and its result recorded, apart from the others. The runner does not
 commit the records. A record gives the commit that was checked out when the
 runs began, and whether the working tree had changes that were not
 committed. It lists each run with its problems, numbered in the order in
-which the runs were made. For an eval of `scena:author`, the prompt that
+which the runs were made. Each entry gives the run's start time in UTC,
+its duration in whole seconds and the paths of its session logs, with
+Codex subagent logs listed after their session's log. An author's sessions
+are labelled `write` and `play`. For an eval of `scena:author`, the prompt that
 the author wrote in run n, if any, is copied beside the record, as
 `<eval>/author-<harness>-<n>.scena.xml`, and each other prompt file that
 the author wrote, such as one that the prompt includes, into the folder
 `<eval>/author-<harness>-<n>/`, at the same path, in place of those of the
 last run.
+
+`--show LOG` prints agent messages, tool inputs and shortened results
+from a Claude Code stream or a Codex session log. It also reads Codex CLI
+output when the session log is unavailable. Claude Code's embedded subagent
+activity and Codex's child logs and reports carry subagent labels. Open a
+Codex subagent's own log to read its tool activity.
 """
 
 import argparse
@@ -138,6 +155,9 @@ from dataclasses import dataclass
 from datetime import UTC, datetime
 from functools import cache
 from pathlib import Path
+from time import monotonic
+
+from session_log import Event, entries, events, show
 
 REPOSITORY = Path(__file__).resolve().parent.parent
 PLUGIN = REPOSITORY / "plugins" / "scena"
@@ -185,13 +205,12 @@ class Eval:
 
 @dataclass(frozen=True)
 class RunResult:
-    """The problems of one run of an eval, and the prompt that its author wrote.
+    """One run's timing, session folders by role and problems."""
 
-    The prompt is None in a run of scena:play, or when the author wrote none.
-    """
-
+    started: datetime
+    duration: int
+    sessions: dict[str, Path]
     problems: list[str]
-    prompt: Path | None
 
 
 def claude_command(*, model: str, effort: str, skill: str, arguments: str) -> list[str]:
@@ -298,13 +317,7 @@ def identity(*, output: Path) -> str | None:
 
     Claude Code's output names the session, and Codex's names its thread.
     """
-    for line in output.read_text(encoding="utf-8").splitlines():
-        try:
-            event = json.loads(line)
-        except json.JSONDecodeError:
-            continue
-        if not isinstance(event, dict):
-            continue
+    for event in entries(stream=output):
         if event.get("type") == "thread.started":
             return event["thread_id"]
         if "session_id" in event:
@@ -376,134 +389,6 @@ def differences(*, expected: dict[str, list[str]], folder: Path) -> list[str]:
     return problems
 
 
-@dataclass(frozen=True)
-class Event:
-    """A message line, tool call, or direct child submission or completion.
-
-    The text is the line, or the tool call's arguments as JSON. The response
-    identifies the response, or the child notification for a completion.
-    """
-
-    kind: str
-    text: str
-    response: str
-    child: str | None = None
-
-
-def lines(*, text: str, response: str) -> list[Event]:
-    """Return the lines of a message as events."""
-    return [
-        Event(kind="say", text=line.strip(), response=response)
-        for line in text.splitlines()
-    ]
-
-
-def claude_events(*, event: dict, children: set[str]) -> list[Event]:
-    """Return the events in one of Claude Code's output events.
-
-    Children holds the IDs of the parent's Agent calls awaiting completion.
-    Claude Code also reports progress of other tools and of nested agents.
-    """
-    if event.get("parent_tool_use_id"):
-        return []
-    child = event.get("tool_use_id")
-    if child in children:
-        if event.get("subtype") == "task_started":
-            return [Event(kind="child", text="start", response=child, child=child)]
-        if event.get("subtype") == "task_notification" and event.get("status") in (
-            "completed",
-            "failed",
-            "stopped",
-        ):
-            children.remove(child)
-            return [Event(kind="child", text="end", response=child, child=child)]
-    if event.get("type") != "assistant":
-        return []
-    return claude_response(message=event["message"], children=children)
-
-
-def claude_response(*, message: dict, children: set[str]) -> list[Event]:
-    """Read a response and remember the tools that submit children."""
-    response = message["id"]
-    found = []
-    for block in message["content"]:
-        if block["type"] == "text":
-            found += lines(text=block["text"], response=response)
-        elif block["type"] == "tool_use":
-            if block["name"] == "Agent":
-                children.add(block["id"])
-                found.append(Event(kind="child", text="submit", response=response))
-            found.append(
-                Event(kind="call", text=json.dumps(block["input"]), response=response)
-            )
-    return found
-
-
-def codex_child_start(*, output: object, response: str) -> list[Event]:
-    """Read the task name from a successful spawn result."""
-    if not isinstance(output, str):
-        return []
-    try:
-        result = json.loads(output)
-    except json.JSONDecodeError:
-        return []
-    if isinstance(result, dict) and isinstance(child := result.get("task_name"), str):
-        return [Event(kind="child", text="start", response=response, child=child)]
-    return []
-
-
-def codex_events(*, entry: dict, response: str, spawns: set[str]) -> list[Event]:
-    """Return the events in one entry of Codex's session log.
-
-    The log records each item of a response apart, so each item is a
-    response of its own.
-    """
-    if entry.get("type") != "response_item":
-        return []
-    item = entry["payload"]
-    if item["type"] == "function_call_output" and item.get("call_id") in spawns:
-        spawns.remove(item["call_id"])
-        return codex_child_start(output=item["output"], response=response)
-    if item["type"] == "message" and item["role"] == "assistant":
-        text = "".join(part.get("text", "") for part in item["content"])
-        return lines(text=text, response=response)
-    if item["type"] == "agent_message" and any(
-        part.get("text", "").startswith("Message Type: FINAL_ANSWER\n")
-        for part in item["content"]
-    ):
-        return [
-            Event(kind="child", text="end", response=response, child=item.get("author"))
-        ]
-    if item["type"].endswith("_call"):
-        call = Event(kind="call", text=json.dumps(item), response=response)
-        found = [call]
-        if item.get("name") == "spawn_agent":
-            spawns.add(item["call_id"])
-            found.insert(0, Event(kind="child", text="submit", response=response))
-        return found
-    return []
-
-
-def events(*, stream: Path) -> list[Event]:
-    """Return the lines of the agent's messages and its tool calls, in order.
-
-    The stream is Claude Code's output, or Codex's session log. Thinking is
-    not an event. Lines that are not JSON, such as warnings, are skipped.
-    """
-    found = []
-    children: set[str] = set()
-    spawns: set[str] = set()
-    for number, line in enumerate(stream.read_text(encoding="utf-8").splitlines()):
-        try:
-            event = json.loads(line)
-        except json.JSONDecodeError:
-            continue
-        found += claude_events(event=event, children=children) + codex_events(
-            entry=event, response=str(number), spawns=spawns
-        )
-    return found
-
-
 def claude_handoffs(*, event: dict, background: bool) -> int:
     """Return the number of subagents that one of Claude Code's output events launches.
 
@@ -553,27 +438,15 @@ def handoff_problems(
     """
     if expected is None and background is None:
         return []
-    streams = [trace(folder=folder), *folder.parent.glob(f"{folder.name}.*.log.jsonl")]
+    streams = [trace(folder=folder), *child_logs(folder=folder)]
     found = 0
     background_count = 0
-    for line in (
-        line
-        for stream in streams
-        for line in stream.read_text(encoding="utf-8").splitlines()
-    ):
-        try:
-            event = json.loads(line)
-        except json.JSONDecodeError:
-            continue
+    for event in (event for stream in streams for event in entries(stream=stream)):
         found += claude_handoffs(event=event, background=False) + codex_handoffs(
             entry=event
         )
         background_count += claude_handoffs(event=event, background=True)
-    if (
-        background is not None
-        and not folder.with_suffix(".log.jsonl").exists()
-        and background_count != background
-    ):
+    if background is not None and background_count != background:
         return [f"background subagent count was {background_count}, not {background}"]
     found += background_count
     if expected is None or found == expected:
@@ -650,18 +523,25 @@ def disorder(*, order: list[dict[str, str]], trace_events: list[Event]) -> list[
     response.
     """
     remaining = iter(trace_events)
-    calls = []
+    calls: dict[str, str] = {}
+    previous = "the start of the session"
+    batched = None
     for item in order:
+        kind, text = next(iter(item.items()))
+        expected = f"{kind} {text!r}"
         event = next(
             (event for event in remaining if matches(item=item, event=event)), None
         )
         if event is None:
-            return [f"the session's events do not match the order {order}"]
+            return [f"no event matched {expected} after {previous}"]
+        previous = expected
         if event.kind == "call":
-            calls.append(event.response)
-    if len(set(calls)) < len(calls):
-        return [f"two tool calls of the order {order} are in one response"]
-    return []
+            if (first := calls.get(event.response)) is not None and batched is None:
+                batched = f"{first} and {expected} are in one response"
+            calls.setdefault(event.response, expected)
+            if event.tool:
+                previous = f"{expected} ({event.tool})"
+    return [batched] if batched else []
 
 
 def checker_errors(*, folder: Path) -> list[str]:
@@ -792,23 +672,22 @@ def keep_codex_log(*, folder: Path, env: dict[str, str]) -> None:
     thread = identity(output=folder.with_suffix(".jsonl"))
     if not thread:
         return
-    for log in Path(env["CODEX_HOME"]).glob("sessions/**/rollout-*.jsonl"):
+    for log in codex_logs(env=env):
         if log.name.endswith(f"{thread}.jsonl"):
             shutil.copy(log, folder.with_suffix(".log.jsonl"))
             continue
-        with log.open(encoding="utf-8") as lines:
-            first = lines.readline()
-        try:
-            entry = json.loads(first)
-        except json.JSONDecodeError:
-            continue
-        meta = entry.get("payload", {}) if isinstance(entry, dict) else {}
+        meta = next(entries(stream=log), {}).get("payload", {})
         if (
             isinstance(meta, dict)
             and meta.get("session_id") == thread
             and meta.get("id")
         ):
             shutil.copy(log, folder.parent / f"{folder.name}.{meta['id']}.log.jsonl")
+
+
+def codex_logs(*, env: dict[str, str]) -> Generator[Path]:
+    """Find the session logs in the runner's Codex home."""
+    yield from Path(env["CODEX_HOME"]).glob("sessions/**/rollout-*.jsonl")
 
 
 def trace(*, folder: Path) -> Path:
@@ -819,6 +698,30 @@ def trace(*, folder: Path) -> Path:
     """
     log = folder.with_suffix(".log.jsonl")
     return log if log.exists() else folder.with_suffix(".jsonl")
+
+
+def child_logs(*, folder: Path) -> list[Path]:
+    """Return the retained Codex subagent logs for a session's folder."""
+    return sorted(folder.parent.glob(f"{folder.name}.*.log.jsonl"))
+
+
+def codex_log_offset(*, env: dict[str, str], thread: str | None, harness: str) -> int:
+    """Find where a resumed turn will start appending to its Codex log."""
+    if harness != "codex" or thread is None:
+        return 0
+    for log in codex_logs(env=env):
+        if log.name.endswith(f"{thread}.jsonl"):
+            return log.stat().st_size
+    return 0
+
+
+def timeout_problem(*, timeout: int, stream: Path, offset: int) -> str:
+    """Describe the timeout and the timed-out turn's last tool call."""
+    problem = f"the turn did not end within {timeout} seconds"
+    for event in reversed(events(stream=stream, offset=offset, include_codex_cli=True)):
+        if event.kind == "call" and event.subagent is None:
+            return f"{problem}; last call: {event.tool}"
+    return f"{problem}; no tool call recorded"
 
 
 def session(
@@ -839,7 +742,12 @@ def session(
 
     work_fixture = (folder / "work.py").exists()
 
-    def run_turn(*, command: list[str]) -> list[str]:
+    log_offset = output_offset = 0
+
+    def run_turn(*, command: list[str], thread: str | None = None) -> list[str]:
+        nonlocal log_offset, output_offset
+        output_offset = output.stat().st_size
+        log_offset = codex_log_offset(env=env, thread=thread, harness=args.harness)
         if args.harness == "claude" and work_fixture:
             options = command.index("--allowedTools") + 1
             command[options] += " Bash(./work.py:*)"
@@ -847,22 +755,39 @@ def session(
             command=command, folder=folder, env=env, timeout=evaluation.turn_timeout
         )
 
-    arguments = PROMPT if skill == "play" else f"{PROMPT} {evaluation.description}"
-    problems = run_turn(command=command(args=args, skill=skill, arguments=arguments))
-    replies = evaluation.replies if skill == "play" else []
-    for reply in replies:
-        if problems:
-            break
-        found = identity(output=output)
-        if found is None:
-            problems = ["the harness's output names no session to resume"]
-            break
-        problems = run_turn(
-            command=resume_command(args=args, identity=found, reply=reply)
-        )
-    if args.harness == "codex":
-        keep_codex_log(folder=folder, env=env)
-    return problems
+    try:
+        try:
+            arguments = (
+                PROMPT if skill == "play" else f"{PROMPT} {evaluation.description}"
+            )
+            problems = run_turn(
+                command=command(args=args, skill=skill, arguments=arguments)
+            )
+            replies = evaluation.replies if skill == "play" else []
+            for reply in replies:
+                if problems:
+                    break
+                found = identity(output=output)
+                if found is None:
+                    problems = ["the harness's output names no session to resume"]
+                    break
+                problems = run_turn(
+                    command=resume_command(args=args, identity=found, reply=reply),
+                    thread=found,
+                )
+            return problems
+        finally:
+            if args.harness == "codex":
+                keep_codex_log(folder=folder, env=env)
+    except subprocess.TimeoutExpired:
+        stream = trace(folder=folder)
+        return [
+            timeout_problem(
+                timeout=evaluation.turn_timeout,
+                stream=stream,
+                offset=output_offset if stream == output else log_offset,
+            )
+        ]
 
 
 def turn(
@@ -870,7 +795,8 @@ def turn(
 ) -> list[str]:
     """Run a turn of a harness session in a folder, and return its problems.
 
-    The harness's output is appended to the file beside the folder.
+    Append the harness's output beside the folder. Raise TimeoutExpired
+    after killing a turn that exceeds its limit.
     """
     if STOPPED.is_set():
         return ["the runner was interrupted"]
@@ -889,7 +815,7 @@ def turn(
             status = harness.wait(timeout=timeout)
         except subprocess.TimeoutExpired:
             kill_tree(pid=harness.pid)
-            return [f"the turn did not end within {timeout} seconds"]
+            raise
     return [f"the harness exited with status {status}"] if status else []
 
 
@@ -971,7 +897,9 @@ def play_once(
         env=env,
         evaluation=evaluation,
     )
-    trace_events = events(stream=trace(folder=folder))
+    trace_events = [
+        event for event in events(stream=trace(folder=folder)) if event.subagent is None
+    ]
     return folder, [
         *problems,
         *differences(expected=evaluation.files, folder=folder),
@@ -980,7 +908,9 @@ def play_once(
         *peak_problems(expected=evaluation.peak_children, trace_events=trace_events),
         *handoff_problems(
             expected=evaluation.subagents,
-            background=evaluation.background_subagents,
+            background=evaluation.background_subagents
+            if args.harness == "claude"
+            else None,
             folder=folder,
         ),
     ]
@@ -988,12 +918,13 @@ def play_once(
 
 def author_once(
     *, evaluation: Eval, out: Path, args: argparse.Namespace, env: dict[str, str]
-) -> tuple[list[Path], list[str]]:
+) -> tuple[dict[str, Path], list[str]]:
     """Have the author write the eval's prompt once, then check it and play it.
 
     Return the run's folders and its problems, each labelled with its step.
     """
     folder = new_folder(parent=out)
+    sessions = {"write": folder}
     problems = session(
         args=args,
         skill="author",
@@ -1004,29 +935,37 @@ def author_once(
     if not problems and not (folder / PROMPT).is_file():
         problems = [f"the author wrote no {PROMPT}"]
     if problems:
-        return [folder], [f"writing: {problem}" for problem in problems]
+        return sessions, [f"writing: {problem}" for problem in problems]
     if errors := checker_errors(folder=folder):
-        return [folder], [f"checking: {error}" for error in errors]
+        return sessions, [f"checking: {error}" for error in errors]
     played, problems = play_once(
         source=folder, evaluation=evaluation, out=out, args=args, env=env
     )
-    return [folder, played], [f"playing: {problem}" for problem in problems]
+    sessions["play"] = played
+    return sessions, [f"playing: {problem}" for problem in problems]
 
 
 def run_once(
     *, evaluation: Eval, out: Path, args: argparse.Namespace, env: dict[str, str]
-) -> tuple[list[Path], list[str]]:
-    """Run the eval once for the chosen skill, and return its folders and problems."""
+) -> RunResult:
+    """Run the eval once and measure its duration from when the worker starts."""
+    started = datetime.now(UTC)
+    before = monotonic()
     if args.skill == "author":
-        return author_once(evaluation=evaluation, out=out, args=args, env=env)
-    folder, problems = play_once(
-        source=evaluation.folder,
-        evaluation=evaluation,
-        out=out,
-        args=args,
-        env=env,
+        sessions, problems = author_once(
+            evaluation=evaluation, out=out, args=args, env=env
+        )
+    else:
+        folder, problems = play_once(
+            source=evaluation.folder, evaluation=evaluation, out=out, args=args, env=env
+        )
+        sessions = {"play": folder}
+    return RunResult(
+        started=started,
+        duration=round(monotonic() - before),
+        sessions=sessions,
+        problems=problems,
     )
-    return [folder], problems
 
 
 @cache
@@ -1089,6 +1028,33 @@ def add_worktree() -> None:
         )
 
 
+def display_path(*, path: Path) -> str:
+    """Write an absolute log path, using ~ for the user's home."""
+    absolute = path.resolve()
+    if absolute.is_relative_to(Path.home()):
+        return f"~/{absolute.relative_to(Path.home())}"
+    return str(absolute)
+
+
+def run_lines(*, number: int, result: RunResult) -> list[str]:
+    """Write one numbered run result with its timing and logs."""
+    marker = f"{number}. "
+    indent = " " * len(marker)
+    started = f"{result.started:%Y-%m-%d %H:%M:%S} UTC"
+    lines = [
+        marker + ("; ".join(result.problems) or "passed"),
+        f"{indent}- started {started}, {result.duration} s",
+    ]
+    for label, folder in result.sessions.items():
+        path = display_path(path=trace(folder=folder))
+        lines.append(f"{indent}- {label}: `{path}`")
+        lines.extend(
+            f"{indent}  - subagent: `{display_path(path=log)}`"
+            for log in child_logs(folder=folder)
+        )
+    return lines
+
+
 def record(
     *,
     args: argparse.Namespace,
@@ -1123,10 +1089,6 @@ def record(
         "## Runs",
         "",
     ]
-    lines += [
-        f"{number}. {'; '.join(run_result.problems) or 'passed'}"
-        for number, run_result in enumerate(run_results, start=1)
-    ]
     path.parent.mkdir(exist_ok=True)
     for copy in path.parent.glob(f"{path.stem}-*"):
         if copy.is_dir():
@@ -1134,12 +1096,13 @@ def record(
         else:
             copy.unlink()
     for number, run_result in enumerate(run_results, start=1):
-        if run_result.prompt:
-            shutil.copy(
-                run_result.prompt, path.parent / f"{path.stem}-{number}{SUFFIX}"
-            )
+        lines.extend(run_lines(number=number, result=run_result))
+        if (writer := run_result.sessions.get("write")) and (
+            prompt := writer / PROMPT
+        ).is_file():
+            shutil.copy(prompt, path.parent / f"{path.stem}-{number}{SUFFIX}")
             others = path.parent / f"{path.stem}-{number}"
-            copy_prompts(source=run_result.prompt.parent, folder=others)
+            copy_prompts(source=writer, folder=others)
             (others / PROMPT).unlink()
             if not any(others.iterdir()):
                 others.rmdir()
@@ -1169,22 +1132,35 @@ def selected(*, args: argparse.Namespace, named: bool) -> list[Eval]:
 def parse_args() -> argparse.Namespace:
     """Parse the command line."""
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("--harness", choices=["claude", "codex"], required=True)
-    parser.add_argument("--skill", choices=["play", "author"], required=True)
+    mode = parser.add_mutually_exclusive_group(required=True)
+    mode.add_argument("--harness", choices=["claude", "codex"])
+    mode.add_argument("--show", type=Path, help="print a session log as a conversation")
+    parser.add_argument("--skill", choices=["play", "author"])
     parser.add_argument("--runs", type=int, default=3)
     parser.add_argument("--jobs", type=int, default=8)
     parser.add_argument("--model", help="default: sonnet or gpt-6.1-terra")
     parser.add_argument("--effort", default="low")
     parser.add_argument(
-        "--out", type=Path, default=Path(tempfile.gettempdir()) / "scena-evals"
+        "--out",
+        type=Path,
+        help="default: $XDG_CACHE_HOME/scena-evals or ~/.cache/scena-evals",
     )
     parser.add_argument(
         "evals", type=Path, nargs="*", help="default: every eval of the skill"
     )
     args = parser.parse_args()
+    if args.show is not None:
+        return args
+    if args.skill is None:
+        parser.error("--skill is required when running evals")
     if args.runs < 1:
         parser.error("--runs must be at least 1")
     args.model = args.model or MODELS[args.harness]
+    if args.out is None:
+        cache_home = os.environ.get("XDG_CACHE_HOME")
+        args.out = (
+            Path(cache_home) if cache_home else Path.home() / ".cache"
+        ) / "scena-evals"
     named = bool(args.evals)
     args.evals = [path.resolve() for path in args.evals] or sorted(
         path.parent for path in EVALS.glob(f"*/{PROMPT}")
@@ -1199,6 +1175,12 @@ def parse_args() -> argparse.Namespace:
 def main() -> None:
     """Run each eval the given number of times, and record the results."""
     args = parse_args()
+    if args.show is not None:
+        try:
+            show(stream=args.show.expanduser())
+        except OSError as error:
+            raise SystemExit(str(error)) from error
+        return
     limit_file_size()
     checkout = commit()
     add_worktree()
@@ -1224,17 +1206,14 @@ def main() -> None:
                 for _ in range(args.runs)
             ]
             for name, run in runs:
-                folders, problems = run.result()
-                verdict = "FAIL" if problems else "PASS"
+                result = run.result()
+                verdict = "FAIL" if result.problems else "PASS"
                 print(
-                    " ".join([verdict, name, *map(str, folders)]), *problems, sep="\n  "
+                    " ".join([verdict, name, *map(str, result.sessions.values())]),
+                    *result.problems,
+                    sep="\n  ",
                 )
-                # In an author's run, the first folder is the author's.
-                prompt = folders[0] / PROMPT
-                written = args.skill == "author" and prompt.is_file()
-                run_results[name].append(
-                    RunResult(problems=problems, prompt=prompt if written else None)
-                )
+                run_results[name].append(result)
         finally:
             # The runs that have not started are dropped, no new session
             # starts, and those under way end before the environment is
