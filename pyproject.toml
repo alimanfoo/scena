@@ -17,6 +17,7 @@ dev = [
     "pytest-cov>=7.1.0",
     "ruff==0.17.6",
     "ty==0.0.105",
+    "uncoded==8.0.0",
 ]
 
 [tool.ty.environment]
@@ -48,8 +49,8 @@ skip_covered = true
 max-complexity-allowed = 15
 
 [tool.ruff]
-# poc/ is the proof of concept, kept unchanged as a record.
-extend-exclude = ["poc"]
+# poc/ is kept as a record; .uncoded/ contains generated index files.
+extend-exclude = ["poc", ".uncoded"]
 
 [tool.ruff.lint]
 preview = true
@@ -115,3 +116,7 @@ convention = "pep257"
     "subprocess-without-shell-equals-true",
     "start-process-with-partial-path",
 ]
+
+[tool.uncoded]
+source-roots = ["plugins/scena/skills/author/scripts", "evals", "tests", "scripts"]
+doc-roots = ["README.md", "AGENTS.md", "docs", "plugins"]
