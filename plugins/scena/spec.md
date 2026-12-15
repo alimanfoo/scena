@@ -88,12 +88,18 @@ change the order in which instructions are executed, other than through
 the truth value of a test, the list that the `items` element of a
 `for-each` or `for-all` element gives, or a failure.
 
-By convention, text that the agent must write or say exactly is in
-double quotes, so that it cannot be read as part of the sentence:
-`Add the heading "Release notes" to README.md.`, for instance. A literal
-value is not in quotes, since it is the value itself. A `select`
-attribute whose text holds double quotes is delimited with single
-quotes: `select='the line after "start" in log.txt'`.
+By convention, single-line text other than code that the agent must
+write or say exactly is in double quotes, so that it cannot be read as
+part of the sentence: `Add the heading "Release notes" to README.md.`,
+for instance. A literal value is not in quotes, since it is the value
+itself. A `select` attribute whose text holds double quotes is delimited
+with single quotes: `select='the line after "start" in log.txt'`.
+
+By convention, a command, a path or other text whose exact characters
+must stay on one line is a Markdown code span, enclosed in backticks.
+Text whose line breaks and indentation must be kept, such as code or
+several lines that the agent must write exactly, is a Markdown fenced
+code block.
 
 ### Do
 
