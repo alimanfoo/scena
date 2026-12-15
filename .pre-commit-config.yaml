@@ -7,8 +7,10 @@ repos:
     hooks:
       - id: trailing-whitespace
         # Trailing whitespace can belong to a Scena literal or code block.
-        exclude: \.scena\.xml$
+        exclude: &scena-xml \.scena\.xml$
       - id: end-of-file-fixer
+        # The prompt formatter writes the final newline in the XML encoding.
+        exclude: *scena-xml
       - id: check-merge-conflict
       # Catch malformed YAML configuration.
       - id: check-yaml
@@ -117,13 +119,13 @@ repos:
         name: format prompts
         entry: uv run plugins/scena/skills/format/scripts/format_prompt.py
         language: system
-        files: &prompt-files \.scena\.xml$
+        files: *scena-xml
         exclude: &prompt-errors ^tests/(schema/invalid|check)/
       - id: check-prompts
         name: check prompts
         entry: uv run plugins/scena/skills/author/scripts/check.py
         language: system
-        files: *prompt-files
+        files: *scena-xml
         exclude: *prompt-errors
       # Claude Code's validator checks each manifest, but passes a skill whose
       # front matter does not parse, so validate-skills checks the skills.

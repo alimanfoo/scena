@@ -83,6 +83,38 @@ def test_long_code_span_and_exact_quote_stay_on_one_line():
     assert f"then say {quote}." in result
 
 
+def test_quote_in_code_does_not_match_a_quote_in_prose():
+    text = '<prompt><say>Run ``echo "one``,\nthen say "hello  world".</say></prompt>'
+    result = formatted(text=text)
+    assert '<say>Run ``echo "one``, then say "hello  world".</say>' in result
+
+
+def test_hard_breaks_keep_their_source_spelling():
+    text = (
+        "<prompt><say>Send a message  \nThen check.\\\nAfter that, stop.</say></prompt>"
+    )
+    result = formatted(text=text)
+    assert "Send a message  \n    Then check.\\\n    After that, stop." in result
+
+
+def test_width_counts_escaped_xml_characters():
+    text = "<prompt><context>" + "one &amp; two " * 10 + "finished.</context></prompt>"
+    result = formatted(text=text)
+    assert max(map(len, result.splitlines())) <= 72
+
+
+def test_nested_markdown_paragraphs_wrap_with_their_prefixes():
+    sentence = "Perform the action and check the result. " * 4 + "Stop."
+    result = formatted(
+        text=f"<prompt><say>- {sentence}\n\n&gt; {sentence}</say></prompt>"
+    )
+    assert "    - Perform the action" in result
+    assert "      the action and" in result
+    assert "    &gt; Perform the action" in result
+    assert sum(line.startswith("    &gt; ") for line in result.splitlines()) > 1
+    assert max(map(len, result.splitlines())) <= 72
+
+
 def test_fenced_code_keeps_indentation_tabs_and_blank_lines():
     result = formatted(
         text="<prompt><routine name='main'><do>Save the following as example.py:\n"
@@ -118,7 +150,8 @@ def test_literals_mixed_content_and_attributes_keep_their_xml_text():
     assert [
         node.attrib for node in etree.fromstring(result.encode()).findall(nodes)
     ] == [node.attrib for node in etree.fromstring(source).findall(nodes)]
-    assert 'that the user named in their latest message."/>' in result
+    assert """select='The path containing "this" """ in result
+    assert "that the user named in their latest message.'/>" in result
 
 
 def test_reflows_prose_with_inconsistent_indentation():
@@ -178,6 +211,21 @@ def test_refuses_to_write_if_wrapping_changes_words(*, tmp_path, monkeypatch, ca
     assert format_prompt.main(argv=[str(path)]) == 1
     assert path.read_bytes() == original
     assert "line 1: formatting <context> changed its words" in capsys.readouterr().err
+
+
+def test_keeps_original_if_replacement_fails(*, tmp_path, monkeypatch, capsys):
+    path = tmp_path / "prompt.scena.xml"
+    original = b"<prompt/>"
+    path.write_bytes(original)
+
+    def failed_replace(*args, **kwargs):
+        raise OSError("replacement failed")
+
+    monkeypatch.setattr(type(path), "replace", failed_replace)
+    assert format_prompt.main(argv=[str(path)]) == 1
+    assert "replacement failed" in capsys.readouterr().err
+    assert path.read_bytes() == original
+    assert list(tmp_path.iterdir()) == [path]
 
 
 def test_runs_as_a_script(*, tmp_path, monkeypatch):

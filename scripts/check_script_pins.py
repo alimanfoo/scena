@@ -13,12 +13,16 @@ METADATA = re.compile(r"(?ms)^# /// script\n(.*?)^# ///$")
 
 def errors(*, dev: list[str]) -> Iterator[str]:
     """Report inline requirements without matching dev dependency pins."""
-    for script in sorted(PLUGIN.rglob("*.py")):
+    for script in sorted(PLUGIN.glob("skills/*/scripts/*.py")):
         metadata = METADATA.search(script.read_text(encoding="utf-8"))
         if metadata is None:
+            yield f"{script}: missing inline script metadata"
             continue
         inline = re.sub(r"(?m)^# ?", "", metadata[1])
-        for pin in tomllib.loads(inline).get("dependencies", []):
+        dependencies = tomllib.loads(inline).get("dependencies", [])
+        if not dependencies:
+            yield f"{script}: missing inline dependency pins"
+        for pin in dependencies:
             if "==" not in pin or pin not in dev:
                 yield f"{script}: {pin} needs an identical pin in {PROJECT}'s dev group"
 

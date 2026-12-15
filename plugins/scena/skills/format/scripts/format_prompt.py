@@ -12,28 +12,37 @@ quoted text, literal values, attribute values, and XML comments.
 Report errors on stderr and exit 1 if any file could not be formatted.
 """
 
+from __future__ import annotations
+
 import argparse
 import re
 import sys
 from codecs import BOM_UTF8, BOM_UTF16_BE, BOM_UTF16_LE, BOM_UTF32_BE, BOM_UTF32_LE
-from collections.abc import Sequence
 from io import BytesIO
 from pathlib import Path
-from typing import Literal
+from tempfile import NamedTemporaryFile
+from typing import TYPE_CHECKING, Literal
+from xml.sax.saxutils import escape
 
 import mdformat
 from lxml import etree
 from markdown_it import MarkdownIt
+from markdown_it.rules_inline import backtick
+
+if TYPE_CHECKING:
+    from collections.abc import Sequence
+
+    from markdown_it.rules_inline import StateInline
+    from markdown_it.token import Token
 
 WIDTH = 72
 PROSE = {"context", "rule", "do", "say", "assert", "test"}
 SECTION = {"routine", "whenever"}
-MARKDOWN = MarkdownIt()
 DECLARATION = re.compile(r"\A<\?xml\s.*?\?>", re.DOTALL)
-QUOTED = re.compile(r'"[^"\n]*"')
-# These markers cannot occur in parsed XML or be mistaken for Markdown whitespace.
-QUOTE_SPACE = str.maketrans({" ": "\x01", "\t": "\x02"})
-RESTORE_SPACE = str.maketrans({"\x01": " ", "\x02": "\t"})
+EXACT_TEXT = re.compile(r'"[^"\n]*"|[<>&]')
+HARD_BREAK = re.compile(r"((?<!\\)(?:\\\\)*\\\n| {2,}\n)")
+XML_MARKUP = re.compile(r"<!--.*?-->|<!\[CDATA\[.*?\]\]>|<\?.*?\?>|<[^<>]+>", re.S)
+QUOTED_SELECT = re.compile(r'\sselect="([^"]*&quot;[^"]*)"')
 BOM_ENCODINGS = (
     (BOM_UTF32_BE, "utf-32-be"),
     (BOM_UTF32_LE, "utf-32-le"),
@@ -41,6 +50,48 @@ BOM_ENCODINGS = (
     (BOM_UTF16_LE, "utf-16-le"),
     (BOM_UTF8, "utf-8"),
 )
+
+
+def code_span(*, state: StateInline, silent: bool) -> bool:
+    """Record the source range of an inline code span."""
+    start = state.pos
+    previous_count = len(state.tokens)
+    consumed = backtick(state, silent)
+    if len(state.tokens) > previous_count:
+        state.tokens[-1].meta["source_range"] = (start, state.pos)
+    return consumed
+
+
+def markdown_parser() -> MarkdownIt:
+    """Parse Markdown with source ranges for protected inline code."""
+    parser = MarkdownIt()
+    parser.inline.ruler.at(
+        "backticks", lambda state, silent: code_span(state=state, silent=silent)
+    )
+    return parser
+
+
+MARKDOWN = markdown_parser()
+
+
+class ProtectedText:
+    """Replace text with unbreakable markers of its serialized XML width."""
+
+    def __init__(self, *, marker: str) -> None:
+        """Start with no saved text."""
+        self.marker = marker
+        self.saved: list[str] = []
+
+    def mask(self, *, text: str) -> str:
+        """Save a string and give mdformat an opaque token in its place."""
+        self.saved.append(text)
+        # XML character data cannot contain these non-whitespace controls.
+        return self.marker + "\x02" * (len(escape(text)) - 1)
+
+    def restore(self, *, text: str) -> str:
+        """Restore the strings in their source order."""
+        saved = iter(self.saved)
+        return re.sub(self.marker + "\x02*", lambda _: next(saved), text)
 
 
 def unindent(*, prose: str) -> str:
@@ -54,18 +105,70 @@ def unindent(*, prose: str) -> str:
     return "\n".join(line.removeprefix(margin) for line in lines)
 
 
+def wrap_paragraph(*, inline: Token, width: int | Literal["no"]) -> str:
+    """Wrap Markdown without letting code or quoted text change."""
+    code = ProtectedText(marker="\x01")
+    parts = []
+    start = 0
+    for child in inline.children or ():
+        if child.type == "code_inline":
+            begin, end = child.meta["source_range"]
+            parts.extend(
+                (inline.content[start:begin], code.mask(text=inline.content[begin:end]))
+            )
+            start = end
+    parts.append(inline.content[start:])
+
+    exact = ProtectedText(marker="\x03")
+    source = EXACT_TEXT.sub(lambda match: exact.mask(text=match[0]), "".join(parts))
+    segments = HARD_BREAK.split(source)
+    segments[::2] = [
+        mdformat.text(segment, options={"wrap": width}).rstrip("\n")
+        for segment in segments[::2]
+    ]
+    return code.restore(text=exact.restore(text="".join(segments)))
+
+
 def wrap(*, prose: str, width: int | Literal["no"]) -> str:
-    """Wrap top-level Markdown paragraphs and keep other blocks as written."""
+    """Wrap Markdown paragraphs and keep other blocks as written."""
     lines = prose.split("\n")
-    for token in reversed(MARKDOWN.parse(prose)):
-        if token.type != "paragraph_open" or token.level != 0 or token.map is None:
+    tokens = MARKDOWN.parse(prose)
+    for index in reversed(range(len(tokens))):
+        token = tokens[index]
+        if token.type != "paragraph_open" or token.map is None:
             continue
         start, end = token.map
-        paragraph = "\n".join(lines[start:end])
-        protected = QUOTED.sub(lambda match: match[0].translate(QUOTE_SPACE), paragraph)
-        wrapped = mdformat.text(protected, options={"wrap": width}).rstrip("\n")
-        lines[start:end] = [wrapped.translate(RESTORE_SPACE)]
+        inline = tokens[index + 1]
+        first_line = inline.content.split("\n", 1)[0]
+        prefix = lines[start].rpartition(first_line)[0] if token.level else ""
+        available = (
+            width
+            if width == "no"
+            else max(1, width - len(escape(prefix.expandtabs(4))))
+        )
+        wrapped = wrap_paragraph(inline=inline, width=available).split("\n")
+        continuation = re.sub(r"[^ \t>]", " ", prefix)
+        lines[start:end] = [
+            "\n".join(
+                [prefix + wrapped[0], *(continuation + line for line in wrapped[1:])]
+            )
+        ]
     return "\n".join(lines)
+
+
+def prose_signature(*, prose: str) -> list[tuple]:
+    """Identify Markdown blocks and their words independently of wrapping."""
+    return [
+        (
+            token.type,
+            token.tag,
+            token.attrs,
+            token.markup,
+            token.info,
+            token.content.split(),
+        )
+        for token in MARKDOWN.parse(prose)
+    ]
 
 
 def lay_out_prose(*, element: etree._Element, indent: str, original: str) -> None:
@@ -80,7 +183,7 @@ def lay_out_prose(*, element: etree._Element, indent: str, original: str) -> Non
         formatted = wrap(prose=prose, width=max(1, WIDTH - len(margin)))
         lines = [margin + line if line else line for line in formatted.split("\n")]
         element.text = "\n" + "\n".join(lines) + "\n" + indent
-    if original.split() != formatted.split():
+    if prose_signature(prose=prose) != prose_signature(prose=formatted):
         raise ValueError(
             f"line {element.sourceline}: formatting <{element.tag}> changed its words"
         )
@@ -127,10 +230,44 @@ def format_prompt(*, source: bytes) -> bytes:
         (b"", encoding),
     )
     declaration = DECLARATION.match(source[len(bom) :].decode(encoding))
-    xml = etree.tostring(document, encoding="unicode", pretty_print=True)
+    xml = XML_MARKUP.sub(
+        lambda match: quote_select(match=match),
+        etree.tostring(document, encoding="unicode", pretty_print=True),
+    )
     if declaration is not None:
         xml = declaration[0] + "\n" + xml
     return bom + xml.encode(encoding, errors="xmlcharrefreplace")
+
+
+def quote_select(*, match: re.Match[str]) -> str:
+    """Use single delimiters for select attributes containing double quotes."""
+    tag = match[0]
+    if tag.startswith(("<!", "<?")):
+        return tag
+    return QUOTED_SELECT.sub(
+        lambda attribute: (
+            attribute[0].split('"', 1)[0]
+            + "'"
+            + attribute[1].replace("'", "&apos;").replace("&quot;", '"')
+            + "'"
+        ),
+        tag,
+    )
+
+
+def replace_prompt(*, path: Path, content: bytes) -> None:
+    """Write beside the original and replace it only after the write succeeds."""
+    target = path.resolve()
+    with NamedTemporaryFile(dir=target.parent, delete=False) as temporary:
+        staged = Path(temporary.name)
+        try:
+            temporary.write(content)
+            temporary.close()
+            staged.chmod(target.stat().st_mode)
+            staged.replace(target)
+        finally:
+            temporary.close()
+            staged.unlink(missing_ok=True)
 
 
 def main(*, argv: Sequence[str] | None = None) -> int:
@@ -144,7 +281,7 @@ def main(*, argv: Sequence[str] | None = None) -> int:
             original = path.read_bytes()
             formatted = format_prompt(source=original)
             if formatted != original:
-                path.write_bytes(formatted)
+                replace_prompt(path=path, content=formatted)
         except (OSError, ValueError, LookupError, etree.XMLSyntaxError) as error:
             print(f"{path}: {error}", file=sys.stderr)
             status = 1
