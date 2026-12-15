@@ -1089,6 +1089,7 @@ class EvalRecord:
     """The Markdown record of an eval for one skill, harness and checkout."""
 
     title: str
+    checkout: str
     metadata: dict[str, str]
     runs: list[RecordedRun]
 
@@ -1096,11 +1097,6 @@ class EvalRecord:
     COMMIT: ClassVar[str] = "Commit"
     PASSED: ClassVar[str] = "Passed"
     RUNS: ClassVar[str] = "\n\n## Runs\n\n"
-
-    @property
-    def checkout(self) -> str:
-        """The recorded commit, including any mark of local changes."""
-        return self.metadata[self.COMMIT]
 
     @property
     def passed(self) -> int:
@@ -1114,7 +1110,11 @@ class EvalRecord:
 
     def write(self, *, path: Path) -> None:
         """Write the metadata and numbered runs to a Markdown file."""
-        metadata = {**self.metadata, self.PASSED: self.tally}
+        metadata = {
+            **self.metadata,
+            self.COMMIT: self.checkout,
+            self.PASSED: self.tally,
+        }
         heading = "\n".join(
             [
                 f"# {self.title}",
@@ -1138,6 +1138,7 @@ class EvalRecord:
         tally = metadata.pop(cls.PASSED, None)
         record = cls(
             title=title.removeprefix("# "),
+            checkout=metadata.pop(cls.COMMIT, ""),
             metadata=metadata,
             runs=[
                 RecordedRun.read(number=number, block=block)
@@ -1146,11 +1147,7 @@ class EvalRecord:
                 )
             ],
         )
-        if (
-            not title.startswith("# ")
-            or cls.COMMIT not in metadata
-            or tally != record.tally
-        ):
+        if not title.startswith("# ") or not record.checkout or tally != record.tally:
             raise ValueError("missing title or commit, or inconsistent run tally")
         return record
 
@@ -1186,9 +1183,9 @@ def record(
         title=record_title(
             name=evaluation.folder.name, skill=args.skill, harness=args.harness
         ),
+        checkout=checkout,
         metadata={
             "Date": f"{when:%Y-%m-%d %H:%M} UTC",
-            EvalRecord.COMMIT: checkout,
             "Harness": version(harness=args.harness),
             "Model": args.model,
             "Effort": args.effort,
@@ -1240,20 +1237,20 @@ def selected(*, folders: list[Path], skill: str, named: bool) -> list[Eval]:
     return [evaluation for evaluation in evals if evaluation.description is not None]
 
 
-def measured_record(*, path: Path, title: str, checkout: str) -> EvalRecord:
+def measured_record(*, path: Path, title: str, checkout: str) -> EvalRecord | str:
     """Return a usable record, or explain why it cannot count toward HEAD."""
     try:
         result = EvalRecord.read(path=path)
-    except FileNotFoundError as error:
-        raise ValueError("missing record") from error
+    except FileNotFoundError:
+        return "missing record"
     except (OSError, ValueError) as error:
-        raise ValueError(f"unreadable record ({error})") from error
+        return f"unreadable record ({error})"
     if result.title != title:
-        raise ValueError(f"record identifies {result.title}")
+        return f"record identifies {result.title}"
     if result.checkout.endswith(UNCOMMITTED):
-        raise ValueError(f"record measured {result.checkout}")
+        return f"record measured {result.checkout}"
     if result.checkout != checkout:
-        raise ValueError(f"record measured another commit ({result.checkout})")
+        return f"record measured another commit ({result.checkout})"
     return result
 
 
@@ -1276,14 +1273,13 @@ def report() -> int:
             name = evaluation.folder.name
             label = f"{name}, {group}"
             path = record_path(name=name, skill=skill, harness=harness)
-            try:
-                result = measured_record(
-                    path=path,
-                    title=record_title(name=name, skill=skill, harness=harness),
-                    checkout=checkout,
-                )
-            except ValueError as error:
-                incomplete.append(f"{label} — {error}")
+            result = measured_record(
+                path=path,
+                title=record_title(name=name, skill=skill, harness=harness),
+                checkout=checkout,
+            )
+            if isinstance(result, str):
+                incomplete.append(f"{label} — {result}")
                 continue
             passed[skill, harness] += result.passed
             total[skill, harness] += len(result.runs)
@@ -1298,9 +1294,7 @@ def report() -> int:
     print(f"Overall — {passed.total()} of {total.total()} runs passed")
     print("\nFailed runs", *(failures or ["None"]), sep="\n  ")
     status = "incomplete" if incomplete else "complete"
-    print(
-        f"\nReport {status} — {expected - len(incomplete)} of {expected} records usable"
-    )
+    print(f"\nReport {status} — {len(incomplete)} of {expected} records unusable")
     if incomplete:
         print("  " + "\n  ".join(incomplete))
     return int(bool(incomplete))

@@ -127,9 +127,9 @@ def test_eval_record_round_trip(*, tmp_path):
     )
     record = run.EvalRecord(
         title="example: scena:author on codex",
+        checkout="abc123, with uncommitted changes",
         metadata={
             "Date": "2026-12-15 20:00 UTC",
-            "Commit": "abc123, with uncommitted changes",
             "Harness": "codex 1.0",
             "Model": "model",
             "Effort": "low",
@@ -223,7 +223,7 @@ def test_report_summarizes_every_applicable_record(*, report_records, capsys):
         "described, scena:author on claude, run 2 — "
         "playing: log.txt holds ['amber'], not ['blue']" in output
     )
-    assert "Report complete — 6 of 6 records usable" in output
+    assert "Report complete — 0 of 6 records unusable" in output
 
 
 @pytest.mark.parametrize(
@@ -265,7 +265,7 @@ def test_report_flags_an_unusable_record(*, case, diagnostic, report_records, ca
     assert stopped.value.code == 1
     output = capsys.readouterr().out
     assert "Overall — 9 of 10 runs passed" in output
-    assert "Report incomplete — 5 of 6 records usable" in output
+    assert "Report incomplete — 1 of 6 records unusable" in output
     (problem,) = [
         line for line in output.splitlines() if "play-only, scena:play on codex" in line
     ]
