@@ -6,6 +6,7 @@ import subprocess
 import sys
 import time
 
+import pytest
 import run
 
 
@@ -34,13 +35,13 @@ def test_turn_that_exceeds_its_limit_kills_what_it_started(*, tmp_path):
         "open('command', 'w').write(str(command.pid)); "
         "time.sleep(60)"
     )
-    problems = run.turn(
-        command=[sys.executable, "-c", harness],
-        folder=folder,
-        env=dict(os.environ),
-        timeout=2,
-    )
-    assert problems == ["the turn did not end within 2 seconds"]
+    with pytest.raises(subprocess.TimeoutExpired):
+        run.turn(
+            command=[sys.executable, "-c", harness],
+            folder=folder,
+            env=dict(os.environ),
+            timeout=2,
+        )
     assert not running(pid=int((folder / "command").read_text()))
 
 

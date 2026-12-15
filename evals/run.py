@@ -80,8 +80,11 @@ checker, exceeds its time limit. The default is 180 seconds. An eval can
 set a per-turn limit for a harness, for example `turn_timeout.codex = 360`
 at the top of eval.toml. The checker always has 180 seconds. A turn that
 exceeds its limit is stopped, with every process that descends from its
-harness, and no process that the runner starts may write a file larger
-than 64 MiB, so that a runaway command cannot fill the disk. Claude Code
+harness, and the runner reports its last recorded tool call. An order
+failure names the first unmatched item and the preceding match, or the
+two tool calls matched in one response. No process the runner starts
+may write a file larger than 64 MiB, so a runaway command cannot fill
+the disk. Claude Code
 does not update itself during the evals, since its new version would pass
 that limit.
 
@@ -394,6 +397,7 @@ class Event:
     text: str
     response: str
     child: str | None = None
+    tool: str | None = None
 
 
 def lines(*, text: str, response: str) -> list[Event]:
@@ -440,7 +444,12 @@ def claude_response(*, message: dict, children: set[str]) -> list[Event]:
                 children.add(block["id"])
                 found.append(Event(kind="child", text="submit", response=response))
             found.append(
-                Event(kind="call", text=json.dumps(block["input"]), response=response)
+                Event(
+                    kind="call",
+                    text=json.dumps(block["input"]),
+                    response=response,
+                    tool=block["name"],
+                )
             )
     return found
 
@@ -481,7 +490,12 @@ def codex_events(*, entry: dict, response: str, spawns: set[str]) -> list[Event]
             Event(kind="child", text="end", response=response, child=item.get("author"))
         ]
     if item["type"].endswith("_call"):
-        call = Event(kind="call", text=json.dumps(item), response=response)
+        call = Event(
+            kind="call",
+            text=json.dumps(item),
+            response=response,
+            tool=item.get("name", item["type"]),
+        )
         found = [call]
         if item.get("name") == "spawn_agent":
             spawns.add(item["call_id"])
@@ -490,7 +504,7 @@ def codex_events(*, entry: dict, response: str, spawns: set[str]) -> list[Event]
     return []
 
 
-def events(*, stream: Path) -> list[Event]:
+def events(*, stream: Path, offset: int = 0) -> list[Event]:
     """Return the lines of the agent's messages and its tool calls, in order.
 
     The stream is Claude Code's output, or Codex's session log. Thinking is
@@ -499,14 +513,17 @@ def events(*, stream: Path) -> list[Event]:
     found = []
     children: set[str] = set()
     spawns: set[str] = set()
-    for number, line in enumerate(stream.read_text(encoding="utf-8").splitlines()):
-        try:
-            event = json.loads(line)
-        except json.JSONDecodeError:
-            continue
-        found += claude_events(event=event, children=children) + codex_events(
-            entry=event, response=str(number), spawns=spawns
-        )
+    with stream.open(encoding="utf-8", errors="replace") as lines:
+        lines.seek(offset)
+        for number, line in enumerate(lines):
+            try:
+                entry = json.loads(line)
+            except json.JSONDecodeError:
+                continue
+            if isinstance(entry, dict):
+                found += claude_events(event=entry, children=children) + codex_events(
+                    entry=entry, response=str(number), spawns=spawns
+                )
     return found
 
 
@@ -656,18 +673,25 @@ def disorder(*, order: list[dict[str, str]], trace_events: list[Event]) -> list[
     response.
     """
     remaining = iter(trace_events)
-    calls = []
+    calls: dict[str, str] = {}
+    previous = "the start of the session"
+    batched = None
     for item in order:
+        kind, text = next(iter(item.items()))
+        expected = f"{kind} {text!r}"
         event = next(
             (event for event in remaining if matches(item=item, event=event)), None
         )
         if event is None:
-            return [f"the session's events do not match the order {order}"]
+            return [f"no event matched {expected} after {previous}"]
+        previous = expected
         if event.kind == "call":
-            calls.append(event.response)
-    if len(set(calls)) < len(calls):
-        return [f"two tool calls of the order {order} are in one response"]
-    return []
+            if (first := calls.get(event.response)) is not None and batched is None:
+                batched = f"{first} and {expected} are in one response"
+            calls.setdefault(event.response, expected)
+            if event.tool:
+                previous = f"{expected} ({event.tool})"
+    return [batched] if batched else []
 
 
 def checker_errors(*, folder: Path) -> list[str]:
@@ -798,7 +822,7 @@ def keep_codex_log(*, folder: Path, env: dict[str, str]) -> None:
     thread = identity(output=folder.with_suffix(".jsonl"))
     if not thread:
         return
-    for log in Path(env["CODEX_HOME"]).glob("sessions/**/rollout-*.jsonl"):
+    for log in codex_logs(env=env):
         if log.name.endswith(f"{thread}.jsonl"):
             shutil.copy(log, folder.with_suffix(".log.jsonl"))
             continue
@@ -817,6 +841,11 @@ def keep_codex_log(*, folder: Path, env: dict[str, str]) -> None:
             shutil.copy(log, folder.parent / f"{folder.name}.{meta['id']}.log.jsonl")
 
 
+def codex_logs(*, env: dict[str, str]) -> Generator[Path]:
+    """Find the session logs in the runner's Codex home."""
+    yield from Path(env["CODEX_HOME"]).glob("sessions/**/rollout-*.jsonl")
+
+
 def trace(*, folder: Path) -> Path:
     """Return the file that records the events of the session in a folder.
 
@@ -830,6 +859,28 @@ def trace(*, folder: Path) -> Path:
 def child_logs(*, folder: Path) -> list[Path]:
     """Return the retained Codex subagent logs for a session's folder."""
     return sorted(folder.parent.glob(f"{folder.name}.*.log.jsonl"))
+
+
+def turn_log_offset(
+    *, harness: str, output: Path, env: dict[str, str], thread: str | None
+) -> int:
+    """Find where a turn will start appending to its session log."""
+    if harness == "claude":
+        return output.stat().st_size
+    if thread is not None:
+        for log in codex_logs(env=env):
+            if log.name.endswith(f"{thread}.jsonl"):
+                return log.stat().st_size
+    return 0
+
+
+def timeout_problem(*, timeout: int, stream: Path, offset: int) -> str:
+    """Describe the timeout and the timed-out turn's last tool call."""
+    problem = f"the turn did not end within {timeout} seconds"
+    for event in reversed(events(stream=stream, offset=offset)):
+        if event.tool is not None:
+            return f"{problem}; last call: {event.tool}"
+    return f"{problem}; no tool call recorded"
 
 
 def session(
@@ -850,7 +901,13 @@ def session(
 
     work_fixture = (folder / "work.py").exists()
 
-    def run_turn(*, command: list[str]) -> list[str]:
+    offset = 0
+
+    def run_turn(*, command: list[str], thread: str | None = None) -> list[str]:
+        nonlocal offset
+        offset = turn_log_offset(
+            harness=args.harness, output=output, env=env, thread=thread
+        )
         if args.harness == "claude" and work_fixture:
             options = command.index("--allowedTools") + 1
             command[options] += " Bash(./work.py:*)"
@@ -858,22 +915,38 @@ def session(
             command=command, folder=folder, env=env, timeout=evaluation.turn_timeout
         )
 
-    arguments = PROMPT if skill == "play" else f"{PROMPT} {evaluation.description}"
-    problems = run_turn(command=command(args=args, skill=skill, arguments=arguments))
-    replies = evaluation.replies if skill == "play" else []
-    for reply in replies:
-        if problems:
-            break
-        found = identity(output=output)
-        if found is None:
-            problems = ["the harness's output names no session to resume"]
-            break
-        problems = run_turn(
-            command=resume_command(args=args, identity=found, reply=reply)
-        )
-    if args.harness == "codex":
-        keep_codex_log(folder=folder, env=env)
-    return problems
+    try:
+        try:
+            arguments = (
+                PROMPT if skill == "play" else f"{PROMPT} {evaluation.description}"
+            )
+            problems = run_turn(
+                command=command(args=args, skill=skill, arguments=arguments)
+            )
+            replies = evaluation.replies if skill == "play" else []
+            for reply in replies:
+                if problems:
+                    break
+                found = identity(output=output)
+                if found is None:
+                    problems = ["the harness's output names no session to resume"]
+                    break
+                problems = run_turn(
+                    command=resume_command(args=args, identity=found, reply=reply),
+                    thread=found,
+                )
+            return problems
+        finally:
+            if args.harness == "codex":
+                keep_codex_log(folder=folder, env=env)
+    except subprocess.TimeoutExpired:
+        return [
+            timeout_problem(
+                timeout=evaluation.turn_timeout,
+                stream=trace(folder=folder),
+                offset=offset,
+            )
+        ]
 
 
 def turn(
@@ -881,7 +954,8 @@ def turn(
 ) -> list[str]:
     """Run a turn of a harness session in a folder, and return its problems.
 
-    The harness's output is appended to the file beside the folder.
+    Append the harness's output beside the folder. Raise TimeoutExpired
+    after killing a turn that exceeds its limit.
     """
     if STOPPED.is_set():
         return ["the runner was interrupted"]
@@ -900,7 +974,7 @@ def turn(
             status = harness.wait(timeout=timeout)
         except subprocess.TimeoutExpired:
             kill_tree(pid=harness.pid)
-            return [f"the turn did not end within {timeout} seconds"]
+            raise
     return [f"the harness exited with status {status}"] if status else []
 
 
