@@ -1,0 +1,3 @@
+{"type":"item.started","item":{"id":"item_4","type":"command_execution","command":"/bin/zsh -lc \"printf 'caught\\\\n' > result.txt\ncat result.txt\"","aggregated_output":"","exit_code":null,"status":"in_progress"}}
+{"type":"item.completed","item":{"id":"item_4","type":"command_execution","command":"/bin/zsh -lc \"printf 'caught\\\\n' > result.txt\ncat result.txt\"","aggregated_output":"caught\n","exit_code":0,"status":"completed"}}
+{"type":"item.completed","item":{"id":"item_5","type":"agent_message","text":"Created [result.txt](/eval/result.txt) containing `caught`."}}

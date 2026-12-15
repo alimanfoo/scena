@@ -130,9 +130,10 @@ the author wrote, such as one that the prompt includes, into the folder
 last run.
 
 `--show LOG` prints agent messages, tool inputs and shortened results
-from a Claude Code stream or a Codex session log. Claude Code's embedded
-subagent activity and Codex's child logs and reports carry subagent
-labels. Open a Codex subagent's own log to read its tool activity.
+from a Claude Code stream or a Codex session log. It also reads Codex CLI
+output when the session log is unavailable. Claude Code's embedded subagent
+activity and Codex's child logs and reports carry subagent labels. Open a
+Codex subagent's own log to read its tool activity.
 """
 
 import argparse
@@ -714,23 +715,20 @@ def child_logs(*, folder: Path) -> list[Path]:
     return sorted(folder.parent.glob(f"{folder.name}.*.log.jsonl"))
 
 
-def turn_log_offset(
-    *, harness: str, output: Path, env: dict[str, str], thread: str | None
-) -> int:
-    """Find where a turn will start appending to its session log."""
-    if harness == "claude":
-        return output.stat().st_size
-    if thread is not None:
-        for log in codex_logs(env=env):
-            if log.name.endswith(f"{thread}.jsonl"):
-                return log.stat().st_size
+def codex_log_offset(*, env: dict[str, str], thread: str | None, harness: str) -> int:
+    """Find where a resumed turn will start appending to its Codex log."""
+    if harness != "codex" or thread is None:
+        return 0
+    for log in codex_logs(env=env):
+        if log.name.endswith(f"{thread}.jsonl"):
+            return log.stat().st_size
     return 0
 
 
 def timeout_problem(*, timeout: int, stream: Path, offset: int) -> str:
     """Describe the timeout and the timed-out turn's last tool call."""
     problem = f"the turn did not end within {timeout} seconds"
-    for event in reversed(events(stream=stream, offset=offset)):
+    for event in reversed(events(stream=stream, offset=offset, include_codex_cli=True)):
         if event.kind == "call" and event.subagent is None:
             return f"{problem}; last call: {event.tool}"
     return f"{problem}; no tool call recorded"
@@ -754,13 +752,12 @@ def session(
 
     work_fixture = (folder / "work.py").exists()
 
-    offset = 0
+    log_offset = output_offset = 0
 
     def run_turn(*, command: list[str], thread: str | None = None) -> list[str]:
-        nonlocal offset
-        offset = turn_log_offset(
-            harness=args.harness, output=output, env=env, thread=thread
-        )
+        nonlocal log_offset, output_offset
+        output_offset = output.stat().st_size
+        log_offset = codex_log_offset(env=env, thread=thread, harness=args.harness)
         if args.harness == "claude" and work_fixture:
             options = command.index("--allowedTools") + 1
             command[options] += " Bash(./work.py:*)"
@@ -793,11 +790,12 @@ def session(
             if args.harness == "codex":
                 keep_codex_log(folder=folder, env=env)
     except subprocess.TimeoutExpired:
+        stream = trace(folder=folder)
         return [
             timeout_problem(
                 timeout=evaluation.turn_timeout,
-                stream=trace(folder=folder),
-                offset=offset,
+                stream=stream,
+                offset=output_offset if stream == output else log_offset,
             )
         ]
 

@@ -62,20 +62,28 @@ def codex_call(*, tool):
     return {"type": "response_item", "payload": {"type": "function_call", "name": tool}}
 
 
-@pytest.mark.parametrize("harness", ["claude", "codex"])
+def codex_cli_call(*, tool):
+    return {
+        "type": "item.started",
+        "item": {"type": "mcp_tool_call", "id": tool, "tool": tool},
+    }
+
+
+@pytest.mark.parametrize(
+    ("harness", "call"),
+    [("claude", claude_call), ("codex", codex_call), ("codex", codex_cli_call)],
+)
 @pytest.mark.parametrize("last_call", ["ScheduleWakeup", None])
 def test_timed_out_turn_names_its_last_call(
-    *, tmp_path, monkeypatch, harness, last_call
+    *, tmp_path, monkeypatch, harness, call, last_call
 ):
     evaluation = run.load(folder=run.EVALS / "yield-answer", harness=harness)
     folder = tmp_path / "eval"
     folder.mkdir()
     stream = folder.with_suffix(".jsonl")
-    call = claude_call
-    if harness == "codex":
+    if call is codex_call:
         stream = tmp_path / "sessions" / "rollout-test.jsonl"
         stream.parent.mkdir()
-        call = codex_call
 
     def turn(*, command, **_):
         if command == ["begin"]:
@@ -83,7 +91,8 @@ def test_timed_out_turn_names_its_last_call(
                 folder.with_suffix(".jsonl").write_text(
                     '{"type":"thread.started","thread_id":"test"}\n', encoding="utf-8"
                 )
-            stream.write_text(json.dumps(call(tool="Read")) + "\n", encoding="utf-8")
+            with stream.open("a", encoding="utf-8") as log:
+                log.write(json.dumps(call(tool="Read")) + "\n")
             return []
         if last_call:
             with stream.open("a", encoding="utf-8") as log:

@@ -71,7 +71,17 @@ def claude_child(*, entry: dict, children: set[str]) -> list[Event]:
         "stopped",
     ):
         children.remove(child)
-        return [Event(kind="child", text="end", response=child, child=child)]
+        status = entry["status"]
+        summary = entry.get("summary")
+        return [
+            Event(kind="child", text="end", response=child, child=child),
+            Event(
+                kind="notice",
+                text=f"{status}. {summary}" if summary else status,
+                response=child,
+                subagent=child,
+            ),
+        ]
     return []
 
 
@@ -91,8 +101,8 @@ def claude_events(*, entry: dict, children: set[str]) -> list[Event]:
                 subagent=subagent,
                 call_id=block.get("tool_use_id"),
             )
-            for block in entry["message"]["content"]
-            if isinstance(block, dict) and block["type"] == "tool_result"
+            for block in (entry.get("message") or {}).get("content") or []
+            if isinstance(block, dict) and block.get("type") == "tool_result"
         ]
     return claude_child(entry=entry, children=children) if subagent is None else []
 
@@ -214,7 +224,48 @@ def codex_subagent(*, metadata: dict) -> str | None:
     return None
 
 
-def events(*, stream: Path, offset: int = 0) -> list[Event]:
+def codex_cli_events(*, entry: dict, response: str) -> list[Event]:
+    """Read the agent text and tools that Codex includes in CLI output."""
+    item = entry["item"]
+    kind = item["type"]
+    if kind == "agent_message" and entry["type"] == "item.completed":
+        return lines(text=item["text"], response=response)
+    if kind not in {
+        "command_execution",
+        "collab_tool_call",
+        "file_change",
+        "mcp_tool_call",
+        "web_search",
+    }:
+        return []
+    call_id = item["id"]
+    if entry["type"] == "item.started":
+        tool_input = item.get("command", item.get("arguments"))
+        return [
+            Event(
+                kind="call",
+                text=result_text(
+                    content=tool_input if tool_input is not None else item
+                ),
+                response=response,
+                tool=item.get("tool", kind),
+                call_id=call_id,
+            )
+        ]
+    result = item.get("aggregated_output", item.get("result", item.get("status", "")))
+    return [
+        Event(
+            kind="result",
+            text=result_text(content=result),
+            response=response,
+            call_id=call_id,
+        )
+    ]
+
+
+def events(
+    *, stream: Path, offset: int = 0, include_codex_cli: bool = False
+) -> list[Event]:
     """Read a session's messages, tool activity and direct child lifetime events."""
     found = []
     children: set[str] = set()
@@ -234,7 +285,11 @@ def events(*, stream: Path, offset: int = 0) -> list[Event]:
                 for event in response
             )
         else:
-            found += claude_events(entry=entry, children=children)
+            is_codex_cli = entry.get("type") in {"item.started", "item.completed"}
+            if is_codex_cli and include_codex_cli:
+                found += codex_cli_events(entry=entry, response=str(number))
+            else:
+                found += claude_events(entry=entry, children=children)
     return found
 
 
@@ -248,7 +303,7 @@ def excerpt(*, text: str) -> str:
 def show(*, stream: Path) -> None:
     """Print a session with each tool call and result on its own line."""
     calls = {}
-    for event in events(stream=stream):
+    for event in events(stream=stream, include_codex_cli=True):
         speaker = f"Subagent {event.subagent}" if event.subagent else "Agent"
         if event.kind == "say":
             print(f"{speaker}: {event.text}")
@@ -260,3 +315,5 @@ def show(*, stream: Path) -> None:
             tool = event.call_id and calls.get(event.call_id)
             label = f"{tool} result" if tool else "Tool result"
             print(f"{speaker} | {label}: {excerpt(text=event.text)}")
+        elif event.kind == "notice":
+            print(f"{speaker}: {excerpt(text=event.text)}")

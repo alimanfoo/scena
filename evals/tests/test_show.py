@@ -25,6 +25,7 @@ FIXTURES = Path(__file__).with_name("fixtures")
                 "Subagent child | Read result: 1 <?xml",
                 'Subagent child called Bash: {"command": "echo during >> log.txt',
                 "Subagent child | Bash result: before during\n",
+                'Subagent child: completed. I appended the line "during"',
                 'Agent called Bash: {"command": "echo after >> log.txt',
                 "Agent | Bash result: before during after\n",
                 "Agent: `log.txt` now contains `before`, `during` and `after`",
@@ -50,6 +51,14 @@ FIXTURES = Path(__file__).with_name("fixtures")
                 "Subagent child: wren\n",
             ],
         ),
+        (
+            "codex-cli.jsonl",
+            [
+                "Agent called command_execution:",
+                "Agent | command_execution result: caught\n",
+                "Agent: Created [result.txt](/eval/result.txt) containing `caught`.",
+            ],
+        ),
     ],
 )
 def test_show_prints_a_conversation(*, log, expected):
@@ -62,4 +71,16 @@ def test_show_prints_a_conversation(*, log, expected):
     )
     positions = [result.stdout.index(text) for text in expected]
     assert positions == sorted(positions)
-    assert "…\n" in result.stdout
+    if log != "codex-cli.jsonl":
+        assert "…\n" in result.stdout
+
+
+def test_show_reads_through_incomplete_claude_user_entry(*, tmp_path, capsys):
+    source = (FIXTURES / "claude.jsonl").read_text(encoding="utf-8")
+    first, rest = source.split("\n", 1)
+    log = tmp_path / "log.jsonl"
+    log.write_text(f'{first}\n{{"type":"user"}}\n{rest}', encoding="utf-8")
+
+    run.show(stream=log)
+
+    assert "Agent | Bash result: before during after\n" in capsys.readouterr().out
