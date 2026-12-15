@@ -142,3 +142,10 @@ repos:
         language: python
         files: ^(plugins/scena/\.claude-plugin/plugin\.json|\.claude-plugin/marketplace\.json|docs/changelog\.md)$
         pass_filenames: false
+      # Dependabot updates the dev dependency but not the checker's inline pin.
+      - id: check-lxml-pin
+        name: check that the checker and tests use the same lxml pin
+        entry: python scripts/check_lxml_pin.py
+        language: python
+        files: ^(pyproject\.toml|plugins/scena/skills/author/scripts/check\.py)$
+        pass_filenames: false
