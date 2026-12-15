@@ -1,1 +1,1 @@
-includes/invalid.scena.xml:3: Expecting an element , got nothing
+includes{sep}invalid.scena.xml:3: Expecting an element , got nothing

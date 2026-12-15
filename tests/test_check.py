@@ -1,15 +1,18 @@
 """Test that the checker reports the errors in the prompts in `tests/check/`.
 
 Beside each prompt in `tests/check/` is a file of the same name with
-`.stdout` in place of `.scena.xml`, which holds what the checker prints
-for the prompt. It is empty for a prompt that has no errors. The other
+`.stdout` in place of `.scena.xml`, which holds the expected output.
+Placeholders mark native path separators and filesystem error messages.
+The file is empty for a prompt that has no errors. The other
 prompts that they include are in `tests/check/includes/`, and those that
 their subagents run in `tests/check/subagents/`, and these have no output
 of their own.
 """
 
+import os
 import runpy
 import sys
+from functools import cache
 from operator import attrgetter
 from pathlib import Path
 from types import SimpleNamespace
@@ -22,9 +25,21 @@ CASES = Path(__file__).resolve().parent / "check"
 SUFFIX = ".scena.xml"
 
 
+@cache
+def filesystem_messages():
+    with pytest.raises(FileNotFoundError) as missing:
+        (CASES / "includes/missing.scena.xml").stat()
+    with pytest.raises((IsADirectoryError, PermissionError)) as directory:
+        (CASES / "includes").read_bytes()
+    return {
+        "missing_file": missing.value.strerror,
+        "read_directory": directory.value.strerror,
+    }
+
+
 def expected(*, name):
     path = CASES / f"{name.removesuffix(SUFFIX)}.stdout"
-    return path.read_text(encoding="utf-8")
+    return path.read_text(encoding="utf-8").format(sep=os.sep, **filesystem_messages())
 
 
 @pytest.mark.parametrize(
@@ -49,7 +64,8 @@ def test_check_reports_the_errors_in_each_file_in_turn(*, monkeypatch, capsys):
 def test_check_reports_a_file_that_it_cannot_read(*, tmp_path, monkeypatch, capsys):
     monkeypatch.chdir(tmp_path)
     status = check.main(argv=["missing.scena.xml"])
-    assert capsys.readouterr().out == "missing.scena.xml: No such file or directory\n"
+    message = filesystem_messages()["missing_file"]
+    assert capsys.readouterr().out == f"missing.scena.xml: {message}\n"
     assert status == 1
 
 
