@@ -84,7 +84,8 @@ A callback is a separate task with its own calls. Only prompt-level
 contexts and rules carry over. Return, exit or uncaught failure ends
 only the current task. Report that failure and finish other work. With
 only outstanding reports left, let Claude Code deliver them on a later
-turn, or wait with `wait_agent` on Codex. Never sleep or poll.
+turn, or wait with `wait_agent` on Codex. Never sleep, poll or schedule
+a wakeup.
 
 ## parallel and for-all
 
