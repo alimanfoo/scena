@@ -1,10 +1,7 @@
-{
-  "proseWrap": "always",
-  "printWidth": 72,
-  "overrides": [
-    {
-      "files": "docs/index.md",
-      "options": { "proseWrap": "preserve" }
-    }
-  ]
-}
+proseWrap: always
+printWidth: 72
+overrides:
+  - files: docs/index.md
+    options:
+      # Python-Markdown requires the paragraph attribute on its own line.
+      proseWrap: preserve
