@@ -14,8 +14,9 @@ repos:
       - id: check-toml
       # Prevent private keys from being committed.
       - id: detect-private-key
-      # Keep oversized additions out of Git history.
+      # Check file sizes in CI, where no additions are staged.
       - id: check-added-large-files
+        args: [--enforce-all]
       # Remove UTF-8 byte-order marks from the start of files.
       - id: fix-byte-order-marker
       # Keep tracked paths usable in Windows checkouts.

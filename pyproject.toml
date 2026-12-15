@@ -23,6 +23,8 @@ dev = [
 [tool.ty.environment]
 # Match the import paths pytest supplies for the checker and eval runner.
 extra-paths = ["plugins/scena/skills/author/scripts", "evals"]
+# Match the Linux CI job for the POSIX-only eval runner on any host.
+python-platform = "linux"
 
 [tool.pytest.ini_options]
 testpaths = ["tests", "evals/tests"]
