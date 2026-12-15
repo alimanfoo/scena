@@ -19,6 +19,11 @@ codex plugin marketplace add alimanfoo/scena
 codex plugin add scena@scena
 ```
 
+To check a prompt you wrote or edited, invoke `scena:check` with its
+file path, for example `scena:check my-prompt.scena.xml`. The skill
+reports the checker's diagnostics verbatim and leaves the files
+unchanged.
+
 ## The cheese shop
 
 You are the customer in Monty Python's cheese shop. The agent is the

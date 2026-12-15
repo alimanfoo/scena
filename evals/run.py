@@ -170,7 +170,7 @@ from session_log import Event, Launch, entries, read_session, read_sessions, sho
 
 REPOSITORY = Path(__file__).resolve().parent.parent
 PLUGIN = REPOSITORY / "plugins" / "scena"
-CHECKER = PLUGIN / "skills" / "author" / "scripts" / "check.py"
+CHECKER = PLUGIN / "skills" / "check" / "scripts" / "check.py"
 EVALS = REPOSITORY / "evals"
 SUFFIX = ".scena.xml"
 PROMPT = f"prompt{SUFFIX}"

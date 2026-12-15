@@ -40,12 +40,12 @@ kinds, and its kind determines what checks it.
 
 ## Schema
 
-`plugins/scena/skills/author/scripts/scena.rng` is a RELAX NG schema, in
+`plugins/scena/skills/check/scripts/scena.rng` is a RELAX NG schema, in
 XML syntax, that defines the elements and attributes of a valid prompt.
 
 ## Checker
 
-The checker is `plugins/scena/skills/author/scripts/check.py`, a Python
+The checker is `plugins/scena/skills/check/scripts/check.py`, a Python
 script that is run with `uv run`. It declares its dependency on lxml in
 inline script metadata, so uv installs lxml in an environment of the
 script's own.
@@ -53,9 +53,9 @@ script's own.
 The checker validates a prompt against the schema, and applies the
 requirements that the schema cannot express. The checker is the only
 component that reads the schema when it runs, so the schema is beside
-it. Its docstring defines its interface, on which `scena:author`, the
-tests and the eval runner rely: what it prints for each error, and its
-exit status.
+it. Its docstring defines the diagnostic format and exit status.
+`scena:check`, `scena:author`, the tests and the eval runner rely on
+that interface.
 
 ## Formatter
 
@@ -71,6 +71,8 @@ hook run the same script.
 
 - `scena:author`, in `skills/author/SKILL.md`, reads the specification
   and runs the checker and formatter.
+- `scena:check`, in `skills/check/SKILL.md`, runs the checker on the
+  prompt the user names and reports its errors verbatim.
 - `scena:format`, in `skills/format/SKILL.md`, runs the formatter on the
   files the user names.
 - `scena:play`, in `skills/play/SKILL.md`, holds only the instructions

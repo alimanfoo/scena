@@ -123,7 +123,7 @@ repos:
         exclude: &prompt-errors ^tests/(schema/invalid|check)/
       - id: check-prompts
         name: check prompts
-        entry: uv run plugins/scena/skills/author/scripts/check.py
+        entry: uv run plugins/scena/skills/check/scripts/check.py
         language: system
         files: *scena-xml
         exclude: *prompt-errors
