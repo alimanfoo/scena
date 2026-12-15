@@ -25,13 +25,8 @@ lines. `eval.toml` may also give:
   or a word in the arguments of one of its tool calls, as
   `{ call = "one" }`, or a submission or completion of a direct child, as
   `{ child = "submit" }` or `{ child = "end" }`.
-- `subagents`, the number of subagents that the playing session and its
-  subagents should start in all. Only launches with evidence that the
-  child started count. Launches in the wrong mode count and are reported
-  separately. Under Claude Code, a launch must use the Agent tool with a
-  fresh agent and a task that invokes `scena:play`. Under Codex, a launch
-  must use `spawn_agent` with none of the launching agent's history.
-  Codex encrypts a subagent's task in its log, so the task is not checked.
+- `subagents`, the number of confirmed launches by the playing session
+  and its subagents at every depth.
 - `background_subagents`, the number of these children that start in
   background mode under Claude Code. It is not checked under Codex.
 - `peak_children`, the most direct children that may be active at once,
@@ -51,14 +46,19 @@ run passes if each of these holds, of those that the eval states:
 - the session that played the prompt has events that match the items of
   the order, each after the one before, with no two matched tool calls
   in one response, since a harness can run those concurrently;
-- the launches use the required mode, and the session launched
-  `subagents` subagents, with `background_subagents` of them in background
-  mode;
+- it launched `subagents` subagents, and `background_subagents` of them
+  in background mode;
 - every direct child that started ended, and no more than
   `peak_children` were active at once;
 - the local commands completed exactly the `work` items, with none still
   active, before the join, and no more than its `peak` were active at
   once.
+
+The runner checks every confirmed launch's mode regardless of the expected
+counts. Under Claude Code, a launch must use the Agent tool with a fresh
+agent and a task that invokes `scena:play`. Under Codex, a launch must use
+`spawn_agent` with none of the launching agent's history. Codex encrypts the
+task in its log, so the runner only checks the mode.
 
 Codex's log records each item of a response apart, so under Codex the
 check of tool calls in one response cannot fail. The events of a subagent
@@ -159,7 +159,7 @@ from functools import cache
 from pathlib import Path
 from time import monotonic
 
-from session_log import Event, Launch, entries, events, read_sessions, show
+from session_log import Event, Launch, entries, read_session, read_sessions, show
 
 REPOSITORY = Path(__file__).resolve().parent.parent
 PLUGIN = REPOSITORY / "plugins" / "scena"
@@ -683,7 +683,8 @@ def codex_log_offset(*, env: dict[str, str], thread: str | None, harness: str) -
 def timeout_problem(*, timeout: int, stream: Path, offset: int) -> str:
     """Describe the timeout and the timed-out turn's last tool call."""
     problem = f"the turn did not end within {timeout} seconds"
-    for event in reversed(events(stream=stream, offset=offset, include_codex_cli=True)):
+    log = read_session(stream=stream, offset=offset, include_codex_cli=True)
+    for event in reversed(log.events):
         if event.kind == "call" and event.subagent is None:
             return f"{problem}; last call: {event.tool}"
     return f"{problem}; no tool call recorded"

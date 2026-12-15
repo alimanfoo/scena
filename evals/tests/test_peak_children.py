@@ -6,7 +6,7 @@ from dataclasses import replace
 
 import pytest
 import run
-from session_log import read_sessions
+from session_log import read_session, read_sessions
 
 
 def claude_request(*, child, caller=None, **arguments):
@@ -236,7 +236,7 @@ def test_claude_duplicate_terminal_notice_emits_one_order_event(*, tmp_path):
         ],
     )
     order = [{"child": "end"}]
-    events = run.events(stream=stream)
+    events = read_session(stream=stream).events
     assert not run.disorder(order=order, trace_events=events)
     assert run.disorder(order=order * 2, trace_events=events)
 

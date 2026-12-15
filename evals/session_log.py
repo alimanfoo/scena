@@ -1,7 +1,6 @@
 """Read eval session logs from Claude Code and Codex."""
 
 import json
-from collections import defaultdict
 from collections.abc import Iterator
 from dataclasses import dataclass, field, replace
 from pathlib import Path
@@ -18,7 +17,6 @@ class Event:
     kind: str
     text: str
     response: str
-    reporter: str | None = None
     tool: str | None = None
     subagent: str | None = None
     call_id: str | None = None
@@ -32,16 +30,16 @@ class Launch:
     caller: str | None
     mode_problem: str | None
     is_background: bool = False
-    task_name: str | None = None
+    pending_task_name: str | None = None
     child: str | None = None
     started: int | None = None
     ended: int | None = None
-    has_result: bool = False
     has_notice: bool = False
 
     def start(self, *, child: str, position: int | None = None) -> None:
         """Confirm a child exists and retain its first recorded start position."""
         self.child = self.child or child
+        self.pending_task_name = None
         if self.started is None:
             self.started = position
 
@@ -56,21 +54,17 @@ class SessionLog:
     agent: str | None = None
     parent_thread: str | None = None
     agent_path: str | None = None
+    codex_reports: dict[str, list[int]] = field(default_factory=dict)
 
     def complete_codex_launches(self, *, child_paths: set[str]) -> None:
         """Reconcile child headers and reports with native spawn results."""
-        reports = defaultdict(list)
-        for position, event in enumerate(self.events):
-            if event.reporter:
-                reports[event.reporter].append(position)
-
-        for child in sorted(child_paths | reports.keys()):
+        for child in sorted(child_paths | self.codex_reports.keys()):
             launches = [
                 launch for launch in self.launches.values() if launch.child == child
             ]
             if not launches:
                 launches = [self.codex_launch_without_result(child=child)]
-            ends = iter(reports[child])
+            ends = iter(self.codex_reports.get(child, ()))
             for launch in launches:
                 started = launch.started
                 launch.ended = next(
@@ -83,9 +77,7 @@ class SessionLog:
         candidates = [
             launch
             for launch in self.launches.values()
-            if launch.child is None
-            and not launch.has_result
-            and launch.task_name == name
+            if launch.pending_task_name == name
         ]
         if len(candidates) == 1:
             launch = candidates[0]
@@ -281,15 +273,17 @@ def claude_response(
     return found
 
 
-def codex_report(*, item: dict, response: str) -> list[Event]:
+def codex_report(*, item: dict, response: str, log: SessionLog) -> list[Event]:
     """Read a child's final report delivered to the agent's session."""
     for part in item["content"]:
         text = part.get("text", "")
         if text.startswith("Message Type: FINAL_ANSWER\n"):
             child = item.get("author")
+            if child:
+                log.codex_reports.setdefault(child, []).append(len(log.events))
             _, marker, report = text.partition("\nPayload:\n")
             return [
-                Event(kind="child", text="end", response=response, reporter=child),
+                Event(kind="child", text="end", response=response),
                 *lines(
                     text=report if marker else text,
                     response=response,
@@ -319,7 +313,7 @@ def codex_call(*, item: dict, response: str, log: SessionLog) -> list[Event]:
         log.launches["call", call_id] = Launch(
             caller=log.agent,
             mode_problem=None if mode == "none" else f"used fork_turns={mode!r}",
-            task_name=arguments.get("task_name"),
+            pending_task_name=arguments.get("task_name"),
         )
         found.insert(0, Event(kind="child", text="submit", response=response))
     return found
@@ -330,7 +324,7 @@ def codex_result(*, item: dict, response: str, log: SessionLog) -> list[Event]:
     call_id = item.get("call_id")
     output = item.get("output", "")
     if (launch := log.launches.get(("call", call_id))) is not None:
-        launch.has_result = True
+        launch.pending_task_name = None
         result = object_value(value=output)
         child = result.get("task_name")
         if isinstance(child, str) and child and not result.get("error"):
@@ -352,7 +346,7 @@ def codex_events(*, item: dict, response: str, log: SessionLog) -> list[Event]:
         text = "".join(part.get("text", "") for part in item["content"])
         return lines(text=text, response=response)
     if kind == "agent_message":
-        return codex_report(item=item, response=response)
+        return codex_report(item=item, response=response, log=log)
     if kind.endswith("_call"):
         return codex_call(item=item, response=response, log=log)
     if kind.endswith("_call_output"):
@@ -449,15 +443,6 @@ def read_sessions(*, stream: Path, child_streams: list[Path]) -> list[SessionLog
     return logs
 
 
-def events(
-    *, stream: Path, offset: int = 0, include_codex_cli: bool = False
-) -> list[Event]:
-    """Read the events used by transcript display and order checks."""
-    return read_session(
-        stream=stream, offset=offset, include_codex_cli=include_codex_cli
-    ).events
-
-
 def excerpt(*, text: str) -> str:
     """Fit tool input or output on one line of the transcript."""
     single_line = " ".join(text.split())
@@ -468,7 +453,7 @@ def excerpt(*, text: str) -> str:
 def show(*, stream: Path) -> None:
     """Print the conversation with complete tool inputs and shortened results."""
     calls = {}
-    for event in events(stream=stream, include_codex_cli=True):
+    for event in read_session(stream=stream, include_codex_cli=True).events:
         speaker = f"Subagent {event.subagent}" if event.subagent else "Agent"
         if event.kind == "say":
             print(f"{speaker}: {event.text}")
