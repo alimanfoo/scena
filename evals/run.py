@@ -110,6 +110,12 @@ When the runner is interrupted or terminated, it starts no more runs or
 turns. It waits for turns already under way, records the evals whose runs
 all finished, deletes the Codex home and exits nonzero.
 
+When a Claude Code or Codex turn reports a usage quota rejection, the
+runner starts no more runs and lets those under way finish. It reports
+the rejection and the reset time when supplied, and exits nonzero. An
+eval with a quota-blocked or unfinished run gets no new record. After
+the reset, use `--report` to find missing records and rerun those evals.
+
 The runner prints each run's result as it finishes, with counts of finished,
 passed and failed runs. It records an eval as soon as all its runs finish, on the
 branch `eval-results`, in `.eval-results/`, a worktree of the branch that
@@ -164,10 +170,19 @@ from functools import cache
 from itertools import product
 from pathlib import Path
 from queue import SimpleQueue
+from threading import Event as ThreadEvent
 from time import monotonic
 from typing import ClassVar
 
-from session_log import Event, Launch, entries, read_session, read_sessions, show
+from session_log import (
+    Event,
+    Launch,
+    entries,
+    quota_rejection,
+    read_session,
+    read_sessions,
+    show,
+)
 
 REPOSITORY = Path(__file__).resolve().parent.parent
 PLUGIN = REPOSITORY / "plugins" / "scena"
@@ -188,6 +203,7 @@ CHECKER_TIMEOUT = 180
 # that a session needs.
 FILE_SIZE = 2**26
 interrupted_by: int | None = None
+QUOTA_REACHED = ThreadEvent()
 UNCOMMITTED = ", with uncommitted changes"
 
 
@@ -223,8 +239,12 @@ class RunResult:
     problems: list[str]
 
 
-class RunInterruptedError(Exception):
-    """A run could not start or continue because the runner was interrupted."""
+class RunCancelledError(Exception):
+    """A run could not start or continue because the runner was stopping."""
+
+
+class QuotaRejectedError(Exception):
+    """A harness rejected a turn because its usage quota was exhausted."""
 
 
 def claude_command(*, model: str, effort: str, skill: str, arguments: str) -> list[str]:
@@ -703,6 +723,13 @@ def timeout_problem(*, timeout: int, stream: Path, offset: int) -> str:
     return f"{problem}; no tool call recorded"
 
 
+def check_quota(*, output: Path, offset: int, harness: str) -> None:
+    """Stop a run as soon as its harness rejects a turn for its usage quota."""
+    if rejection := quota_rejection(stream=output, offset=offset, harness=harness):
+        QUOTA_REACHED.set()
+        raise QuotaRejectedError(f"{rejection} ({output})")
+
+
 def session(
     *,
     args: argparse.Namespace,
@@ -730,7 +757,9 @@ def session(
         if args.harness == "claude" and work_fixture:
             options = command.index("--allowedTools") + 1
             command[options] += " Bash(./work.py:*)"
-        return turn(command=command, folder=folder, env=env, timeout=TURN_TIMEOUT)
+        problems = turn(command=command, folder=folder, env=env, timeout=TURN_TIMEOUT)
+        check_quota(output=output, offset=output_offset, harness=args.harness)
+        return problems
 
     try:
         try:
@@ -776,7 +805,7 @@ def turn(
     after killing a turn that exceeds its limit.
     """
     if interrupted_by is not None:
-        raise RunInterruptedError
+        raise RunCancelledError
     with (
         folder.with_suffix(".jsonl").open("a", encoding="utf-8") as output,
         subprocess.Popen(
@@ -1372,12 +1401,15 @@ def handle_interrupts() -> Generator[None]:
 
 
 def run_outcome(
-    *, args: argparse.Namespace, env: dict[str, str], evaluation: Eval
+    *,
+    args: argparse.Namespace,
+    env: dict[str, str],
+    evaluation: Eval,
 ) -> RunResult | BaseException:
     """Capture a worker error so it reaches the collector like any other outcome."""
     try:
-        if interrupted_by is not None:
-            raise RunInterruptedError
+        if interrupted_by is not None or QUOTA_REACHED.is_set():
+            raise RunCancelledError
         return run_once(evaluation=evaluation, out=args.out, args=args, env=env)
     except BaseException as error:
         return error
@@ -1385,8 +1417,9 @@ def run_outcome(
 
 def completed_runs(
     *, args: argparse.Namespace, env: dict[str, str]
-) -> Generator[tuple[Eval, int, RunResult]]:
+) -> Generator[tuple[Eval, int, RunResult | QuotaRejectedError]]:
     """Start at most the worker limit and yield finished runs in completion order."""
+    QUOTA_REACHED.clear()
     pending = iter(product(args.evals, range(args.runs)))
     completed: SimpleQueue[tuple[Eval, int, RunResult | BaseException]] = SimpleQueue()
 
@@ -1395,9 +1428,11 @@ def completed_runs(
         completed.put((evaluation, number, outcome))
 
     def submit(*, pool: ThreadPoolExecutor) -> bool:
-        if interrupted_by is not None or (run := next(pending, None)) is None:
+        if interrupted_by is not None or QUOTA_REACHED.is_set():
             return False
-        evaluation, number = run
+        if (pending_run := next(pending, None)) is None:
+            return False
+        evaluation, number = pending_run
         pool.submit(execute, evaluation=evaluation, number=number)
         return True
 
@@ -1406,25 +1441,32 @@ def completed_runs(
         while active:
             evaluation, number, outcome = completed.get()
             active -= 1
-            if isinstance(outcome, RunResult):
+            if isinstance(outcome, (RunResult, QuotaRejectedError)):
                 yield evaluation, number, outcome
-            elif not isinstance(outcome, RunInterruptedError):
+            elif not isinstance(outcome, RunCancelledError):
                 raise outcome
             active += submit(pool=pool)
 
 
 def record_runs(
     *, args: argparse.Namespace, checkout: str, env: dict[str, str]
-) -> list[Path]:
+) -> None:
     """Print completed runs and write each eval as soon as its results are ready."""
     total = len(args.evals) * args.runs
-    passed = 0
+    finished = passed = 0
+    stopped_for_quota = False
     results: dict[str, dict[int, RunResult]] = defaultdict(dict)
     paths = []
-    for finished, (evaluation, number, result) in enumerate(
-        completed_runs(args=args, env=env), start=1
-    ):
+    for evaluation, number, result in completed_runs(args=args, env=env):
         name = evaluation.folder.name
+        if isinstance(result, QuotaRejectedError):
+            if not stopped_for_quota:
+                print(
+                    f"Stopped for {args.harness} quota in {name}. {result}", flush=True
+                )
+            stopped_for_quota = True
+            continue
+        finished += 1
         passed += not result.problems
         verdict = "FAIL" if result.problems else "PASS"
         progress = f"[{finished}/{total}: {passed} passed, {finished - passed} failed]"
@@ -1448,7 +1490,10 @@ def record_runs(
                 )
             )
             del results[name]
-    return paths
+    if paths:
+        print("Recorded in", *paths, sep="\n  ")
+    if stopped_for_quota:
+        raise SystemExit(1)
 
 
 def main() -> None:
@@ -1472,9 +1517,7 @@ def main() -> None:
     checkout = commit()
     add_worktree()
     with handle_interrupts(), harness_env(args=args) as env:
-        paths = record_runs(args=args, checkout=checkout, env=env)
-        if paths:
-            print("Recorded in", *paths, sep="\n  ")
+        record_runs(args=args, checkout=checkout, env=env)
         if interrupted_by is not None:
             print(f"Stopped by {signal.Signals(interrupted_by).name}.")
             raise SystemExit(128 + interrupted_by)

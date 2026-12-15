@@ -1,8 +1,11 @@
 """Read eval session logs from Claude Code and Codex."""
 
 import json
+import re
 from collections.abc import Iterator
+from contextlib import suppress
 from dataclasses import dataclass, field, replace
+from datetime import UTC, datetime
 from pathlib import Path
 
 
@@ -133,6 +136,79 @@ def result_text(*, content: object) -> str:
             if isinstance(part, dict)
         )
     return json.dumps(content)
+
+
+def claude_quota_message(*, entry: dict) -> str | None:
+    """Recognize a usage-limit message supplied by Claude Code itself."""
+    if entry.get("error") != "rate_limit" or not entry.get("isApiErrorMessage"):
+        return None
+    message = object_value(value=entry.get("message"))
+    text = result_text(content=message.get("content"))
+    if re.match(
+        r"^You['\u2019](?:ve hit your [\w -]+ limit|re out of extra usage)\b", text
+    ):
+        return text
+    return None
+
+
+def quota_reset(*, timestamp: object) -> str | None:
+    """Format a harness's reset timestamp when it supplies one."""
+    if type(timestamp) is int:
+        with suppress(OverflowError, OSError, ValueError):
+            reset = datetime.fromtimestamp(timestamp, UTC)
+            return f"Usage limit reached. Resets at {reset:%Y-%m-%d %H:%M:%S UTC}."
+    return None
+
+
+def claude_quota_rejection(*, events: Iterator[dict]) -> str | None:
+    """Read a rejected quota window or a synthetic quota error from a turn."""
+    limit = {}
+    message = None
+    for entry in events:
+        if entry.get("parent_tool_use_id"):
+            continue
+        match entry.get("type"):
+            case "rate_limit_event":
+                limit = object_value(value=entry.get("rate_limit_info"))
+            case "assistant":
+                message = claude_quota_message(entry=entry)
+            case "result" if (
+                entry.get("is_error") is False and entry.get("num_turns") != 0
+            ):
+                return None
+    if limit.get("status") == "rejected" and not limit.get("isUsingOverage"):
+        return (
+            quota_reset(timestamp=limit.get("resetsAt"))
+            or message
+            or "Usage limit reached."
+        )
+    return message
+
+
+def codex_quota_rejection(*, events: Iterator[dict]) -> str | None:
+    """Read Codex CLI's usage-limit diagnostic from a terminal turn failure."""
+    for entry in events:
+        if entry.get("type") != "turn.failed":
+            continue
+        message = object_value(value=entry.get("error")).get("message")
+        if isinstance(message, str) and message.replace("\u2019", "'").startswith(
+            (
+                "You've hit your usage limit.",
+                "You've hit your usage limit for ",
+                "Your workspace is out of credits.",
+                "You hit your spend cap set ",
+            )
+        ):
+            return message
+    return None
+
+
+def quota_rejection(*, stream: Path, offset: int, harness: str) -> str | None:
+    """Read a quota rejection from the current turn's CLI output."""
+    events = entries(stream=stream, offset=offset)
+    if harness == "claude":
+        return claude_quota_rejection(events=events)
+    return codex_quota_rejection(events=events)
 
 
 def claude_child(*, entry: dict, log: SessionLog) -> list[Event]:

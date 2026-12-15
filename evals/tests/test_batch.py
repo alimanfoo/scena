@@ -1,10 +1,13 @@
 """Exercise the batch runner with deterministic harness turns."""
 
+import json
 import signal
 import sys
+from contextlib import nullcontext
 
 import pytest
 import run
+from session_log import quota_rejection
 
 
 @pytest.fixture
@@ -15,24 +18,28 @@ def batch(*, tmp_path, monkeypatch):
     monkeypatch.setattr(run, "records", lambda **_: records)
     monkeypatch.setattr(run, "version", lambda **_: "test harness")
     monkeypatch.setattr(run, "limit_file_size", lambda: None)
+    monkeypatch.setattr(run, "codex_home", lambda **_: nullcontext({}))
 
-    def execute(*, cases, jobs, commands):
+    def execute(*, cases, jobs, commands, options=(), replies=None):
         paths = []
         for name in cases:
             folder = tmp_path / name
             folder.mkdir()
             (folder / run.PROMPT).write_text(name, encoding="utf-8")
-            (folder / run.TOML).write_text("[expect.files]\n", encoding="utf-8")
+            turns = (replies or {}).get(name, [])
+            (folder / run.TOML).write_text(
+                f"replies = {json.dumps(turns)}\n[expect.files]\n", encoding="utf-8"
+            )
             paths.append(str(folder))
 
         script = (
-            "import os, signal, sys, time\n"
+            "import json, os, signal, sys, time\n"
             "from pathlib import Path\n"
             "name = Path('prompt.scena.xml').read_text(encoding='utf-8')\n" + commands
         )
-        monkeypatch.setattr(
-            run, "command", lambda **_: [sys.executable, "-c", script, str(records)]
-        )
+        command = [sys.executable, "-c", script, str(records)]
+        monkeypatch.setattr(run, "command", lambda **_: command)
+        monkeypatch.setattr(run, "resume_command", lambda **_: command)
         monkeypatch.setattr(
             sys,
             "argv",
@@ -48,6 +55,7 @@ def batch(*, tmp_path, monkeypatch):
                 str(jobs),
                 "--runs",
                 "1",
+                *options,
                 *paths,
             ],
         )
@@ -82,23 +90,194 @@ sys.exit(0 if record.is_file() else 8)
     assert slow.passed == 1
 
 
-@pytest.mark.parametrize("signum", [signal.SIGINT, signal.SIGTERM])
-def test_interrupt_keeps_completed_evals_and_skips_later_runs(*, batch, signum, capsys):
+@pytest.mark.parametrize(
+    ("signum", "replies", "saved"),
+    [
+        (signal.SIGINT, [], {"finished", "interrupt"}),
+        (signal.SIGTERM, [], {"finished", "interrupt"}),
+        (signal.SIGINT, ["continue"], {"finished"}),
+    ],
+)
+def test_interrupt_keeps_completed_evals_and_skips_later_runs(
+    *, batch, signum, replies, saved, capsys
+):
     execute, records, output = batch
     with pytest.raises(SystemExit) as stopped:
         execute(
             cases=["finished", "interrupt", "queued"],
             jobs=1,
+            replies={"interrupt": replies},
             commands=f"""
 if name == 'interrupt':
+    print(json.dumps({{"session_id": "interrupted"}}))
     os.kill(os.getppid(), {int(signum)})
 """,
         )
 
     assert stopped.value.code == 128 + signum
     assert f"Stopped by {signum.name}." in capsys.readouterr().out
-    assert {path.parent.name for path in records.glob("*/play-claude.md")} == {
-        "finished",
-        "interrupt",
-    }
+    assert {path.parent.name for path in records.glob("*/play-claude.md")} == saved
     assert len(list(output.glob("*.jsonl"))) == 2
+
+
+CLAUDE_REJECTION = {
+    "type": "rate_limit_event",
+    "rate_limit_info": {
+        "status": "rejected",
+        "resetsAt": 1797048000,
+        "rateLimitType": "five_hour",
+        "isUsingOverage": False,
+    },
+}
+CODEX_MESSAGE = "You\u2019ve hit your usage limit. Try again at 5:10 AM."
+CODEX_REJECTION = {"type": "turn.failed", "error": {"message": CODEX_MESSAGE}}
+CLAUDE_MESSAGE = "You've hit your 5-hour limit · resets 5:10am (Europe/London)"
+
+
+@pytest.mark.parametrize(
+    ("harness", "rejection", "diagnostic"),
+    [
+        ("claude", CLAUDE_REJECTION, "Resets at 2026-12-12 04:00:00 UTC."),
+        ("codex", CODEX_REJECTION, CODEX_MESSAGE),
+    ],
+)
+def test_quota_stops_the_batch_and_leaves_partial_evals_unrecorded(
+    *, batch, harness, rejection, diagnostic, capsys
+):
+    execute, records, output = batch
+    with pytest.raises(SystemExit) as stopped:
+        execute(
+            cases=["finished", "partial", "queued"],
+            jobs=1,
+            options=["--harness", harness, "--runs", "2"],
+            commands=f"""
+if name == 'partial':
+    started = Path(sys.argv[1]) / 'partial-started'
+    if started.is_file():
+        print({json.dumps(rejection)!r})
+        sys.exit(1)
+    started.touch()
+""",
+        )
+
+    assert stopped.value.code == 1
+    lines = capsys.readouterr().out.splitlines()
+    assert lines[2].startswith("[3/6: 3 passed, 0 failed] PASS partial ")
+    assert lines[3].startswith(f"Stopped for {harness} quota in partial.")
+    assert diagnostic in lines[3]
+    assert not any(" FAIL " in line for line in lines)
+    assert list(records.glob("*/play-*.md")) == [
+        records / "finished" / f"play-{harness}.md"
+    ]
+    assert len(list(output.glob("*.jsonl"))) == 4
+
+
+def test_quota_lets_the_other_active_run_finish(*, batch, monkeypatch):
+    execute, records, output = batch
+    announced = records / "announced"
+
+    def announce(*values, **options):
+        if values[0].startswith("Stopped for claude quota"):
+            announced.touch()
+        print(*values, **options)
+
+    monkeypatch.setattr(run, "print", announce, raising=False)
+    with pytest.raises(SystemExit):
+        execute(
+            cases=["rejected", "active", "queued"],
+            jobs=2,
+            commands=f"""
+root = Path(sys.argv[1])
+if name == 'active':
+    (root / 'active-started').touch()
+gate = root / ('announced' if name == 'active' else 'active-started')
+deadline = time.monotonic() + 5
+while not gate.is_file() and time.monotonic() < deadline:
+    time.sleep(0.01)
+if not gate.is_file():
+    sys.exit(8)
+if name == 'rejected':
+    print({json.dumps(CLAUDE_REJECTION)!r})
+    sys.exit(1)
+""",
+        )
+
+    active = run.EvalRecord.read(path=records / "active" / "play-claude.md")
+    assert active.passed == 1
+    assert list(records.glob("*/play-claude.md")) == [
+        records / "active" / "play-claude.md"
+    ]
+    assert len(list(output.glob("*.jsonl"))) == 2
+
+
+@pytest.mark.parametrize(
+    ("harness", "events", "expected"),
+    [
+        (
+            "claude",
+            [
+                {
+                    "type": "rate_limit_event",
+                    "rate_limit_info": {"status": "allowed_warning"},
+                }
+            ],
+            None,
+        ),
+        (
+            "claude",
+            [CLAUDE_REJECTION, {"type": "result", "is_error": False, "num_turns": 1}],
+            None,
+        ),
+        (
+            "claude",
+            [
+                {
+                    "type": "rate_limit_event",
+                    "rate_limit_info": {"status": "rejected", "isUsingOverage": True},
+                }
+            ],
+            None,
+        ),
+        (
+            "claude",
+            [{"type": "rate_limit_event", "rate_limit_info": {"status": "rejected"}}],
+            "Usage limit reached.",
+        ),
+        (
+            "claude",
+            [
+                {
+                    "type": "assistant",
+                    "error": "rate_limit",
+                    "isApiErrorMessage": True,
+                    "message": {
+                        "content": [
+                            {
+                                "type": "text",
+                                "text": CLAUDE_MESSAGE,
+                            }
+                        ]
+                    },
+                }
+            ],
+            CLAUDE_MESSAGE,
+        ),
+        ("codex", [{"type": "error", "message": CODEX_MESSAGE}], None),
+        (
+            "codex",
+            [{"type": "turn.failed", "error": {"message": "Too many requests"}}],
+            None,
+        ),
+    ],
+)
+def test_quota_detection_uses_the_current_turn(*, tmp_path, harness, events, expected):
+    previous = CLAUDE_REJECTION if harness == "claude" else CODEX_REJECTION
+    earlier = (json.dumps(previous) + "\n").encode()
+    stream = tmp_path / "session.jsonl"
+    stream.write_bytes(
+        earlier + "".join(json.dumps(event) + "\n" for event in events).encode()
+    )
+
+    assert (
+        quota_rejection(stream=stream, offset=len(earlier), harness=harness) == expected
+    )
