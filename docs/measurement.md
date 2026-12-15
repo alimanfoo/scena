@@ -10,7 +10,8 @@ history.
 
 Measured at 820c567, the head of the release pull request for 0.13.0
 (#188), with `$last` at v0.12.0. A shortfall marked "fixed in #188" was
-fixed on the release branch after the measurement.
+fixed on the release branch after the measurement. The evals ran
+afterwards, at 904d543, the release branch with those fixes.
 
 | Criterion             | Measured (previous)                                                            | Bar met |
 | --------------------- | ------------------------------------------------------------------------------ | ------- |
@@ -25,8 +26,8 @@ fixed on the release branch after the measurement.
 | Reviewed changes      | 0 of 22 pull requests (3 of 24)                                                | Yes     |
 | True generality       | 8 statements (7)                                                               | No      |
 | Full coverage         | 0 lines or branches missed (0)                                                 | Yes     |
-| Conforming executions | Measured after the evals run                                                   |         |
-| Fair evals            | 5 (7)                                                                          | No      |
+| Conforming executions | 0 failing runs without an issue, 0 of 354 records unusable (0 of 352 missing)  | Yes     |
+| Fair evals            | 7 (7)                                                                          | No      |
 
 ### Shortfalls
 
@@ -73,6 +74,25 @@ fixed on the release branch after the measurement.
   - `check-invalid-prompt` rejects an equivalent relative path: #187.
   - The runner's Claude Code launch check requires `scena:play`'s exact
     wording: #194.
+  - `parallel-do-review` checks a reported word's case, which its child
+    is not asked to keep, and `param-by-name` checks two lines, which
+    its description does not ask for: #197.
+- **Conforming executions.** Every record names 904d543. Runs passed:
+
+  | Skill  | Claude Code | Codex      |
+  | ------ | ----------- | ---------- |
+  | play   | 200 of 202  | 202 of 202 |
+  | author | 148 of 150  | 150 of 150 |
+  | check  | 2 of 2      | 2 of 2     |
+
+  Each failing run has an open issue that owns its cause:
+  - `parallel-do-review`, play, Claude Code, runs 1 and 2: a child
+    reported its word capitalised, and the eval checks lower case: #197.
+  - `param-by-name`, author, Claude Code: the author wrote both values
+    on one line, as the description allows: #197.
+  - `exit-from-call`, author, Claude Code: the player took an `exit` in
+    a called routine to end only the routine, and carried on in `main`:
+    #196.
 
 The method's search for suppressions reads no tool configuration, and it
 counts Conforming executions in three units: #195.
