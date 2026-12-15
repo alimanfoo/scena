@@ -116,9 +116,9 @@ the rejection and the reset time when supplied, and exits nonzero. An
 eval with a quota-blocked or unfinished run gets no new record. After
 the reset, use `--report` to find missing records and rerun those evals.
 
-The runner prints each run's result as it finishes, with counts of finished,
-passed and failed runs. It records an eval as soon as all its runs finish, on the
-branch `eval-results`, in `.eval-results/`, a worktree of the branch that
+The runner prints each run's result as it finishes, with counts of
+finished, passed and failed runs. It records an eval as soon as all its
+runs finish, in `.eval-results/`, a worktree of the `eval-results` branch that
 it adds if there is none. That folder is in the repository's main checkout,
 even when the runner runs from another of its worktrees, so that every
 worktree's records reach the one branch. The record is
@@ -126,8 +126,8 @@ worktree's records reach the one branch. The record is
 run, and its result recorded, apart from the others. The runner does not
 commit the records. A record gives the commit that was checked out when the
 runs began, and whether the working tree had changes that were not
-committed. It lists each run with its problems, numbered in the order in
-which the runs were made. Each entry gives the run's start time in UTC,
+committed. It lists each run with its problems, numbered in submission
+order. Each entry gives the run's start time in UTC,
 its duration in whole seconds and the paths of its session logs, with
 Codex subagent logs listed after their session's log. An author's sessions
 are labelled `write` and `play`. For an eval of `scena:author`, the prompt that
@@ -1403,19 +1403,9 @@ def handle_interrupts() -> Generator[None]:
             signal.signal(signum, handler)
 
 
-def run_outcome(
-    *,
-    args: argparse.Namespace,
-    env: dict[str, str],
-    evaluation: Eval,
-) -> RunResult | BaseException:
-    """Capture a worker error so it reaches the collector like any other outcome."""
-    try:
-        if interrupted_by is not None or QUOTA_REACHED.is_set():
-            raise RunCancelledError
-        return run_once(evaluation=evaluation, out=args.out, args=args, env=env)
-    except BaseException as error:
-        return error
+def can_start_run() -> bool:
+    """Allow a new run while the batch has neither been interrupted nor hit quota."""
+    return interrupted_by is None and not QUOTA_REACHED.is_set()
 
 
 def completed_runs(
@@ -1427,13 +1417,18 @@ def completed_runs(
     completed: SimpleQueue[tuple[Eval, int, RunResult | BaseException]] = SimpleQueue()
 
     def execute(*, evaluation: Eval, number: int) -> None:
-        outcome = run_outcome(args=args, env=env, evaluation=evaluation)
+        try:
+            outcome = (
+                run_once(evaluation=evaluation, out=args.out, args=args, env=env)
+                if can_start_run()
+                else RunCancelledError()
+            )
+        except BaseException as error:
+            outcome = error
         completed.put((evaluation, number, outcome))
 
     def submit(*, pool: ThreadPoolExecutor) -> bool:
-        if interrupted_by is not None or QUOTA_REACHED.is_set():
-            return False
-        if (pending_run := next(pending, None)) is None:
+        if not can_start_run() or (pending_run := next(pending, None)) is None:
             return False
         evaluation, number = pending_run
         pool.submit(execute, evaluation=evaluation, number=number)
