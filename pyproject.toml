@@ -49,8 +49,8 @@ skip_covered = true
 max-complexity-allowed = 15
 
 [tool.ruff]
-# poc/ is kept as a record; .uncoded/ contains generated index files.
-extend-exclude = ["poc", ".uncoded"]
+# poc/ is the proof of concept, kept unchanged as a record.
+extend-exclude = ["poc"]
 
 [tool.ruff.lint]
 preview = true

@@ -92,7 +92,7 @@ repos:
         language: node
         additional_dependencies: ["prettier@3.8.1"]
         files: \.md$
-        # uncoded writes these skills in its own format.
+        # uncoded sync undoes prettier's changes, so the hooks cannot both pass.
         exclude: ^\.agents/skills/uncoded-
       # Generate uncoded's skills and index so they stay current.
       - id: uncoded-sync
