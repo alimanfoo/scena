@@ -109,6 +109,10 @@ to say. When a `say` element is executed, the agent says what the text
 describes in the text of the response that it is generating, not in its
 thinking or in a tool call.
 
+By convention, a `say` element is not followed in the run by another
+`say` element, even across a branch. One `say` element describes both
+messages instead.
+
 ### Call
 
 A `call` element is an instruction whose `routine` attribute names a
