@@ -156,6 +156,7 @@ from datetime import UTC, datetime
 from functools import cache
 from pathlib import Path
 from time import monotonic
+from typing import ClassVar
 
 from session_log import Event, Launch, entries, read_session, read_sessions, show
 
@@ -1006,23 +1007,127 @@ def display_path(*, path: Path) -> str:
     return str(absolute)
 
 
-def run_lines(*, number: int, result: RunResult) -> list[str]:
-    """Write one numbered run result with its timing and logs."""
-    marker = f"{number}. "
-    indent = " " * len(marker)
-    started = f"{result.started:%Y-%m-%d %H:%M:%S} UTC"
-    lines = [
-        marker + ("; ".join(result.problems) or "passed"),
-        f"{indent}- started {started}, {result.duration} s",
-    ]
-    for label, folder in result.sessions.items():
-        path = display_path(path=trace(folder=folder))
-        lines.append(f"{indent}- {label}: `{path}`")
-        lines.extend(
-            f"{indent}  - subagent: `{display_path(path=log)}`"
-            for log in child_logs(folder=folder)
+@dataclass(frozen=True)
+class RecordedRun:
+    """One run's outcome and supporting lines as recorded in Markdown."""
+
+    reason: str | None
+    details: list[str]
+
+    @classmethod
+    def from_result(cls, *, result: RunResult) -> "RecordedRun":
+        """Capture the result and the logs that exist when it is recorded."""
+        started = f"{result.started:%Y-%m-%d %H:%M:%S} UTC"
+        details = [f"- started {started}, {result.duration} s"]
+        for label, folder in result.sessions.items():
+            path = display_path(path=trace(folder=folder))
+            details.append(f"- {label}: `{path}`")
+            details.extend(
+                f"  - subagent: `{display_path(path=log)}`"
+                for log in child_logs(folder=folder)
+            )
+        reason = "; ".join(
+            " ".join(problem.splitlines()) for problem in result.problems
         )
-    return lines
+        return cls(reason=reason or None, details=details)
+
+    @staticmethod
+    def marker(*, number: int) -> str:
+        """Return the Markdown list marker for this run number."""
+        return f"{number}. "
+
+    def lines(self, *, number: int) -> list[str]:
+        """Format the numbered outcome and indent its supporting lines."""
+        marker = self.marker(number=number)
+        indent = " " * len(marker)
+        outcome = self.reason if self.reason is not None else "passed"
+        return [
+            marker + outcome,
+            *(indent + line for line in self.details),
+        ]
+
+    @classmethod
+    def read(cls, *, number: int, block: str) -> "RecordedRun":
+        """Read one numbered run from its Markdown block."""
+        marker = cls.marker(number=number)
+        indent = " " * len(marker)
+        first, *rest = block.split("\n")
+        if not first.startswith(marker) or any(
+            not line.startswith(indent) for line in rest
+        ):
+            raise ValueError(f"invalid run entry {number}")
+        continuation = [line.removeprefix(indent) for line in rest]
+        outcome = first.removeprefix(marker)
+        return cls(
+            reason=None if outcome == "passed" else outcome, details=continuation
+        )
+
+
+@dataclass(frozen=True)
+class EvalRecord:
+    """The Markdown record of an eval for one skill, harness and checkout."""
+
+    title: str
+    metadata: dict[str, str]
+    runs: list[RecordedRun]
+
+    # Headings and metadata keys that the reader uses.
+    COMMIT: ClassVar[str] = "Commit"
+    PASSED: ClassVar[str] = "Passed"
+    RUNS: ClassVar[str] = "\n\n## Runs\n\n"
+
+    @property
+    def checkout(self) -> str:
+        """The recorded commit, including any mark of local changes."""
+        return self.metadata[self.COMMIT]
+
+    @property
+    def passed(self) -> int:
+        """The number of runs without a failure reason."""
+        return sum(run.reason is None for run in self.runs)
+
+    @property
+    def tally(self) -> str:
+        """The Markdown summary of the runs."""
+        return f"{self.passed} of {len(self.runs)}"
+
+    def write(self, *, path: Path) -> None:
+        """Write the metadata and numbered runs to a Markdown file."""
+        metadata = {**self.metadata, self.PASSED: self.tally}
+        heading = "\n".join(
+            [
+                f"# {self.title}",
+                "",
+                *(f"- {key}: {value}" for key, value in metadata.items()),
+            ]
+        )
+        runs = "\n".join(
+            line
+            for number, run in enumerate(self.runs, start=1)
+            for line in run.lines(number=number)
+        )
+        path.write_text(heading + self.RUNS + runs + "\n", encoding="utf-8")
+
+    @classmethod
+    def read(cls, *, path: Path) -> "EvalRecord":
+        """Read one Markdown record, checking its tally against the run entries."""
+        heading, runs = path.read_text(encoding="utf-8").split(cls.RUNS, 1)
+        title, _, *fields = heading.split("\n")
+        metadata = dict(field.removeprefix("- ").split(": ", 1) for field in fields)
+        tally = metadata.pop(cls.PASSED, None)
+        record = cls(
+            title=title.removeprefix("# "),
+            metadata=metadata,
+            runs=[
+                RecordedRun.read(number=number, block=block)
+                for number, block in enumerate(
+                    re.split(r"\n(?=\d+\. )", runs.removesuffix("\n")), start=1
+                )
+            ],
+        )
+        if cls.COMMIT not in metadata or tally != record.tally:
+            raise ValueError("missing commit or inconsistent run tally")
+        return record
 
 
 def record(
@@ -1044,21 +1149,18 @@ def record(
         / evaluation.folder.name
         / f"{args.skill}-{args.harness}.md"
     )
-    passed = sum(not run_result.problems for run_result in run_results)
-    lines = [
-        f"# {evaluation.folder.name}: scena:{args.skill} on {args.harness}",
-        "",
-        f"- Date: {when:%Y-%m-%d %H:%M} UTC",
-        f"- Commit: {checkout}",
-        f"- Harness: {version(harness=args.harness)}",
-        f"- Model: {args.model}",
-        f"- Effort: {args.effort}",
-        f"- Turn timeout: {TURN_TIMEOUT} seconds",
-        f"- Passed: {passed} of {len(run_results)}",
-        "",
-        "## Runs",
-        "",
-    ]
+    result = EvalRecord(
+        title=f"{evaluation.folder.name}: scena:{args.skill} on {args.harness}",
+        metadata={
+            "Date": f"{when:%Y-%m-%d %H:%M} UTC",
+            EvalRecord.COMMIT: checkout,
+            "Harness": version(harness=args.harness),
+            "Model": args.model,
+            "Effort": args.effort,
+            "Turn timeout": f"{TURN_TIMEOUT} seconds",
+        },
+        runs=[RecordedRun.from_result(result=run_result) for run_result in run_results],
+    )
     path.parent.mkdir(exist_ok=True)
     for copy in path.parent.glob(f"{path.stem}-*"):
         if copy.is_dir():
@@ -1066,7 +1168,6 @@ def record(
         else:
             copy.unlink()
     for number, run_result in enumerate(run_results, start=1):
-        lines.extend(run_lines(number=number, result=run_result))
         if (writer := run_result.sessions.get("write")) and (
             prompt := writer / PROMPT
         ).is_file():
@@ -1076,7 +1177,7 @@ def record(
             (others / PROMPT).unlink()
             if not any(others.iterdir()):
                 others.rmdir()
-    path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    result.write(path=path)
     return path
 
 

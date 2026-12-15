@@ -109,3 +109,42 @@ def test_record_points_to_the_logs_of_each_session_reached(
         child = result.sessions["play"].with_suffix(".child.log.jsonl").resolve()
         assert f"subagent: `{child}`" in content
         assert result.sessions["write"].with_suffix(".jsonl").name not in content
+
+
+def test_eval_record_round_trip(*, tmp_path):
+    path = tmp_path / "author-codex.md"
+    folder = tmp_path / "session"
+    folder.with_suffix(".log.jsonl").touch()
+    folder.with_suffix(".child.log.jsonl").touch()
+    started = datetime(2026, 12, 15, 20, 0, 0, tzinfo=UTC)
+    passed = run.RunResult(started=started, duration=1, sessions={}, problems=[])
+    failed = run.RunResult(
+        started=started,
+        duration=2,
+        sessions={"write": folder},
+        problems=["checking: example.scena.xml:1: unknown routine", "second reason"],
+    )
+    record = run.EvalRecord(
+        title="example: scena:author on codex",
+        metadata={
+            "Date": "2026-12-15 20:00 UTC",
+            "Commit": "abc123, with uncommitted changes",
+            "Harness": "codex 1.0",
+            "Model": "model",
+            "Effort": "low",
+            "Turn timeout": "360 seconds",
+        },
+        runs=[
+            run.RecordedRun.from_result(result=result)
+            for result in [passed, *([failed] * 9)]
+        ],
+    )
+
+    record.write(path=path)
+
+    loaded = run.EvalRecord.read(path=path)
+    assert loaded == record
+    assert loaded.passed == 1
+    assert loaded.runs[-1].reason == (
+        "checking: example.scena.xml:1: unknown routine; second reason"
+    )
