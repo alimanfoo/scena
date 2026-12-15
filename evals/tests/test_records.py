@@ -2,6 +2,7 @@
 
 import argparse
 import subprocess
+import sys
 from datetime import UTC, datetime
 
 import pytest
@@ -109,3 +110,163 @@ def test_record_points_to_the_logs_of_each_session_reached(
         child = result.sessions["play"].with_suffix(".child.log.jsonl").resolve()
         assert f"subagent: `{child}`" in content
         assert result.sessions["write"].with_suffix(".jsonl").name not in content
+
+
+def test_eval_record_round_trip(*, tmp_path):
+    path = tmp_path / "author-codex.md"
+    folder = tmp_path / "session\nfolder"
+    folder.with_suffix(".log.jsonl").touch()
+    folder.with_suffix(".child.log.jsonl").touch()
+    started = datetime(2026, 12, 15, 20, 0, 0, tzinfo=UTC)
+    passed = run.RunResult(started=started, duration=1, sessions={}, problems=[])
+    failed = run.RunResult(
+        started=started,
+        duration=2,
+        sessions={"write": folder},
+        problems=["checking: example.scena.xml:1: unknown routine", "second reason"],
+    )
+    record = run.EvalRecord(
+        title="example: scena:author on codex",
+        checkout="abc123, with uncommitted changes",
+        metadata={
+            "Date": "2026-12-15 20:00 UTC",
+            "Harness": "codex 1.0",
+            "Model": "model",
+            "Effort": "low",
+            "Turn timeout": "360 seconds",
+        },
+        runs=[
+            run.RecordedRun.from_result(result=result)
+            for result in [passed, *([failed] * 9)]
+        ],
+    )
+
+    record.write(path=path)
+
+    loaded = run.EvalRecord.read(path=path)
+    assert loaded == record
+    assert loaded.passed == 1
+    assert loaded.runs[-1].reason == (
+        "checking: example.scena.xml:1: unknown routine; second reason"
+    )
+    assert r"session\nfolder.log.jsonl" in path.read_text(encoding="utf-8")
+
+
+@pytest.fixture
+def report_records(*, tmp_path, monkeypatch):
+    evals = tmp_path / "evals"
+    for name in ("described", "play-only"):
+        folder = evals / name
+        folder.mkdir(parents=True)
+        (folder / run.PROMPT).touch()
+        description = 'description = "Write a prompt."\n' if name == "described" else ""
+        (folder / run.TOML).write_text(
+            description + "[expect.files]\n", encoding="utf-8"
+        )
+    git("init", "--quiet", cwd=tmp_path)
+    git("add", "evals", cwd=tmp_path)
+    git(
+        "-c",
+        "user.name=Test",
+        "-c",
+        "user.email=test@example.com",
+        "commit",
+        "--quiet",
+        "-m",
+        "Add suite",
+        cwd=tmp_path,
+    )
+    head = subprocess.check_output(
+        ["git", "rev-parse", "HEAD"], cwd=tmp_path, text=True
+    )
+    checkout = head.strip()
+    records = tmp_path / ".eval-results"
+    for name, combinations in [
+        ("described", ("play-claude", "play-codex", "author-claude", "author-codex")),
+        ("play-only", ("play-claude", "play-codex")),
+    ]:
+        (records / name).mkdir(parents=True)
+        for combination in combinations:
+            skill, harness = combination.split("-")
+            failed = combination == "author-claude"
+            outcome = (
+                "playing: log.txt holds ['amber'], not ['blue']" if failed else "passed"
+            )
+            content = (
+                f"# {name}: scena:{skill} on {harness}\n\n"
+                f"- Date: 2026-12-15 20:00 UTC\n"
+                f"- Commit: {checkout}\n"
+                f"- Passed: {1 if failed else 2} of 2\n\n"
+                "## Runs\n\n1. passed\n   - started 2026-12-15 20:00:00 UTC, 1 s\n"
+                f"2. {outcome}\n   - started 2026-12-15 20:00:02 UTC, 1 s\n"
+            )
+            (records / name / f"{combination}.md").write_text(content, encoding="utf-8")
+    monkeypatch.setattr(run, "REPOSITORY", tmp_path)
+    monkeypatch.setattr(run, "EVALS", evals)
+    monkeypatch.setattr(sys, "argv", ["run.py", "--report"])
+    return checkout, records
+
+
+def test_report_summarizes_every_applicable_record(*, report_records, capsys):
+    checkout, _ = report_records
+
+    run.main()
+
+    output = capsys.readouterr().out
+    assert f"Eval report for {checkout}" in output
+    assert "scena:play on claude — 4 of 4 runs passed" in output
+    assert "scena:play on codex — 4 of 4 runs passed" in output
+    assert "scena:author on claude — 1 of 2 runs passed" in output
+    assert "scena:author on codex — 2 of 2 runs passed" in output
+    assert "Overall — 11 of 12 runs passed" in output
+    assert (
+        "described, scena:author on claude, run 2 — "
+        "playing: log.txt holds ['amber'], not ['blue']" in output
+    )
+    assert "Report complete — 0 of 6 records unusable" in output
+
+
+@pytest.mark.parametrize(
+    ("case", "diagnostic"),
+    [
+        ("missing", "missing record"),
+        ("stale", "record measured another commit"),
+        ("dirty", "with uncommitted changes"),
+        ("truncated", "unreadable record"),
+        ("misfiled", "record identifies described: scena:play on claude"),
+    ],
+)
+def test_report_flags_an_unusable_record(*, case, diagnostic, report_records, capsys):
+    checkout, records = report_records
+    path = records / "play-only" / "play-codex.md"
+    content = path.read_text(encoding="utf-8")
+    if case == "missing":
+        path.unlink()
+    elif case == "stale":
+        path.write_text(content.replace(checkout, "a" * 40), encoding="utf-8")
+    elif case == "dirty":
+        path.write_text(
+            content.replace(checkout, checkout + run.UNCOMMITTED), encoding="utf-8"
+        )
+    elif case == "truncated":
+        content = content.replace("Passed: 2 of 2", "Passed: 1 of 2")
+        path.write_text(content[: content.index("2. passed")] + "2. ", encoding="utf-8")
+    else:
+        path.write_text(
+            content.replace(
+                "play-only: scena:play on codex", "described: scena:play on claude"
+            ),
+            encoding="utf-8",
+        )
+
+    with pytest.raises(SystemExit) as stopped:
+        run.main()
+
+    assert stopped.value.code == 1
+    output = capsys.readouterr().out
+    assert "Overall — 9 of 10 runs passed" in output
+    assert "Report incomplete — 1 of 6 records unusable" in output
+    (problem,) = [
+        line for line in output.splitlines() if "play-only, scena:play on codex" in line
+    ]
+    assert diagnostic in problem

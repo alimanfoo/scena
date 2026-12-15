@@ -4,6 +4,7 @@
         [--model M] [--effort E] [--out DIR] [EVAL...]
 
     uv run evals/run.py --show LOG
+    uv run evals/run.py --report
 
 Each eval is a folder that holds `prompt.scena.xml`, a prompt, and
 `eval.toml`, which states the eval's `purpose` and, in `[expect]`, as
@@ -134,6 +135,12 @@ from a Claude Code stream or a Codex session log. It also reads Codex CLI
 output when the session log is unavailable. Claude Code's embedded subagent
 activity and Codex's child logs and reports carry subagent labels. Open a
 Codex subagent's own log to read its tool activity.
+
+`--report` summarizes the records for HEAD of this checkout, across the
+whole suite for both skills and harnesses. It lists failed runs and their
+recorded reasons. A missing, unreadable or mismatched record, or one made
+with uncommitted changes, makes the report incomplete and the exit status
+nonzero. A complete report exits zero even when it lists failed runs.
 """
 
 import argparse
@@ -154,8 +161,10 @@ from contextlib import contextmanager, suppress
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from functools import cache
+from itertools import product
 from pathlib import Path
 from time import monotonic
+from typing import ClassVar
 
 from session_log import Event, Launch, entries, read_session, read_sessions, show
 
@@ -179,6 +188,7 @@ CHECKER_TIMEOUT = 180
 FILE_SIZE = 2**26
 # Set when the runner stops, so that no new session starts after an interrupt.
 STOPPED = threading.Event()
+UNCOMMITTED = ", with uncommitted changes"
 
 
 @dataclass(frozen=True)
@@ -949,15 +959,20 @@ def version(*, harness: str) -> str:
     ).stdout.strip()
 
 
-def commit() -> str:
-    """Return the commit that is checked out, and whether it has changes."""
-    head = subprocess.run(
-        ["git", "rev-parse", "--short", "HEAD"],
+def revision() -> str:
+    """Return the full commit ID of this checkout's HEAD."""
+    return subprocess.run(
+        ["git", "rev-parse", "HEAD"],
         cwd=REPOSITORY,
         capture_output=True,
         text=True,
         check=True,
     ).stdout.strip()
+
+
+def commit() -> str:
+    """Return the commit that is checked out, and whether it has changes."""
+    head = revision()
     changes = subprocess.run(
         ["git", "status", "--porcelain"],
         cwd=REPOSITORY,
@@ -965,7 +980,7 @@ def commit() -> str:
         text=True,
         check=True,
     ).stdout.strip()
-    return f"{head}, with uncommitted changes" if changes else head
+    return head + UNCOMMITTED if changes else head
 
 
 @cache
@@ -999,30 +1014,152 @@ def add_worktree() -> None:
 
 
 def display_path(*, path: Path) -> str:
-    """Write an absolute log path, using ~ for the user's home."""
+    """Write an absolute log path on one line, using ~ for the user's home."""
     absolute = path.resolve()
+    displayed = str(absolute)
     if absolute.is_relative_to(Path.home()):
-        return f"~/{absolute.relative_to(Path.home())}"
-    return str(absolute)
+        displayed = f"~/{absolute.relative_to(Path.home())}"
+    return displayed.replace("\\", r"\\").replace("\r", r"\r").replace("\n", r"\n")
 
 
-def run_lines(*, number: int, result: RunResult) -> list[str]:
-    """Write one numbered run result with its timing and logs."""
-    marker = f"{number}. "
-    indent = " " * len(marker)
-    started = f"{result.started:%Y-%m-%d %H:%M:%S} UTC"
-    lines = [
-        marker + ("; ".join(result.problems) or "passed"),
-        f"{indent}- started {started}, {result.duration} s",
-    ]
-    for label, folder in result.sessions.items():
-        path = display_path(path=trace(folder=folder))
-        lines.append(f"{indent}- {label}: `{path}`")
-        lines.extend(
-            f"{indent}  - subagent: `{display_path(path=log)}`"
-            for log in child_logs(folder=folder)
+@dataclass(frozen=True)
+class RecordedRun:
+    """One run's outcome and supporting lines as recorded in Markdown."""
+
+    reason: str | None
+    details: list[str]
+
+    TIMING: ClassVar[str] = "- started "
+
+    @classmethod
+    def from_result(cls, *, result: RunResult) -> "RecordedRun":
+        """Capture the result and the logs that exist when it is recorded."""
+        started = f"{result.started:%Y-%m-%d %H:%M:%S} UTC"
+        details = [f"{cls.TIMING}{started}, {result.duration} s"]
+        for label, folder in result.sessions.items():
+            path = display_path(path=trace(folder=folder))
+            details.append(f"- {label}: `{path}`")
+            details.extend(
+                f"  - subagent: `{display_path(path=log)}`"
+                for log in child_logs(folder=folder)
+            )
+        reason = "; ".join(
+            " ".join(problem.splitlines()) for problem in result.problems
         )
-    return lines
+        return cls(reason=reason or None, details=details)
+
+    @staticmethod
+    def marker(*, number: int) -> str:
+        """Return the Markdown list marker for this run number."""
+        return f"{number}. "
+
+    def lines(self, *, number: int) -> list[str]:
+        """Format the numbered outcome and indent its supporting lines."""
+        marker = self.marker(number=number)
+        indent = " " * len(marker)
+        outcome = self.reason if self.reason is not None else "passed"
+        return [
+            marker + outcome,
+            *(indent + line for line in self.details),
+        ]
+
+    @classmethod
+    def read(cls, *, number: int, block: str) -> "RecordedRun":
+        """Read one numbered run from its Markdown block."""
+        marker = cls.marker(number=number)
+        indent = " " * len(marker)
+        first, *rest = block.split("\n")
+        outcome = first.removeprefix(marker)
+        if (
+            not first.startswith(marker)
+            or not outcome.strip()
+            or not rest
+            or not rest[0].startswith(indent + cls.TIMING)
+            or any(not line.startswith(indent) for line in rest)
+        ):
+            raise ValueError(f"invalid run entry {number}")
+        continuation = [line.removeprefix(indent) for line in rest]
+        return cls(
+            reason=None if outcome == "passed" else outcome, details=continuation
+        )
+
+
+@dataclass(frozen=True)
+class EvalRecord:
+    """The Markdown record of an eval for one skill, harness and checkout."""
+
+    title: str
+    checkout: str
+    metadata: dict[str, str]
+    runs: list[RecordedRun]
+
+    # Headings and metadata keys that the reader uses.
+    COMMIT: ClassVar[str] = "Commit"
+    PASSED: ClassVar[str] = "Passed"
+    RUNS: ClassVar[str] = "\n\n## Runs\n\n"
+
+    @property
+    def passed(self) -> int:
+        """The number of runs without a failure reason."""
+        return sum(run.reason is None for run in self.runs)
+
+    @property
+    def tally(self) -> str:
+        """The Markdown summary of the runs."""
+        return f"{self.passed} of {len(self.runs)}"
+
+    def write(self, *, path: Path) -> None:
+        """Write the metadata and numbered runs to a Markdown file."""
+        metadata = {
+            **self.metadata,
+            self.COMMIT: self.checkout,
+            self.PASSED: self.tally,
+        }
+        heading = "\n".join(
+            [
+                f"# {self.title}",
+                "",
+                *(f"- {key}: {value}" for key, value in metadata.items()),
+            ]
+        )
+        runs = "\n".join(
+            line
+            for number, run in enumerate(self.runs, start=1)
+            for line in run.lines(number=number)
+        )
+        path.write_text(heading + self.RUNS + runs + "\n", encoding="utf-8")
+
+    @classmethod
+    def read(cls, *, path: Path) -> "EvalRecord":
+        """Read one Markdown record, checking its tally against the run entries."""
+        heading, runs = path.read_text(encoding="utf-8").split(cls.RUNS, 1)
+        title, _, *fields = heading.split("\n")
+        metadata = dict(field.removeprefix("- ").split(": ", 1) for field in fields)
+        tally = metadata.pop(cls.PASSED, None)
+        record = cls(
+            title=title.removeprefix("# "),
+            checkout=metadata.pop(cls.COMMIT, ""),
+            metadata=metadata,
+            runs=[
+                RecordedRun.read(number=number, block=block)
+                for number, block in enumerate(
+                    re.split(r"\n(?=\d+\. )", runs.removesuffix("\n")), start=1
+                )
+            ],
+        )
+        if not title.startswith("# ") or not record.checkout or tally != record.tally:
+            raise ValueError("missing title or commit, or inconsistent run tally")
+        return record
+
+
+def record_path(*, name: str, skill: str, harness: str) -> Path:
+    """Find the record file for one eval, skill and harness."""
+    return records(checkout=REPOSITORY) / name / f"{skill}-{harness}.md"
+
+
+def record_title(*, name: str, skill: str, harness: str) -> str:
+    """Name the eval, skill and harness in the Markdown record."""
+    return f"{name}: scena:{skill} on {harness}"
 
 
 def record(
@@ -1039,26 +1176,23 @@ def record(
     each is copied beside the record, with the other prompt files that its
     author wrote in a folder of their own.
     """
-    path = (
-        records(checkout=REPOSITORY)
-        / evaluation.folder.name
-        / f"{args.skill}-{args.harness}.md"
+    path = record_path(
+        name=evaluation.folder.name, skill=args.skill, harness=args.harness
     )
-    passed = sum(not run_result.problems for run_result in run_results)
-    lines = [
-        f"# {evaluation.folder.name}: scena:{args.skill} on {args.harness}",
-        "",
-        f"- Date: {when:%Y-%m-%d %H:%M} UTC",
-        f"- Commit: {checkout}",
-        f"- Harness: {version(harness=args.harness)}",
-        f"- Model: {args.model}",
-        f"- Effort: {args.effort}",
-        f"- Turn timeout: {TURN_TIMEOUT} seconds",
-        f"- Passed: {passed} of {len(run_results)}",
-        "",
-        "## Runs",
-        "",
-    ]
+    result = EvalRecord(
+        title=record_title(
+            name=evaluation.folder.name, skill=args.skill, harness=args.harness
+        ),
+        checkout=checkout,
+        metadata={
+            "Date": f"{when:%Y-%m-%d %H:%M} UTC",
+            "Harness": version(harness=args.harness),
+            "Model": args.model,
+            "Effort": args.effort,
+            "Turn timeout": f"{TURN_TIMEOUT} seconds",
+        },
+        runs=[RecordedRun.from_result(result=run_result) for run_result in run_results],
+    )
     path.parent.mkdir(exist_ok=True)
     for copy in path.parent.glob(f"{path.stem}-*"):
         if copy.is_dir():
@@ -1066,7 +1200,6 @@ def record(
         else:
             copy.unlink()
     for number, run_result in enumerate(run_results, start=1):
-        lines.extend(run_lines(number=number, result=run_result))
         if (writer := run_result.sessions.get("write")) and (
             prompt := writer / PROMPT
         ).is_file():
@@ -1076,20 +1209,25 @@ def record(
             (others / PROMPT).unlink()
             if not any(others.iterdir()):
                 others.rmdir()
-    path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    result.write(path=path)
     return path
 
 
-def selected(*, args: argparse.Namespace, named: bool) -> list[Eval]:
+def suite() -> list[Path]:
+    """Find all eval folders in the working tree."""
+    return sorted(path.parent for path in EVALS.glob(f"*/{PROMPT}"))
+
+
+def selected(*, folders: list[Path], skill: str, named: bool) -> list[Eval]:
     """Return the evals to run for the chosen skill.
 
     Raise ValueError if a folder is not an eval, if two evals have the same
     name, or if an eval named for scena:author has no description.
     """
-    evals = [load(folder=folder) for folder in args.evals]
+    evals = [load(folder=folder) for folder in folders]
     if len({evaluation.folder.name for evaluation in evals}) < len(evals):
         raise ValueError("two of the evals have the same name")
-    if args.skill == "play":
+    if skill == "play":
         return evals
     undescribed = [
         evaluation.folder.name for evaluation in evals if evaluation.description is None
@@ -1099,13 +1237,79 @@ def selected(*, args: argparse.Namespace, named: bool) -> list[Eval]:
     return [evaluation for evaluation in evals if evaluation.description is not None]
 
 
+def measured_record(*, path: Path, title: str, checkout: str) -> EvalRecord | str:
+    """Return a usable record, or explain why it cannot count toward HEAD."""
+    try:
+        result = EvalRecord.read(path=path)
+    except FileNotFoundError:
+        return "missing record"
+    except (OSError, ValueError) as error:
+        return f"unreadable record ({error})"
+    if result.title != title:
+        return f"record identifies {result.title}"
+    if result.checkout.endswith(UNCOMMITTED):
+        return f"record measured {result.checkout}"
+    if result.checkout != checkout:
+        return f"record measured another commit ({result.checkout})"
+    return result
+
+
+def report() -> int:
+    """Print totals and diagnostics and return 1 for an incomplete report."""
+    checkout = revision()
+    folders = suite()
+    by_skill = {
+        skill: selected(folders=folders, skill=skill, named=False) for skill in TOOLS
+    }
+    expected = sum(map(len, by_skill.values())) * len(MODELS)
+    passed: Counter[tuple[str, str]] = Counter()
+    total: Counter[tuple[str, str]] = Counter()
+    failures = []
+    incomplete = []
+    print(f"Eval report for {checkout}")
+    for skill, harness in product(TOOLS, MODELS):
+        group = f"scena:{skill} on {harness}"
+        for evaluation in by_skill[skill]:
+            name = evaluation.folder.name
+            label = f"{name}, {group}"
+            path = record_path(name=name, skill=skill, harness=harness)
+            result = measured_record(
+                path=path,
+                title=record_title(name=name, skill=skill, harness=harness),
+                checkout=checkout,
+            )
+            if isinstance(result, str):
+                incomplete.append(f"{label} — {result}")
+                continue
+            passed[skill, harness] += result.passed
+            total[skill, harness] += len(result.runs)
+            failures.extend(
+                f"{label}, run {number} — {run.reason}"
+                for number, run in enumerate(result.runs, start=1)
+                if run.reason is not None
+            )
+        print(
+            f"{group} — {passed[skill, harness]} of {total[skill, harness]} runs passed"
+        )
+    print(f"Overall — {passed.total()} of {total.total()} runs passed")
+    print("\nFailed runs", *(failures or ["None"]), sep="\n  ")
+    status = "incomplete" if incomplete else "complete"
+    print(f"\nReport {status} — {len(incomplete)} of {expected} records unusable")
+    if incomplete:
+        print("  " + "\n  ".join(incomplete))
+    return int(bool(incomplete))
+
+
 def parse_args() -> argparse.Namespace:
     """Parse the command line."""
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     mode = parser.add_mutually_exclusive_group(required=True)
-    mode.add_argument("--harness", choices=["claude", "codex"])
+    mode.add_argument("--harness", choices=MODELS)
     mode.add_argument("--show", type=Path, help="print a session log as a conversation")
-    parser.add_argument("--skill", choices=["play", "author"])
+    mode.add_argument(
+        "--report", action="store_true", help="summarize eval records for HEAD"
+    )
+    parser.add_argument("--skill", choices=TOOLS)
     parser.add_argument("--runs", type=int, default=3)
     parser.add_argument("--jobs", type=int, default=8)
     parser.add_argument("--model", help="default: sonnet or gpt-6.1-terra")
@@ -1121,6 +1325,10 @@ def parse_args() -> argparse.Namespace:
     args = parser.parse_args()
     if args.show is not None:
         return args
+    if args.report:
+        if args.evals or args.skill is not None:
+            parser.error("--report takes no revision, eval names or skill")
+        return args
     if args.skill is None:
         parser.error("--skill is required when running evals")
     if args.runs < 1:
@@ -1132,11 +1340,9 @@ def parse_args() -> argparse.Namespace:
             Path(cache_home) if cache_home else Path.home() / ".cache"
         ) / "scena-evals"
     named = bool(args.evals)
-    args.evals = [path.resolve() for path in args.evals] or sorted(
-        path.parent for path in EVALS.glob(f"*/{PROMPT}")
-    )
+    folders = [path.resolve() for path in args.evals] if named else suite()
     try:
-        args.evals = selected(args=args, named=named)
+        args.evals = selected(folders=folders, skill=args.skill, named=named)
     except ValueError as error:
         parser.error(str(error))
     return args
@@ -1150,6 +1356,14 @@ def main() -> None:
             show(stream=args.show.expanduser())
         except OSError as error:
             raise SystemExit(str(error)) from error
+        return
+    if args.report:
+        try:
+            status = report()
+        except ValueError as error:
+            raise SystemExit(str(error)) from error
+        if status:
+            raise SystemExit(status)
         return
     limit_file_size()
     checkout = commit()
