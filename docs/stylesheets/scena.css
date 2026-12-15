@@ -72,11 +72,8 @@
 }
 
 .md-typeset .scena-script {
-  display: block;
-  width: 100%;
   min-width: 0;
   margin: 0;
-  text-align: left;
   padding: 1rem clamp(.8rem, 2vw, 1.35rem) .8rem;
 }
 .md-typeset pre > code:not(.scena-script code, .scena-trace code),
@@ -107,13 +104,7 @@
   font: .7rem/1.35 var(--md-code-font);
   color: var(--md-default-fg-color--light);
 }
-.md-typeset .scena-trace {
-  display: block;
-  max-width: none;
-  margin: 1.6rem 0 0;
-  text-align: left;
-}
-.md-typeset .scena-trace .md-code__nav { display: none; }
+.md-typeset .scena-trace { margin: 1.6rem 0 0; }
 .scena-trace pre > code {
   white-space: pre-wrap;
   overflow-wrap: anywhere;

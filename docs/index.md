@@ -14,7 +14,7 @@ A scripting language for agents.
 --8<-- "cheese-shop.scena.xml"
 ```
 
-```{ .text .scena-trace }
+```{ .text .scena-trace .no-copy }
 > /scena:play cheese-shop.scena.xml
 Welcome to the cheese shop! Which cheese would you like today?
 
