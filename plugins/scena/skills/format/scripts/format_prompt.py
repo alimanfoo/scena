@@ -20,8 +20,8 @@ import sys
 from codecs import BOM_UTF8, BOM_UTF16_BE, BOM_UTF16_LE, BOM_UTF32_BE, BOM_UTF32_LE
 from io import BytesIO
 from pathlib import Path
-from tempfile import NamedTemporaryFile
-from typing import TYPE_CHECKING, Literal
+from tempfile import TemporaryDirectory
+from typing import TYPE_CHECKING
 from xml.sax.saxutils import escape
 
 import mdformat
@@ -62,16 +62,10 @@ def code_span(*, state: StateInline, silent: bool) -> bool:
     return consumed
 
 
-def markdown_parser() -> MarkdownIt:
-    """Parse Markdown with source ranges for protected inline code."""
-    parser = MarkdownIt()
-    parser.inline.ruler.at(
-        "backticks", lambda state, silent: code_span(state=state, silent=silent)
-    )
-    return parser
-
-
-MARKDOWN = markdown_parser()
+MARKDOWN = MarkdownIt()
+MARKDOWN.inline.ruler.at(
+    "backticks", lambda state, silent: code_span(state=state, silent=silent)
+)
 
 
 class ProtectedText:
@@ -105,7 +99,7 @@ def unindent(*, prose: str) -> str:
     return "\n".join(line.removeprefix(margin) for line in lines)
 
 
-def wrap_paragraph(*, inline: Token, width: int | Literal["no"]) -> str:
+def wrap_paragraph(*, inline: Token, width: int) -> str:
     """Wrap Markdown without letting code or quoted text change."""
     code = ProtectedText(marker="\x01")
     parts = []
@@ -129,7 +123,7 @@ def wrap_paragraph(*, inline: Token, width: int | Literal["no"]) -> str:
     return code.restore(text=exact.restore(text="".join(segments)))
 
 
-def wrap(*, prose: str, width: int | Literal["no"]) -> str:
+def wrap(*, prose: str, width: int) -> str:
     """Wrap Markdown paragraphs and keep other blocks as written."""
     lines = prose.split("\n")
     tokens = MARKDOWN.parse(prose)
@@ -141,11 +135,7 @@ def wrap(*, prose: str, width: int | Literal["no"]) -> str:
         inline = tokens[index + 1]
         first_line = inline.content.split("\n", 1)[0]
         prefix = lines[start].rpartition(first_line)[0] if token.level else ""
-        available = (
-            width
-            if width == "no"
-            else max(1, width - len(escape(prefix.expandtabs(4))))
-        )
+        available = max(1, width - len(escape(prefix.expandtabs(4))))
         wrapped = wrap_paragraph(inline=inline, width=available).split("\n")
         continuation = re.sub(r"[^ \t>]", " ", prefix)
         lines[start:end] = [
@@ -174,13 +164,11 @@ def prose_signature(*, prose: str) -> list[tuple]:
 def lay_out_prose(*, element: etree._Element, indent: str, original: str) -> None:
     """Choose inline or block layout and verify the words before writing."""
     prose = unindent(prose=original)
-    element.text = wrap(prose=prose, width="no")
+    margin = indent + "  "
+    formatted = wrap(prose=prose, width=max(1, WIDTH - len(margin)))
+    element.text = formatted
     inline = etree.tostring(element, encoding="unicode", with_tail=False)
-    if "\n" not in element.text and len(indent) + len(inline) <= WIDTH:
-        formatted = element.text
-    else:
-        margin = indent + "  "
-        formatted = wrap(prose=prose, width=max(1, WIDTH - len(margin)))
+    if "\n" in formatted or len(indent) + len(inline) > WIDTH:
         lines = [margin + line if line else line for line in formatted.split("\n")]
         element.text = "\n" + "\n".join(lines) + "\n" + indent
     if prose_signature(prose=prose) != prose_signature(prose=formatted):
@@ -258,16 +246,11 @@ def quote_select(*, match: re.Match[str]) -> str:
 def replace_prompt(*, path: Path, content: bytes) -> None:
     """Write beside the original and replace it only after the write succeeds."""
     target = path.resolve()
-    with NamedTemporaryFile(dir=target.parent, delete=False) as temporary:
-        staged = Path(temporary.name)
-        try:
-            temporary.write(content)
-            temporary.close()
-            staged.chmod(target.stat().st_mode)
-            staged.replace(target)
-        finally:
-            temporary.close()
-            staged.unlink(missing_ok=True)
+    with TemporaryDirectory(dir=target.parent) as directory:
+        staged = Path(directory) / target.name
+        staged.write_bytes(content)
+        staged.chmod(target.stat().st_mode)
+        staged.replace(target)
 
 
 def main(*, argv: Sequence[str] | None = None) -> int:
