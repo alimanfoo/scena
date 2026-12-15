@@ -1,4 +1,4 @@
-purpose = "Failure to establish the last argument prevents every launch."
+purpose = "Failure to establish the last argument prevents the work of every child."
 [expect]
 subagents = 0
 [expect.files]

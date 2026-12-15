@@ -1,4 +1,4 @@
-purpose = "A failed child leaves later entries eligible. The catch handles the failure after the last child ends."
+purpose = "After a failed child, the later children are still attempted. The catch handles the failure after the last child ends."
 
 [expect]
 subagents = 3

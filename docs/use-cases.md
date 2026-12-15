@@ -41,14 +41,15 @@ need network access.
 **Success guarantee:** the user has accepted the prompt, which is in the
 file that they named and the files that it includes or that its
 subagents execute. The checker finds no error, and the files the author
-wrote or changed follow the formatting convention.
+wrote or changed follow the layout convention.
 
 ## Check a prompt
 
 **Goal:** find errors in an existing prompt while preserving its files.
 
 **Preconditions:** the `scena` plugin is installed in Claude Code or
-Codex, and uv has a writable cache.
+Codex. The checker needs uv and a writable cache, and may need network
+access.
 
 1. The user runs `scena:check` with the path of the prompt.
 2. The skill runs the checker on that path with `uv run`.

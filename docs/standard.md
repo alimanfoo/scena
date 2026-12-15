@@ -35,17 +35,18 @@ Each criterion has one of four checks:
 - **Evals**: a criterion that the evals decide is checked when they run,
   before each minor or major release. Each run of an eval takes agent
   sessions, so CI does not run them.
-- **Review**: every other criterion is checked by review of a pull
-  request whose hooks and tests pass. An agent reviews it first, then
-  the maintainer.
+- **Review**: every other criterion is checked by review: of a pull
+  request whose hooks and tests pass, which an agent reviews first, then
+  the maintainer, or, where the criterion says so, in the measurement
+  before each minor or major release.
 
-Review is a check in its own right, not a gap waiting for a tool. An
-existing tool is preferred to a script that this repository holds, and
-configuration to a script. A mechanical check of a criterion meets this
-standard like any other code. It earns its place only when the criterion
-has failed in review more than once and the check would be small and
-exact. Adding checks is not progress towards the standard. Meeting the
-criteria is.
+Review is a check in its own right, and a criterion that only review
+checks needs no tool. An existing tool is preferred to a script that
+this repository holds, and configuration to a script. A mechanical check
+of a criterion meets this standard like any other code. It earns its
+place only when the criterion has failed in review more than once and
+the check would be small and exact. Adding checks is not progress
+towards the standard. Meeting the criteria is.
 
 ## Criteria
 

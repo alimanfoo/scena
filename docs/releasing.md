@@ -32,9 +32,9 @@ highest of these increments that any of its changes calls for:
   `SKILL.md`.
 - **Patch**: it changes none of them. The evals measure what those files
   make an agent do, so a patch release does not run them. The tests
-  cover a fix to the checker or the schema.
+  cover a fix to the checker, the schema or the formatter.
 
 ## Running a release
 
-In Codex, invoke `$release` from this repository, which plays the
-[release prompt](release.scena.xml).
+In Claude Code or Codex, invoke the `release` skill from this
+repository, which plays the [release prompt](release.scena.xml).

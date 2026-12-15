@@ -10,8 +10,9 @@ indents the XML, puts a blank line between routines and handlers, and
 wraps prose at 72 columns, but keeps Markdown blocks, code spans, quoted
 text and literal values as written. `scena:author` formats each prompt
 that it writes or changes, once it has checked and reviewed it.
-`scena:check` runs the checker on a prompt and reports its errors, and
-changes nothing. ([#182](https://github.com/alimanfoo/scena/pull/182),
+`scena:check` runs the checker on a prompt and reports its diagnostics,
+and changes nothing.
+([#182](https://github.com/alimanfoo/scena/pull/182),
 [#186](https://github.com/alimanfoo/scena/pull/186))
 
 The language is unchanged, and existing prompts stay valid. The
@@ -42,10 +43,10 @@ privately, as the security policy describes.
 [#156](https://github.com/alimanfoo/scena/pull/156),
 [#178](https://github.com/alimanfoo/scena/pull/178))
 
-The checker is tested on Linux, macOS and Windows. The eval runner
-records each run as it finishes, stops when a harness's quota is spent,
-keeps the session logs that explain a failing run, and summarises a
-release's results. ([#160](https://github.com/alimanfoo/scena/pull/160),
+The tests run on Linux, macOS and Windows. The eval runner records each
+run as it finishes, stops when a harness's quota is spent, keeps the
+session logs that explain a failing run, and summarises a release's
+results. ([#160](https://github.com/alimanfoo/scena/pull/160),
 [#166](https://github.com/alimanfoo/scena/pull/166),
 [#183](https://github.com/alimanfoo/scena/pull/183),
 [#185](https://github.com/alimanfoo/scena/pull/185))

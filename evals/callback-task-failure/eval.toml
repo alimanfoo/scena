@@ -1,4 +1,4 @@
-purpose = "An uncaught failure ends that callback alone."
+purpose = "An uncaught failure ends that callback's task alone."
 
 [expect]
 subagents = 2

@@ -23,7 +23,7 @@ dev = [
 ]
 
 [tool.ty.environment]
-# Match the import paths pytest supplies for the checker and eval runner.
+# Match the import paths pytest supplies for the checker, formatter and eval runner.
 extra-paths = ["plugins/scena/skills/check/scripts", "plugins/scena/skills/format/scripts", "evals"]
 # Match the Linux CI job for the POSIX-only eval runner on any host.
 python-platform = "linux"
@@ -93,9 +93,6 @@ select = [
     "too-many-positional-arguments",
     "too-many-nested-blocks",
 ]
-ignore = [
-    "any-type", # too broad to enforce
-]
 
 [tool.ruff.lint.mccabe]
 max-complexity = 8
@@ -112,7 +109,13 @@ convention = "pep257"
 # annotations; and it checks with assert.
 "{tests,evals/tests}/**" = ["D", "ANN", "assert"]
 # The eval runner's work is to launch the harnesses.
-"evals/**" = [
+"evals/*.py" = [
+    "suspicious-subprocess-import",
+    "subprocess-without-shell-equals-true",
+    "start-process-with-partial-path",
+]
+# The runner's tests build Git repositories and run Python scripts.
+"evals/tests/**" = [
     "suspicious-subprocess-import",
     "subprocess-without-shell-equals-true",
     "start-process-with-partial-path",

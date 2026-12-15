@@ -16,7 +16,7 @@ fact has one statement.
 
 `plugins/scena/spec.md` defines the language: each element, where it can
 appear, and what an agent does when it executes it, or while it is in
-force. It is the only statement of the language: the schema and the
+force. It is the only definition of the language: the schema and the
 checker implement its syntax and its requirements, and `scena:author`
 reads it rather than restating it.
 
@@ -72,7 +72,7 @@ hook run the same script.
 - `scena:author`, in `skills/author/SKILL.md`, reads the specification
   and runs the checker and formatter.
 - `scena:check`, in `skills/check/SKILL.md`, runs the checker on the
-  prompt the user names and reports its errors verbatim.
+  prompt the user names and reports its diagnostics verbatim.
 - `scena:format`, in `skills/format/SKILL.md`, runs the formatter on the
   files the user names.
 - `scena:play`, in `skills/play/SKILL.md`, holds only the instructions
@@ -115,7 +115,7 @@ or Codex, using the plugin from the working tree. Each run takes an
 agent session and its outcome can vary, so the evals run before each
 minor or major release and stay out of CI.
 
-The runner writes each eval's result and a copy of each prompt the
+The runner writes each eval's record and a copy of each prompt the
 author wrote to a worktree of the `eval-results` branch, where they are
 committed. This keeps the records out of main's history.
 
