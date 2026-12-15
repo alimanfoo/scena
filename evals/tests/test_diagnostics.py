@@ -47,6 +47,25 @@ def test_order_names_both_calls_from_the_same_response():
     )
 
 
+def test_order_matches_consecutive_words_in_one_call():
+    order = [{"call": "two"}, {"call": "end"}]
+    assert (
+        run.disorder(order=order, trace_events=[bash(command="two end", response="1")])
+        == []
+    )
+    assert (
+        run.disorder(order=order, trace_events=[bash(command="end two", response="1")])
+        == []
+    )
+    assert run.disorder(
+        order=[order[0], {"say": "heron"}, order[1]],
+        trace_events=[
+            bash(command="two end", response="1"),
+            run.Event(kind="say", text="heron", response="2"),
+        ],
+    ) == ["no event matched call 'end' after say 'heron'"]
+
+
 def claude_call(*, tool):
     return {
         "type": "assistant",
