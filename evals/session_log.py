@@ -301,7 +301,7 @@ def excerpt(*, text: str) -> str:
 
 
 def show(*, stream: Path) -> None:
-    """Print a session with each tool call and result on its own line."""
+    """Print the conversation with complete tool inputs and shortened results."""
     calls = {}
     for event in events(stream=stream, include_codex_cli=True):
         speaker = f"Subagent {event.subagent}" if event.subagent else "Agent"
@@ -310,7 +310,7 @@ def show(*, stream: Path) -> None:
         elif event.kind == "call":
             calls[event.call_id] = event.tool
             tool_input = event.text if event.tool_input is None else event.tool_input
-            print(f"{speaker} called {event.tool}: {excerpt(text=tool_input)}")
+            print(f"{speaker} called {event.tool}: {tool_input}")
         elif event.kind == "result":
             tool = event.call_id and calls.get(event.call_id)
             label = f"{tool} result" if tool else "Tool result"

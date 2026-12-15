@@ -1,6 +1,8 @@
 """Check direct child lifetimes in the eval runner's two harness traces."""
 
+import argparse
 import json
+from dataclasses import replace
 
 import pytest
 import run
@@ -128,3 +130,24 @@ def test_background_launch_count_is_optional(*, tmp_path) -> None:
     assert run.handoff_problems(expected=4, folder=folder)
     assert not run.handoff_problems(expected=None, folder=folder, background=1)
     assert run.handoff_problems(expected=None, folder=folder, background=0)
+
+
+def test_codex_without_a_native_log_has_no_background_count(*, tmp_path, monkeypatch):
+    def session(*, folder, **_):
+        folder.with_suffix(".jsonl").touch()
+        return []
+
+    monkeypatch.setattr(run, "session", session)
+    evaluation = replace(
+        run.load(folder=run.EVALS / "routine-main", harness="codex"),
+        files={},
+        background_subagents=1,
+    )
+    _, problems = run.play_once(
+        source=evaluation.folder,
+        evaluation=evaluation,
+        out=tmp_path,
+        args=argparse.Namespace(harness="codex"),
+        env={},
+    )
+    assert problems == []

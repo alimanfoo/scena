@@ -35,6 +35,25 @@ def test_a_worktree_finds_the_records_of_the_main_checkout(*, tmp_path):
     assert run.records(checkout=worktree).resolve() == expected
 
 
+def test_retains_a_codex_child_log_with_a_warning_before_its_header(*, tmp_path):
+    folder = tmp_path / "run"
+    folder.with_suffix(".jsonl").write_text(
+        '{"type":"thread.started","thread_id":"parent"}\n', encoding="utf-8"
+    )
+    sessions = tmp_path / "sessions"
+    sessions.mkdir()
+    contents = (
+        'warning\n{"type":"session_meta",'
+        '"payload":{"id":"child","session_id":"parent"}}\n'
+    )
+    (sessions / "rollout-child.jsonl").write_text(contents, encoding="utf-8")
+
+    run.keep_codex_log(folder=folder, env={"CODEX_HOME": str(tmp_path)})
+
+    kept = folder.with_suffix(".child.log.jsonl")
+    assert kept.read_text(encoding="utf-8") == contents
+
+
 @pytest.mark.parametrize(
     ("skill", "harness", "labels"),
     [
@@ -81,11 +100,12 @@ def test_record_points_to_the_logs_of_each_session_reached(
 
     assert f"started {result.started:%Y-%m-%d %H:%M:%S} UTC, 3 s" in content
     suffix = ".log.jsonl" if harness == "codex" else ".jsonl"
-    for label, folder in zip(labels, result.folders, strict=True):
+    assert list(result.sessions) == labels
+    for label, folder in result.sessions.items():
         path = folder.with_suffix(suffix).resolve()
         assert f"{label}: `{path}`" in content
     assert content.count("- play:") == labels.count("play")
     if harness == "codex":
-        child = result.folders[-1].with_suffix(".child.log.jsonl").resolve()
+        child = result.sessions["play"].with_suffix(".child.log.jsonl").resolve()
         assert f"subagent: `{child}`" in content
-        assert result.folders[0].with_suffix(".jsonl").name not in content
+        assert result.sessions["write"].with_suffix(".jsonl").name not in content

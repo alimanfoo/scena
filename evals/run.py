@@ -205,11 +205,11 @@ class Eval:
 
 @dataclass(frozen=True)
 class RunResult:
-    """One run's timing, session folders in execution order and problems."""
+    """One run's timing, session folders by role and problems."""
 
     started: datetime
     duration: int
-    folders: list[Path]
+    sessions: dict[str, Path]
     problems: list[str]
 
 
@@ -446,11 +446,7 @@ def handoff_problems(
             entry=event
         )
         background_count += claude_handoffs(event=event, background=True)
-    if (
-        background is not None
-        and not folder.with_suffix(".log.jsonl").exists()
-        and background_count != background
-    ):
+    if background is not None and background_count != background:
         return [f"background subagent count was {background_count}, not {background}"]
     found += background_count
     if expected is None or found == expected:
@@ -680,13 +676,7 @@ def keep_codex_log(*, folder: Path, env: dict[str, str]) -> None:
         if log.name.endswith(f"{thread}.jsonl"):
             shutil.copy(log, folder.with_suffix(".log.jsonl"))
             continue
-        with log.open(encoding="utf-8") as lines:
-            first = lines.readline()
-        try:
-            entry = json.loads(first)
-        except json.JSONDecodeError:
-            continue
-        meta = entry.get("payload", {}) if isinstance(entry, dict) else {}
+        meta = next(entries(stream=log), {}).get("payload", {})
         if (
             isinstance(meta, dict)
             and meta.get("session_id") == thread
@@ -918,7 +908,9 @@ def play_once(
         *peak_problems(expected=evaluation.peak_children, trace_events=trace_events),
         *handoff_problems(
             expected=evaluation.subagents,
-            background=evaluation.background_subagents,
+            background=evaluation.background_subagents
+            if args.harness == "claude"
+            else None,
             folder=folder,
         ),
     ]
@@ -926,12 +918,13 @@ def play_once(
 
 def author_once(
     *, evaluation: Eval, out: Path, args: argparse.Namespace, env: dict[str, str]
-) -> tuple[list[Path], list[str]]:
+) -> tuple[dict[str, Path], list[str]]:
     """Have the author write the eval's prompt once, then check it and play it.
 
     Return the run's folders and its problems, each labelled with its step.
     """
     folder = new_folder(parent=out)
+    sessions = {"write": folder}
     problems = session(
         args=args,
         skill="author",
@@ -942,13 +935,14 @@ def author_once(
     if not problems and not (folder / PROMPT).is_file():
         problems = [f"the author wrote no {PROMPT}"]
     if problems:
-        return [folder], [f"writing: {problem}" for problem in problems]
+        return sessions, [f"writing: {problem}" for problem in problems]
     if errors := checker_errors(folder=folder):
-        return [folder], [f"checking: {error}" for error in errors]
+        return sessions, [f"checking: {error}" for error in errors]
     played, problems = play_once(
         source=folder, evaluation=evaluation, out=out, args=args, env=env
     )
-    return [folder, played], [f"playing: {problem}" for problem in problems]
+    sessions["play"] = played
+    return sessions, [f"playing: {problem}" for problem in problems]
 
 
 def run_once(
@@ -958,18 +952,18 @@ def run_once(
     started = datetime.now(UTC)
     before = monotonic()
     if args.skill == "author":
-        folders, problems = author_once(
+        sessions, problems = author_once(
             evaluation=evaluation, out=out, args=args, env=env
         )
     else:
         folder, problems = play_once(
             source=evaluation.folder, evaluation=evaluation, out=out, args=args, env=env
         )
-        folders = [folder]
+        sessions = {"play": folder}
     return RunResult(
         started=started,
         duration=round(monotonic() - before),
-        folders=folders,
+        sessions=sessions,
         problems=problems,
     )
 
@@ -1042,7 +1036,7 @@ def display_path(*, path: Path) -> str:
     return str(absolute)
 
 
-def run_lines(*, number: int, result: RunResult, skill: str) -> list[str]:
+def run_lines(*, number: int, result: RunResult) -> list[str]:
     """Write one numbered run result with its timing and logs."""
     marker = f"{number}. "
     indent = " " * len(marker)
@@ -1051,8 +1045,7 @@ def run_lines(*, number: int, result: RunResult, skill: str) -> list[str]:
         marker + ("; ".join(result.problems) or "passed"),
         f"{indent}- started {started}, {result.duration} s",
     ]
-    labels = ("write", "play") if skill == "author" else ("play",)
-    for label, folder in zip(labels, result.folders, strict=False):
+    for label, folder in result.sessions.items():
         path = display_path(path=trace(folder=folder))
         lines.append(f"{indent}- {label}: `{path}`")
         lines.extend(
@@ -1103,12 +1096,13 @@ def record(
         else:
             copy.unlink()
     for number, run_result in enumerate(run_results, start=1):
-        lines.extend(run_lines(number=number, result=run_result, skill=args.skill))
-        prompt = run_result.folders[0] / PROMPT
-        if args.skill == "author" and prompt.is_file():
+        lines.extend(run_lines(number=number, result=run_result))
+        if (writer := run_result.sessions.get("write")) and (
+            prompt := writer / PROMPT
+        ).is_file():
             shutil.copy(prompt, path.parent / f"{path.stem}-{number}{SUFFIX}")
             others = path.parent / f"{path.stem}-{number}"
-            copy_prompts(source=prompt.parent, folder=others)
+            copy_prompts(source=writer, folder=others)
             (others / PROMPT).unlink()
             if not any(others.iterdir()):
                 others.rmdir()
@@ -1215,7 +1209,7 @@ def main() -> None:
                 result = run.result()
                 verdict = "FAIL" if result.problems else "PASS"
                 print(
-                    " ".join([verdict, name, *map(str, result.folders)]),
+                    " ".join([verdict, name, *map(str, result.sessions.values())]),
                     *result.problems,
                     sep="\n  ",
                 )

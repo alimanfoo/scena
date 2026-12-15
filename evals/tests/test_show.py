@@ -55,6 +55,7 @@ FIXTURES = Path(__file__).with_name("fixtures")
             "codex-cli.jsonl",
             [
                 "Agent called command_execution:",
+                "> result.txt\ncat result.txt",
                 "Agent | command_execution result: caught\n",
                 "Agent: Created [result.txt](/eval/result.txt) containing `caught`.",
             ],
