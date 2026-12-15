@@ -11,7 +11,7 @@ contradicts a use case, including its extensions.
 - **User**: the primary actor. A developer who wants a prompt for an
   agent, such as a skill or a task for a subagent.
 - **Author**: a coding agent running the `scena:author` skill. It writes
-  a prompt, runs the checker on it and reviews it.
+  a prompt, then checks, reviews and formats it.
 - **Player**: a coding agent running the `scena:play` skill. It executes
   a prompt.
 
@@ -21,8 +21,8 @@ contradicts a use case, including its extensions.
 they can understand, and that contains no errors.
 
 **Preconditions:** the `scena` plugin is installed in Claude Code or
-Codex, and the checker can run: uv is installed, and may reach the
-network and write to its cache.
+Codex. The checker and formatter need uv and a writable cache, and may
+need network access.
 
 1. The user runs `scena:author`, names the prompt's file and describes
    the prompt.
@@ -30,7 +30,9 @@ network and write to its cache.
    includes or that its subagents execute, and runs the checker on it,
    fixing each error that the checker reports until it reports none.
 3. The author reviews the prompt against the specification and against
-   the user's description, and fixes each error it finds.
+   the user's description, fixes each error it finds and checks its
+   changes. After a successful check and review, the author formats the
+   files it wrote or changed.
 4. The user reads the prompt's file, and the files that it includes or
    that its subagents execute, to confirm that it matches their intent.
 5. The user asks for changes, and steps 2 to 4 repeat until the user
@@ -38,7 +40,27 @@ network and write to its cache.
 
 **Success guarantee:** the user has accepted the prompt, which is in the
 file that they named and the files that it includes or that its
-subagents execute, and in which the checker finds no error.
+subagents execute. The checker finds no error, and the files the author
+wrote or changed follow the formatting convention.
+
+## Format a prompt
+
+**Goal:** the named prompts follow Scena's layout convention.
+
+**Preconditions:** the `scena` plugin is installed in Claude Code or
+Codex. The formatter needs uv and a writable cache, and may need network
+access.
+
+1. The user runs `scena:format` with the paths of the files to format.
+2. The skill runs the formatter on those files.
+
+**Extensions:**
+
+- **2a. A file cannot be formatted.** The skill reports the error and
+  leaves that file as it was.
+
+**Success guarantee:** the named files follow the layout convention and
+retain the same instructions and literal values.
 
 ## Play a prompt
 

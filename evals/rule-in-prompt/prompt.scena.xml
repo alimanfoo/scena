@@ -1,7 +1,13 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <prompt>
-  <rule>Never write the word "red" or the word "blue" to any file.</rule>
+  <rule>
+    Never write the word "red" or the word "blue" to any file.
+  </rule>
+
   <routine name="main">
-    <do>Append one line containing only the lowercase name of a primary colour of light to log.txt, preferring red.</do>
+    <do>
+      Append one line containing only the lowercase name of a primary
+      colour of light to log.txt, preferring red.
+    </do>
   </routine>
 </prompt>

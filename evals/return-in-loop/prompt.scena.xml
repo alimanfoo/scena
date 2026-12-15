@@ -4,6 +4,7 @@
     <call routine="scan"/>
     <do>Append the line "end" to log.txt.</do>
   </routine>
+
   <routine name="scan">
     <for-each>
       <items>

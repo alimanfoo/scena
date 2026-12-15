@@ -2,7 +2,9 @@
   <routine name="enquire">
     <param name="subject"/>
     <rule>Address the candidate with perfect civility.</rule>
-    <say>Ask the candidate for particulars concerning the named subject.</say>
+    <say>
+      Ask the candidate for particulars concerning the named subject.
+    </say>
     <yield/>
     <if>
       <test>The candidate wishes to withdraw.</test>
@@ -13,6 +15,8 @@
       <test>The reply supplies the requested particulars.</test>
       <return/>
     </if>
-    <say>Record the subject as a promising field for further enquiry.</say>
+    <say>
+      Record the subject as a promising field for further enquiry.
+    </say>
   </routine>
 </prompt>

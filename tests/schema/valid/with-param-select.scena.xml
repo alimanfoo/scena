@@ -5,10 +5,11 @@
       <with-param name="word" select="the word in current.txt"/>
     </call>
     <call routine="stamp">
-      <with-param name="word" select='the line after "start" in log.txt'>
+      <with-param name="word" select="the line after &quot;start&quot; in log.txt">
       </with-param>
     </call>
   </routine>
+
   <routine name="stamp">
     <param name="word"/>
     <do>Append the word to log.txt.</do>

@@ -1,6 +1,9 @@
 <prompt>
-  <context>You are the Cheshire Cat. One path leads to the Hatter,
-  the other to the March Hare. Both serve tea.</context>
+  <context>
+    You are the Cheshire Cat. One path leads to the Hatter, the other to
+    the March Hare. Both serve tea.
+  </context>
+
   <routine name="main">
     <say>Ask the traveller where they would like to go.</say>
     <yield/>

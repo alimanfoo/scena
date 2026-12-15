@@ -9,6 +9,7 @@
       </with-param>
     </call>
   </routine>
+
   <routine name="announce">
     <param name="message"/>
     <do>Write the message to announcement.txt.</do>

@@ -6,6 +6,7 @@
       <with-param name="label" select="the word in current.txt"/>
     </call>
   </routine>
+
   <routine name="keep">
     <param name="label"/>
     <do>Replace the contents of current.txt with the line "slate".</do>

@@ -5,6 +5,7 @@
     <call routine="maple"/>
     <do>Append the line "pencil" to log.txt.</do>
   </routine>
+
   <routine name="maple">
     <do>Append the line "violet" to log.txt.</do>
     <do>Append the line "harbour" to log.txt.</do>

@@ -3,8 +3,8 @@
 This document specifies Scena's architecture: its components, where each
 lives in the repository, what it is responsible for, what it depends on,
 and the decisions that shape it, with their reasons. The components are
-the specification, the schema, the checker and the plugin. The tests and
-the evals check them.
+the specification, the schema, the checker, the formatter and the
+plugin. The tests and the evals check them.
 
 A decision is recorded here if it affects the components' structure,
 non-functional characteristics, dependencies, interfaces or construction
@@ -57,13 +57,22 @@ it. Its docstring defines its interface, on which `scena:author`, the
 tests and the eval runner rely: what it prints for each error, and its
 exit status.
 
+## Formatter
+
+`plugins/scena/skills/format/scripts/format_prompt.py` defines the
+prompt layout convention. Its inline script metadata declares its
+dependencies for `uv run`. It uses lxml for XML and mdformat for prose.
+`scena:format`, `scena:author` and the repository's prompt formatting
+hook run the same script.
+
 ## Plugin
 
-`plugins/scena/` is the `scena` plugin for Claude Code and Codex. It
-provides two skills.
+`plugins/scena/` is the `scena` plugin for Claude Code and Codex.
 
 - `scena:author`, in `skills/author/SKILL.md`, reads the specification
-  and runs the checker.
+  and runs the checker and formatter.
+- `scena:format`, in `skills/format/SKILL.md`, runs the formatter on the
+  files the user names.
 - `scena:play`, in `skills/play/SKILL.md`, holds only the instructions
   an agent needs beyond the prompt itself to execute it as the
   specification defines. The evals show where the agent needs those
@@ -82,7 +91,7 @@ as [releasing](releasing.md) describes.
 
 The tests are deterministic, and CI runs them on every pull request and
 every push to main. `tests/` holds the tests of what the plugin ships:
-the checker and the schema.
+the checker, the schema and the formatter.
 
 `evals/tests/` holds the tests of the eval runner, which no user runs.
 The runner decides whether each eval passes, so a bug in it would make

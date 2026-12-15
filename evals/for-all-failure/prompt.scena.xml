@@ -13,7 +13,10 @@
         </subagent>
       </for-all>
       <catch>
-        <test>The failure identifies the second entry, PR 17, and its missing file.</test>
+        <test>
+          The failure identifies the second entry, PR 17, and its
+          missing file.
+        </test>
         <do>Append the line "caught" to visits.txt.</do>
       </catch>
     </try>

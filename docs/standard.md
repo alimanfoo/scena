@@ -172,10 +172,10 @@ example appears only where it makes the general statement clearer.
 
 #### Full coverage
 
-The tests run every line and every branch of the checker.
+The tests run every line and every branch of the checker and formatter.
 
-- **Measure:** lines and branches of the checker that the tests do not
-  run, as coverage.py counts them.
+- **Measure:** lines and branches of the checker and formatter that the
+  tests do not run, as coverage.py counts them.
 - **Bar:** zero.
 - **Check:** tests.
 

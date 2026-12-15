@@ -8,7 +8,7 @@ requires-python = ">=3.12"
 [dependency-groups]
 dev = [
     "complexipy==9.0.0",
-    # The check-lxml-pin hook keeps this in sync with the checker's inline pin.
+    # The check-script-pins hook checks the dev group against inline script pins.
     "lxml==6.2.1",
     "lxml-stubs==0.5.1",
     "markdown-it-py==4.3.0",
@@ -30,8 +30,7 @@ python-platform = "linux"
 
 [tool.pytest.ini_options]
 testpaths = ["tests", "evals/tests"]
-# The checker is a script in the plugin, which its tests import as `check`,
-# and the runner is a script in evals/, which its tests import as `run`.
+# Tests import the plugin scripts and the eval runner from their own folders.
 pythonpath = ["plugins/scena/skills/author/scripts", "plugins/scena/skills/format/scripts", "evals"]
 addopts = ["--cov"]
 # A test with no cases fails, so that a folder of prompts cannot go missing
@@ -120,5 +119,5 @@ convention = "pep257"
 ]
 
 [tool.uncoded]
-source-roots = ["plugins/scena/skills/author/scripts", "plugins/scena/skills/format/scripts", "evals", "tests", "scripts"]
+source-roots = ["plugins/scena/skills", "evals", "tests", "scripts"]
 doc-roots = ["README.md", "AGENTS.md", "docs", "plugins"]

@@ -1,6 +1,9 @@
 <prompt>
-  <context>The Bellman is taking the Barrister, the Broker and the
-  Bonnet-maker to sea in pursuit of a Snark.</context>
+  <context>
+    The Bellman is taking the Barrister, the Broker and the Bonnet-maker
+    to sea in pursuit of a Snark.
+  </context>
+
   <routine name="main">
     <for-each>
       <items>

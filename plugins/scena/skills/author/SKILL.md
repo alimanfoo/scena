@@ -17,5 +17,10 @@ Write the Scena prompt that the user describes:
    you find.
 5. Review the prompt against the user's description, and fix each
    difference that you find.
+6. If either review led to edits, repeat steps 3 to 5. After a
+   successful check and review, run
+   [the formatter](../format/scripts/format_prompt.py) with `uv run` on
+   each prompt file that you wrote or changed. Report any error the
+   formatter gives.
 
-When the user asks for a change, make it, then repeat steps 3 to 5.
+When the user asks for a change, make it, then repeat steps 3 to 6.

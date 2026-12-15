@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <prompt>
   <context>The colour of the day is amber.</context>
+
   <routine name="main">
     <subagent from="record.scena.xml">
       <with-param name="colour" select="the colour of the day"/>
