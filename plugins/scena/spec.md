@@ -95,11 +95,11 @@ for instance. A literal value is not in quotes, since it is the value
 itself. A `select` attribute whose text holds double quotes is delimited
 with single quotes: `select='the line after "start" in log.txt'`.
 
-By convention, a command, a path or other text whose exact characters
-must stay on one line is a Markdown code span, enclosed in backticks.
-Text whose line breaks and indentation must be kept, such as code or
-several lines that the agent must write exactly, is a Markdown fenced
-code block.
+By convention, a command, a path or other text not in double quotes
+whose exact characters must stay on one line is a Markdown code span,
+enclosed in backticks. Text whose line breaks and indentation must be
+kept, such as code or several lines that the agent must write exactly,
+is a Markdown fenced code block.
 
 ### Do
 
