@@ -15,8 +15,6 @@ lines. `eval.toml` may also give:
   `scena:author`.
 - `replies`, for a prompt that yields. The runner resumes the session
   with each reply in turn.
-- `turn_timeout`, a time limit for each turn under a harness, as
-  described below.
 
 `[expect]` may also give:
 
@@ -78,10 +76,9 @@ skills, and the checker that the author runs, come from the plugin in this
 working tree. Several runs are made at once, 8 by default. An eval's run
 fails if the harness exits with an error status, if its output names no session
 to resume when there is a reply, or if a turn of a session, or the
-checker, exceeds its time limit. The default is 180 seconds. An eval can
-set a per-turn limit for a harness, for example `turn_timeout.codex = 360`
-at the top of eval.toml. The checker always has 180 seconds. A turn that
-exceeds its limit is stopped, with every process that descends from its
+checker, exceeds its time limit. Each turn has 360 seconds, and the checker
+has 180 seconds. A turn that exceeds its limit is stopped, with every process
+that descends from its
 harness, and the runner reports its last recorded tool call. An order
 failure names the first unmatched item and the preceding match, or the
 two tool calls matched in one response. No process the runner starts
@@ -172,7 +169,8 @@ TOOLS = {
     "play": "Read Write Edit Skill Agent",
     "author": "Read Write Edit Skill Bash",
 }
-TIMEOUT = 180
+TURN_TIMEOUT = 360
+CHECKER_TIMEOUT = 180
 # The largest file that a process the runner starts may write, far beyond any
 # that a session needs.
 FILE_SIZE = 2**26
@@ -192,7 +190,6 @@ class Eval:
     """
 
     folder: Path
-    turn_timeout: int
     files: dict[str, list[str]]
     order: list[dict[str, str]]
     subagents: int | None
@@ -552,11 +549,11 @@ def checker_errors(*, folder: Path) -> list[str]:
             cwd=folder,
             capture_output=True,
             text=True,
-            timeout=TIMEOUT,
+            timeout=CHECKER_TIMEOUT,
             check=False,
         )
     except subprocess.TimeoutExpired:
-        return [f"the checker did not end within {TIMEOUT} seconds"]
+        return [f"the checker did not end within {CHECKER_TIMEOUT} seconds"]
     if not result.returncode:
         return []
     output = (result.stdout + result.stderr).splitlines()
@@ -569,19 +566,6 @@ def expected_count(*, expected: dict, name: str, path: Path) -> int | None:
     if count is not None and (type(count) is not int or count < 0):
         raise ValueError(f"{path} must give {name} as a number of zero or more")
     return count
-
-
-def turn_timeout(*, fields: dict, harness: str, path: Path) -> int:
-    """Read the turn limit in seconds for this eval and harness."""
-    limits = fields.get("turn_timeout", {})
-    if not isinstance(limits, dict) or any(
-        name not in MODELS or type(seconds) is not int or seconds < 1
-        for name, seconds in limits.items()
-    ):
-        raise ValueError(
-            f"{path} must give turn_timeout in positive seconds per harness"
-        )
-    return limits.get(harness, TIMEOUT)
 
 
 def expected_order(*, expected: dict, path: Path) -> list[dict[str, str]]:
@@ -603,7 +587,7 @@ def expected_order(*, expected: dict, path: Path) -> list[dict[str, str]]:
     return order
 
 
-def load(*, folder: Path, harness: str) -> Eval:
+def load(*, folder: Path) -> Eval:
     """Return the eval in a folder.
 
     Raise ValueError if the folder is not an eval.
@@ -644,7 +628,6 @@ def load(*, folder: Path, harness: str) -> Eval:
         )
     return Eval(
         work=work,
-        turn_timeout=turn_timeout(fields=fields, harness=harness, path=path),
         folder=folder,
         files=files,
         order=order,
@@ -751,9 +734,7 @@ def session(
         if args.harness == "claude" and work_fixture:
             options = command.index("--allowedTools") + 1
             command[options] += " Bash(./work.py:*)"
-        return turn(
-            command=command, folder=folder, env=env, timeout=evaluation.turn_timeout
-        )
+        return turn(command=command, folder=folder, env=env, timeout=TURN_TIMEOUT)
 
     try:
         try:
@@ -783,7 +764,7 @@ def session(
         stream = trace(folder=folder)
         return [
             timeout_problem(
-                timeout=evaluation.turn_timeout,
+                timeout=TURN_TIMEOUT,
                 stream=stream,
                 offset=output_offset if stream == output else log_offset,
             )
@@ -1083,7 +1064,7 @@ def record(
         f"- Harness: {version(harness=args.harness)}",
         f"- Model: {args.model}",
         f"- Effort: {args.effort}",
-        f"- Turn timeout: {evaluation.turn_timeout} seconds",
+        f"- Turn timeout: {TURN_TIMEOUT} seconds",
         f"- Passed: {passed} of {len(run_results)}",
         "",
         "## Runs",
@@ -1116,7 +1097,7 @@ def selected(*, args: argparse.Namespace, named: bool) -> list[Eval]:
     Raise ValueError if a folder is not an eval, if two evals have the same
     name, or if an eval named for scena:author has no description.
     """
-    evals = [load(folder=folder, harness=args.harness) for folder in args.evals]
+    evals = [load(folder=folder) for folder in args.evals]
     if len({evaluation.folder.name for evaluation in evals}) < len(evals):
         raise ValueError("two of the evals have the same name")
     if args.skill == "play":

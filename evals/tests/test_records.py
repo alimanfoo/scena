@@ -80,7 +80,7 @@ def test_record_points_to_the_logs_of_each_session_reached(
                 folder.with_suffix(".child.log.jsonl").touch()
         return []
 
-    evaluation = run.load(folder=run.EVALS / "routine-main", harness=harness)
+    evaluation = run.load(folder=run.EVALS / "routine-main")
     args = argparse.Namespace(skill=skill, harness=harness, model="m", effort="low")
     monkeypatch.setattr(run, "session", session)
     monkeypatch.setattr(run, "records", lambda **_: tmp_path)

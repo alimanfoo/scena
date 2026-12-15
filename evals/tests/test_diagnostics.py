@@ -77,7 +77,7 @@ def codex_cli_call(*, tool):
 def test_timed_out_turn_names_its_last_call(
     *, tmp_path, monkeypatch, harness, call, last_call
 ):
-    evaluation = run.load(folder=run.EVALS / "yield-answer", harness=harness)
+    evaluation = run.load(folder=run.EVALS / "yield-answer")
     folder = tmp_path / "eval"
     folder.mkdir()
     stream = folder.with_suffix(".jsonl")
@@ -85,7 +85,8 @@ def test_timed_out_turn_names_its_last_call(
         stream = tmp_path / "sessions" / "rollout-test.jsonl"
         stream.parent.mkdir()
 
-    def turn(*, command, **_):
+    def turn(*, command, timeout, **_):
+        assert timeout == 360
         if command == ["begin"]:
             if harness == "codex":
                 folder.with_suffix(".jsonl").write_text(
@@ -98,7 +99,7 @@ def test_timed_out_turn_names_its_last_call(
             with stream.open("a", encoding="utf-8") as log:
                 log.write(json.dumps(call(tool="Agent")) + "\n")
                 log.write(json.dumps(call(tool=last_call)) + "\n")
-        raise subprocess.TimeoutExpired(command, evaluation.turn_timeout)
+        raise subprocess.TimeoutExpired(command, run.TURN_TIMEOUT)
 
     monkeypatch.setattr(run, "command", lambda **_: ["begin"])
     monkeypatch.setattr(run, "resume_command", lambda **_: ["resume"])
@@ -112,5 +113,5 @@ def test_timed_out_turn_names_its_last_call(
     )
     detail = f"last call: {last_call}" if last_call else "no tool call recorded"
     assert problems == [
-        f"the turn did not end within {evaluation.turn_timeout} seconds; {detail}"
+        f"the turn did not end within {run.TURN_TIMEOUT} seconds; {detail}"
     ]
