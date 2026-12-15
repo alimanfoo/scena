@@ -35,10 +35,10 @@ that it includes, directly or through other files.
 
 A handler is a top-level `whenever` element holding a test followed by
 one or more instructions. Its test concerns the user message starting a
-new turn in the same session. The invocation itself, mid-turn updates,
-tool results, agent messages and child reports do not trigger handlers.
-Handlers remain installed after `main` finishes. An installed handler
-alone does not keep a turn open.
+new turn in the same session. The invocation itself, inputs within a
+turn, tool results, agent messages and child reports do not trigger
+handlers. Handlers remain installed after `main` finishes. An installed
+handler alone does not keep a turn open.
 
 For each subsequent user turn, the agent considers the handlers once in
 declaration order, as if each included file appeared in place of the
