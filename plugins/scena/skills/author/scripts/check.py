@@ -66,7 +66,7 @@ def duplicate_errors(*, elements: list[etree._Element], what: str) -> list[Error
     """
     lines = defaultdict(list)
     for element in elements:
-        lines[element.get("name")].append(element.sourceline)
+        lines[element.attrib["name"]].append(element.sourceline)
     return [
         Error(
             line=found[0],
@@ -104,7 +104,7 @@ def routine_errors(*, prompts: list[Prompt]) -> dict[str, list[Error]]:
     found = defaultdict(list)
     for prompt in prompts:
         for routine in prompt.root.iterchildren("routine"):
-            found[routine.get("name")].append((prompt.name, routine.sourceline))
+            found[routine.attrib["name"]].append((prompt.name, routine.sourceline))
     errors = defaultdict(list)
     for name, places in found.items():
         if len(places) < 2:
@@ -163,15 +163,15 @@ def text_errors(*, root: etree._Element) -> list[Error]:
             "item",
             "with-param",
         )
-        if element.get("select") is None and not element.xpath("string()").strip()
+        if "select" not in element.attrib and not str(element.xpath("string()")).strip()
     ]
     selects = [
         Error(
             line=element.sourceline,
             message=f"<{element.tag}> has a select with no text other than white space",
         )
-        for element in root.xpath("//*[@select]")
-        if not element.get("select").strip()
+        for element in root.iterfind(".//*[@select]")
+        if not element.attrib["select"].strip()
     ]
     return [*elements, *selects]
 
@@ -213,16 +213,16 @@ def included_main_errors(
         Error(
             line=element.sourceline,
             message='<include> names a prompt with a routine named "main", '
-            f'"{element.get("from")}"',
+            f'"{element.attrib["from"]}"',
         )
         for element, file in prompt.includes
-        if prompts[file].root.xpath("routine[@name='main']")
+        if prompts[file].root.find("routine[@name='main']") is not None
     ]
 
 
 def parameter_names(*, routine: etree._Element) -> list[str]:
     """Return the names of a routine's parameters."""
-    return [param.get("name") for param in routine.iterchildren("param")]
+    return [param.attrib["name"] for param in routine.iterchildren("param")]
 
 
 def mismatch_errors(
@@ -236,16 +236,16 @@ def mismatch_errors(
     names none of them is an error, as is a parameter that the element
     gives no value for.
     """
-    given = [each.get("name") for each in element.iterchildren("with-param")]
+    given = [each.attrib["name"] for each in element.iterchildren("with-param")]
     return [
         *(
             Error(
                 line=each.sourceline,
                 message=f"<with-param> names no parameter of {routine}, "
-                f'"{each.get("name")}"',
+                f'"{each.attrib["name"]}"',
             )
             for each in element.iterchildren("with-param")
-            if each.get("name") not in declared
+            if each.attrib["name"] not in declared
         ),
         *(
             Error(
@@ -270,10 +270,10 @@ def with_param_errors(
     """
     params = defaultdict(list)
     for routine in routines:
-        params[routine.get("name")].append(parameter_names(routine=routine))
+        params[routine.attrib["name"]].append(parameter_names(routine=routine))
     errors = []
     for call in root.iter("call"):
-        name = call.get("routine")
+        name = call.attrib["routine"]
         if len(params.get(name, [])) != 1:
             continue
         [declared] = params[name]
@@ -293,8 +293,8 @@ def subagent_errors(*, prompt: Prompt, prompts: dict[FileId, Prompt]) -> list[Er
     """
     errors = []
     for element, file in prompt.subagents:
-        given = element.get("from")
-        mains = prompts[file].root.xpath("routine[@name='main']")
+        given = element.attrib["from"]
+        mains = prompts[file].root.findall("routine[@name='main']")
         if not mains:
             errors.append(
                 Error(
@@ -340,7 +340,7 @@ def subagent_cycle_errors(*, prompts: dict[FileId, Prompt]) -> dict[str, list[Er
         for element, target in prompt.subagents:
             if file in reached(start=target):
                 message = (
-                    f'<subagent> makes a cycle of subagents, "{element.get("from")}"'
+                    f'<subagent> makes a cycle of subagents, "{element.attrib["from"]}"'
                 )
                 errors[prompt.name].append(
                     Error(line=element.sourceline, message=message)
@@ -355,21 +355,21 @@ def unknown_routine_errors(
 
     The routines are those that the prompt's calls can name.
     """
-    names = {routine.get("name") for routine in routines}
+    names = {routine.attrib["name"] for routine in routines}
     return [
         Error(
             line=call.sourceline,
             message="<call> names no routine of its file or of the files that it "
-            f'includes, "{call.get("routine")}"',
+            f'includes, "{call.attrib["routine"]}"',
         )
         for call in root.iter("call")
-        if call.get("routine") not in names
+        if call.attrib["routine"] not in names
     ]
 
 
 def call_graph(
     *, prompts: list[Prompt], visible: dict[str, set[str]]
-) -> tuple[dict[str, tuple[str, int]], dict[str, set[str]]]:
+) -> tuple[dict[str, tuple[str, int | None]], dict[str, set[str]]]:
     """Return where each routine is, and the routines that each calls, by name.
 
     A routine is where the first routine with its name is: its file's name
@@ -381,12 +381,12 @@ def call_graph(
     calls = defaultdict(set)
     for prompt in prompts:
         for routine in prompt.root.iterchildren("routine"):
-            name = routine.get("name")
+            name = routine.attrib["name"]
             lines.setdefault(name, (prompt.name, routine.sourceline))
             calls[name] |= {
-                call.get("routine")
+                call.attrib["routine"]
                 for call in routine.iter("call")
-                if call.get("routine") in visible[prompt.name]
+                if call.attrib["routine"] in visible[prompt.name]
             }
     return lines, calls
 
@@ -509,7 +509,7 @@ class Reader:
             file = identity(path=path)
             source = path.read_bytes()
         except OSError as failure:
-            self.errors[str(path)] = [Error(line=None, message=failure.strerror)]
+            self.errors[str(path)] = [Error(line=None, message=str(failure.strerror))]
             return
         self.visit(file=file, path=path, source=source, stack=[])
         while self.reading:
@@ -555,7 +555,7 @@ class Reader:
         file cannot be read or the include makes a cycle, which is an error
         in the file that holds the element.
         """
-        given = element.get("from")
+        given = element.attrib["from"]
         target_path = path.parent / given
         try:
             target = identity(path=target_path)
@@ -626,7 +626,7 @@ def check(*, path: Path) -> dict[str, list[Error]]:
         for prompt in ordered
     }
     visible = {
-        name: {routine.get("name") for routine in found}
+        name: {routine.attrib["name"] for routine in found}
         for name, found in routines.items()
     }
     found = defaultdict(list)

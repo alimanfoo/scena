@@ -72,8 +72,13 @@ def test_check_reports_a_file_that_it_cannot_read(*, tmp_path, monkeypatch, caps
 def test_check_reports_a_parse_error_that_lxml_does_not_log(*, monkeypatch, capsys):
     # lxml can raise a parse error with nothing in the parser's log, and even
     # with no message and no line.
+    with pytest.raises(etree.XMLSyntaxError) as parse_error:
+        etree.fromstring(b"<")
+    parse_error.value.msg = ""
+    parse_error.value.lineno = 0
+
     def fromstring(*_args, **_kwargs):
-        raise etree.XMLSyntaxError(None, etree.ErrorTypes.ERR_INTERNAL_ERROR, 0, 0)
+        raise parse_error.value
 
     monkeypatch.setattr(etree, "fromstring", fromstring)
     monkeypatch.chdir(CASES)

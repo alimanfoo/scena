@@ -10,12 +10,18 @@ dev = [
     # Keep the inline pin in plugins/scena/skills/author/scripts/check.py in sync.
     # Dependabot updates this manifest. Update the checker pin by hand.
     "lxml==6.2.1",
+    "lxml-stubs==0.5.1",
     "mkdocs-material>=9.6,<10",
     "pre-commit>=4.7.0",
     "pytest>=9.2.0",
     "pytest-cov>=7.1.0",
     "ruff==0.17.6",
+    "ty==0.0.105",
 ]
+
+[tool.ty.environment]
+# Match the import paths pytest supplies for the checker and eval runner.
+extra-paths = ["plugins/scena/skills/author/scripts", "evals"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests", "evals/tests"]
