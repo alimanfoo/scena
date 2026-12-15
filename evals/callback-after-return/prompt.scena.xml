@@ -5,11 +5,15 @@
     <do>Write the line "continued" to continuation.txt.</do>
     <exit/>
   </routine>
+
   <routine name="start">
     <subagent from="word.scena.xml">
       <with-param name="word">wren</with-param>
       <callback>
-        <do>Append the word in the subagent's report to log.txt in lower case on its own line.</do>
+        <do>
+          Append the word in the subagent's report to log.txt in lower
+          case on its own line.
+        </do>
       </callback>
     </subagent>
     <return/>

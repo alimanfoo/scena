@@ -10,7 +10,8 @@ then zero or more routines and handlers in any order. Each routine has a
 `name` attribute. A name is one of the letters `a` to `z` or `A` to `Z`,
 followed by any number of those letters, the digits `0` to `9` and
 hyphens, in any order. No two routines of a prompt have the same name.
-By convention, a prompt's file name ends in `.scena.xml`.
+By convention, a prompt's file name ends in `.scena.xml`, and the prompt
+has the layout that `scena:format` gives it.
 
 Executing a prompt installs its handlers and executes its routine named
 `main` if it has one. Any other routine is executed only when called. A

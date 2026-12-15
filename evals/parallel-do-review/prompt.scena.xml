@@ -9,6 +9,9 @@
       </subagent>
       <do>Write the line "draft" to notes.txt.</do>
     </parallel>
-    <do>Write each review's reported word to reviews.txt, one per line in report order.</do>
+    <do>
+      Write each review's reported word to reviews.txt, one per line in
+      report order.
+    </do>
   </routine>
 </prompt>

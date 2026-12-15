@@ -4,7 +4,9 @@
     <choose>
       <when>
         <test>Someone has told you the colour of the day.</test>
-        <do>Append the colour of the day to log.txt, as a line of its own.</do>
+        <do>
+          Append the colour of the day to log.txt, as a line of its own.
+        </do>
       </when>
       <otherwise>
         <do>Append the line "none" to log.txt.</do>

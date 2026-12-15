@@ -5,6 +5,7 @@
     <call routine="check"/>
     <do>Append the line "end" to log.txt.</do>
   </routine>
+
   <routine name="check">
     <do>Append the line "start" to log.txt.</do>
     <if>

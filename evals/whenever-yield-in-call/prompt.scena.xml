@@ -5,12 +5,14 @@
     <do>Append the line "handled" to log.txt.</do>
     <call routine="wait"/>
   </whenever>
+
   <routine name="main">
     <yield/>
     <do>Append the user's reply as one line to log.txt.</do>
     <yield/>
     <do>Append the user's reply as one line to main.txt.</do>
   </routine>
+
   <routine name="wait">
     <yield/>
     <do>Append the user's reply as one line to handler.txt.</do>

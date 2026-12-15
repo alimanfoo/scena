@@ -6,6 +6,7 @@
       <with-param name="item" select="the word in topic.txt"/>
     </call>
   </routine>
+
   <routine name="outer">
     <param name="item"/>
     <do>Replace the contents of topic.txt with the line "violet".</do>
@@ -13,6 +14,7 @@
       <with-param name="word" select="the item"/>
     </call>
   </routine>
+
   <routine name="stamp">
     <param name="word"/>
     <do>Append the word to log.txt.</do>

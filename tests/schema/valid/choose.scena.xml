@@ -16,6 +16,7 @@
       </otherwise>
     </choose>
   </routine>
+
   <routine name="other">
     <do>Append the line C to log.txt.</do>
   </routine>

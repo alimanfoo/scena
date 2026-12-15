@@ -4,6 +4,7 @@
     <test>The user message is exactly "ping".</test>
     <do>Append the line "handled" to log.txt.</do>
   </whenever>
+
   <routine name="main">
     <yield/>
     <do>Append the user's reply as one line to log.txt.</do>

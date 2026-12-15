@@ -3,11 +3,13 @@
   <context>The project uses pytest.</context>
   <context>The default branch is main.</context>
   <rule>Never push to the default branch.</rule>
+
   <routine name="main">
     <call routine="fix">
       <with-param name="target" select="the failing tests"/>
     </call>
   </routine>
+
   <routine name="fix">
     <param name="target"/>
     <context>The tests are in tests/.</context>

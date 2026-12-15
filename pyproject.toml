@@ -8,9 +8,11 @@ requires-python = ">=3.12"
 [dependency-groups]
 dev = [
     "complexipy==9.0.0",
-    # The check-lxml-pin hook keeps this in sync with the checker's inline pin.
+    # The check-script-pins hook checks the dev group against inline script pins.
     "lxml==6.2.1",
     "lxml-stubs==0.5.1",
+    "markdown-it-py==4.3.0",
+    "mdformat==1.0.0",
     "mkdocs-material>=9.6,<10",
     "pre-commit>=4.7.0",
     "pytest>=9.2.0",
@@ -22,15 +24,14 @@ dev = [
 
 [tool.ty.environment]
 # Match the import paths pytest supplies for the checker and eval runner.
-extra-paths = ["plugins/scena/skills/author/scripts", "evals"]
+extra-paths = ["plugins/scena/skills/author/scripts", "plugins/scena/skills/format/scripts", "evals"]
 # Match the Linux CI job for the POSIX-only eval runner on any host.
 python-platform = "linux"
 
 [tool.pytest.ini_options]
 testpaths = ["tests", "evals/tests"]
-# The checker is a script in the plugin, which its tests import as `check`,
-# and the runner is a script in evals/, which its tests import as `run`.
-pythonpath = ["plugins/scena/skills/author/scripts", "evals"]
+# Tests import the plugin scripts and the eval runner from their own folders.
+pythonpath = ["plugins/scena/skills/author/scripts", "plugins/scena/skills/format/scripts", "evals"]
 addopts = ["--cov"]
 # A test with no cases fails, so that a folder of prompts cannot go missing
 # unnoticed.
@@ -38,7 +39,7 @@ empty_parameter_set_mark = "fail_at_collect"
 
 [tool.coverage.run]
 branch = true
-source = ["plugins/scena/skills/author/scripts"]
+source = ["plugins/scena/skills/author/scripts", "plugins/scena/skills/format/scripts"]
 
 [tool.coverage.report]
 fail_under = 100
@@ -118,5 +119,5 @@ convention = "pep257"
 ]
 
 [tool.uncoded]
-source-roots = ["plugins/scena/skills/author/scripts", "evals", "tests", "scripts"]
+source-roots = ["plugins/scena/skills", "evals", "tests", "scripts"]
 doc-roots = ["README.md", "AGENTS.md", "docs", "plugins"]

@@ -9,6 +9,7 @@
       </with-param>
     </call>
   </routine>
+
   <routine name="stamp">
     <param name="word"/>
     <do>Append the word to log.txt.</do>

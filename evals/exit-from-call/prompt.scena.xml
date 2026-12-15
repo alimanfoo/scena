@@ -6,6 +6,7 @@
     <call routine="check"/>
     <do>Append the line "after" to log.txt.</do>
   </routine>
+
   <routine name="check">
     <if>
       <test>colour.txt holds the word "amber"</test>

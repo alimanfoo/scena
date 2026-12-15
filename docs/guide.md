@@ -73,7 +73,7 @@ starts the one named `main`. To see what the sequence does, imagine a
 shop with just its first and last instructions:
 
 ```xml
---8<-- "cheese-shop.scena.xml:3:4,11:12"
+--8<-- "cheese-shop.scena.xml:4:7,14:15"
 ```
 
 This proprietor welcomes you and immediately thanks you for your visit.
@@ -82,7 +82,7 @@ The intervening lines in the full prompt give you time to be a customer.
 ### [`<say>`](reference.md#say) and [`<yield>`](reference.md#yield)
 
 ```xml
---8<-- "cheese-shop.scena.xml:4:5"
+--8<-- "cheese-shop.scena.xml:5:8"
 ```
 
 The first line tells the proprietor what to say and leaves the wording
@@ -93,7 +93,7 @@ it.
 ### [`<while>`](reference.md#while)
 
 ```xml
---8<-- "cheese-shop.scena.xml:6:10"
+--8<-- "cheese-shop.scena.xml:9:13"
 ```
 
 “Stilton?” satisfies the `<test>`, so the proprietor gives an excuse and
@@ -107,10 +107,10 @@ To have the agent write a variation for you, try:
 /scena:author bookshop.scena.xml Adapt the cheese shop for a bookseller who lends every book to the same aunt.
 ```
 
-Use `$scena:author` in Codex. The author writes the file, checks it and
-reviews it. Its checker uses [uv](https://docs.astral.sh/uv/) and needs
-access to its dependency and cache. Read the result, ask for any
-changes, then play it.
+Use `$scena:author` in Codex. The author writes, checks, reviews and
+formats the file. Its checker and formatter use
+[uv](https://docs.astral.sh/uv/). Read the result, ask for any changes,
+then play it.
 
 ## At the crossroads
 
@@ -157,7 +157,7 @@ indeterminate distance from the table.
 ### [`<assert>`](reference.md#assert)
 
 ```xml
---8<-- "pineapple.scena.xml:7:7"
+--8<-- "pineapple.scena.xml:12:12"
 ```
 
 This checks the list the agent actually made. If the condition holds,
@@ -208,7 +208,7 @@ enquiry's routine runs only when called.
 ### [`<call>`](reference.md#call) and [`<param>`](reference.md#parameters)
 
 ```xml
---8<-- "interview.scena.xml:5:7"
+--8<-- "interview.scena.xml:8:10"
 ```
 
 The enquiry declares a parameter named `subject`. This call supplies

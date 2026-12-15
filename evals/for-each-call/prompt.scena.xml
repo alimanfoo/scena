@@ -1,7 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <prompt>
   <routine name="main">
-    <do>Write the lines "red" and "green", in that order, to colours.txt.</do>
+    <do>
+      Write the lines "red" and "green", in that order, to colours.txt.
+    </do>
     <if>
       <test>colours.txt exists</test>
       <for-each>
@@ -13,6 +15,7 @@
     </if>
     <do>Append the line "end" to log.txt.</do>
   </routine>
+
   <routine name="record">
     <param name="word"/>
     <do>Append the word to log.txt.</do>

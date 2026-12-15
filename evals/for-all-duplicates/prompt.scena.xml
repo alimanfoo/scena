@@ -1,7 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <prompt>
   <routine name="main">
-    <do>Write the numbers 42, 17 and 42 to milestone.txt, one per line.</do>
+    <do>
+      Write the numbers 42, 17 and 42 to milestone.txt, one per line.
+    </do>
     <for-all max-concurrent="1">
       <items select="The numbers in milestone.txt, in file order."/>
       <subagent from="review.scena.xml">

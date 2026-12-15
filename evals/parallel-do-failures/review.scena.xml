@@ -1,5 +1,7 @@
 <prompt>
   <routine name="main">
-    <do>Copy the first line of the missing source.txt to result.txt.</do>
+    <do>
+      Copy the first line of the missing source.txt to result.txt.
+    </do>
   </routine>
 </prompt>

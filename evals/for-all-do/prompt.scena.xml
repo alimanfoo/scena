@@ -6,7 +6,10 @@
         <item>blue</item>
         <item>coral</item>
       </items>
-      <do>Run ./work.py with the current word as its only argument, to completion.</do>
+      <do>
+        Run ./work.py with the current word as its only argument, to
+        completion.
+      </do>
     </for-all>
     <do>Run ./work.py joined.</do>
   </routine>

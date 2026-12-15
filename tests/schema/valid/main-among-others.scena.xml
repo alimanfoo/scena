@@ -3,9 +3,11 @@
   <routine name="before">
     <do>Append the line A to log.txt.</do>
   </routine>
+
   <routine name="main">
     <do>Append the line A to log.txt.</do>
   </routine>
+
   <routine name="after">
     <do>Append the line A to log.txt.</do>
   </routine>

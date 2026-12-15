@@ -13,7 +13,9 @@
       </parallel>
       <do>Append the line "passed" to third.txt.</do>
       <catch>
-        <do>Append the line "caught" to each of first.txt and third.txt.</do>
+        <do>
+          Append the line "caught" to each of first.txt and third.txt.
+        </do>
       </catch>
     </try>
   </routine>
