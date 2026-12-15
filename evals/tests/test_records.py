@@ -160,9 +160,13 @@ def report_records(*, tmp_path, monkeypatch):
         folder.mkdir(parents=True)
         (folder / run.PROMPT).touch()
         description = 'description = "Write a prompt."\n' if name == "described" else ""
-        check_only = "check_only = true\n" if name == "check-only" else ""
+        diagnostic = (
+            '[expect]\ndiagnostic = "prompt.scena.xml:1: test error"\n'
+            if name == "check-only"
+            else ""
+        )
         (folder / run.TOML).write_text(
-            description + check_only + "[expect.files]\n", encoding="utf-8"
+            description + diagnostic + "[expect.files]\n", encoding="utf-8"
         )
     git("init", "--quiet", cwd=tmp_path)
     git("add", "evals", cwd=tmp_path)

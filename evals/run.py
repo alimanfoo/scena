@@ -15,12 +15,14 @@ lines. `eval.toml` may also give:
 
 - `description`, a description of the prompt, as a user would give it to
   `scena:author`.
-- `check_only = true` for a prompt that is evaluated only with `scena:check`.
 - `replies`, for a prompt that yields. The runner resumes the session
   with each reply in turn.
 
 `[expect]` may also give:
 
+- `diagnostic`, the expected checker diagnostic with a relative file path.
+  An eval with a diagnostic applies only to `scena:check`. The agent must
+  run the checker and quote the diagnostic it produces, including its path.
 - `order`, an order of events. An order is a list of items, each either
   a line that the agent says in its own messages, as `{ say = "heron" }`,
   or a word in the arguments of one of its tool calls, as
@@ -170,7 +172,15 @@ from pathlib import Path
 from time import monotonic
 from typing import ClassVar
 
-from session_log import Event, Launch, entries, read_session, read_sessions, show
+from session_log import (
+    Event,
+    Launch,
+    entries,
+    object_value,
+    read_session,
+    read_sessions,
+    show,
+)
 
 REPOSITORY = Path(__file__).resolve().parent.parent
 PLUGIN = REPOSITORY / "plugins" / "scena"
@@ -216,7 +226,7 @@ class Eval:
     work: dict | None
     replies: list[str]
     description: str | None
-    check_only: bool
+    diagnostic: str | None
 
 
 @dataclass(frozen=True)
@@ -601,6 +611,9 @@ def load(*, folder: Path) -> Eval:
     if not all(isinstance(lines, list) for lines in files.values()):
         raise ValueError(f"{path} must give each file's lines as a list")
     order = expected_order(expected=expected, path=path)
+    diagnostic = expected.get("diagnostic")
+    if diagnostic is not None and not isinstance(diagnostic, str):
+        raise ValueError(f"{path} must give its diagnostic as a string")
     replies = fields.get("replies", [])
     # A reply that begins with a hyphen would be read as an option.
     if not isinstance(replies, list) or not all(
@@ -637,7 +650,7 @@ def load(*, folder: Path) -> Eval:
         ),
         replies=replies,
         description=description,
-        check_only=fields.get("check_only") is True,
+        diagnostic=diagnostic,
     )
 
 
@@ -853,6 +866,39 @@ def copy_prompts(*, source: Path, folder: Path) -> None:
         shutil.copy(file, target)
 
 
+def output_lines(*, text: str) -> Generator[str]:
+    """Yield tool output lines, including output returned as JSON."""
+    for line in text.splitlines():
+        output = object_value(value=line).get("output")
+        if isinstance(output, str):
+            yield from output.splitlines()
+        else:
+            yield line
+
+
+def reported_diagnostic(*, diagnostic: str, folder: Path, events: list[Event]) -> bool:
+    """Check that the agent quoted the diagnostic printed by its checker call."""
+    expected = {
+        diagnostic,
+        f"{folder}{os.sep}{diagnostic}",
+        f"{folder.resolve()}{os.sep}{diagnostic}",
+    }
+    calls = set()
+    printed = set()
+    for event in events:
+        if (
+            event.call_id is not None
+            and matches(item={"call": "uv run"}, event=event)
+            and matches(item={"call": "check.py"}, event=event)
+        ):
+            calls.add(event.call_id)
+        if event.kind == "result" and event.call_id in calls:
+            printed.update(expected.intersection(output_lines(text=event.text)))
+        if event.kind == "say" and event.text in printed:
+            return True
+    return False
+
+
 def prompt_once(
     *,
     source: Path,
@@ -865,7 +911,8 @@ def prompt_once(
 
     The prompt's files are copied from the source folder.
     """
-    skill = "check" if evaluation.check_only else "play"
+    diagnostic = evaluation.diagnostic
+    skill = "check" if diagnostic is not None else "play"
     folder = new_folder(parent=out)
     copy_prompts(source=source, folder=folder)
     if evaluation.work is not None:
@@ -888,6 +935,10 @@ def prompt_once(
         stream=trace(folder=folder), child_streams=child_logs(folder=folder)
     )
     trace_events = [event for event in parent.events if event.subagent is None]
+    if diagnostic is not None and not reported_diagnostic(
+        diagnostic=diagnostic, folder=folder, events=trace_events
+    ):
+        problems.append(f"the agent did not quote the checker diagnostic: {diagnostic}")
     return folder, [
         *problems,
         *differences(expected=evaluation.files, folder=folder),
@@ -1248,7 +1299,7 @@ def selected(*, folders: list[Path], skill: str, named: bool) -> list[Eval]:
     applicable = [
         evaluation
         for evaluation in evals
-        if evaluation.check_only == (skill == "check")
+        if (evaluation.diagnostic is not None) == (skill == "check")
         and (skill != "author" or evaluation.description is not None)
     ]
     if named and len(applicable) != len(evals):
