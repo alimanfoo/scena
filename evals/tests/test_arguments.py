@@ -35,3 +35,13 @@ def test_output_directory(*, monkeypatch, cache, options, expected):
         ],
     )
     assert run.parse_args().out == expected
+
+
+def test_report_takes_no_revision(*, monkeypatch, capsys):
+    monkeypatch.setattr(sys, "argv", ["run.py", "--report", "HEAD~"])
+
+    with pytest.raises(SystemExit) as stopped:
+        run.parse_args()
+
+    assert stopped.value.code == 2
+    assert "--report takes no revision" in capsys.readouterr().err
