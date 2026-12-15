@@ -114,7 +114,7 @@ def test_record_points_to_the_logs_of_each_session_reached(
 
 def test_eval_record_round_trip(*, tmp_path):
     path = tmp_path / "author-codex.md"
-    folder = tmp_path / "session"
+    folder = tmp_path / "session\nfolder"
     folder.with_suffix(".log.jsonl").touch()
     folder.with_suffix(".child.log.jsonl").touch()
     started = datetime(2026, 12, 15, 20, 0, 0, tzinfo=UTC)
@@ -149,6 +149,7 @@ def test_eval_record_round_trip(*, tmp_path):
     assert loaded.runs[-1].reason == (
         "checking: example.scena.xml:1: unknown routine; second reason"
     )
+    assert r"session\nfolder.log.jsonl" in path.read_text(encoding="utf-8")
 
 
 @pytest.fixture
@@ -196,7 +197,8 @@ def report_records(*, tmp_path, monkeypatch):
                 f"- Date: 2026-12-15 20:00 UTC\n"
                 f"- Commit: {checkout}\n"
                 f"- Passed: {1 if failed else 2} of 2\n\n"
-                f"## Runs\n\n1. passed\n2. {outcome}\n"
+                "## Runs\n\n1. passed\n   - started 2026-12-15 20:00:00 UTC, 1 s\n"
+                f"2. {outcome}\n   - started 2026-12-15 20:00:02 UTC, 1 s\n"
             )
             (records / name / f"{combination}.md").write_text(content, encoding="utf-8")
     monkeypatch.setattr(run, "REPOSITORY", tmp_path)
@@ -231,6 +233,7 @@ def test_report_summarizes_every_applicable_record(*, report_records, capsys):
         ("stale", "record measured another commit"),
         ("dirty", "with uncommitted changes"),
         ("truncated", "unreadable record"),
+        ("misfiled", "record identifies described: scena:play on claude"),
     ],
 )
 def test_report_flags_an_unusable_record(*, case, diagnostic, report_records, capsys):
@@ -245,8 +248,16 @@ def test_report_flags_an_unusable_record(*, case, diagnostic, report_records, ca
         path.write_text(
             content.replace(checkout, checkout + run.UNCOMMITTED), encoding="utf-8"
         )
+    elif case == "truncated":
+        content = content.replace("Passed: 2 of 2", "Passed: 1 of 2")
+        path.write_text(content[: content.index("2. passed")] + "2. ", encoding="utf-8")
     else:
-        path.write_text(content.replace("2. passed\n", ""), encoding="utf-8")
+        path.write_text(
+            content.replace(
+                "play-only: scena:play on codex", "described: scena:play on claude"
+            ),
+            encoding="utf-8",
+        )
 
     with pytest.raises(SystemExit) as stopped:
         run.main()

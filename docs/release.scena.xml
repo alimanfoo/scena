@@ -74,15 +74,15 @@
           <item>author on claude</item>
         </items>
         <do>Run every eval for this skill and harness as described in
-        AGENTS.md. Establish that the runner recorded the results for
-        the revision to measure, including any failing runs.</do>
+        AGENTS.md. Wait for the runner to finish and keep its exit
+        status, including a nonzero exit status.</do>
       </for-all>
-      <do>Commit the eval records in .eval-results, naming the commit
-      they measured. Push eval-results and link its record commit from
-      the release PR.</do>
       <do>In the release checkout at the revision measured, capture the
       report from `uv run evals/run.py --report`, including its output
       if it exits nonzero.</do>
+      <do>Commit any changed eval records in .eval-results, naming the
+      commit they measured. Push eval-results and link the commit
+      holding the reported records from the release PR.</do>
       <for-each>
         <items select="The failed runs listed in the eval report." />
         <do>Diagnose the failing run, and file an issue for its cause,

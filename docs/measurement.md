@@ -173,10 +173,10 @@ once, as `plugins/scena/spec.md`.
 
 - **Conforming executions.** After the evals run, use
   `uv run evals/run.py --report` from the checkout of the revision
-  measured. Take the record count and the run totals from the report.
-  Diagnose each failed run in the report from its record, and name the
-  open issue that owns its cause. A diagnosis that finds the eval at
-  fault is also a shortfall of Fair evals.
+  measured. Subtract usable records from expected records and use the
+  run totals as reported. Diagnose each failed run in the report from
+  its record, and name the open issue that owns its cause. A diagnosis
+  that finds the eval at fault is also a shortfall of Fair evals.
 
 The results give, for each criterion, what was measured, with the
 previous measurement's figure in brackets, and whether it meets its bar.

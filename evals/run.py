@@ -1014,11 +1014,12 @@ def add_worktree() -> None:
 
 
 def display_path(*, path: Path) -> str:
-    """Write an absolute log path, using ~ for the user's home."""
+    """Write an absolute log path on one line, using ~ for the user's home."""
     absolute = path.resolve()
+    displayed = str(absolute)
     if absolute.is_relative_to(Path.home()):
-        return f"~/{absolute.relative_to(Path.home())}"
-    return str(absolute)
+        displayed = f"~/{absolute.relative_to(Path.home())}"
+    return displayed.replace("\\", r"\\").replace("\r", r"\r").replace("\n", r"\n")
 
 
 @dataclass(frozen=True)
@@ -1028,11 +1029,13 @@ class RecordedRun:
     reason: str | None
     details: list[str]
 
+    TIMING: ClassVar[str] = "- started "
+
     @classmethod
     def from_result(cls, *, result: RunResult) -> "RecordedRun":
         """Capture the result and the logs that exist when it is recorded."""
         started = f"{result.started:%Y-%m-%d %H:%M:%S} UTC"
-        details = [f"- started {started}, {result.duration} s"]
+        details = [f"{cls.TIMING}{started}, {result.duration} s"]
         for label, folder in result.sessions.items():
             path = display_path(path=trace(folder=folder))
             details.append(f"- {label}: `{path}`")
@@ -1066,12 +1069,16 @@ class RecordedRun:
         marker = cls.marker(number=number)
         indent = " " * len(marker)
         first, *rest = block.split("\n")
-        if not first.startswith(marker) or any(
-            not line.startswith(indent) for line in rest
+        outcome = first.removeprefix(marker)
+        if (
+            not first.startswith(marker)
+            or not outcome.strip()
+            or not rest
+            or not rest[0].startswith(indent + cls.TIMING)
+            or any(not line.startswith(indent) for line in rest)
         ):
             raise ValueError(f"invalid run entry {number}")
         continuation = [line.removeprefix(indent) for line in rest]
-        outcome = first.removeprefix(marker)
         return cls(
             reason=None if outcome == "passed" else outcome, details=continuation
         )
@@ -1139,14 +1146,23 @@ class EvalRecord:
                 )
             ],
         )
-        if cls.COMMIT not in metadata or tally != record.tally:
-            raise ValueError("missing commit or inconsistent run tally")
+        if (
+            not title.startswith("# ")
+            or cls.COMMIT not in metadata
+            or tally != record.tally
+        ):
+            raise ValueError("missing title or commit, or inconsistent run tally")
         return record
 
 
 def record_path(*, name: str, skill: str, harness: str) -> Path:
     """Find the record file for one eval, skill and harness."""
     return records(checkout=REPOSITORY) / name / f"{skill}-{harness}.md"
+
+
+def record_title(*, name: str, skill: str, harness: str) -> str:
+    """Name the eval, skill and harness in the Markdown record."""
+    return f"{name}: scena:{skill} on {harness}"
 
 
 def record(
@@ -1167,7 +1183,9 @@ def record(
         name=evaluation.folder.name, skill=args.skill, harness=args.harness
     )
     result = EvalRecord(
-        title=f"{evaluation.folder.name}: scena:{args.skill} on {args.harness}",
+        title=record_title(
+            name=evaluation.folder.name, skill=args.skill, harness=args.harness
+        ),
         metadata={
             "Date": f"{when:%Y-%m-%d %H:%M} UTC",
             EvalRecord.COMMIT: checkout,
@@ -1222,7 +1240,7 @@ def selected(*, folders: list[Path], skill: str, named: bool) -> list[Eval]:
     return [evaluation for evaluation in evals if evaluation.description is not None]
 
 
-def measured_record(*, path: Path, checkout: str) -> EvalRecord:
+def measured_record(*, path: Path, title: str, checkout: str) -> EvalRecord:
     """Return a usable record, or explain why it cannot count toward HEAD."""
     try:
         result = EvalRecord.read(path=path)
@@ -1230,6 +1248,8 @@ def measured_record(*, path: Path, checkout: str) -> EvalRecord:
         raise ValueError("missing record") from error
     except (OSError, ValueError) as error:
         raise ValueError(f"unreadable record ({error})") from error
+    if result.title != title:
+        raise ValueError(f"record identifies {result.title}")
     if result.checkout.endswith(UNCOMMITTED):
         raise ValueError(f"record measured {result.checkout}")
     if result.checkout != checkout:
@@ -1257,7 +1277,11 @@ def report() -> int:
             label = f"{name}, {group}"
             path = record_path(name=name, skill=skill, harness=harness)
             try:
-                result = measured_record(path=path, checkout=checkout)
+                result = measured_record(
+                    path=path,
+                    title=record_title(name=name, skill=skill, harness=harness),
+                    checkout=checkout,
+                )
             except ValueError as error:
                 incomplete.append(f"{label} — {error}")
                 continue
