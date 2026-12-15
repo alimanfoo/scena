@@ -48,8 +48,9 @@ run passes if each of these holds, of those that the eval states:
 - no step of the run failed, as described below;
 - the files then hold the expected lines;
 - the session that played the prompt has events that match the items of
-  the order, each after the one before, with no two matched tool calls
-  in one response, since a harness can run those concurrently;
+  the order, each after the one before. Consecutive call items can match
+  words in one call in order, but distinct matched calls cannot be in one
+  response, since a harness can run those concurrently;
 - it launched `subagents` subagents, and `background_subagents` of them
   in background mode;
 - every direct child that started ended, and no more than
@@ -515,32 +516,53 @@ def peak_problems(*, expected: int | None, trace_events: list[Event]) -> list[st
     return []
 
 
+def order_matches(
+    *, order: list[dict[str, str]], trace_events: list[Event]
+) -> Generator[tuple[dict[str, str], Event | None, bool]]:
+    """Yield each item with its first match and whether it reused a call."""
+    remaining = iter(trace_events)
+    event = None
+    end = 0
+    for item in order:
+        kind, text = next(iter(item.items()))
+        pattern = re.compile(rf"\b{re.escape(text)}\b") if kind == "call" else None
+        match = None
+        if pattern and event and event.kind == "call":
+            match = pattern.search(event.text, end)
+        reused = match is not None
+        if not reused:
+            event = next(
+                (event for event in remaining if matches(item=item, event=event)), None
+            )
+            if event is not None and pattern:
+                match = pattern.search(event.text)
+        if match:
+            end = match.end()
+        yield item, event, reused
+
+
 def disorder(*, order: list[dict[str, str]], trace_events: list[Event]) -> list[str]:
     """Return a problem if the session's events do not match the order.
 
-    Each item is matched by the first event that matches it after the event
-    that matched the item before. No two matched tool calls may be in one
-    response.
+    Each item matches the first event after the preceding match, or, for
+    consecutive call items, a later word in the same call. Distinct matched
+    tool calls may not be in one response.
     """
-    remaining = iter(trace_events)
     calls: dict[str, str] = {}
     previous = "the start of the session"
     batched = None
-    for item in order:
+    for item, event, reused in order_matches(order=order, trace_events=trace_events):
         kind, text = next(iter(item.items()))
         expected = f"{kind} {text!r}"
-        event = next(
-            (event for event in remaining if matches(item=item, event=event)), None
-        )
         if event is None:
             return [f"no event matched {expected} after {previous}"]
         previous = expected
-        if event.kind == "call":
+        if event.kind == "call" and not reused:
             if (first := calls.get(event.response)) is not None and batched is None:
                 batched = f"{first} and {expected} are in one response"
             calls.setdefault(event.response, expected)
-            if event.tool:
-                previous = f"{expected} ({event.tool})"
+        if event.kind == "call" and event.tool:
+            previous = f"{expected} ({event.tool})"
     return [batched] if batched else []
 
 
