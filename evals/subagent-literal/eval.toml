@@ -1,4 +1,3 @@
-turn_timeout.codex = 360
 purpose = 'A literal value of several lines, with a double quote in it, reaches a subagent as written, less its indentation.'
 
 [expect]
