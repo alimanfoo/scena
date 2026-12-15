@@ -166,6 +166,18 @@ def test_unconfirmed_launch_uses_no_slot_and_does_not_count(
             "subagent launch fork: used a fork",
         ),
         (
+            "claude",
+            [
+                claude_request(
+                    child="summary", prompt="Summarize the scena:play skill."
+                ),
+                claude_result(
+                    child="summary", details={"agentId": "agent", "status": "completed"}
+                ),
+            ],
+            "subagent launch summary: did not invoke scena:play",
+        ),
+        (
             "codex",
             [
                 codex_request(child="history", fork_turns="all"),
@@ -178,7 +190,7 @@ def test_unconfirmed_launch_uses_no_slot_and_does_not_count(
             "subagent launch /root/history: used fork_turns='all'",
         ),
     ],
-    ids=["claude-fork", "codex-history"],
+    ids=["claude-fork", "claude-mention", "codex-history"],
 )
 def test_wrong_mode_launch_counts_even_when_zero_expected(
     *, tmp_path, monkeypatch, harness, records, mode
@@ -208,6 +220,25 @@ def test_wrong_mode_launch_counts_even_when_zero_expected(
     assert run.launch_problems(launches=launches, expected=None, background=None) == [
         mode
     ]
+
+
+def test_claude_duplicate_terminal_notice_emits_one_order_event(*, tmp_path):
+    notice = claude_lifetime(action="end", child="child")[0]
+    stream = trace_file(
+        stream=tmp_path / "trace.jsonl",
+        records=[
+            *claude_lifetime(action="start", child="child"),
+            claude_result(
+                child="child", details={"agentId": "agent", "status": "completed"}
+            ),
+            notice,
+            notice,
+        ],
+    )
+    order = [{"child": "end"}]
+    events = run.events(stream=stream)
+    assert not run.disorder(order=order, trace_events=events)
+    assert run.disorder(order=order * 2, trace_events=events)
 
 
 def test_claude_counts_nested_background_launch_without_inflating_peak(*, tmp_path):
@@ -284,6 +315,33 @@ def test_codex_counts_nested_launch_and_reconciles_retained_child_logs(*, tmp_pa
         expected=2,
         background=None,
     )
+
+
+@pytest.mark.parametrize("has_request", [True, False], ids=["matched", "missing"])
+def test_codex_child_evidence_without_a_spawn_result_counts_but_has_no_start_time(
+    *, tmp_path, has_request
+):
+    records = [codex_header(thread="root")]
+    if has_request:
+        records.append(codex_request(child="child"))
+    records.extend(codex_lifetime(action="end", child="/root/child"))
+    root = trace_file(stream=tmp_path / "root.log.jsonl", records=records)
+    child = trace_file(
+        stream=tmp_path / "child.log.jsonl",
+        records=[codex_header(thread="child", caller="root", path="/root/child")],
+    )
+    parent, _ = read_sessions(stream=root, child_streams=[child])
+    launches = list(parent.launches.values())
+    count_problem = "the session launched 1 subagents, not 0"
+    mode_problem = (
+        "subagent launch /root/child: missing spawn request to verify fork_turns"
+    )
+    assert run.launch_problems(launches=launches, expected=0, background=None) == (
+        [count_problem] if has_request else [mode_problem, count_problem]
+    )
+    assert run.peak_problems(expected=1, launches=launches) == [
+        "children with no recorded start time: /root/child"
+    ]
 
 
 def test_codex_without_a_native_log_has_no_background_count(*, tmp_path, monkeypatch):

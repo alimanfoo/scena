@@ -29,9 +29,7 @@ class Event:
 class Launch:
     """A child request and its observed lifetime in the calling transcript."""
 
-    call_id: str
     caller: str | None
-    submitted: int
     mode_problem: str | None
     is_background: bool = False
     task_name: str | None = None
@@ -39,10 +37,11 @@ class Launch:
     started: int | None = None
     ended: int | None = None
     has_result: bool = False
+    has_notice: bool = False
 
-    def start(self, *, child: str, position: int) -> None:
-        """Keep the first evidence that this child started."""
-        self.child = child
+    def start(self, *, child: str, position: int | None = None) -> None:
+        """Confirm a child exists and retain its first recorded start position."""
+        self.child = self.child or child
         if self.started is None:
             self.started = position
 
@@ -52,7 +51,7 @@ class SessionLog:
     """The events and launch requests recorded in a single transcript."""
 
     events: list[Event] = field(default_factory=list)
-    launches: dict[str, Launch] = field(default_factory=dict)
+    launches: dict[tuple[str, str], Launch] = field(default_factory=dict)
     thread: str | None = None
     agent: str | None = None
     parent_thread: str | None = None
@@ -70,27 +69,34 @@ class SessionLog:
                 launch for launch in self.launches.values() if launch.child == child
             ]
             if not launches:
-                launches = self.codex_launch_without_result(child=child)
+                launches = [self.codex_launch_without_result(child=child)]
             ends = iter(reports[child])
             for launch in launches:
-                if (started := launch.started) is not None:
-                    launch.ended = next((end for end in ends if end >= started), None)
+                started = launch.started
+                launch.ended = next(
+                    (end for end in ends if started is None or end >= started), None
+                )
 
-    def codex_launch_without_result(self, *, child: str) -> list[Launch]:
-        """Match a child whose start was evidenced outside its spawn result."""
+    def codex_launch_without_result(self, *, child: str) -> Launch:
+        """Record a verified child even when its launch request cannot be matched."""
         name = child.rsplit("/", 1)[-1]
         candidates = [
             launch
             for launch in self.launches.values()
-            if launch.started is None
+            if launch.child is None
             and not launch.has_result
             and launch.task_name == name
         ]
         if len(candidates) == 1:
             launch = candidates[0]
-            launch.start(child=child, position=launch.submitted)
-            return [launch]
-        return []
+        else:
+            launch = Launch(
+                caller=self.agent,
+                mode_problem="missing spawn request to verify fork_turns",
+            )
+            self.launches["child", child] = launch
+        launch.start(child=child)
+        return launch
 
 
 def object_value(*, value: object) -> dict:
@@ -139,50 +145,51 @@ def result_text(*, content: object) -> str:
 
 def claude_child(*, entry: dict, log: SessionLog) -> list[Event]:
     """Record a Claude Code task start or completion for a known Agent call."""
-    child = entry.get("tool_use_id")
-    if (launch := log.launches.get(child)) is None:
+    child = entry.get("tool_use_id", "")
+    if (launch := log.launches.get(("call", child))) is None:
         return []
     subtype = entry.get("subtype")
     position = len(log.events)
     if subtype == "task_started":
-        launch.start(child=launch.call_id, position=position)
-        launch.is_background = entry.get("is_backgrounded", launch.is_background)
-    if subtype != "task_notification" or entry.get("status") not in (
-        "completed",
-        "failed",
-        "stopped",
+        launch.start(child=child, position=position)
+        launch.is_background = bool(entry.get("is_backgrounded", launch.is_background))
+    status = entry.get("status")
+    if (
+        subtype != "task_notification"
+        or launch.has_notice
+        or status not in ("completed", "failed", "stopped")
     ):
         return []
 
-    launch.start(child=launch.call_id, position=position)
+    launch.has_notice = True
+    launch.start(child=child)
     if launch.ended is None:
         launch.ended = position
-    status = entry["status"]
     summary = entry.get("summary")
     return [
-        Event(
-            kind="child", text="end", response=launch.call_id, subagent=launch.caller
-        ),
+        Event(kind="child", text="end", response=child, subagent=launch.caller),
         Event(
             kind="notice",
             text=f"{status}. {summary}" if summary else status,
-            response=launch.call_id,
-            subagent=launch.call_id,
+            response=child,
+            subagent=child,
         ),
     ]
 
 
 def claude_result(*, entry: dict, log: SessionLog, subagent: str | None) -> list[Event]:
-    """Read results, including structured evidence of a completed or queued Agent."""
+    """Read results, including structured evidence of a successful Agent launch."""
     found = []
     result = entry.get("tool_use_result")
     for block in (entry.get("message") or {}).get("content") or []:
         if not isinstance(block, dict) or block.get("type") != "tool_result":
             continue
         child = block.get("tool_use_id")
-        launch = log.launches.get(child)
+        launch = log.launches.get(("call", child))
         if launch and not block.get("is_error") and isinstance(result, dict):
-            claude_launch_result(launch=launch, result=result, position=len(log.events))
+            claude_launch_result(
+                launch=launch, child=child, result=result, position=len(log.events)
+            )
         found.append(
             Event(
                 kind="result",
@@ -195,12 +202,14 @@ def claude_result(*, entry: dict, log: SessionLog, subagent: str | None) -> list
     return found
 
 
-def claude_launch_result(*, launch: Launch, result: dict, position: int) -> None:
+def claude_launch_result(
+    *, launch: Launch, child: str, result: dict, position: int
+) -> None:
     """Read Agent result evidence when a task start or notice is missing."""
     status = result.get("status")
     if not result.get("agentId") or status not in ("completed", "async_launched"):
         return
-    launch.start(child=launch.call_id, position=position)
+    launch.start(child=child)
     if status == "async_launched":
         launch.is_background = True
     elif launch.ended is None:
@@ -210,8 +219,8 @@ def claude_launch_result(*, launch: Launch, result: dict, position: int) -> None
 def claude_events(*, entry: dict, log: SessionLog) -> list[Event]:
     """Read a Claude Code stream entry, attributing nested messages and tools."""
     subagent = entry.get("parent_tool_use_id")
-    if subagent and (launch := log.launches.get(subagent)):
-        launch.start(child=subagent, position=len(log.events))
+    if subagent and (launch := log.launches.get(("call", subagent))):
+        launch.start(child=subagent)
     if entry.get("type") == "assistant":
         return claude_response(message=entry["message"], log=log, subagent=subagent)
     if entry.get("type") == "user":
@@ -219,20 +228,19 @@ def claude_events(*, entry: dict, log: SessionLog) -> list[Event]:
     return claude_child(entry=entry, log=log)
 
 
-def claude_launch(*, block: dict, caller: str | None, position: int) -> Launch:
+def claude_launch(*, block: dict, caller: str | None) -> Launch:
     """Record the requested mode of a Claude Code launch."""
     arguments = block["input"]
+    command = (arguments.get("prompt") or "").split(maxsplit=1)
     problem = None
     if block["name"] != "Agent":
         problem = "used Task instead of Agent"
     elif arguments.get("subagent_type") == "fork":
         problem = "used a fork"
-    elif "scena:play" not in arguments.get("prompt", ""):
+    elif len(command) != 2 or command[0] != "/scena:play":
         problem = "did not invoke scena:play"
     return Launch(
-        call_id=block["id"],
         caller=caller,
-        submitted=position,
         mode_problem=problem,
         is_background=bool(arguments.get("run_in_background")),
     )
@@ -249,10 +257,9 @@ def claude_response(
             found += lines(text=block["text"], response=response, subagent=subagent)
         elif block["type"] == "tool_use":
             if block["name"] in ("Agent", "Task"):
-                launch = claude_launch(
-                    block=block, caller=subagent, position=len(log.events) + len(found)
+                log.launches["call", block["id"]] = claude_launch(
+                    block=block, caller=subagent
                 )
-                log.launches[launch.call_id] = launch
                 found.append(
                     Event(
                         kind="child",
@@ -309,10 +316,8 @@ def codex_call(*, item: dict, response: str, log: SessionLog) -> list[Event]:
         arguments = object_value(value=tool_input)
         mode = arguments.get("fork_turns")
         call_id = item["call_id"]
-        log.launches[call_id] = Launch(
-            call_id=call_id,
+        log.launches["call", call_id] = Launch(
             caller=log.agent,
-            submitted=len(log.events),
             mode_problem=None if mode == "none" else f"used fork_turns={mode!r}",
             task_name=arguments.get("task_name"),
         )
@@ -324,7 +329,7 @@ def codex_result(*, item: dict, response: str, log: SessionLog) -> list[Event]:
     """Read a tool result and confirm successful spawn requests by call ID."""
     call_id = item.get("call_id")
     output = item.get("output", "")
-    if (launch := log.launches.get(call_id)) is not None:
+    if (launch := log.launches.get(("call", call_id))) is not None:
         launch.has_result = True
         result = object_value(value=output)
         child = result.get("task_name")

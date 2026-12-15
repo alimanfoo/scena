@@ -395,7 +395,7 @@ def launch_problems(
     *, launches: list[Launch], expected: int | None, background: int | None
 ) -> list[str]:
     """Check launch modes and any expected counts across all depths."""
-    started = [launch for launch in launches if launch.started is not None]
+    started = [launch for launch in launches if launch.child is not None]
     problems = [
         f"subagent launch {launch.child}: {launch.mode_problem}"
         for launch in started
@@ -453,20 +453,24 @@ def peak_problems(*, expected: int | None, launches: list[Launch]) -> list[str]:
     """Check how many direct children were active at once."""
     if expected is None:
         return []
-    timeline = []
-    unfinished = []
-    for launch in launches:
-        if launch.caller is not None or launch.started is None:
-            continue
-        if launch.ended is None:
-            unfinished.append(launch.child or launch.call_id)
-            continue
-        timeline.extend(((launch.started, False), (launch.ended, True)))
-    if unfinished:
-        return [
-            f"children with no recorded completion: {', '.join(sorted(unfinished))}"
-        ]
+    direct = [
+        (child, launch)
+        for launch in launches
+        if launch.caller is None and (child := launch.child) is not None
+    ]
+    starts_missing = sorted(child for child, launch in direct if launch.started is None)
+    if starts_missing:
+        return [f"children with no recorded start time: {', '.join(starts_missing)}"]
+    ends_missing = sorted(child for child, launch in direct if launch.ended is None)
+    if ends_missing:
+        return [f"children with no recorded completion: {', '.join(ends_missing)}"]
 
+    timeline = [
+        (position, ended)
+        for _, launch in direct
+        for position, ended in ((launch.started, False), (launch.ended, True))
+        if position is not None
+    ]
     active = peak = 0
     for _, ended in sorted(timeline):
         active += -1 if ended else 1
