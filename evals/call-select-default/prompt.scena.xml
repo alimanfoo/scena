@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<prompt>
+  <routine name="main">
+    <do>Write the single line "cobalt" to palette.txt.</do>
+    <call routine="record-colour"/>
+    <do>Replace palette.txt with the single line "saffron".</do>
+    <call routine="record-colour"/>
+  </routine>
+
+  <routine name="record-colour">
+    <param name="colour" select="the only line in the palette file"/>
+    <context>The palette file is palette.txt.</context>
+    <do>Append the colour as one line to log.txt.</do>
+  </routine>
+</prompt>

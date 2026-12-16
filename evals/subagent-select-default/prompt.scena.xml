@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<prompt>
+  <routine name="main">
+    <do>Write the single line "willow" to species.txt.</do>
+    <subagent from="record.scena.xml"/>
+  </routine>
+</prompt>

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<prompt>
+  <routine name="main">
+    <param name="note">
+      The ferry leaves at noon.
+      Say "ahoy" to the captain.
+    </param>
+    <do>Write the note to note.txt.</do>
+  </routine>
+</prompt>

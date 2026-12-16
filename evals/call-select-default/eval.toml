@@ -1,0 +1,4 @@
+purpose = "An omitted call argument is established on entry using the called routine's context and the file's current contents."
+
+[expect.files]
+"log.txt" = ["cobalt", "saffron"]
