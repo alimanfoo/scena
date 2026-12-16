@@ -107,15 +107,14 @@ last=$(git tag --sort=-v:refname | grep -E '^v[0-9]+\.[0-9]+\.0$' | head -1)
 ```
 
 The file checks below read the tracked files within the standard's
-scope. `docs/reference.md` is a link to the specification, so it is read
-once, as `plugins/scena/spec.md`.
+scope.
 
 - **Nothing unnecessary, Precise register, One vocabulary, True
   generality and Fair evals.** Read every file in the scope, largest
   first:
 
   ```sh
-  git ls-files -z -- ':!poc' ':!uv.lock' ':!.agents/skills/uncoded-*' ':!.github' ':!.pre-commit-config.yaml' \
+  git ls-files -z -- ':!uv.lock' ':!.agents/skills/uncoded-*' ':!.github' ':!.pre-commit-config.yaml' \
     | xargs -0 wc -l | sort -rn
   ```
 
@@ -126,7 +125,7 @@ once, as `plugins/scena/spec.md`.
 - **Small skills.** Take each skill's size in bytes:
 
   ```sh
-  wc -c plugins/scena/skills/*/SKILL.md
+  wc -c skills/*/SKILL.md
   ```
 
 - **No suppressions.** Search for suppression comments, then read each
@@ -134,7 +133,7 @@ once, as `plugins/scena/spec.md`.
 
   ```sh
   git grep -n -E 'noqa|pragma: no ?cover|markdownlint-disable|prettier-ignore|fmt: ?(off|skip)' -- \
-    ':!poc' ':!uv.lock' ':!.agents/skills/uncoded-*' ':!.github' ':!.pre-commit-config.yaml' \
+    ':!uv.lock' ':!.agents/skills/uncoded-*' ':!.github' ':!.pre-commit-config.yaml' \
     ':!docs/standard.md' ':!docs/measurement.md'
   ```
 

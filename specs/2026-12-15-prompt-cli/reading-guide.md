@@ -3,6 +3,8 @@
 For the requirements in `specs/2026-12-15-prompt-cli/requirements.md`
 (#174, #198).
 
+This guide describes the repository before the roadmap's first stage.
+
 ## The big picture
 
 The checker and the formatter are two standalone Python scripts inside

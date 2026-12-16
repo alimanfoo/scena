@@ -4,7 +4,8 @@ This document specifies Scena's architecture: its components, where each
 lives in the repository, what it is responsible for, what it depends on,
 and the decisions that shape it, with their reasons. The components are
 the specification, the schema, the checker, the formatter and the
-plugin. The tests and the evals check them.
+plugin. The Python package `scena-lang` contains the schema, checker and
+formatter under `src/scena_lang/`. The tests and the evals check them.
 
 A decision is recorded here if it affects the components' structure,
 non-functional characteristics, dependencies, interfaces or construction
@@ -14,11 +15,11 @@ fact has one statement.
 
 ## Specification
 
-`plugins/scena/spec.md` defines the language: each element, where it can
-appear, and what an agent does when it executes it, or while it is in
-force. It is the only definition of the language: the schema and the
-checker implement its syntax and its requirements, and `scena:author`
-reads it rather than restating it.
+`docs/spec.md` defines the language: each element, where it can appear,
+and what an agent does when it executes it, or while it is in force. It
+is the only definition of the language: the schema and the checker
+implement its syntax and its requirements, and `scena:author` reads it
+rather than restating it.
 
 [`docs/semantics.md`](semantics.md) defines the semantics in whose terms
 the specification is written: the dynamic semantics of a prompt, its
@@ -40,34 +41,35 @@ kinds, and its kind determines what checks it.
 
 ## Schema
 
-`plugins/scena/skills/check/scripts/scena.rng` is a RELAX NG schema, in
-XML syntax, that defines the elements and attributes of a valid prompt.
+`src/scena_lang/scena.rng` is a RELAX NG schema, in XML syntax, that
+defines the elements and attributes of a valid prompt. The package
+installs it alongside the checker.
 
 ## Checker
 
-The checker is `plugins/scena/skills/check/scripts/check.py`, a Python
-script that is run with `uv run`. It declares its dependency on lxml in
-inline script metadata, so uv installs lxml in an environment of the
-script's own.
-
-The checker validates a prompt against the schema, and applies the
-requirements that the schema cannot express. The checker is the only
-component that reads the schema when it runs, so the schema is beside
-it. Its docstring defines the diagnostic format and exit status.
-`scena:check`, `scena:author`, the tests and the eval runner rely on
-that interface.
+`scena_lang.check` validates a prompt against the schema with lxml and
+applies the requirements that the schema cannot express.
+`scena_lang.cli` runs the checker as `scena-lang check` and reports its
+diagnostics to skills, prompt hooks, and the eval runner.
 
 ## Formatter
 
-`plugins/scena/skills/format/scripts/format_prompt.py` defines the
-prompt layout convention. Its inline script metadata declares its
-dependencies for `uv run`. It uses lxml for XML and mdformat for prose.
-`scena:format`, `scena:author` and the repository's prompt formatting
-hook run the same script.
+`scena_lang.format_prompt` defines the prompt layout convention. It uses
+lxml for XML and mdformat for prose. The skills and the repository's
+prompt formatting hook call it through `scena-lang format`.
+
+## Distribution
+
+CI builds the source distribution and wheel for
+[publication to PyPI](releasing.md#running-a-release). Other
+repositories use `.pre-commit-hooks.yaml` at the release tag to install
+the package from the same source. The hook entries call the same
+commands that the skills and repository hooks use.
 
 ## Plugin
 
-`plugins/scena/` is the `scena` plugin for Claude Code and Codex.
+The repository root is the root of the `scena` plugin for Claude Code
+and Codex. Its manifest is `.claude-plugin/plugin.json`.
 
 - `scena:author`, in `skills/author/SKILL.md`, reads the specification
   and runs the checker and formatter.
@@ -80,10 +82,13 @@ hook run the same script.
   specification defines. The evals show where the agent needs those
   instructions.
 
-Claude Code and Codex install a plugin as a copy of its folder, so
-everything the skills read or run is inside `plugins/scena/`. The
-checker that `scena:author` runs therefore implements the specification
-that it reads.
+Claude Code and Codex install the repository as the plugin. The
+specification in `docs/spec.md` and the Python package ship together.
+The skills run `uvx --isolated --from` the installed plugin folder, so
+the checker that `scena:author` runs implements the specification that
+it reads. Isolation lets uv use a writable cache in a sandbox without
+access to the persistent tool directory. Package metadata in
+`pyproject.toml` pins the build and runtime dependencies.
 
 `.claude-plugin/marketplace.json` lists the plugin, so that it can be
 installed from this repository, and names the tag of its latest release,
@@ -93,7 +98,7 @@ as [releasing](releasing.md) describes.
 
 The tests are deterministic, and CI runs them on every pull request and
 every push to main. `tests/` holds the tests of what the plugin ships:
-the checker, the schema and the formatter.
+the checker, the schema, the formatter and the command line.
 
 `evals/tests/` holds the tests of the eval runner, which no user runs.
 The runner decides whether each eval passes, so a bug in it would make
@@ -111,9 +116,11 @@ prompt and plays it. An eval of `scena:check` checks the eval's prompt
 and verifies the reported diagnostic and the prompt's bytes.
 
 `evals/run.py` runs each skill's evals several times under Claude Code
-or Codex, using the plugin from the working tree. Each run takes an
-agent session and its outcome can vary, so the evals run before each
-minor or major release and stay out of CI.
+or Codex, using the plugin from the working tree. Claude Code loads it
+from the repository root. Codex installs it from a temporary marketplace
+containing the manifests, skills, specification and package sources.
+Each run takes an agent session and its outcome can vary, so the evals
+run before each minor or major release and stay out of CI.
 
 The runner writes each eval's record and a copy of each prompt the
 author wrote to a worktree of the `eval-results` branch, where they are

@@ -52,7 +52,7 @@ Codex. The checker needs uv and a writable cache, and may need network
 access.
 
 1. The user runs `scena:check` with the path of the prompt.
-2. The skill runs the checker on that path with `uv run`.
+2. The skill runs the checker on that path.
 3. The skill reports each diagnostic verbatim, or confirms that the
    checker found no errors.
 
@@ -77,6 +77,52 @@ access.
 
 **Success guarantee:** the named files follow the layout convention and
 retain the same instructions and literal values.
+
+## Format and check prompts on commit
+
+### Goal
+
+Keep a Git repository's Scena prompts formatted and valid.
+
+### Preconditions
+
+The user has pre-commit and Python 3.12 or later. The first hook run may
+need network access to install the hook environment.
+
+1. The user configures `scena-format` and `scena-check` from a Scena
+   release tag and installs the pre-commit hook in their repository.
+2. The user stages changes to `.scena.xml` files and attempts a commit.
+3. `scena-format` formats the staged prompts in place. `scena-check`
+   checks the prompts and their includes and subagent files.
+4. The commit proceeds when the files need no formatting and the checker
+   reports no errors.
+
+### Extensions
+
+- **3a. The formatter rewrites a file or a hook reports an error.**
+  Pre-commit stops the commit and reports the changes or errors. The
+  user reviews the changes, fixes any errors, stages the files again and
+  retries.
+
+### Success guarantee
+
+The prompts processed by the hooks follow the layout convention and pass
+the checker. This use case requires no agent or Scena plugin.
+
+## Format or check prompts from the command line
+
+**Goal:** format prompts or find their errors from a terminal.
+
+**Preconditions:** the user can run `scena-lang`.
+
+1. The user runs `scena-lang format` or `scena-lang check` with the
+   paths to process, or omits the paths to search the working directory.
+2. The formatter applies Scena's layout convention, or the checker
+   checks the prompts and the files they refer to.
+
+**Success guarantee:** the user receives the check or format result.
+Checking preserves the files, and formatting preserves their
+instructions and literal values.
 
 ## Play a prompt
 

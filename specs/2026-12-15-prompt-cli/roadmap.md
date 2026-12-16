@@ -49,7 +49,8 @@ second resolves small conflicts.
   new shape.
 - In `evals/run.py`, `PLUGIN` becomes the repository root, and
   `codex_home` copies a named list of files: the manifests, `skills/`
-  and `docs/spec.md`. It no longer copies the whole folder.
+  and `docs/spec.md`. The temporary marketplace uses the local source
+  `./` to install the plugin from its root.
 - Every other reference to `plugins/` follows (`git grep plugins/`).
   These include:
   - the hook entries and the arguments shared by the ty and complexipy
@@ -102,9 +103,11 @@ second resolves small conflicts.
   `src/scena_lang/`, with `scena.rng` as package data. A `cli` module
   dispatches `scena-lang check` and `scena-lang format` to today's code,
   with today's arguments, output and exit status unchanged.
-- `scena:check`, `scena:format` and `scena:author` run `uvx --from` the
-  plugin's folder (`../..` from each `SKILL.md`), followed by
-  `scena-lang …`, and `skills/*/scripts/` is removed.
+- `scena:check`, `scena:format` and `scena:author` run
+  `uvx --isolated --from` the plugin's folder (`../..` from each
+  `SKILL.md`), followed by `scena-lang …`, and `skills/*/scripts/` is
+  removed. Isolation lets the skills run in a sandbox with access to
+  uv's cache.
 - The tests import `scena_lang`, and coverage is measured over
   `src/scena_lang`.
 - These are removed: the inline `# /// script` metadata,
@@ -122,7 +125,8 @@ second resolves small conflicts.
   fourth of the places that must agree, and its hook's `files` pattern
   adds `pyproject.toml` and `uv.lock`. `docs/releasing.md` lists the
   four places, and `docs/release.scena.xml` sets the version in
-  `pyproject.toml` and `uv.lock` along with the other three.
+  `pyproject.toml` along with the other three and runs `uv lock` to
+  update the lockfile.
 - The `&scena-python` arguments shared by the ty and complexipy hooks,
   and uncoded's source roots, take in `src/` in place of `skills/`.
 - The release prompt's boundary adds `src/scena_lang/` and the
@@ -189,9 +193,6 @@ plugin's folder for the skills' `uvx --from ../..` to reach them.
 **Needs.** Stage 3: the package and its `cli` module, which this stage
 extends.
 
-**Open, for this stage to settle.** Whether skipping what git ignores
-uses a library or asks git.
-
 ## Stage 5: Distribution
 
 **Delivers.**
@@ -201,12 +202,12 @@ uses a library or asks git.
   `require_serial: true`), both `language: python` with
   `files: \.scena\.xml$`. This repository's own check hook also sets
   `require_serial`.
-- A publish workflow builds the sdist and wheel with `uv build` on every
-  pull request, as a job that the "Required checks pass" job needs. On a
-  `v*` tag, it also checks that the built version equals the tag, then
-  publishes to PyPI with trusted publishing.
-- `docs/release.scena.xml` waits for that workflow after pushing the
-  tag, and confirms that the version is on PyPI, before it publishes the
+- CI builds the sdist and wheel with `uv build` on every pull request,
+  as a job that the "Required checks pass" job needs. On a `v*` tag, the
+  build job checks both distributions against the tag, then a separate
+  job publishes them to PyPI with trusted publishing.
+- `docs/release.scena.xml` waits for the CI run after pushing the tag,
+  and confirms that the version is on PyPI, before it publishes the
   GitHub release.
 - `docs/releasing.md` gains the PyPI step, and adds the command line to
   the interface: the distribution name, the command, its subcommands,

@@ -2,17 +2,19 @@
 
 A release of Scena is a commit on main, tagged `v<version>`, in which:
 
-- `plugins/scena/.claude-plugin/plugin.json` sets the plugin's
-  `version`;
+- `.claude-plugin/plugin.json` sets the plugin's `version`;
 - [`docs/changelog.md`](changelog.md) has a section for the version;
-- the plugin's entry in `.claude-plugin/marketplace.json` is a
-  `git-subdir` source whose `ref` is the tag.
+- the plugin's entry in `.claude-plugin/marketplace.json` is a `url`
+  source whose `ref` is the tag, with the plugin at the root of that
+  revision;
+- `pyproject.toml` sets the package's `version`. Run `uv lock` after
+  setting it to update the package version in `uv.lock`.
 
-A GitHub release is published from the tag. Claude Code and Codex read
-the marketplace from main, and install the plugin from the tag that the
-entry names, so a change to the plugin merged to main reaches no user
-until a later release names a later tag. A hook checks that the plugin's
-version, the entry's tag and the changelog's newest section agree.
+A GitHub release and the PyPI distributions are published from the tag.
+Claude Code and Codex read the marketplace from main, and install the
+plugin from the tag that the entry names, so a change to the plugin
+merged to main reaches no user until a later release names a later tag.
+A hook checks that these four version declarations agree.
 
 A coding agent runs each release with the maintainer, when the
 maintainer asks for one.
@@ -22,7 +24,10 @@ maintainer asks for one.
 A version has three parts, `major.minor.patch`. Scena's interface is
 what a user relies on from one release to the next: the language, as the
 specification defines it, the names of the skills, the plugin's install
-ID, `scena@scena`, and the harnesses that the plugin runs on.
+ID, `scena@scena`, and the harnesses that the plugin runs on. It also
+includes the distribution and command name `scena-lang`, its
+subcommands, options, output formats and exit statuses, and the
+pre-commit hook IDs `scena-format` and `scena-check`.
 
 The major part stays 0 while the language is built, until the maintainer
 judges it stable and releases 1.0.0. Until then, a release takes the
@@ -38,3 +43,19 @@ highest of these increments that any of its changes calls for:
 
 In Claude Code or Codex, invoke the `release` skill from this
 repository, which plays the [release prompt](release.scena.xml).
+
+Before the first release that publishes to PyPI, create the `pypi`
+environment in GitHub and register a
+[pending trusted publisher](https://docs.pypi.org/trusted-publishers/creating-a-project-through-oidc/)
+on PyPI. Set the project name to `scena-lang`, the owner to `alimanfoo`,
+the repository to `scena`, the workflow filename to `ci.yml`, and the
+environment to `pypi`. In the environment's deployment policy, allow
+only tags matching `v*`.
+
+Pushing the release tag starts the publishing jobs in CI. The workflow
+checks that the tagged commit is on main and the built distributions
+match the tag, then publishes them using trusted publishing. The release
+prompt waits for the workflow and confirms the version is on PyPI before
+publishing the GitHub release. If publishing fails, resolve the cause
+and rerun the failed jobs for the same tag. Plugin and pre-commit
+installations use the release tag directly.

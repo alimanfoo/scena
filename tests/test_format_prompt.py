@@ -1,13 +1,12 @@
 """Test the formatting of Scena prompts."""
 
-import runpy
-import sys
+import os
 from textwrap import dedent
 
-import format_prompt
 import pytest
-from check import report
 from lxml import etree
+
+from scena_lang import check, cli, format_prompt
 
 
 def formatted(*, text):
@@ -45,7 +44,7 @@ def test_nesting_short_instructions_and_prompt_sections(*, tmp_path):
         """)
     path = tmp_path / "prompt.scena.xml"
     path.write_text(result, encoding="utf-8")
-    assert report(path=path) == []
+    assert not any(check.check(path=path).values())
 
 
 def test_paragraphs_wrap_to_the_width_available_inside_the_element():
@@ -161,20 +160,20 @@ def test_reflows_prose_with_inconsistent_indentation():
     assert "  <context>The file still exists.</context>" in result
 
 
-@pytest.mark.parametrize("encoding", ["iso-8859-1", "utf-16", "utf-32", "utf-8-sig"])
-def test_declaration_and_document_comments_survive(*, encoding):
-    declared = encoding.removesuffix("-sig")
-    declaration = f"<?xml version='1.0' encoding='{declared}' standalone='no'?>"
-    source = (declaration + "<!-- før --><prompt/><!-- efter -->").encode(encoding)
+def test_declaration_and_document_comments_survive():
+    declaration = "<?xml version='1.0' encoding='utf-8' standalone='no'?>"
+    source = (declaration + "<!-- før --><prompt/><!-- efter -->").encode("utf-8")
     result = format_prompt.format_prompt(source=source)
     assert (
-        result.decode(encoding)
+        result.decode("utf-8")
         == f"{declaration}\n<!-- før -->\n<prompt/>\n<!-- efter -->\n"
     )
     assert format_prompt.format_prompt(source=result) == result
 
 
-def test_cli_formats_each_file_and_leaves_failures_untouched(*, tmp_path, capsys):
+def test_cli_formats_each_file_and_leaves_failures_untouched(
+    *, tmp_path, capsys, monkeypatch
+):
     malformed = tmp_path / "malformed.scena.xml"
     malformed.write_bytes(b"<prompt>")
     unsupported = tmp_path / "doctype.scena.xml"
@@ -183,16 +182,15 @@ def test_cli_formats_each_file_and_leaves_failures_untouched(*, tmp_path, capsys
     valid = tmp_path / "valid.scena.xml"
     valid.write_bytes(b"<prompt><context>The file exists.</context></prompt>")
 
+    monkeypatch.chdir(tmp_path)
     assert (
-        format_prompt.main(
-            argv=[str(path) for path in (malformed, unsupported, missing, valid)]
-        )
-        == 1
+        cli.main(argv=["format", *map(str, (malformed, unsupported, missing, valid))])
+        == 2
     )
     errors = capsys.readouterr().err
-    assert str(malformed) in errors
-    assert f"{unsupported}: prompts cannot have a document type declaration" in errors
-    assert str(missing) in errors
+    assert f"{malformed.name}:" in errors
+    assert f"{unsupported.name}: Prompt has a document type declaration" in errors
+    assert f"{missing.name}:" in errors
     assert malformed.read_bytes() == b"<prompt>"
     assert unsupported.read_bytes() == b"<!DOCTYPE prompt><prompt/>"
     assert (
@@ -208,7 +206,7 @@ def test_refuses_to_write_if_wrapping_changes_words(*, tmp_path, monkeypatch, ca
     monkeypatch.setattr(
         format_prompt.mdformat, "text", lambda *args, **kwargs: "Changed words.\n"
     )
-    assert format_prompt.main(argv=[str(path)]) == 1
+    assert cli.main(argv=["format", str(path)]) == 2
     assert path.read_bytes() == original
     assert "line 1: formatting <context> changed its words" in capsys.readouterr().err
 
@@ -222,20 +220,135 @@ def test_keeps_original_if_replacement_fails(*, tmp_path, monkeypatch, capsys):
         raise OSError("replacement failed")
 
     monkeypatch.setattr(type(path), "replace", failed_replace)
-    assert format_prompt.main(argv=[str(path)]) == 1
+    assert cli.main(argv=["format", str(path)]) == 2
     assert "replacement failed" in capsys.readouterr().err
     assert path.read_bytes() == original
     assert list(tmp_path.iterdir()) == [path]
 
 
-def test_runs_as_a_script(*, tmp_path, monkeypatch):
+def test_keeps_an_already_formatted_file(*, tmp_path):
     path = tmp_path / "prompt.scena.xml"
     original = b"<prompt/>\n"
     path.write_bytes(original)
     timestamp = path.stat().st_mtime_ns
-    monkeypatch.setattr(sys, "argv", [format_prompt.__file__, str(path)])
-    with pytest.raises(SystemExit) as exit_:
-        runpy.run_path(format_prompt.__file__, run_name="__main__")
-    assert exit_.value.code == 0
+    assert cli.main(argv=["format", str(path)]) == 0
     assert path.read_bytes() == original
     assert path.stat().st_mtime_ns == timestamp
+
+
+@pytest.mark.parametrize(
+    "option",
+    ["--check", "--diff"],
+)
+def test_read_only_modes_leave_already_formatted_files_alone(
+    *, option, tmp_path, monkeypatch, capsys
+):
+    monkeypatch.chdir(tmp_path)
+    path = tmp_path / "prompt.scena.xml"
+    canonical = b"<prompt/>\n"
+    path.write_bytes(canonical)
+    assert cli.main(argv=["format", option]) == 0
+    assert capsys.readouterr() == ("", "")
+    assert path.read_bytes() == canonical
+
+
+def test_format_check_reports_changes_without_writing(*, tmp_path, monkeypatch, capsys):
+    monkeypatch.chdir(tmp_path)
+    path = tmp_path / "prompt.scena.xml"
+    original = b"<prompt><context>Keep me.</context></prompt>"
+    path.write_bytes(original)
+    assert cli.main(argv=["format", "--check", ".", str(path)]) == 1
+    assert capsys.readouterr() == ("Would reformat: prompt.scena.xml\n", "")
+    assert path.read_bytes() == original
+
+
+@pytest.mark.parametrize(
+    ("option", "header"),
+    [
+        ("--check", "Would reformat: prompt.scena.xml"),
+        ("--diff", "--- prompt.scena.xml"),
+    ],
+)
+def test_read_only_modes_report_one_change_for_paths_with_parent_segments(
+    *, option, header, tmp_path, monkeypatch, capsys
+):
+    monkeypatch.chdir(tmp_path)
+    (tmp_path / "a").mkdir()
+    path = tmp_path / "prompt.scena.xml"
+    original = b"<prompt/>"
+    path.write_bytes(original)
+
+    alias = str(tmp_path / "a" / ".." / path.name)
+    assert cli.main(argv=["format", option, path.name, alias]) == 1
+    result = capsys.readouterr()
+    assert result.out.splitlines().count(header) == 1
+    assert result.err == ""
+    assert path.read_bytes() == original
+
+
+@pytest.mark.skipif(os.name == "nt", reason="POSIX resolves the symlink before '..'")
+def test_format_follows_a_symlink_before_resolving_its_parent(
+    *, tmp_path, monkeypatch, capsys
+):
+    monkeypatch.chdir(tmp_path)
+    target = tmp_path / "real" / "child"
+    target.mkdir(parents=True)
+    (tmp_path / "link").symlink_to(target, target_is_directory=True)
+    (tmp_path / "prompt.scena.xml").write_bytes(b"<prompt/>\n")
+    actual = target.parent / "prompt.scena.xml"
+    original = b"<prompt><context>Reached through the link.</context></prompt>"
+    actual.write_bytes(original)
+
+    assert (
+        cli.main(argv=["format", "--diff", "link/../prompt.scena.xml", str(actual)])
+        == 1
+    )
+    result = capsys.readouterr()
+    assert result.out.count("--- ") == 1
+    assert "+  <context>Reached through the link.</context>\n" in result.out
+    assert result.err == ""
+    assert actual.read_bytes() == original
+
+
+def test_format_diff_shows_line_endings_without_writing(
+    *, tmp_path, monkeypatch, capsysbinary
+):
+    monkeypatch.chdir(tmp_path)
+    path = tmp_path / "prompt.scena.xml"
+    original = b"<prompt>\r\n<context>Keep me.</context></prompt>"
+    path.write_bytes(original)
+    assert cli.main(argv=["format", "--diff", path.name]) == 1
+    assert capsysbinary.readouterr() == (
+        b"--- prompt.scena.xml\n"
+        b"+++ prompt.scena.xml\n"
+        b"@@ -1,2 +1,3 @@\n"
+        b"-<prompt>\r\n"
+        b"-<context>Keep me.</context></prompt>\n"
+        b"\\ No newline at end of file\n"
+        b"+<prompt>\n"
+        b"+  <context>Keep me.</context>\n"
+        b"+</prompt>\n",
+        b"",
+    )
+    assert path.read_bytes() == original
+
+
+@pytest.mark.parametrize(
+    "names",
+    [("malformed.xml", "would-change.xml"), ("would-change.xml", "malformed.xml")],
+)
+def test_format_error_takes_precedence_over_changes(
+    *, names, tmp_path, monkeypatch, capsys
+):
+    monkeypatch.chdir(tmp_path)
+    malformed = tmp_path / "malformed.xml"
+    malformed.write_bytes(b"<prompt>")
+    unformatted = tmp_path / "would-change.xml"
+    unformatted.write_bytes(b"<prompt/>")
+
+    assert cli.main(argv=["format", "--check", *names]) == 2
+    captured = capsys.readouterr()
+    assert captured.out == f"Would reformat: {unformatted.name}\n"
+    assert captured.err.startswith(f"{malformed.name}: ")
+    assert malformed.read_bytes() == b"<prompt>"
+    assert unformatted.read_bytes() == b"<prompt/>"

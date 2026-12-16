@@ -1,8 +1,0 @@
-purpose = "When a try's instruction fails, its catch runs, and the agent carries on after the try."
-covers = ["A4 failure", "4.13 try"]
-
-[setup.files]
-
-[expect.files]
-"log.txt" = ["nothing to copy", "end"]
-"name.bak" = "absent"

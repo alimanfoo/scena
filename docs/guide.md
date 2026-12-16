@@ -56,12 +56,12 @@ visit, Claude Code explained the shortage of Wensleydale like this:
 
 > A coach party from Yorkshire cleared the whole wheel.
 
-### [`<prompt>`](reference.md#prompts)
+### [`<prompt>`](spec.md#prompts)
 
 Everything between `<prompt>` and `</prompt>` belongs to one prompt.
 Save it in a file ending in `.scena.xml`. The agent reads it directly.
 
-### [`<context>`](reference.md#context)
+### [`<context>`](spec.md#context)
 
 ```xml
 --8<-- "cheese-shop.scena.xml:2:2"
@@ -71,7 +71,7 @@ These are facts the proprietor knows before you come in. They apply
 throughout the prompt. Whichever cheese you name, the second sentence
 settles the question of stock.
 
-### [`<routine>`](reference.md#routines)
+### [`<routine>`](spec.md#routines)
 
 A routine gives a sequence of instructions a name. Playing the prompt
 starts the one named `main`. To see what the sequence does, imagine a
@@ -84,7 +84,7 @@ shop with just its first and last instructions:
 This proprietor welcomes you and immediately thanks you for your visit.
 The intervening lines in the full prompt give you time to be a customer.
 
-### [`<say>`](reference.md#say) and [`<yield>`](reference.md#yield)
+### [`<say>`](spec.md#say) and [`<yield>`](spec.md#yield)
 
 ```xml
 --8<-- "cheese-shop.scena.xml:5:8"
@@ -95,7 +95,7 @@ wording to them. At the `<yield/>`, the task waits for your next
 message, then resumes on the following line with your reply available to
 it.
 
-### [`<while>`](reference.md#while)
+### [`<while>`](spec.md#while)
 
 ```xml
 --8<-- "cheese-shop.scena.xml:9:13"
@@ -128,7 +128,7 @@ lead away from the Cat. Tea is available at either destination.
 --8<-- "crossroads.scena.xml"
 ```
 
-### [`<choose>`](reference.md#choose)
+### [`<choose>`](spec.md#choose)
 
 The exchange begins just as it did in the shop. The Cat asks a question
 and waits. This time your reply chooses a path. Say “the March Hare” and
@@ -152,14 +152,14 @@ The agent has their luncheon report and must draw up a menu.
 --8<-- "pineapple.scena.xml"
 ```
 
-### [`<do>`](reference.md#do)
+### [`<do>`](spec.md#do)
 
 The instruction to make a list gives the agent work to carry out. The
 list is available to the instructions that follow. “Mustard ready” puts
 mustard on it. “Tin of pineapple dented” leaves the fruit an
 indeterminate distance from the table.
 
-### [`<assert>`](reference.md#assert)
+### [`<assert>`](spec.md#assert)
 
 ```xml
 --8<-- "pineapple.scena.xml:12:12"
@@ -169,7 +169,7 @@ This checks the list the agent actually made. If the condition holds,
 the next instruction announces pineapple. If it fails, the agent skips
 that announcement. Nobody gets credit for nearly opening a tin.
 
-### [`<try>`](reference.md#try) and [`<catch>`](reference.md#try)
+### [`<try>`](spec.md#try) and [`<catch>`](spec.md#try)
 
 The assertion sits inside a `<try>`. Its failure passes control to the
 first matching `<catch>`. The one in the prompt has no test, so it
@@ -203,14 +203,14 @@ together and play the interview.
 --8<-- "enquiry.scena.xml"
 ```
 
-### [`<include>`](reference.md#includes)
+### [`<include>`](spec.md#includes)
 
 The first file includes `enquiry.scena.xml`, so Lady Bracknell can call
 the routine defined in the second file. The path is relative to the file
 containing the include. Playing the interview starts its `main`. The
 enquiry's routine runs only when called.
 
-### [`<call>`](reference.md#call) and [`<param>`](reference.md#parameters)
+### [`<call>`](spec.md#call) and [`<param>`](spec.md#parameters)
 
 ```xml
 --8<-- "interview.scena.xml:8:10"
@@ -223,14 +223,14 @@ _parentage_. A `select` attribute in place of the content would describe
 a value for the agent to find out instead. Both calls run in the
 interviewer's session. She remembers what you told her about the money.
 
-### [`<rule>`](reference.md#rule)
+### [`<rule>`](spec.md#rule)
 
 The enquiry's rule requires perfect civility throughout that routine,
 including any routines it calls. A rule placed directly inside
 `<prompt>` would apply to the whole interview, even the committee's
 decision.
 
-### [`<if>`](reference.md#if), [`<return>`](reference.md#return) and [`<exit>`](reference.md#exit)
+### [`<if>`](spec.md#if), [`<return>`](spec.md#return) and [`<exit>`](spec.md#exit)
 
 Follow the same enquiry with three different answers to the question
 about income:
@@ -256,7 +256,7 @@ scene gives the agent the job of taking the minutes.
 --8<-- "magrathea.scena.xml"
 ```
 
-### [`<parallel>`](reference.md#parallel)
+### [`<parallel>`](spec.md#parallel)
 
 Both `<do>` instructions belong to the same agent. It can begin the
 petunias' review while the whale's questions are outstanding, as
@@ -290,14 +290,14 @@ muster.
 --8<-- "application.scena.xml"
 ```
 
-### [`<for-each>`](reference.md#for-each)
+### [`<for-each>`](spec.md#for-each)
 
 `<items>` gives the list as written, one `<item>` per recruit, and the
 Bellman reads it once. He calls the Barrister and marks that recruit
 present before calling the Broker. Each entry gets a turn and each turn
 finishes before the next begins.
 
-### [`<subagent>`](reference.md#subagent)
+### [`<subagent>`](spec.md#subagent)
 
 Each application goes to a fresh agent with its own session. The
 subagent plays the file named in `from`. Its only clue to which recruit
@@ -307,7 +307,7 @@ receives its report. To audition for one part on its own, give
 `scena:play` the file `application.scena.xml` followed by
 `--profession Barrister`.
 
-### [`<for-all>`](reference.md#for-all)
+### [`<for-all>`](spec.md#for-all)
 
 Here `<items>` describes the same crew list with `select`. The
 `<for-all>` starts one child per entry. `max-concurrent="2"` lets at
@@ -328,7 +328,7 @@ beside it and play the orders.
 --8<-- "dispatch.scena.xml"
 ```
 
-#### [`<callback>`](reference.md#callback)
+#### [`<callback>`](spec.md#callback)
 
 A single `<subagent>` ordinarily waits for the report. Adding a callback
 lets the Bellman carry on once the Barrister has been sent for. When the
@@ -347,7 +347,7 @@ test its claim.
 --8<-- "tea-party.scena.xml"
 ```
 
-### [`<whenever>`](reference.md#handlers)
+### [`<whenever>`](spec.md#handlers)
 
 The Dormouse makes its opening remark and `main` ends. The `<whenever>`
 at the foot of the file stays installed. On each later user turn its

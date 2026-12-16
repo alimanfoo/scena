@@ -19,7 +19,7 @@ At the start of every session, read these documents in full:
 - [docs/proposals.md](docs/proposals.md)
 - [docs/architecture.md](docs/architecture.md)
 - [docs/semantics.md](docs/semantics.md)
-- [plugins/scena/spec.md](plugins/scena/spec.md)
+- [docs/spec.md](docs/spec.md)
 
 ## Checks
 

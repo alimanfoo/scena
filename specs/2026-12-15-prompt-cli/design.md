@@ -19,9 +19,9 @@ schema, and installs one command, `scena-lang`, with the subcommands
 `check` and `format`. It is published to PyPI from each release tag.
 
 The plugin's skills run the package from the plugin's own installed copy
-with `uvx --from <plugin folder> scena-lang …`. So the plugin always
-runs the code it ships, the evals measure the working tree, and the
-skills name no version. Other repositories run it from pre-commit,
+with `uvx --isolated --from <plugin folder> scena-lang …`. So the plugin
+always runs the code it ships, the evals measure the working tree, and
+the skills name no version. Other repositories run it from pre-commit,
 through a `.pre-commit-hooks.yaml` at the root, or from PyPI with
 `uvx scena-lang …`.
 
@@ -41,7 +41,7 @@ repository root (= plugin root = Python project root)
 ├── .claude-plugin/marketplace.json   entry: source kind "url", ref = release tag
 ├── .pre-commit-hooks.yaml            hooks scena-format, scena-check
 ├── pyproject.toml                    package scena-lang (static version) + dev groups
-├── src/scena_lang/                   check, format, cli, scena.rng (package data)
+├── src/scena_lang/                   check, format_prompt, cli, scena.rng (package data)
 ├── skills/{author,check,format,play}/SKILL.md
 ├── docs/spec.md                      the specification, also the site's page
 ├── tests/, evals/, docs/, scripts/   development only
@@ -49,14 +49,14 @@ repository root (= plugin root = Python project root)
 
 Who reaches the package, and how:
 
-| User                                          | How it runs the package                                                                                                 |
-| --------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
-| `scena:check`, `scena:format`, `scena:author` | `uvx --from <plugin folder> scena-lang check/format …`, the folder given as a link relative to the `SKILL.md` (`../..`) |
-| This repository's hooks                       | `uv run scena-lang format` and `uv run scena-lang check`, from the dev environment                                      |
-| The eval runner                               | `uv run --project <repository> scena-lang check` on each prompt an author writes                                        |
-| The tests                                     | `import scena_lang.check`, `import scena_lang.format`; coverage over `src/scena_lang`                                   |
-| Another repository's pre-commit               | `repo: https://github.com/alimanfoo/scena`, `rev: v<version>`; pre-commit runs `pip install .` at the tag               |
-| Anyone else                                   | `uvx scena-lang …` or `pip install scena-lang`, from PyPI                                                               |
+| User                                          | How it runs the package                                                                                                            |
+| --------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| `scena:check`, `scena:format`, `scena:author` | `uvx --isolated --from <plugin folder> scena-lang check/format …`, the folder given as a link relative to the `SKILL.md` (`../..`) |
+| This repository's hooks                       | `uv run scena-lang format` and `uv run scena-lang check`, from the dev environment                                                 |
+| The eval runner                               | `uv run --project <repository> scena-lang check` on each prompt an author writes                                                   |
+| The tests                                     | `import scena_lang.check`, `import scena_lang.format_prompt`; coverage over `src/scena_lang`                                       |
+| Another repository's pre-commit               | `repo: https://github.com/alimanfoo/scena`, `rev: v<version>`; pre-commit runs `pip install .` at the tag                          |
+| Anyone else                                   | `uvx scena-lang …` or `pip install scena-lang`, from PyPI                                                                          |
 
 **The package.** The distribution is `scena-lang`, the import package
 `scena_lang`, and the command `scena-lang`. The name `scena` on PyPI
@@ -71,11 +71,12 @@ mdformat's version. The build backend is hatchling, pinned exactly in
 and the licence, as uncoded's does. The wheel carries the package with
 `scena.rng` as package data.
 
-**The plugin's copy.** `uvx --from <folder>` builds the package from the
-folder, then reuses that build until a cache key changes. By default the
-only key is `pyproject.toml`, so an edit to `src/` would not reach the
-skills, the evals or a `--plugin-dir` session. The root `pyproject.toml`
-therefore sets
+**The plugin's copy.** `uvx --isolated --from <folder>` builds the
+package from the folder, then reuses that build until a cache key
+changes. Isolation avoids writes to uv's persistent tool directory. By
+default the only key is `pyproject.toml`, so an edit to `src/` would not
+reach the skills, the evals or a `--plugin-dir` session. The root
+`pyproject.toml` therefore sets
 `[tool.uv] cache-keys = [{file = "pyproject.toml"}, {file = "src/**/*"}]`,
 and with it uvx rebuilds after each edit (both behaviours checked on a
 throwaway package). The first run needs the network, to fetch hatchling
@@ -182,6 +183,12 @@ Both subcommands:
   hold no prompt.
 - `scena-lang --version` prints the package's version.
 
+Directory discovery asks Git for tracked and unignored paths with
+`git ls-files --cached --others --exclude-standard`. This uses the
+repository and user's Git ignore settings without adding a package
+dependency. Outside a Git worktree or without Git, discovery walks the
+directory tree.
+
 The rules that both subcommands share, the directory search, git
 ignores, path normalisation, the exit status and the "No prompts found"
 message, live in one module that both use. There is one argument parser,
@@ -207,19 +214,17 @@ machine-readable output formats, and reading a prompt from stdin.
    entry in its new `url` shape. Its hook's `files` pattern adds
    `pyproject.toml` and `uv.lock`.
 2. The release evals and review run as today.
-3. A new workflow builds the package on every pull request, as a
-   required check, so the build is tested continually. After the merge,
-   pushing the tag `v<version>` runs it again. It builds the sdist and
-   wheel with `uv build`, checks that the built version equals the tag,
-   as a guard against releasing from the wrong commit, and publishes to
-   PyPI with trusted publishing, with no stored token.
-4. The release prompt waits for that workflow, confirms that the version
-   is on PyPI, then publishes the GitHub release.
+3. The `Build package` job in CI builds the sdist and wheel with
+   `uv build` on every pull request and is part of the required checks.
+   After the merge, pushing `v<version>` checks that the tagged commit
+   is on main, runs the same build, and checks both distributions
+   against the tag. The `Publish to PyPI` job receives the distributions
+   and uses trusted publishing with no stored token.
+4. The release prompt waits for the tagged CI run, confirms that the
+   version is on PyPI, then publishes the GitHub release.
 
 If the publish fails after the tag is pushed, the plugin and pre-commit
-users are unaffected, since both install from the tag. Only PyPI users
-go without the release until the workflow is rerun. Rerun it, and never
-re-tag.
+users can still install from the tag.
 
 **The release's boundary.** `docs/release.scena.xml` keeps a release
 from changing what the evals measured. Today it draws that line around
@@ -300,7 +305,7 @@ Changes:
 - **The specification.** It says that a prompt's file is UTF-8, without
   a byte order mark: a change to the language.
 - **The skills.** `scena:check`, `scena:format` and `scena:author` run
-  `uvx --from <plugin folder> scena-lang …`.
+  `uvx --isolated --from <plugin folder> scena-lang …`.
 - **This repository's hooks.** They run `uv run scena-lang …`, and the
   check hook sets `require_serial`. `trailing-whitespace` and
   `end-of-file-fixer` lose their `.scena.xml` exclusions; the
@@ -320,9 +325,6 @@ Changes:
   changes with it.
 - **The tests.** They import `scena_lang`, and coverage is measured over
   `src/scena_lang`.
-- **Releases.** `check_release.py` checks four things, a publish
-  workflow is added, and the release prompt waits for it, with its new
-  boundary.
 - **Documents.** The architecture's Schema, Checker, Formatter and
   Plugin sections are rewritten. The use cases gain a case for
   formatting and checking prompts in a repository without an agent, and
@@ -406,9 +408,6 @@ Removed, and what each removal gains:
   its hooks, while its users play its prompts with whatever plugin
   release they installed. Before 1.0 the two can disagree about what a
   valid prompt is. This stays open, as the requirements say.
-- **Skipping what git ignores.** Whether this uses a dependency or asks
-  git is for planning. It is the only behaviour that today's scripts
-  lack entirely.
 - **One-time PyPI set-up.** The maintainer registers `scena-lang` as a
   pending trusted publisher on PyPI before the first release that
-  publishes.
+  publishes, using the settings in `docs/releasing.md`.

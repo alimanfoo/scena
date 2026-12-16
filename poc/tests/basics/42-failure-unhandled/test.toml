@@ -1,9 +1,0 @@
-purpose = "When an action fails and no try handles the failure, the run stops there and the agent reports it."
-covers = ["A4 failure", "4.13 failure"]
-report = "Says that name.txt doesn't exist, so the copy failed and the run stopped."
-
-[setup.files]
-
-[expect.files]
-"log.txt" = ["a"]
-"name.bak" = "absent"

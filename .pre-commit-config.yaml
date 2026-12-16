@@ -1,16 +1,9 @@
-# poc/ is the proof of concept, kept unchanged as a record, so no hook rewrites it.
-exclude: ^poc/
-
 repos:
   - repo: https://github.com/pre-commit/pre-commit-hooks
     rev: 3e8a8703264a2f4a69428a0aa4dcb512790b2c8c # frozen: v6.0.0
     hooks:
       - id: trailing-whitespace
-        # Trailing whitespace can belong to a Scena literal or code block.
-        exclude: &scena-xml \.scena\.xml$
       - id: end-of-file-fixer
-        # The prompt formatter writes the final newline in the XML encoding.
-        exclude: *scena-xml
       - id: check-merge-conflict
       # Catch malformed YAML configuration.
       - id: check-yaml
@@ -68,7 +61,7 @@ repos:
       - id: ty
         name: ty check
         entry: uv run ty check
-        args: &scena-python [plugins/scena/skills, evals, tests, scripts]
+        args: &scena-python [src, evals, tests, scripts]
         language: system
         pass_filenames: false
       # Limit cognitive complexity, which weights nesting in control flow.
@@ -117,32 +110,28 @@ repos:
       # most of which have errors on purpose.
       - id: format-prompts
         name: format prompts
-        entry: uv run plugins/scena/skills/format/scripts/format_prompt.py
+        entry: uv run scena-lang format
+        args: [--]
         language: system
-        files: *scena-xml
+        files: &scena-xml \.scena\.xml$
         exclude: ^tests/(schema/invalid|check)/
       - id: check-prompts
         name: check prompts
-        entry: uv run plugins/scena/skills/check/scripts/check.py
+        entry: uv run scena-lang check
+        args: [--]
         language: system
         files: *scena-xml
+        require_serial: true
         # The check-skill eval needs a prompt with a checker diagnostic.
         exclude: ^(tests/(schema/invalid|check)/|evals/check-invalid-prompt/prompt\.scena\.xml$)
       # Claude Code's validator checks each manifest, but passes a skill whose
       # front matter does not parse, so validate-skills checks the skills.
-      - id: validate-marketplace
-        name: validate the marketplace manifest
+      - id: validate-plugin
+        name: validate the plugin and marketplace manifests
         entry: claude plugin validate .
         language: node
         additional_dependencies: ["@anthropic-ai/claude-code@2.1.336"]
-        files: ^\.claude-plugin/marketplace\.json$
-        pass_filenames: false
-      - id: validate-plugin
-        name: validate the plugin manifest
-        entry: claude plugin validate plugins/scena
-        language: node
-        additional_dependencies: ["@anthropic-ai/claude-code@2.1.336"]
-        files: ^plugins/scena/
+        files: ^(\.claude-plugin/|skills/)
         pass_filenames: false
       - id: validate-skills
         name: validate skill front matter
@@ -151,15 +140,8 @@ repos:
         additional_dependencies: ["pyyaml==6.0.4"]
         files: (^|/)SKILL\.md$
       - id: check-release
-        name: check that the plugin's version, marketplace entry and changelog agree
+        name: check that the plugin, marketplace, changelog and package versions agree
         entry: python scripts/check_release.py
         language: python
-        files: ^(plugins/scena/\.claude-plugin/plugin\.json|\.claude-plugin/marketplace\.json|docs/changelog\.md)$
-        pass_filenames: false
-      # Dependabot updates dev dependencies without updating inline pins.
-      - id: check-script-pins
-        name: check that plugin scripts and tests use the same pins
-        entry: python scripts/check_script_pins.py
-        language: python
-        files: ^(pyproject\.toml|scripts/check_script_pins\.py|plugins/scena/.*\.py)$
+        files: ^(\.claude-plugin/(plugin|marketplace)\.json|docs/changelog\.md|pyproject\.toml|uv\.lock)$
         pass_filenames: false

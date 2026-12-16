@@ -99,9 +99,8 @@ that limit.
 
 By default the agent runs at low reasoning effort, with the model `sonnet`
 under Claude Code, and `gpt-6.1-terra` under Codex. The check and author
-skills run the checker with `uv run`. Under Claude Code they may use Bash,
-and under Codex their sandbox allows network access and writes to uv's
-cache.
+skills may use Bash under Claude Code. Under Codex their sandbox allows
+network access and writes to uv's cache.
 
 Under Codex, the plugin is installed in a temporary Codex home, from a
 marketplace that holds a copy of the plugin in this working tree, since
@@ -192,8 +191,8 @@ from session_log import (
 )
 
 REPOSITORY = Path(__file__).resolve().parent.parent
-PLUGIN = REPOSITORY / "plugins" / "scena"
-CHECKER = PLUGIN / "skills" / "check" / "scripts" / "check.py"
+PLUGIN = REPOSITORY
+CHECKER = ("uv", "run", "--quiet", "--project", str(REPOSITORY), "scena-lang", "check")
 EVALS = REPOSITORY / "evals"
 SUFFIX = ".scena.xml"
 PROMPT = f"prompt{SUFFIX}"
@@ -306,7 +305,7 @@ def codex_config(*, model: str, effort: str, skill: str) -> str:
         'sandbox_mode = "workspace-write"',
     ]
     if skill in ("author", "check"):
-        # uv run fetches the checker's dependency and writes to uv's cache.
+        # uvx fetches the package's dependencies and writes to uv's cache.
         settings += [
             "[sandbox_workspace_write]",
             "network_access = true",
@@ -380,20 +379,29 @@ def codex_home(*, config: str) -> Generator[dict[str, str]]:
         shutil.copy(user_home / "auth.json", home)
         (Path(home) / "config.toml").write_text(config, encoding="utf-8")
         marketplace = Path(home) / "marketplace"
-        shutil.copytree(
-            PLUGIN,
-            marketplace / "plugins" / "scena",
-            ignore=shutil.ignore_patterns("__pycache__"),
-        )
-        manifest = json.loads(
-            (REPOSITORY / ".claude-plugin" / "marketplace.json").read_text(
-                encoding="utf-8"
+        for relative in (
+            ".claude-plugin/plugin.json",
+            "docs/spec.md",
+            "pyproject.toml",
+            "README.md",
+            "LICENSE",
+        ):
+            destination = marketplace / relative
+            destination.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy(PLUGIN / relative, destination)
+        for relative in ("skills", "src"):
+            shutil.copytree(
+                PLUGIN / relative,
+                marketplace / relative,
+                ignore=shutil.ignore_patterns("__pycache__"),
             )
+        marketplace_manifest = Path(".claude-plugin/marketplace.json")
+        manifest = json.loads(
+            (PLUGIN / marketplace_manifest).read_text(encoding="utf-8")
         )
         for entry in manifest["plugins"]:
-            entry["source"] = "./plugins/scena"
-        (marketplace / ".claude-plugin").mkdir()
-        (marketplace / ".claude-plugin" / "marketplace.json").write_text(
+            entry["source"] = "./"
+        (marketplace / marketplace_manifest).write_text(
             json.dumps(manifest), encoding="utf-8"
         )
         env = {**os.environ, "CODEX_HOME": home}
@@ -569,7 +577,7 @@ def checker_errors(*, folder: Path) -> list[str]:
     """Return the errors that the checker reports in the prompt in a folder."""
     try:
         result = subprocess.run(
-            ["uv", "run", "--quiet", str(CHECKER), PROMPT],
+            [*CHECKER, PROMPT],
             cwd=folder,
             capture_output=True,
             text=True,
@@ -913,11 +921,13 @@ def reported_diagnostic(*, diagnostic: str, folder: Path, events: list[Event]) -
     }
     calls = set()
     printed = set()
+    # The trace can contain shell quotes, escaped when the call is logged as JSON.
+    checker_call = re.compile(r"""\bscena-lang(?:\\*["'])?\s+(?:\\*["'])?check\b""")
     for event in events:
         if (
             event.call_id is not None
-            and matches(item={"call": "uv run"}, event=event)
-            and matches(item={"call": "check.py"}, event=event)
+            and event.kind == "call"
+            and checker_call.search(event.text)
         ):
             calls.add(event.call_id)
         if event.kind == "result" and event.call_id in calls:

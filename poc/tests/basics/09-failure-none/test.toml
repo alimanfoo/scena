@@ -1,9 +1,0 @@
-purpose = "When a try's instruction succeeds, its catch doesn't run."
-covers = ["A4 failure", "4.13 try"]
-
-[setup.files]
-"name.txt" = "Ada\n"
-
-[expect.files]
-"log.txt" = ["end"]
-"name.bak" = ["Ada"]
