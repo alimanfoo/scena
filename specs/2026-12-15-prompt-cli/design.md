@@ -183,6 +183,10 @@ Both subcommands:
   hold no prompt.
 - `scena-lang --version` prints the package's version.
 
+The rules that both subcommands share, the directory search, git
+ignores, path normalisation, the exit status and the "No prompts found"
+message, live in one module that both use.
+
 Left out, until a user needs them: a configuration file,
 machine-readable output formats, and reading a prompt from stdin.
 
@@ -196,11 +200,12 @@ machine-readable output formats, and reading a prompt from stdin.
    entry in its new `url` shape. Its hook's `files` pattern adds
    `pyproject.toml` and `uv.lock`.
 2. The release evals and review run as today.
-3. After the merge, pushing the tag `v<version>` starts a new workflow.
-   It builds the sdist and wheel with `uv build`, checks that the built
-   version equals the tag, as a guard against releasing from the wrong
-   commit, and publishes to PyPI with trusted publishing, with no stored
-   token.
+3. A new workflow builds the package on every pull request, as a
+   required check, so the build is tested continually. After the merge,
+   pushing the tag `v<version>` runs it again. It builds the sdist and
+   wheel with `uv build`, checks that the built version equals the tag,
+   as a guard against releasing from the wrong commit, and publishes to
+   PyPI with trusted publishing, with no stored token.
 4. The release prompt waits for that workflow, confirms that the version
    is on PyPI, then publishes the GitHub release.
 
