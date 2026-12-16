@@ -78,11 +78,9 @@ takes no hints from the name, and the harness's output is kept beside the
 folder, under the same name, for inspection. The default output directory
 is `$XDG_CACHE_HOME/scena-evals` or `~/.cache/scena-evals` when
 `XDG_CACHE_HOME` is unset or empty. The runner leaves this directory in
-place, and it can be deleted freely. A play or check run copies the eval's
-files at the same paths, with `eval.toml` excluded. A run that plays an
-author's prompt copies their prompt files and the text files they name
-inside the author's folder. Either run can also receive the optional
-work.py fixture. An author's run therefore has two
+place, and it can be deleted freely. A play or check run copies the
+prompt files and the local text files they name at the same paths.
+It can also receive the optional work.py fixture. An author's run has two
 folders, side by side: the author's and the play's. The
 skills, and the checker that the author runs, come from the plugin in this
 working tree. Several runs are made at once, 8 by default. An eval's run
@@ -893,7 +891,7 @@ def new_folder(*, parent: Path) -> Path:
     return Path(tempfile.mkdtemp(dir=parent, prefix=""))
 
 
-def copy_authored_inputs(*, source: Path, folder: Path) -> list[Path]:
+def copy_prompt_inputs(*, source: Path, folder: Path) -> list[Path]:
     """Copy prompts and their local context and rule files at the same paths.
 
     Return the copied paths of files whose names end in `.scena.xml`.
@@ -934,18 +932,12 @@ def prompt_once(
 ) -> tuple[Path, list[str]]:
     """Play or check the prompt and return the run's folder and problems.
 
-    An eval supplies its fixtures. An author supplies the prompts it wrote.
+    The run uses the prompt inputs from the source folder.
     """
     diagnostic = evaluation.diagnostic
     skill = "check" if diagnostic is not None else "play"
     folder = new_folder(parent=out)
-    if source == evaluation.folder:
-        shutil.copytree(
-            source, folder, ignore=shutil.ignore_patterns(TOML), dirs_exist_ok=True
-        )
-        prompts = list(folder.rglob(f"*{SUFFIX}"))
-    else:
-        prompts = copy_authored_inputs(source=source, folder=folder)
+    prompts = copy_prompt_inputs(source=source, folder=folder)
     if evaluation.work is not None:
         shutil.copy(EVALS / "fixtures" / "work.py", folder)
     prompt = folder / PROMPT
@@ -1309,7 +1301,7 @@ def record(
         ).is_file():
             shutil.copy(prompt, path.parent / f"{path.stem}-{number}{SUFFIX}")
             others = path.parent / f"{path.stem}-{number}"
-            copy_authored_inputs(source=writer, folder=others)
+            copy_prompt_inputs(source=writer, folder=others)
             (others / PROMPT).unlink()
             if not any(others.iterdir()):
                 others.rmdir()

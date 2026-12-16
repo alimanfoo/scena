@@ -661,22 +661,21 @@ def check(*, path: Path) -> dict[str, list[Error]]:
     reader = Reader()
     reader.read(path=path)
     prompts = reader.prompts
-    scoped = {
-        prompt.name: [
+    found = reader.errors
+    graph_failed = any(found.values())
+    for prompt in prompts.values():
+        errors = found[prompt.name]
+        errors.extend(
             error
             for element, target in scoped_files(
                 root=prompt.root, path=Path(prompt.name)
             )
             for error in scoped_file_errors(element=element, target=target)
-        ]
-        for prompt in prompts.values()
-    }
-    if any(reader.errors.values()):
-        for name, errors in scoped.items():
-            reader.errors[name] = sorted(
-                [*reader.errors[name], *errors], key=attrgetter("line")
-            )
-        return reader.errors
+        )
+        if graph_failed:
+            errors.sort(key=attrgetter("line"))
+    if graph_failed:
+        return found
     ordered = list(prompts.values())
     run = {target for prompt in ordered for _, target in prompt.subagents}
     # Each unit's files are in the order in which they were read, so that an
@@ -698,7 +697,6 @@ def check(*, path: Path) -> dict[str, list[Error]]:
         name: {routine.attrib["name"] for routine in found}
         for name, found in routines.items()
     }
-    found = defaultdict(list)
     joints = [
         *(routine_errors(prompts=unit) for unit in units),
         *(cycle_errors(prompts=unit, visible=visible) for unit in units),
@@ -712,7 +710,6 @@ def check(*, path: Path) -> dict[str, list[Error]]:
         found[prompt.name] += [
             *same_name_errors(root=prompt.root),
             *text_errors(root=prompt.root),
-            *scoped[prompt.name],
             *unreachable_errors(root=prompt.root),
             *included_main_errors(prompt=prompt, prompts=prompts),
             *unknown_routine_errors(root=prompt.root, routines=routines[prompt.name]),

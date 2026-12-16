@@ -127,7 +127,7 @@ def test_copies_authored_text_inputs_beside_their_prompts(*, tmp_path):
     (source / "log.txt").write_text("output\n", encoding="utf-8")
 
     playback = tmp_path / "play"
-    assert set(run.copy_authored_inputs(source=source, folder=playback)) == {
+    assert set(run.copy_prompt_inputs(source=source, folder=playback)) == {
         playback / run.PROMPT,
         playback / "library/colour.scena.xml",
     }

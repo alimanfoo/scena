@@ -29,10 +29,9 @@ need network access.
 2. The author writes the prompt to the named file and writes any other
    files it needs. The author checks the prompt and fixes each error
    that the checker reports until it reports none.
-3. The author reviews the prompt against the specification and against
-   the user's description, fixes each error it finds and checks its
-   changes. After a successful check and review, the author formats the
-   files it wrote or changed.
+3. The author reviews the prompt against the specification and the
+   user's description, fixes and checks any changes, then formats the
+   prompt files it wrote or changed.
 4. The user reviews the prompt and the files it depends on to confirm
    that it matches their intent.
 5. The user asks for changes, and steps 2 to 4 repeat until the user
@@ -40,8 +39,7 @@ need network access.
 
 **Success guarantee:** the user has accepted the prompt, which is in the
 file that they named and any other files it needs. The checker finds no
-error, and the files the author wrote or changed follow the layout
-convention.
+error, and the author's prompt files follow the layout convention.
 
 ## Check a prompt
 

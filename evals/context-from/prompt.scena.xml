@@ -9,4 +9,9 @@
     </do>
     <call routine="record-colour"/>
   </routine>
+
+  <routine name="other-project">
+    <context from="project.txt"/>
+    <return/>
+  </routine>
 </prompt>
