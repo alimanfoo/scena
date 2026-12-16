@@ -385,11 +385,6 @@ Removed, and what each removal gains:
   its hooks, while its users play its prompts with whatever plugin
   release they installed. Before 1.0 the two can disagree about what a
   valid prompt is. This stays open, as the requirements say.
-- **Upgrading an existing install.** Users installed 0.13.0 from a
-  `git-subdir` source. Whether Claude Code and Codex upgrade them
-  cleanly when the entry changes to the `url` kind, or whether they must
-  reinstall, is untested. It should be tried before the release that
-  moves the plugin.
 - **Skipping what git ignores.** Whether this uses a dependency or asks
   git is for planning. It is the only behaviour that today's scripts
   lack entirely.
