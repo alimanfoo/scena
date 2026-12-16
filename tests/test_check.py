@@ -151,9 +151,9 @@ def test_check_reports_an_error_in_a_file_that_two_prompts_include_once(
 def test_subagent_prompts_are_non_interactive(*, route, tmp_path, monkeypatch, capsys):
     monkeypatch.chdir(tmp_path)
     routine = "work" if route == "include" else "main"
-    Path("interactive.scena.xml").write_text(
-        prompt(
-            body=f'  <routine name="{routine}">\n'
+    bodies = {
+        "interactive.scena.xml": (
+            f'  <routine name="{routine}">\n'
             "    <yield/>\n"
             '    <subagent from="finish.scena.xml">\n'
             "      <callback><say>Report the result.</say></callback>\n"
@@ -162,38 +162,26 @@ def test_subagent_prompts_are_non_interactive(*, route, tmp_path, monkeypatch, c
             "  <whenever><test>The user says hello.</test>"
             "<say>Greet them.</say></whenever>"
         ),
-        encoding="utf-8",
-    )
-    Path("finish.scena.xml").write_text(
-        prompt(body='  <routine name="main"><say>Say hello.</say></routine>'),
-        encoding="utf-8",
-    )
-    Path("library.scena.xml").write_text(
-        prompt(body='  <include from="interactive.scena.xml"/>'), encoding="utf-8"
-    )
-    Path("includes-library.scena.xml").write_text(
-        prompt(
-            body='  <include from="library.scena.xml"/>\n'
+        "finish.scena.xml": '  <routine name="main"><say>Say hello.</say></routine>',
+    }
+    target = "interactive.scena.xml"
+    if route == "include":
+        target = "includes-library.scena.xml"
+        bodies["library.scena.xml"] = '  <include from="interactive.scena.xml"/>'
+        bodies[target] = (
+            '  <include from="library.scena.xml"/>\n'
             '  <routine name="main"><call routine="work"/></routine>'
-        ),
-        encoding="utf-8",
+        )
+    elif route == "nested":
+        target = "launches-interactive.scena.xml"
+        bodies[target] = (
+            '  <routine name="main"><subagent from="interactive.scena.xml"/></routine>'
+        )
+    bodies["caller.scena.xml"] = (
+        f'  <routine name="main"><subagent from="{target}"/></routine>'
     )
-    Path("launches-interactive.scena.xml").write_text(
-        prompt(
-            body='  <routine name="main"><subagent from="interactive.scena.xml"/>'
-            "</routine>"
-        ),
-        encoding="utf-8",
-    )
-    target = {
-        "direct": "interactive.scena.xml",
-        "include": "includes-library.scena.xml",
-        "nested": "launches-interactive.scena.xml",
-    }[route]
-    Path("caller.scena.xml").write_text(
-        prompt(body=f'  <routine name="main"><subagent from="{target}"/></routine>'),
-        encoding="utf-8",
-    )
+    for name, body in bodies.items():
+        Path(name).write_text(prompt(body=body), encoding="utf-8")
 
     assert cli.main(argv=["check", "interactive.scena.xml"]) == 0
     assert capsys.readouterr().out == ""

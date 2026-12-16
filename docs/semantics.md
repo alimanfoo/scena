@@ -141,10 +141,9 @@ determines its abstract syntax.
 The static semantics of a prompt is the properties that the
 specification requires of it, such as that no two routines have the same
 name, that no routine calls itself, and that no prompt runs itself as a
-subagent. A prompt named by a `subagent` is non-interactive: its
-abstract syntax has no `yield`, `whenever` or `callback` elements. A
-prompt that meets all these requirements is **valid**, and the checker
-decides validity.
+subagent. A subagent's prompt must be
+[non-interactive](spec.md#subagent). A prompt that meets all these
+requirements is **valid**, and the checker decides validity.
 
 The dynamic semantics is defined only for valid prompts, and the
 semantics places no requirement on the execution of any other prompt.
