@@ -1,18 +1,18 @@
 # while-limit: scena:play on codex
 
-- Date: 2026-12-16 08:12 UTC
+- Date: 2026-12-16 22:54 UTC
 - Harness: codex-cli 0.177.4
 - Model: gpt-6.1-terra
 - Effort: low
 - Turn timeout: 360 seconds
-- Commit: 4238fc1321d750970435b3d09d485eb36b0d26e8
+- Commit: 22aeb036fdaaebea23b11d86257c53b2230d3e61
 - Passed: 2 of 2
 
 ## Runs
 
 1. passed
-   - started 2026-12-16 08:11:44 UTC, 33 s
-   - play: `~/.cache/scena-evals/9atj0ug5.log.jsonl`
+   - started 2026-12-16 22:53:41 UTC, 31 s
+   - play: `/private/tmp/scena-gh250-evals.ECLKHW/codex/gmd1meul.log.jsonl`
 2. passed
-   - started 2026-12-16 08:11:55 UTC, 30 s
-   - play: `~/.cache/scena-evals/h5823nr8.log.jsonl`
+   - started 2026-12-16 22:53:42 UTC, 28 s
+   - play: `/private/tmp/scena-gh250-evals.ECLKHW/codex/66mt_dvz.log.jsonl`

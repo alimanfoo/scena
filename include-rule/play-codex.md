@@ -1,18 +1,18 @@
 # include-rule: scena:play on codex
 
-- Date: 2026-12-16 08:07 UTC
+- Date: 2026-12-16 22:53 UTC
 - Harness: codex-cli 0.177.4
 - Model: gpt-6.1-terra
 - Effort: low
 - Turn timeout: 360 seconds
-- Commit: 4238fc1321d750970435b3d09d485eb36b0d26e8
+- Commit: 22aeb036fdaaebea23b11d86257c53b2230d3e61
 - Passed: 2 of 2
 
 ## Runs
 
 1. passed
-   - started 2026-12-16 08:07:18 UTC, 13 s
-   - play: `~/.cache/scena-evals/cqyd9u72.log.jsonl`
+   - started 2026-12-16 22:53:06 UTC, 10 s
+   - play: `/private/tmp/scena-gh250-evals.ECLKHW/codex/5fth15iq.log.jsonl`
 2. passed
-   - started 2026-12-16 08:07:21 UTC, 14 s
-   - play: `~/.cache/scena-evals/z0e0ylwp.log.jsonl`
+   - started 2026-12-16 22:53:09 UTC, 11 s
+   - play: `/private/tmp/scena-gh250-evals.ECLKHW/codex/dp2kyowc.log.jsonl`
