@@ -119,6 +119,7 @@ repos:
         entry: uv run scena-lang check
         language: system
         files: *scena-xml
+        require_serial: true
         # The check-skill eval needs a prompt with a checker diagnostic.
         exclude: ^(tests/(schema/invalid|check)/|evals/check-invalid-prompt/prompt\.scena\.xml$)
       # Claude Code's validator checks each manifest, but passes a skill whose

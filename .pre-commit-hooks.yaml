@@ -1,0 +1,11 @@
+- id: scena-format
+  name: Format Scena prompts
+  entry: scena-lang format
+  language: python
+  files: \.scena\.xml$
+- id: scena-check
+  name: Check Scena prompts
+  entry: scena-lang check
+  language: python
+  files: \.scena\.xml$
+  require_serial: true
