@@ -1,11 +1,11 @@
 <prompt>
   <routine name="main">
-    <call routine="launch-word"/>
+    <call routine="helper"/>
     <do>Write the line "continued" to `continuation.txt`.</do>
     <exit/>
   </routine>
 
-  <routine name="launch-word">
+  <routine name="helper">
     <subagent from="word.scena.xml">
       <with-param name="word">wren</with-param>
       <callback>

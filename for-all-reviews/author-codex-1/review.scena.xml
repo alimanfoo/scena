@@ -2,8 +2,7 @@
   <routine name="main">
     <param name="pr"/>
     <do>
-      Read the first line of the file named by the PR number followed by
-      `.txt`.
+      Read the first line of the file named by appending `.txt` to pr.
     </do>
     <say>Report only the word on that first line.</say>
   </routine>

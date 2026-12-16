@@ -4,6 +4,6 @@
     <do>
       Read the first line of the file named by pr followed by `.txt`.
     </do>
-    <say>Report the word read from that first line.</say>
+    <say>Report only the word on that first line.</say>
   </routine>
 </prompt>

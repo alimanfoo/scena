@@ -10,12 +10,12 @@
         <item>58</item>
       </items>
       <subagent from="review.scena.xml">
-        <with-param name="pr" select="the current item, the number of the pull request"/>
+        <with-param name="pr" select="the current item, as the text 'pull request' followed by its number"/>
       </subagent>
     </for-all>
     <do>
-      Write the words that the subagents reported to `result.txt` in the
-      order of the list 42, 17, 58, one lowercase word per line.
+      Write the words that the subagents reported to `result.txt`, in
+      the order of the list 42, 17, 58, one lowercase word per line.
     </do>
   </routine>
 </prompt>
