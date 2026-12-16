@@ -1,18 +1,18 @@
 # context-from: scena:play on claude
 
-- Date: 2026-12-16 22:14 UTC
+- Date: 2026-12-16 22:17 UTC
 - Harness: 2.1.349 (Claude Code)
 - Model: sonnet
 - Effort: low
 - Turn timeout: 360 seconds
-- Commit: 5c21d2cfc1b4f79db63665ef04fefe44266406b9
-- Passed: 0 of 2
+- Commit: 84a05e75f1eacde6911d4bd478b96e8ae13224ee
+- Passed: 2 of 2
 
 ## Runs
 
-1. log.txt holds [], not ['green']
-   - started 2026-12-16 22:14:15 UTC, 15 s
-   - play: `~/.cache/scena-evals/ftwstzw7.jsonl`
-2. log.txt holds ['blue'], not ['green']
-   - started 2026-12-16 22:14:15 UTC, 11 s
-   - play: `~/.cache/scena-evals/urdcbmic.jsonl`
+1. passed
+   - started 2026-12-16 22:17:37 UTC, 13 s
+   - play: `~/.cache/scena-evals/9v2aet7t.jsonl`
+2. passed
+   - started 2026-12-16 22:17:37 UTC, 15 s
+   - play: `~/.cache/scena-evals/_cqzh_8w.jsonl`
