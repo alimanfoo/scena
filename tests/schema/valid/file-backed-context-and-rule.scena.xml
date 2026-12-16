@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<prompt>
+  <context from="project.txt"/>
+  <rule from="project.txt"/>
+
+  <routine name="main">
+    <context from="project.txt"/>
+    <rule from="project.txt"/>
+    <do>Run the tests.</do>
+  </routine>
+</prompt>

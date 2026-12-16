@@ -14,7 +14,6 @@ hide content from the schema.
 from collections import defaultdict
 from collections.abc import Iterator
 from dataclasses import dataclass
-from itertools import chain
 from operator import attrgetter
 from pathlib import Path
 
@@ -154,7 +153,9 @@ def text_errors(*, root: etree._Element) -> list[Error]:
             "item",
             "with-param",
         )
-        if "select" not in element.attrib and not str(element.xpath("string()")).strip()
+        if "select" not in element.attrib
+        and "from" not in element.attrib
+        and not str(element.xpath("string()")).strip()
     ]
     selects = [
         Error(
@@ -498,8 +499,39 @@ def identity(*, path: Path) -> FileId:
     return status.st_dev, status.st_ino
 
 
+def unreadable_reference(*, element: etree._Element, failure: OSError) -> Error:
+    """Report a read failure where the file is named."""
+    given = element.attrib["from"]
+    return Error(
+        line=element.sourceline,
+        message=(
+            f"<{element.tag}> names a file that cannot be read, "
+            f'"{given}": {failure.strerror}'
+        ),
+    )
+
+
+def scoped_file_errors(*, element: etree._Element, path: Path) -> list[Error]:
+    """Check the text file that a context or a rule names."""
+    given = element.attrib["from"]
+    try:
+        text = (path.parent / given).read_text(encoding="utf-8")
+    except OSError as failure:
+        return [unreadable_reference(element=element, failure=failure)]
+    except UnicodeDecodeError:
+        message = f'<{element.tag}> names a file that is not UTF-8, "{given}"'
+    else:
+        if text.strip():
+            return []
+        message = (
+            f"<{element.tag}> names a file that holds no text other than "
+            f'white space, "{given}"'
+        )
+    return [Error(line=element.sourceline, message=message)]
+
+
 class Reader:
-    """Reads a prompt's file, the files that it includes and those its subagents run.
+    """Reads a prompt's file and the prompt and text files it refers to.
 
     It reads each file by the path that leads to it, as an agent would, and
     names the file by that path. It keeps each file that is valid, by its
@@ -516,8 +548,7 @@ class Reader:
         self.errors: dict[str, list[Error]] = {}
         self.seen: set[FileId] = set()
         # Each file being read: its prompt, its path, the file and the files
-        # whose includes lead to it, and the includes and subagents that it
-        # has still to follow.
+        # whose includes lead to it, and the file references still to read.
         self.reading: list[
             tuple[Prompt, Path, list[FileId], Iterator[etree._Element]]
         ] = []
@@ -537,6 +568,11 @@ class Reader:
             if element is None:
                 self.reading.pop()
                 continue
+            if element.tag in {"context", "rule"}:
+                self.errors[prompt.name].extend(
+                    scoped_file_errors(element=element, path=where)
+                )
+                continue
             include = element.tag == "include"
             target = self.follow(
                 element=element, path=where, stack=stack if include else None
@@ -550,8 +586,7 @@ class Reader:
     ) -> None:
         """Parse and validate a file, and start reading the files that it names.
 
-        The stack holds the files whose includes lead to this one. The file's
-        includes come first, then its subagents.
+        The stack holds the files whose includes lead to this one.
         """
         self.seen.add(file)
         name = str(path)
@@ -560,7 +595,11 @@ class Reader:
             return
         prompt = Prompt(name=name, root=root, includes=[], subagents=[])
         self.prompts[file] = prompt
-        elements = chain(root.iterchildren("include"), root.iter("subagent"))
+        elements = (
+            element
+            for element in root.iter("include", "context", "rule", "subagent")
+            if "from" in element.attrib
+        )
         self.reading.append((prompt, path, [*stack, file], elements))
 
     def follow(
@@ -588,12 +627,8 @@ class Reader:
                 return target
             source = target_path.read_bytes()
         except OSError as failure:
-            message = (
-                f"<{element.tag}> names a file that cannot be read, "
-                f'"{given}": {failure.strerror}'
-            )
             self.errors[str(path)].append(
-                Error(line=element.sourceline, message=message)
+                unreadable_reference(element=element, failure=failure)
             )
             return None
         self.visit(file=target, path=target_path, source=source, stack=stack or [])

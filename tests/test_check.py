@@ -117,6 +117,68 @@ def test_check_follows_an_absolute_include(*, tmp_path, monkeypatch, capsys):
     assert capsys.readouterr().out == ""
 
 
+def test_check_reads_scoped_text_from_the_declaring_file(*, tmp_path, monkeypatch):
+    library = tmp_path / "library"
+    library.mkdir()
+    (tmp_path / "project.txt").write_text(" \n", encoding="utf-8")
+    context = library / "project.txt"
+    context.write_text("Use café for <project> & its files.\n", encoding="utf-8")
+    (library / "library.scena.xml").write_text(
+        prompt(
+            body='  <context from="project.txt"/>\n'
+            f'  <rule from="{context.as_posix()}"/>'
+        ),
+        encoding="utf-8",
+    )
+    main = tmp_path / "main.scena.xml"
+    main.write_text(
+        prompt(body='  <include from="library/library.scena.xml"/>'),
+        encoding="utf-8",
+    )
+    monkeypatch.chdir(tmp_path)
+    assert cli.main(argv=["check", main.name]) == 0
+
+
+def test_check_reports_scoped_file_errors_in_reached_prompts(
+    *, tmp_path, monkeypatch, capsys
+):
+    (tmp_path / "library.scena.xml").write_text(
+        prompt(body='  <context from="undecodable.txt"/>'), encoding="utf-8"
+    )
+    (tmp_path / "undecodable.txt").write_bytes(b"\xff")
+    (tmp_path / "child.scena.xml").write_text(
+        prompt(
+            body='  <routine name="main">\n'
+            '    <rule from="blank.txt"/>\n'
+            "    <do>Run the tests.</do>\n"
+            "  </routine>"
+        ),
+        encoding="utf-8",
+    )
+    (tmp_path / "blank.txt").write_text("\u2003\n\t", encoding="utf-8")
+    (tmp_path / "main.scena.xml").write_text(
+        prompt(
+            body='  <include from="library.scena.xml"/>\n'
+            '  <context from="missing.txt"/>\n'
+            '  <routine name="main">\n'
+            '    <subagent from="child.scena.xml"/>\n'
+            "  </routine>"
+        ),
+        encoding="utf-8",
+    )
+    monkeypatch.chdir(tmp_path)
+    assert cli.main(argv=["check", "main.scena.xml"]) == 1
+    missing = filesystem_messages()["missing_file"]
+    assert capsys.readouterr().out.splitlines() == [
+        "main.scena.xml:4: <context> names a file that cannot be read, "
+        f'"missing.txt": {missing}',
+        "library.scena.xml:3: <context> names a file that is not UTF-8, "
+        '"undecodable.txt"',
+        "child.scena.xml:4: <rule> names a file that holds no text other than "
+        'white space, "blank.txt"',
+    ]
+
+
 def test_check_counts_a_file_once_however_its_path_is_spelled(
     *, tmp_path, monkeypatch, capsys
 ):

@@ -16,6 +16,13 @@ def formatted(*, text):
     return result.decode()
 
 
+def test_file_backed_context_keeps_its_empty_element():
+    assert (
+        formatted(text='<prompt><context from="project.md"/></prompt>\n')
+        == '<prompt>\n  <context from="project.md"/>\n</prompt>\n'
+    )
+
+
 def test_nesting_short_instructions_and_prompt_sections(*, tmp_path):
     result = formatted(
         text='<prompt><routine name="main"><if><test>The file exists.</test>'

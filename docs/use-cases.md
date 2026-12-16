@@ -131,8 +131,8 @@ Codex, and the checker finds no error in the prompt.
 
 1. The user runs `scena:play` on the prompt's file, with an argument for
    each parameter of its routine named `main`.
-2. The player reads the file in full, and each file that it includes,
-   and executes the prompt.
+2. The player reads the prompt file, its includes and the text files
+   named by their contexts and rules in full, then executes the prompt.
 
 **Extensions:**
 

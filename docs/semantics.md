@@ -135,8 +135,10 @@ syntax of the prompt that holds the element: it is a prompt of its own.
 
 The concrete syntax is XML encoded in UTF-8 without a byte order mark.
 The specification's requirements of the XML, such as that a prompt has
-no document type declaration, ensure that the text of a prompt
-determines its abstract syntax.
+no document type declaration, ensure that the text of a prompt, its
+includes and the text files named by its contexts and rules determine
+its abstract syntax. A file named by a context or a rule supplies that
+element's text.
 
 The static semantics of a prompt is the properties that the
 specification requires of it, such as that no two routines have the same
@@ -411,8 +413,9 @@ session. Otherwise it ends when all tasks and pending callbacks finish
 or the session ends, whichever comes first. A task may span turns. A
 subagent report can arrive in the current turn or start a later one.
 When another task is ready, the agent can run it even if the first task
-has yielded. The prompt and its includes are as they were when the
-execution began.
+has yielded. The agent reads the prompt, its includes and the text files
+named by their contexts and rules at the start of the execution and uses
+those contents throughout.
 
 The agent has two roles. It interprets the prompt, determining the run
 and which occurrence comes next, and it carries out each occurrence. No
@@ -533,8 +536,8 @@ occurrences.
 
 The events that realize an occurrence are its **realization**. An event
 that realizes no occurrence is **unmatched**, as every input is, and as
-a read of the prompt or of a file that it includes, or a message that
-announces what the agent is about to do, usually is.
+a read of a file that supplies the prompt's abstract syntax, or a
+message that announces what the agent is about to do, usually is.
 
 The **place** of an occurrence in the trace is after every event that
 realizes an occurrence before it in program order, and before every

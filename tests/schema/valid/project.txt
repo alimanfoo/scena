@@ -1,0 +1,1 @@
+The project uses pytest and keeps a record of every failing test.

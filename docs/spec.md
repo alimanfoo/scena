@@ -404,6 +404,13 @@ reports which element failed and why.
 
 ## Contexts and rules
 
+A `context` or `rule` either holds text or has a `from` attribute and no
+content. Its text must contain more than white space. A `from` attribute
+names a UTF-8 text file with a path resolved as for an include. The file
+supplies the element's text, including any markup as written. The agent
+reads it when reading the prompt, using the text at the start of the
+execution throughout.
+
 A context or a rule is in force while the element that holds it is
 executed: one of the prompt throughout the execution of the prompt, and
 one of a routine while the routine is executed, including while the
@@ -411,19 +418,18 @@ routines that it calls are executed.
 
 ### Context
 
-A context is a `context` element, which holds text that states
-information. A context is not an instruction, and requests nothing:
-while it is in force, the agent reads the text of the prompt in the
-light of it, and while it is not, the context does not change what that
-text means.
+A context is a `context` element whose text states information. A
+context is not an instruction, and requests nothing: while it is in
+force, the agent reads the text of the prompt in the light of it, and
+while it is not, the context does not change what that text means.
 
 ### Rule
 
-A rule is a `rule` element, which holds text that states a constraint. A
-rule is not an instruction: it restricts everything that the agent does
-while the rule is in force, including what no instruction requests. A
-rule permits nothing that would otherwise be forbidden, and it does not
-prevail over the harness, or over what the user or the project's
-instructions require. Where one of them requires what a rule forbids,
-the prompt cannot be executed as it states. So too where a rule forbids
-the work of an instruction executed while the rule is in force.
+A rule is a `rule` element whose text states a constraint. A rule is not
+an instruction: it restricts everything that the agent does while the
+rule is in force, including what no instruction requests. A rule permits
+nothing that would otherwise be forbidden, and it does not prevail over
+the harness, or over what the user or the project's instructions
+require. Where one of them requires what a rule forbids, the prompt
+cannot be executed as it states. So too where a rule forbids the work of
+an instruction executed while the rule is in force.
