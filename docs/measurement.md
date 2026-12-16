@@ -125,6 +125,12 @@ scope.
   wc -c skills/*/SKILL.md
   ```
 
+- **Small specification.** Take the specification's size in bytes:
+
+  ```sh
+  wc -c docs/spec.md
+  ```
+
 - **No suppressions.** Search for suppression comments, then read each
   hit in scope. The standard and this page name them without using them:
 

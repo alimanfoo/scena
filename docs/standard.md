@@ -78,6 +78,16 @@ tokens of each skill that has been invoked.
   an issue is filed to reduce it.
 - **Check:** review.
 
+#### Small specification
+
+The specification is small enough for an agent to read whole in one
+read.
+
+- **Measure:** the size in bytes of `docs/spec.md`.
+- **Bar:** at most 24,000 bytes. A specification that is larger is
+  flagged, and an issue is filed to reduce it.
+- **Check:** review.
+
 #### No suppressions
 
 Nothing is suppressed.
