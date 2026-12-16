@@ -41,10 +41,9 @@ later user turn. Never wait within a turn for a future user message.
 
 ## do
 
-A `do` element is an instruction to do a piece of work. When you reach a
-`do` instruction, execute it, and use your judgement as to how. Then
-check that the state it asks for holds, rather than trusting what a
-command reported: if it does not, the `do` has failed.
+At a `do`, use your judgement to do the work. Then check that the state
+it asks for holds, whatever a command reported. If it does not, the `do`
+fails.
 
 ## say
 
@@ -129,13 +128,9 @@ in order. Then continue after the `if`.
 
 ## choose
 
-A `choose` element is an instruction to do the work of one of several
-branches. When you reach a `choose` instruction, decide the `test` of
-each `when` element in turn, as for an `if`, until one holds, and
-execute the instructions of that `when` element, in order. If none
-holds, execute those of the `otherwise` element, if there is one. Then,
-once the last of them has returned its results, carry on with the
-instruction after the `choose`.
+At a `choose`, decide each `when` test in order, as for an `if`, until
+one holds. Execute that `when`'s instructions. If none holds, execute
+the `otherwise` instructions, if present.
 
 ## for-each
 
@@ -147,29 +142,22 @@ each iteration before starting the next.
 
 ## while
 
-A `while` element is an instruction to repeat some work while a
-condition holds. When you reach a `while` instruction, decide its
-`test`, as for an `if`. While it holds, execute the instructions that
-follow the `test`, in order, and finish each iteration before you decide
-the test again. Stop when the test does not hold, or after as many
-iterations as the `while` element's `limit`, without deciding the test
-again. Then carry on with the instruction after the `while`.
+At a `while`, decide its `test` as for an `if`. While it holds, execute
+the instructions after it and finish the iteration before testing again.
+Stop after `limit` iterations without testing again.
 
 ## assert
 
-An `assert` element is an instruction to check a condition. Decide it as
-you decide a `test`. If it does not hold, or you cannot establish it,
-the `assert` has failed.
+Decide an `assert` as a `test`. It fails if the condition does not hold
+or you cannot establish it.
 
 ## try
 
-A `try` element is an instruction to do some work and handle its
-failure. Execute the instructions before its `catch` elements. If none
-of them fails, skip the `catch` elements. If one fails, decide the
-`test` of each `catch` in turn, about the failure, and execute the
-instructions of the first whose test holds, or of the catch-all, the
-`catch` with no test. Then carry on after the `try`. If no `catch`
-applies, or the `catch` fails, the failure propagates instead.
+At a `try`, execute the instructions before its `catch` elements. On
+failure, decide the `catch` tests in order about the failure until one
+holds. Execute that `catch`'s instructions, or the catch-all's (the
+`catch` with no test) if none holds. If no `catch` applies or a `catch`
+test or instruction fails, propagate the failure.
 
 ## return
 
@@ -193,14 +181,13 @@ task stays suspended.
 
 ## failure
 
-A `do` fails when its work is not achieved, and a `test` or a `select`
-fails when you cannot establish what it asks for: do not guess. A
-synchronous `subagent` fails when its subagent cannot be launched, ends
-without a report, or reports that its execution failed. Do not count
-work that a `rule` forbids as failed: do not do it, and say so. When a
-child of a group fails, finish the group as above. When a failure
-propagates, do nothing more of the instructions that hold it, and
-propagate the failure outward, through the routines that called its
+A `test` or a `select` fails when you cannot establish what it asks for.
+Do not guess. A synchronous `subagent` fails when its subagent cannot be
+launched, ends without a report, or reports that its execution failed.
+Do not count work that a `rule` forbids as failed: do not do it, and say
+so. When a child of a group fails, finish the group as above. When a
+failure propagates, do nothing more of the instructions that hold it,
+and propagate the failure outward, through the routines that called its
 routine, to the nearest `try` whose instructions before its `catch`
 elements hold it. If no `try` catches it, end that task, and say which
 element failed, and why.
@@ -223,7 +210,7 @@ in force, including work outside instructions. It is in force as a
 
 ## include
 
-An `include` element names another prompt's file, by its path, which is
-relative to the directory of the file that holds the `include` unless it
-is absolute. The contexts, rules, routines and handlers of that file,
-and of the files that it includes, are the including prompt's too.
+Resolve `include` paths relative to the directory of the file holding
+the `include` unless absolute. The included files' contexts, rules,
+routines and handlers are part of the prompt, including through nested
+includes.
