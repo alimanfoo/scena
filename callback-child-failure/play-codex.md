@@ -1,16 +1,16 @@
 # callback-child-failure: scena:play on codex
 
-- Date: 2026-12-16 18:21 UTC
+- Date: 2026-12-16 18:24 UTC
 - Harness: codex-cli 0.177.4
 - Model: gpt-6.1-terra
 - Effort: low
 - Turn timeout: 360 seconds
-- Commit: 417e7256fcb1b4f634fa861545b7ccfcf4b60f88
-- Passed: 0 of 1
+- Commit: 0ab9cd9c4fc1fb2edf303966dca3913bf2660c3b
+- Passed: 1 of 1
 
 ## Runs
 
-1. the session launched 0 subagents, not 1
-   - started 2026-12-16 18:20:58 UTC, 25 s
-   - play: `/private/tmp/scena-gh194-codex/xhh55l5f.log.jsonl`
-     - subagent: `/private/tmp/scena-gh194-codex/xhh55l5f.01a28016-3403-7db0-b61f-b160aa7b74ea.log.jsonl`
+1. passed
+   - started 2026-12-16 18:24:15 UTC, 34 s
+   - play: `/private/tmp/scena-gh194-final-codex/stwusnc_.log.jsonl`
+     - subagent: `/private/tmp/scena-gh194-final-codex/stwusnc_.01a28019-3163-7742-93f1-4e5820f11137.log.jsonl`
