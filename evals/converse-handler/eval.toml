@@ -1,0 +1,8 @@
+purpose = "A handler runs before the conversation uses the same reply to move towards its goal."
+replies = [
+  "Please append Cedar to log.txt as my draft name. I'll confirm it later.",
+  "I confirm my draft name.",
+]
+
+[expect.files]
+"log.txt" = ["handled", "Cedar", "confirmed"]

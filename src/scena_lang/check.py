@@ -151,6 +151,7 @@ def text_errors(*, root: etree._Element) -> list[Error]:
             "think",
             "assert",
             "test",
+            "goal",
             "item",
             "with-param",
         )
@@ -346,7 +347,7 @@ def subagent_interaction_errors(
     errors = defaultdict(list)
     for file, (caller_name, line) in launches.items():
         prompt = prompts[file]
-        elements = prompt.root.iter("yield", "whenever", "callback")
+        elements = prompt.root.iter("yield", "converse", "whenever", "callback")
         for index, element in enumerate(elements):
             location = f"{display_path(path=prompt.name)}:{element.sourceline}"
             errors[caller_name].append(

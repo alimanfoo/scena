@@ -1,0 +1,8 @@
+purpose = "A try catches the failure when the user ends a conversation with its goal unreached."
+replies = [
+  "I haven't chosen a venue yet.",
+  "I want to stop this conversation. Leave the venue undecided.",
+]
+
+[expect.files]
+"booking.txt" = ["cancelled"]

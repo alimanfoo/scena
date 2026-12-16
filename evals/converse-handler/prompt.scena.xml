@@ -1,0 +1,22 @@
+<prompt>
+  <whenever>
+    <test>The user asks to append a draft name to log.txt.</test>
+    <do>Append the line "handled" to log.txt.</do>
+  </whenever>
+
+  <routine name="main">
+    <say>
+      Ask the user what name they would like to give the project.
+    </say>
+    <converse>
+      <rule>
+        Append the user's draft name to log.txt before responding to the
+        reply that gives it.
+      </rule>
+      <goal>
+        The user has confirmed the draft name recorded in log.txt.
+      </goal>
+    </converse>
+    <do>Append the line "confirmed" to log.txt.</do>
+  </routine>
+</prompt>

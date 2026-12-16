@@ -1,0 +1,7 @@
+<prompt>
+  <routine name="main">
+    <converse>
+      <rule>Give hints one at a time.</rule>
+    </converse>
+  </routine>
+</prompt>

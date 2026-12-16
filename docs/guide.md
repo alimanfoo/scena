@@ -27,8 +27,8 @@ checker's diagnostics verbatim and leaves the files unchanged.
 ## The cheese shop
 
 You are the customer in Monty Python's cheese shop. The agent is the
-proprietor. Ask for any cheese you like. The proprietor will give up to
-five excuses before saying farewell.
+proprietor. Ask for any cheese you like. The proprietor gives an excuse
+for each unavailable cheese and says farewell when you are done.
 
 ```xml
 --8<-- "cheese-shop.scena.xml"
@@ -51,8 +51,8 @@ In **Codex**, enter:
 $scena:play cheese-shop.scena.xml
 ```
 
-Try “Wensleydale?”, then “Stilton?”, then “Good afternoon.” On one
-visit, Claude Code explained the shortage of Wensleydale like this:
+Try “Wensleydale?”, then “Stilton?”, then “That's all, thank you.” On
+one visit, Claude Code explained the shortage of Wensleydale like this:
 
 > A coach party from Yorkshire cleared the whole wheel.
 
@@ -78,33 +78,31 @@ starts the one named `main`. To see what the sequence does, imagine a
 shop with just its first and last instructions:
 
 ```xml
---8<-- "cheese-shop.scena.xml:4:7,14:15"
+--8<-- "cheese-shop.scena.xml:4:7,16:17"
 ```
 
 This proprietor welcomes you and immediately thanks you for your visit.
 The intervening lines in the full prompt give you time to be a customer.
 
-### [`<say>`](spec.md#say) and [`<yield>`](spec.md#yield)
+### [`<say>`](spec.md#say)
 
 ```xml
---8<-- "cheese-shop.scena.xml:5:8"
+--8<-- "cheese-shop.scena.xml:5:7"
 ```
 
 The `<say>` element tells the proprietor what to say and leaves the
-wording to them. At the `<yield/>`, the task waits for your next
-message, then resumes on the following line with your reply available to
-it.
+wording to them. Here it opens the conversation.
 
-### [`<while>`](spec.md#while)
+### [`<converse>`](spec.md#converse)
 
 ```xml
---8<-- "cheese-shop.scena.xml:9:13"
+--8<-- "cheese-shop.scena.xml:8:15"
 ```
 
-“Stilton?” satisfies the `<test>`, so the proprietor gives an excuse and
-waits again. “Good afternoon” takes you past the loop to the farewell.
-The test is decided before each iteration. After the fifth excuse, the
-proprietor waits for your next reply and then thanks you.
+The task first waits for your reply. “Stilton?” prompts another excuse
+under the conversation's rule. “That's all, thank you” indicates that
+you are done, so the goal holds and the proprietor moves on to the
+farewell.
 
 To have the agent write a variation for you, try:
 

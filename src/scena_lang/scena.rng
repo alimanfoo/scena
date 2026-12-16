@@ -114,6 +114,12 @@
         <element name="yield">
           <empty/>
         </element>
+        <element name="converse">
+          <ref name="scoped"/>
+          <element name="goal">
+            <text/>
+          </element>
+        </element>
       </choice>
     </oneOrMore>
   </define>

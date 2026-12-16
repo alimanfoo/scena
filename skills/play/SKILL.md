@@ -32,12 +32,13 @@ gives a value. Propagate a failed default from the routine.
 Keep top-level handlers for later user turns, even after `main` ends.
 The invocation, tool results, subagent reports and inputs within a turn
 do not trigger them. At the start of each user turn, remember which
-tasks are already at yield. Test each handler once in declaration order,
-expanding includes in place once. For each match, even if an earlier
-firing is suspended, run a fresh task with that message as input until
-it ends or yields. Then resume each of the previously waiting tasks once
-with the same message. A task that yields during this turn waits for a
-later user turn. Never wait within a turn for a future user message.
+tasks are already waiting at `yield` or `converse`. Test each handler
+once in declaration order, expanding includes in place once. For each
+match, even if an earlier firing is suspended, run a fresh task with
+that message as input until it ends or suspends. Then resume each of the
+previously waiting tasks once with the same message. A task that
+suspends during this turn waits for a later user turn. Never wait within
+a turn for a future user message.
 
 ## do
 
@@ -178,6 +179,15 @@ ready. Resume after the `yield` on the next user turn, keeping the
 task's calls and iteration. The user's reply means that input, whatever
 it says. A subagent report can start its associated callback while the
 task stays suspended.
+
+## converse
+
+At `converse`, first suspend as at `yield`. On each reply, continue
+after `converse` if its `goal` holds. If the user ends the conversation
+early or you both conclude the goal cannot be achieved, fail the
+`converse`. Otherwise respond and do the work needed to move towards the
+goal, then suspend again. Keep the conversation's contexts and rules in
+force for its work. A missing reply leaves the task suspended.
 
 ## failure
 

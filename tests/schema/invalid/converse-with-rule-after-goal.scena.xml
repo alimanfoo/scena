@@ -1,0 +1,8 @@
+<prompt>
+  <routine name="main">
+    <converse>
+      <goal>The user chooses a name.</goal>
+      <rule>Offer one option at a time.</rule>
+    </converse>
+  </routine>
+</prompt>

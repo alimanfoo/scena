@@ -15,8 +15,7 @@ lines. `eval.toml` may also give:
 
 - `description`, a description of the prompt, as a user would give it to
   `scena:author`.
-- `replies`, for a prompt that yields. The runner resumes the session
-  with each reply in turn.
+- `replies`, the later user turns that the runner sends in order.
 
 `[expect]` may also give:
 
