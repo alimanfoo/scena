@@ -380,17 +380,15 @@ def codex_home(*, config: str) -> Generator[dict[str, str]]:
         shutil.copy(user_home / "auth.json", home)
         (Path(home) / "config.toml").write_text(config, encoding="utf-8")
         marketplace = Path(home) / "marketplace"
-        (marketplace / ".claude-plugin").mkdir(parents=True)
-        shutil.copy(
-            PLUGIN / ".claude-plugin" / "plugin.json", marketplace / ".claude-plugin"
-        )
+        for relative in (".claude-plugin/plugin.json", "docs/spec.md"):
+            destination = marketplace / relative
+            destination.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy(PLUGIN / relative, destination)
         shutil.copytree(
             PLUGIN / "skills",
             marketplace / "skills",
             ignore=shutil.ignore_patterns("__pycache__"),
         )
-        (marketplace / "docs").mkdir()
-        shutil.copy(PLUGIN / "docs" / "spec.md", marketplace / "docs")
         marketplace_manifest = Path(".claude-plugin/marketplace.json")
         manifest = json.loads(
             (PLUGIN / marketplace_manifest).read_text(encoding="utf-8")
