@@ -99,9 +99,8 @@ that limit.
 
 By default the agent runs at low reasoning effort, with the model `sonnet`
 under Claude Code, and `gpt-6.1-terra` under Codex. The check and author
-skills run the checker with `uvx --from`. Under Claude Code they may use Bash,
-and under Codex their sandbox allows network access and writes to uv's
-cache.
+skills may use Bash under Claude Code. Under Codex their sandbox allows
+network access and writes to uv's cache.
 
 Under Codex, the plugin is installed in a temporary Codex home, from a
 marketplace that holds a copy of the plugin in this working tree, since
