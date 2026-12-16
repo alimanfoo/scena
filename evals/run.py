@@ -898,17 +898,22 @@ def copy_prompt_inputs(*, source: Path, folder: Path) -> list[Path]:
     """
     source = source.resolve()
     prompts = list(source.rglob(f"*{SUFFIX}"))
-    inputs = set(prompts)
+    inputs = {file.relative_to(source): file for file in prompts}
     for file in prompts:
         root, _ = check.parse(source=file.read_bytes())
         if root is None:
             continue
         for _, text_file in check.scoped_files(root=root, path=file):
-            path = text_file.resolve()
-            if path.is_relative_to(source) and path.is_file():
-                inputs.add(path)
-    for file in inputs:
-        target = folder / file.relative_to(source)
+            declared = Path(os.path.normpath(text_file))
+            resolved = text_file.resolve()
+            if (
+                declared.is_relative_to(source)
+                and resolved.is_relative_to(source)
+                and resolved.is_file()
+            ):
+                inputs[declared.relative_to(source)] = resolved
+    for relative, file in inputs.items():
+        target = folder / relative
         target.parent.mkdir(parents=True, exist_ok=True)
         shutil.copy(file, target)
     return [folder / file.relative_to(source) for file in prompts]
