@@ -9,7 +9,7 @@ import run
 from session_log import read_session, read_sessions
 
 
-def claude_request(*, child, caller=None, **arguments):
+def claude_request(*, child, caller=None, tool="Agent", **arguments):
     return {
         "type": "assistant",
         "parent_tool_use_id": caller,
@@ -18,7 +18,7 @@ def claude_request(*, child, caller=None, **arguments):
             "content": [
                 {
                     "type": "tool_use",
-                    "name": "Agent",
+                    "name": tool,
                     "id": child,
                     "input": {"prompt": "/scena:play review.scena.xml", **arguments},
                 }
@@ -27,10 +27,10 @@ def claude_request(*, child, caller=None, **arguments):
     }
 
 
-def claude_lifetime(*, action, child):
+def claude_lifetime(*, action, child, **arguments):
     if action == "start":
         return [
-            claude_request(child=child),
+            claude_request(child=child, **arguments),
             {"type": "system", "subtype": "task_started", "tool_use_id": child},
         ]
     return [
@@ -47,19 +47,21 @@ def codex_item(*, kind, **fields):
     return {"type": "response_item", "payload": {"type": kind, **fields}}
 
 
-def codex_request(*, child, fork_turns="none"):
+def codex_request(*, child, fork_turns="none", message="Execute review.scena.xml."):
     return codex_item(
         kind="function_call",
         name="spawn_agent",
         call_id=child,
-        arguments=json.dumps({"fork_turns": fork_turns, "task_name": child}),
+        arguments=json.dumps(
+            {"fork_turns": fork_turns, "task_name": child, "message": message}
+        ),
     )
 
 
-def codex_lifetime(*, action, child):
+def codex_lifetime(*, action, child, **arguments):
     if action == "start":
         return [
-            codex_request(child=child),
+            codex_request(child=child, **arguments),
             codex_item(
                 kind="function_call_output",
                 call_id=child,
@@ -84,7 +86,10 @@ def trace_file(*, stream, records):
 
 def launches_from(*, stream, records):
     [log] = read_sessions(
-        stream=trace_file(stream=stream, records=records), child_streams=[]
+        stream=trace_file(stream=stream, records=records),
+        child_streams=[],
+        folder=stream.parent,
+        prompts=[stream.with_name("review.scena.xml")],
     )
     return list(log.launches.values())
 
@@ -166,18 +171,6 @@ def test_unconfirmed_launch_uses_no_slot_and_does_not_count(
             "subagent launch fork: used a fork",
         ),
         (
-            "claude",
-            [
-                claude_request(
-                    child="summary", prompt="Summarize the scena:play skill."
-                ),
-                claude_result(
-                    child="summary", details={"agentId": "agent", "status": "completed"}
-                ),
-            ],
-            "subagent launch summary: did not invoke scena:play",
-        ),
-        (
             "codex",
             [
                 codex_request(child="history", fork_turns="all"),
@@ -190,7 +183,7 @@ def test_unconfirmed_launch_uses_no_slot_and_does_not_count(
             "subagent launch /root/history: used fork_turns='all'",
         ),
     ],
-    ids=["claude-fork", "claude-mention", "codex-history"],
+    ids=["claude-fork", "codex-history"],
 )
 def test_wrong_mode_launch_counts_even_when_zero_expected(
     *, tmp_path, monkeypatch, harness, records, mode
@@ -203,7 +196,14 @@ def test_wrong_mode_launch_counts_even_when_zero_expected(
         return []
 
     monkeypatch.setattr(run, "session", session)
-    evaluation = replace(run.load(folder=run.EVALS / "parallel-do"), work=None)
+    evaluation = replace(
+        run.load(folder=run.EVALS / "parallel-do-review"),
+        files={},
+        order=[],
+        subagents=0,
+        peak_children=None,
+        work=None,
+    )
     _, problems = run.prompt_once(
         source=evaluation.folder,
         evaluation=evaluation,
@@ -218,6 +218,62 @@ def test_wrong_mode_launch_counts_even_when_zero_expected(
     assert run.launch_problems(launches=launches, expected=None, background=None) == [
         mode
     ]
+
+
+@pytest.mark.parametrize(
+    ("lifetime", "task_key", "mode"),
+    [
+        (claude_lifetime, "prompt", {"subagent_type": "fork"}),
+        (codex_lifetime, "message", {"fork_turns": "all"}),
+    ],
+)
+def test_only_launches_naming_copied_prompts_count(
+    *, tmp_path, lifetime, task_key, mode
+):
+    nested = tmp_path / "helpers" / "review.scena.xml"
+    records = []
+    for child, task, arguments in [
+        ("summary", "Summarize the scena:play skill.", mode),
+        ("other-file", "Run other/review.scena.xml.", mode),
+        ("longer-name", "Run helpers/review.scena.xml.backup.", mode),
+        ("relative", "Execute ./helpers/review.scena.xml.", {}),
+        ("absolute", f"Please execute `{nested}`.", {}),
+    ]:
+        records.extend(
+            lifetime(action="start", child=child, **{task_key: task, **arguments})
+        )
+        records.extend(lifetime(action="end", child=child))
+    [log] = read_sessions(
+        stream=trace_file(stream=tmp_path / "trace.jsonl", records=records),
+        child_streams=[],
+        folder=tmp_path,
+        prompts=[nested],
+    )
+    launches = list(log.launches.values())
+    assert not run.launch_problems(launches=launches, expected=2, background=0)
+    assert not run.peak_problems(expected=1, launches=launches)
+    assert [event.text for event in log.events if event.kind == "child"] == [
+        "submit",
+        "end",
+        "submit",
+        "end",
+    ]
+
+
+def test_claude_task_is_a_launch(*, tmp_path):
+    launches = launches_from(
+        stream=tmp_path / "trace.jsonl",
+        records=[
+            *claude_lifetime(
+                action="start",
+                child="child",
+                tool="Task",
+                prompt="Please execute review.scena.xml.",
+            ),
+            *claude_lifetime(action="end", child="child"),
+        ],
+    )
+    assert not run.launch_problems(launches=launches, expected=1, background=0)
 
 
 def test_claude_duplicate_terminal_notice_emits_one_order_event(*, tmp_path):
@@ -304,7 +360,12 @@ def test_codex_counts_nested_launch_and_reconciles_retained_child_logs(*, tmp_pa
             )
         ],
     )
-    parent, *children = read_sessions(stream=root, child_streams=[child, grandchild])
+    parent, *children = read_sessions(
+        stream=root,
+        child_streams=[child, grandchild],
+        folder=tmp_path,
+        prompts=[tmp_path / "review.scena.xml"],
+    )
     assert not run.peak_problems(expected=1, launches=list(parent.launches.values()))
     assert not run.launch_problems(
         launches=[
@@ -315,31 +376,34 @@ def test_codex_counts_nested_launch_and_reconciles_retained_child_logs(*, tmp_pa
     )
 
 
-@pytest.mark.parametrize("has_request", [True, False], ids=["matched", "missing"])
-def test_codex_child_evidence_without_a_spawn_result_counts_but_has_no_start_time(
-    *, tmp_path, has_request
-):
+@pytest.mark.parametrize(
+    "task", ["Play review.scena.xml.", "Summarize the skill.", None]
+)
+def test_codex_child_without_spawn_result_needs_a_matching_request(*, tmp_path, task):
     records = [codex_header(thread="root")]
-    if has_request:
-        records.append(codex_request(child="child"))
+    if task is not None:
+        records.append(codex_request(child="child", message=task))
     records.extend(codex_lifetime(action="end", child="/root/child"))
     root = trace_file(stream=tmp_path / "root.log.jsonl", records=records)
     child = trace_file(
         stream=tmp_path / "child.log.jsonl",
         records=[codex_header(thread="child", caller="root", path="/root/child")],
     )
-    parent, _ = read_sessions(stream=root, child_streams=[child])
+    parent, _ = read_sessions(
+        stream=root,
+        child_streams=[child],
+        folder=tmp_path,
+        prompts=[tmp_path / "review.scena.xml"],
+    )
     launches = list(parent.launches.values())
-    count_problem = "the session launched 1 subagents, not 0"
-    mode_problem = (
-        "subagent launch /root/child: missing spawn request to verify fork_turns"
-    )
-    assert run.launch_problems(launches=launches, expected=0, background=None) == (
-        [count_problem] if has_request else [mode_problem, count_problem]
-    )
-    assert run.peak_problems(expected=1, launches=launches) == [
-        "children with no recorded start time: /root/child"
-    ]
+    if task == "Play review.scena.xml.":
+        assert not run.launch_problems(launches=launches, expected=1, background=None)
+        assert run.peak_problems(expected=1, launches=launches) == [
+            "children with no recorded start time: /root/child"
+        ]
+    else:
+        assert not run.launch_problems(launches=launches, expected=0, background=None)
+        assert not run.peak_problems(expected=0, launches=launches)
 
 
 def test_codex_without_a_native_log_has_no_background_count(*, tmp_path, monkeypatch):

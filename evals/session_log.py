@@ -58,15 +58,32 @@ class SessionLog:
     parent_thread: str | None = None
     agent_path: str | None = None
     codex_reports: dict[str, list[int]] = field(default_factory=dict)
+    prompt_paths: re.Pattern[str] | None = None
+
+    def names_prompt(self, *, task: object) -> bool:
+        """Match a copied prompt path in either harness's launch task."""
+        if self.prompt_paths is None:
+            return True
+        return isinstance(task, str) and self.prompt_paths.search(task) is not None
 
     def complete_codex_launches(self, *, child_paths: set[str]) -> None:
         """Reconcile child headers and reports with native spawn results."""
+        unmatched_ends = set()
         for child in sorted(child_paths | self.codex_reports.keys()):
             launches = [
                 launch for launch in self.launches.values() if launch.child == child
             ]
             if not launches:
-                launches = [self.codex_launch_without_result(child=child)]
+                name = child.rsplit("/", 1)[-1]
+                launches = [
+                    launch
+                    for launch in self.launches.values()
+                    if launch.pending_task_name == name
+                ]
+                if len(launches) != 1:
+                    unmatched_ends.update(self.codex_reports.get(child, ()))
+                    continue
+                launches[0].start(child=child)
             ends = iter(self.codex_reports.get(child, ()))
             for launch in launches:
                 started = launch.started
@@ -74,24 +91,11 @@ class SessionLog:
                     (end for end in ends if started is None or end >= started), None
                 )
 
-    def codex_launch_without_result(self, *, child: str) -> Launch:
-        """Record a verified child even when its launch request cannot be matched."""
-        name = child.rsplit("/", 1)[-1]
-        candidates = [
-            launch
-            for launch in self.launches.values()
-            if launch.pending_task_name == name
+        self.events = [
+            event
+            for position, event in enumerate(self.events)
+            if position not in unmatched_ends
         ]
-        if len(candidates) == 1:
-            launch = candidates[0]
-        else:
-            launch = Launch(
-                caller=self.agent,
-                mode_problem="missing spawn request to verify fork_turns",
-            )
-            self.launches["child", child] = launch
-        launch.start(child=child)
-        return launch
 
 
 def object_value(*, value: object) -> dict:
@@ -296,24 +300,6 @@ def claude_events(*, entry: dict, log: SessionLog) -> list[Event]:
     return claude_child(entry=entry, log=log)
 
 
-def claude_launch(*, block: dict, caller: str | None) -> Launch:
-    """Record the requested mode of a Claude Code launch."""
-    arguments = block["input"]
-    command = (arguments.get("prompt") or "").split(maxsplit=1)
-    problem = None
-    if block["name"] != "Agent":
-        problem = "used Task instead of Agent"
-    elif arguments.get("subagent_type") == "fork":
-        problem = "used a fork"
-    elif len(command) != 2 or command[0] != "/scena:play":
-        problem = "did not invoke scena:play"
-    return Launch(
-        caller=caller,
-        mode_problem=problem,
-        is_background=bool(arguments.get("run_in_background")),
-    )
-
-
 def claude_response(
     *, message: dict, log: SessionLog, subagent: str | None
 ) -> list[Event]:
@@ -324,9 +310,16 @@ def claude_response(
         if block["type"] == "text":
             found += lines(text=block["text"], response=response, subagent=subagent)
         elif block["type"] == "tool_use":
-            if block["name"] in ("Agent", "Task"):
-                log.launches["call", block["id"]] = claude_launch(
-                    block=block, caller=subagent
+            arguments = block["input"]
+            if block["name"] in ("Agent", "Task") and log.names_prompt(
+                task=arguments.get("prompt")
+            ):
+                log.launches["call", block["id"]] = Launch(
+                    caller=subagent,
+                    mode_problem="used a fork"
+                    if arguments.get("subagent_type") == "fork"
+                    else None,
+                    is_background=bool(arguments.get("run_in_background")),
                 )
                 found.append(
                     Event(
@@ -339,7 +332,7 @@ def claude_response(
             found.append(
                 Event(
                     kind="call",
-                    text=json.dumps(block["input"]),
+                    text=json.dumps(arguments),
                     response=response,
                     tool=block["name"],
                     subagent=subagent,
@@ -359,7 +352,11 @@ def codex_report(*, item: dict, response: str, log: SessionLog) -> list[Event]:
                 log.codex_reports.setdefault(child, []).append(len(log.events))
             _, marker, report = text.partition("\nPayload:\n")
             return [
-                Event(kind="child", text="end", response=response),
+                *(
+                    [Event(kind="child", text="end", response=response)]
+                    if child
+                    else []
+                ),
                 *lines(
                     text=report if marker else text,
                     response=response,
@@ -384,6 +381,8 @@ def codex_call(*, item: dict, response: str, log: SessionLog) -> list[Event]:
     ]
     if item.get("name") == "spawn_agent":
         arguments = object_value(value=tool_input)
+        if not log.names_prompt(task=arguments.get("message")):
+            return found
         mode = arguments.get("fork_turns")
         call_id = item["call_id"]
         log.launches["call", call_id] = Launch(
@@ -482,10 +481,14 @@ def codex_cli_events(*, entry: dict, response: str) -> list[Event]:
 
 
 def read_session(
-    *, stream: Path, offset: int = 0, include_codex_cli: bool = False
+    *,
+    stream: Path,
+    offset: int = 0,
+    include_codex_cli: bool = False,
+    prompt_paths: re.Pattern[str] | None = None,
 ) -> SessionLog:
     """Read the events and launch requests recorded in a session transcript."""
-    log = SessionLog()
+    log = SessionLog(prompt_paths=prompt_paths)
     for number, entry in enumerate(entries(stream=stream, offset=offset)):
         kind = entry.get("type")
         if kind == "session_meta":
@@ -507,9 +510,28 @@ def read_session(
     return log
 
 
-def read_sessions(*, stream: Path, child_streams: list[Path]) -> list[SessionLog]:
+def read_sessions(
+    *, stream: Path, child_streams: list[Path], folder: Path, prompts: list[Path]
+) -> list[SessionLog]:
     """Read eval transcripts and reconcile retained Codex children with parents."""
-    logs = [read_session(stream=path) for path in (stream, *child_streams)]
+    names = set()
+    for prompt in prompts:
+        relative = prompt.relative_to(folder)
+        names.update(
+            (str(relative), f"./{relative}", str(prompt), str(prompt.resolve()))
+        )
+    alternatives = "|".join(re.escape(name) for name in sorted(names))
+    # A filename can end a sentence. A longer filename or path is a different
+    # file, even when it contains the entire spelling of a copied prompt.
+    pattern = re.compile(
+        rf"(?<![\w./~-])(?:{alternatives})(?![\w/-]|\.[\w.-])"
+        if alternatives
+        else r"(?!)"
+    )
+    logs = [
+        read_session(stream=path, prompt_paths=pattern)
+        for path in (stream, *child_streams)
+    ]
     paths_by_parent: dict[str | None, set[str]] = {}
     for log in logs:
         if log.parent_thread and log.agent_path:
