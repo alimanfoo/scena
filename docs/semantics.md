@@ -634,9 +634,8 @@ In the specification's terms:
 Eight consequences follow:
 
 1. The text of an instruction cannot add or remove an occurrence, or
-   change program order, other than through an outcome, so an execution
-   that skips or repeats an instruction because another's text says to
-   does not conform.
+   change program order, other than through an outcome. A trace that
+   exhibits such a change to the run does not conform.
 2. An outcome need not be stated. The test oracle infers it from what
    the occurrence's realization found out, and an execution that takes
    the branch that a test selects, or makes an iteration for each item
