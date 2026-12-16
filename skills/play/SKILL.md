@@ -177,8 +177,9 @@ task. A `try` does not catch it.
 
 ## exit
 
-An `exit` element is an instruction to stop executing the current task,
-from wherever it is. A `try` does not catch it.
+At `exit`, end the current task, including every routine call that led
+to it. Skip the remaining instructions in the task, including those
+after those calls. A `try` does not catch it.
 
 ## yield
 
