@@ -9,8 +9,9 @@ from operator import attrgetter
 from pathlib import Path
 
 import pytest
-from check import SCHEMA
 from lxml import etree
+
+from scena_lang.check import SCHEMA
 
 TESTS = Path(__file__).resolve().parent
 

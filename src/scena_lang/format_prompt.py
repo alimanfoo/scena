@@ -1,7 +1,3 @@
-# /// script
-# requires-python = ">=3.12"
-# dependencies = ["lxml==6.2.1", "markdown-it-py==4.3.0", "mdformat==1.0.0"]
-# ///
 """Format named Scena prompt files in place.
 
 Indent XML by two spaces and separate routines and handlers with a blank
@@ -253,9 +249,9 @@ def replace_prompt(*, path: Path, content: bytes) -> None:
         staged.replace(target)
 
 
-def main(*, argv: Sequence[str] | None = None) -> int:
+def main(*, argv: Sequence[str] | None = None, prog: str | None = None) -> int:
     """Format each named file and report errors with its path."""
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(prog=prog, description=__doc__)
     parser.add_argument("files", type=Path, nargs="+")
     files = parser.parse_args(argv).files
     status = 0

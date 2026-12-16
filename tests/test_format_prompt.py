@@ -4,10 +4,11 @@ import runpy
 import sys
 from textwrap import dedent
 
-import format_prompt
 import pytest
-from check import report
 from lxml import etree
+
+from scena_lang import cli, format_prompt
+from scena_lang.check import report
 
 
 def formatted(*, text):
@@ -174,7 +175,9 @@ def test_declaration_and_document_comments_survive(*, encoding):
     assert format_prompt.format_prompt(source=result) == result
 
 
-def test_cli_formats_each_file_and_leaves_failures_untouched(*, tmp_path, capsys):
+def test_cli_formats_each_file_and_leaves_failures_untouched(
+    *, tmp_path, capsys, monkeypatch
+):
     malformed = tmp_path / "malformed.scena.xml"
     malformed.write_bytes(b"<prompt>")
     unsupported = tmp_path / "doctype.scena.xml"
@@ -183,12 +186,12 @@ def test_cli_formats_each_file_and_leaves_failures_untouched(*, tmp_path, capsys
     valid = tmp_path / "valid.scena.xml"
     valid.write_bytes(b"<prompt><context>The file exists.</context></prompt>")
 
-    assert (
-        format_prompt.main(
-            argv=[str(path) for path in (malformed, unsupported, missing, valid)]
-        )
-        == 1
+    monkeypatch.setattr(
+        sys,
+        "argv",
+        ["scena-lang", "format", *map(str, (malformed, unsupported, missing, valid))],
     )
+    assert cli.main() == 1
     errors = capsys.readouterr().err
     assert str(malformed) in errors
     assert f"{unsupported}: prompts cannot have a document type declaration" in errors

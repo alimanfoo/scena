@@ -76,7 +76,10 @@ def test_check_eval_matches_the_report_to_the_checker_result(
     reported = f"{tmp_path}{os.sep}{diagnostic}" if absolute else diagnostic
     output = json.dumps({"output": reported + "\n"}) if json_output else reported
     call = replace(
-        bash(command="uv run check.py prompt.scena.xml", response="1"), call_id="check"
+        bash(
+            command="uvx --from /plugin scena-lang check prompt.scena.xml", response="1"
+        ),
+        call_id="check",
     )
     result = run.Event(kind="result", text=output, response="2", call_id="check")
     say = run.Event(kind="say", text=reported, response="3")

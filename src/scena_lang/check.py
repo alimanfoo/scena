@@ -1,7 +1,3 @@
-# /// script
-# requires-python = ">=3.12"
-# dependencies = ["lxml==6.2.1"]
-# ///
 """Check each Scena prompt for errors.
 
 Each error is reported as FILE:LINE: MESSAGE, or as FILE: MESSAGE for an
@@ -672,10 +668,12 @@ def report(*, path: Path) -> list[str]:
     ]
 
 
-def main(*, argv: Sequence[str] | None = None) -> int:
+def main(*, argv: Sequence[str] | None = None, prog: str | None = None) -> int:
     """Check the prompts named on the command line, and return the exit status."""
     parser = argparse.ArgumentParser(
-        description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
+        prog=prog,
+        description=__doc__,
+        formatter_class=argparse.RawDescriptionHelpFormatter,
     )
     parser.add_argument("files", nargs="+", type=Path, metavar="FILE")
     # An error in a file that several prompts include or run is reported once.

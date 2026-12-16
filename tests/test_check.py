@@ -17,9 +17,10 @@ from operator import attrgetter
 from pathlib import Path
 from types import SimpleNamespace
 
-import check
 import pytest
 from lxml import etree
+
+from scena_lang import check, cli
 
 CASES = Path(__file__).resolve().parent / "check"
 SUFFIX = ".scena.xml"
@@ -56,7 +57,8 @@ def test_check_reports_the_errors_in_a_prompt(*, path, monkeypatch, capsys):
 def test_check_reports_the_errors_in_each_file_in_turn(*, monkeypatch, capsys):
     monkeypatch.chdir(CASES)
     names = ["schema-invalid.scena.xml", "valid.scena.xml", "not-well-formed.scena.xml"]
-    status = check.main(argv=names)
+    monkeypatch.setattr(sys, "argv", ["scena-lang", "check", *names])
+    status = cli.main()
     assert capsys.readouterr().out == "".join(expected(name=name) for name in names)
     assert status == 1
 
@@ -149,7 +151,8 @@ def test_check_reports_an_error_in_a_file_that_two_prompts_include_once(
 ):
     monkeypatch.chdir(CASES)
     names = ["include-nested-errors.scena.xml", "include-shared-errors.scena.xml"]
-    status = check.main(argv=names)
+    monkeypatch.setattr(sys, "argv", ["scena-lang", "check", *names])
+    status = cli.main()
     assert capsys.readouterr().out == expected(name=names[0])
     assert status == 1
 
