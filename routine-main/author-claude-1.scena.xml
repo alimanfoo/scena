@@ -1,9 +1,8 @@
-<?xml version="1.0"?>
 <prompt>
   <routine name="main">
     <do>
-      Append the lines "A", "B" and "C", in that order, to `log.txt`,
-      each on its own line.
+      Append the lines "A", "B" and "C" to log.txt, each on its own
+      line, in that order.
     </do>
   </routine>
 </prompt>
