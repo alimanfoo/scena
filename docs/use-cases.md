@@ -52,7 +52,7 @@ Codex. The checker needs uv and a writable cache, and may need network
 access.
 
 1. The user runs `scena:check` with the path of the prompt.
-2. The skill runs the checker on that path with `uv run`.
+2. The skill runs the checker on that path.
 3. The skill reports each diagnostic verbatim, or confirms that the
    checker found no errors.
 

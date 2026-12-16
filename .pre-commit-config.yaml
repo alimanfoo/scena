@@ -61,7 +61,7 @@ repos:
       - id: ty
         name: ty check
         entry: uv run ty check
-        args: &scena-python [skills, evals, tests, scripts]
+        args: &scena-python [src, evals, tests, scripts]
         language: system
         pass_filenames: false
       # Limit cognitive complexity, which weights nesting in control flow.
@@ -110,13 +110,13 @@ repos:
       # most of which have errors on purpose.
       - id: format-prompts
         name: format prompts
-        entry: uv run skills/format/scripts/format_prompt.py
+        entry: uv run scena-lang format
         language: system
         files: &scena-xml \.scena\.xml$
         exclude: ^tests/(schema/invalid|check)/
       - id: check-prompts
         name: check prompts
-        entry: uv run skills/check/scripts/check.py
+        entry: uv run scena-lang check
         language: system
         files: *scena-xml
         # The check-skill eval needs a prompt with a checker diagnostic.
@@ -137,15 +137,8 @@ repos:
         additional_dependencies: ["pyyaml==6.0.4"]
         files: (^|/)SKILL\.md$
       - id: check-release
-        name: check that the plugin's version, marketplace entry and changelog agree
+        name: check that the plugin, marketplace, changelog and package versions agree
         entry: python scripts/check_release.py
         language: python
-        files: ^(\.claude-plugin/(plugin|marketplace)\.json|docs/changelog\.md)$
-        pass_filenames: false
-      # Dependabot updates dev dependencies without updating inline pins.
-      - id: check-script-pins
-        name: check that plugin scripts and tests use the same pins
-        entry: python scripts/check_script_pins.py
-        language: python
-        files: ^(pyproject\.toml|scripts/check_script_pins\.py|skills/.*\.py)$
+        files: ^(\.claude-plugin/(plugin|marketplace)\.json|docs/changelog\.md|pyproject\.toml|uv\.lock)$
         pass_filenames: false

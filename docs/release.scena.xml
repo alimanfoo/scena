@@ -4,15 +4,16 @@
     checkout.
   </context>
   <context>
-    The plugin files protected during a release are skills/,
-    docs/spec.md and .claude-plugin/plugin.json, excluding the version
-    field.
+    The protected release inputs are `skills/`, `docs/spec.md`,
+    `src/scena_lang/` and `.claude-plugin/plugin.json` apart from its
+    version field, plus the runtime dependencies, entry point and build
+    settings in `pyproject.toml`.
   </context>
   <rule>
     Commit each step that changes release files on the release branch.
     Eval records belong on the eval-results branch.
   </rule>
-  <rule>Leave the protected plugin files unchanged.</rule>
+  <rule>Leave the protected release inputs unchanged.</rule>
 
   <routine name="main">
     <do>
@@ -29,8 +30,9 @@
     <do>
       Add the newest section to docs/changelog.md with the version and
       date. Describe the changes for users, name each language change,
-      and link each change to its PR. Set the plugin version and
-      marketplace ref as specified in docs/releasing.md.
+      and link each change to its PR. Set the plugin and package
+      versions and the marketplace ref, and run `uv lock`, as specified
+      in `docs/releasing.md`.
     </do>
     <if>
       <test>The chosen version is a minor or major release.</test>
@@ -61,7 +63,7 @@
           <when>
             <test>
               The fix for this finding is small enough to review in the
-              release PR, and leaves the protected plugin files
+              release PR, and leaves the protected release inputs
               unchanged.
             </test>
             <do>Fix the finding on the release branch.</do>
@@ -144,9 +146,10 @@
     </assert>
     <assert>
       Merging the release PR into current main would leave the protected
-      plugin files as they are in the revision that the evals measured,
-      or, for a patch release, would leave the specification and each
-      skill's SKILL.md as they are at the previous release's tag.
+      release inputs as they are in the revision that the evals
+      measured, or, for a patch release, would leave the specification
+      and each skill's SKILL.md as they are at the previous release's
+      tag.
     </assert>
     <do>
       Merge the verified release PR into main with a merge commit.

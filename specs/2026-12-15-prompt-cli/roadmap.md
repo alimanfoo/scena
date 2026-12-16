@@ -103,9 +103,11 @@ second resolves small conflicts.
   `src/scena_lang/`, with `scena.rng` as package data. A `cli` module
   dispatches `scena-lang check` and `scena-lang format` to today's code,
   with today's arguments, output and exit status unchanged.
-- `scena:check`, `scena:format` and `scena:author` run `uvx --from` the
-  plugin's folder (`../..` from each `SKILL.md`), followed by
-  `scena-lang …`, and `skills/*/scripts/` is removed.
+- `scena:check`, `scena:format` and `scena:author` run
+  `uvx --isolated --from` the plugin's folder (`../..` from each
+  `SKILL.md`), followed by `scena-lang …`, and `skills/*/scripts/` is
+  removed. Isolation lets the skills run in a sandbox with access to
+  uv's cache.
 - The tests import `scena_lang`, and coverage is measured over
   `src/scena_lang`.
 - These are removed: the inline `# /// script` metadata,
@@ -123,7 +125,8 @@ second resolves small conflicts.
   fourth of the places that must agree, and its hook's `files` pattern
   adds `pyproject.toml` and `uv.lock`. `docs/releasing.md` lists the
   four places, and `docs/release.scena.xml` sets the version in
-  `pyproject.toml` and `uv.lock` along with the other three.
+  `pyproject.toml` along with the other three and runs `uv lock` to
+  update the lockfile.
 - The `&scena-python` arguments shared by the ty and complexipy hooks,
   and uncoded's source roots, take in `src/` in place of `skills/`.
 - The release prompt's boundary adds `src/scena_lang/` and the

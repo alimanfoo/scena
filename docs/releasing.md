@@ -6,13 +6,15 @@ A release of Scena is a commit on main, tagged `v<version>`, in which:
 - [`docs/changelog.md`](changelog.md) has a section for the version;
 - the plugin's entry in `.claude-plugin/marketplace.json` is a `url`
   source whose `ref` is the tag, with the plugin at the root of that
-  revision.
+  revision;
+- `pyproject.toml` sets the package's `version`. Run `uv lock` after
+  setting it to update the package version in `uv.lock`.
 
 A GitHub release is published from the tag. Claude Code and Codex read
 the marketplace from main, and install the plugin from the tag that the
 entry names, so a change to the plugin merged to main reaches no user
-until a later release names a later tag. A hook checks that the plugin's
-version, the entry's tag and the changelog's newest section agree.
+until a later release names a later tag. A hook checks that these four
+version declarations agree.
 
 A coding agent runs each release with the maintainer, when the
 maintainer asks for one.

@@ -4,7 +4,8 @@ This document specifies Scena's architecture: its components, where each
 lives in the repository, what it is responsible for, what it depends on,
 and the decisions that shape it, with their reasons. The components are
 the specification, the schema, the checker, the formatter and the
-plugin. The tests and the evals check them.
+plugin. The Python package `scena-lang` contains the schema, checker and
+formatter under `src/scena_lang/`. The tests and the evals check them.
 
 A decision is recorded here if it affects the components' structure,
 non-functional characteristics, dependencies, interfaces or construction
@@ -40,29 +41,22 @@ kinds, and its kind determines what checks it.
 
 ## Schema
 
-`skills/check/scripts/scena.rng` is a RELAX NG schema, in XML syntax,
-that defines the elements and attributes of a valid prompt.
+`src/scena_lang/scena.rng` is a RELAX NG schema, in XML syntax, that
+defines the elements and attributes of a valid prompt. The package
+installs it alongside the checker.
 
 ## Checker
 
-The checker is `skills/check/scripts/check.py`, a Python script that is
-run with `uv run`. It declares its dependency on lxml in inline script
-metadata, so uv installs lxml in an environment of the script's own.
-
-The checker validates a prompt against the schema, and applies the
-requirements that the schema cannot express. The checker is the only
-component that reads the schema when it runs, so the schema is beside
-it. Its docstring defines the diagnostic format and exit status.
-`scena:check`, `scena:author`, the tests and the eval runner rely on
-that interface.
+`scena_lang.check` validates a prompt against the schema with lxml and
+applies the requirements that the schema cannot express. Its docstring
+defines the diagnostic format and exit status of `scena-lang check`,
+which the skills, prompt hooks, tests and eval runner rely on.
 
 ## Formatter
 
-`skills/format/scripts/format_prompt.py` defines the prompt layout
-convention. Its inline script metadata declares its dependencies for
-`uv run`. It uses lxml for XML and mdformat for prose. `scena:format`,
-`scena:author` and the repository's prompt formatting hook run the same
-script.
+`scena_lang.format_prompt` defines the prompt layout convention. It uses
+lxml for XML and mdformat for prose. The skills and the repository's
+prompt formatting hook call it through `scena-lang format`.
 
 ## Plugin
 
@@ -81,9 +75,12 @@ and Codex. Its manifest is `.claude-plugin/plugin.json`.
   instructions.
 
 Claude Code and Codex install the repository as the plugin. The
-specification in `docs/spec.md` and the scripts in `skills/` ship
-together, so the checker that `scena:author` runs implements the
-specification that it reads.
+specification in `docs/spec.md` and the Python package ship together.
+The skills run `uvx --isolated --from` the installed plugin folder, so
+the checker that `scena:author` runs implements the specification that
+it reads. Isolation lets uv use a writable cache in a sandbox without
+access to the persistent tool directory. Package metadata in
+`pyproject.toml` pins the build and runtime dependencies.
 
 `.claude-plugin/marketplace.json` lists the plugin, so that it can be
 installed from this repository, and names the tag of its latest release,
@@ -113,9 +110,9 @@ and verifies the reported diagnostic and the prompt's bytes.
 `evals/run.py` runs each skill's evals several times under Claude Code
 or Codex, using the plugin from the working tree. Claude Code loads it
 from the repository root. Codex installs it from a temporary marketplace
-containing the manifests, the skills and the specification. Each run
-takes an agent session and its outcome can vary, so the evals run before
-each minor or major release and stay out of CI.
+containing the manifests, skills, specification and package sources.
+Each run takes an agent session and its outcome can vary, so the evals
+run before each minor or major release and stay out of CI.
 
 The runner writes each eval's record and a copy of each prompt the
 author wrote to a worktree of the `eval-results` branch, where they are
