@@ -146,6 +146,11 @@ attribute describes in text that the subagent can read without the
 caller's context, "pull request 42", for instance, rather than "this
 pull request".
 
+A prompt executed by a subagent is non-interactive. Its file and every
+file it includes, directly or through other files, must be free of
+`yield`, `whenever` and `callback` elements. The same rule applies to
+every nested subagent's prompt.
+
 The caller launches a subagent to execute that prompt with those values
 as its arguments. The subagent starts with nothing of the caller's
 conversation. A subagent without a callback is synchronous. Outside a
@@ -161,11 +166,9 @@ Only the values of the `with-param` elements pass to the subagent. The
 routines of the prompt that holds the `subagent` element are not part of
 the prompt that the subagent executes, its contexts and rules are not in
 force in the subagent's execution, and its rules do not restrict what
-the subagent does. The caller gives the subagent no further user input,
-so a yielded task of the subagent cannot resume on a reply from the
-caller. A prompt is invalid if a `subagent` element names a prompt that
-holds the same element or reaches it through `include` or `subagent`
-elements.
+the subagent does. A prompt is invalid if a `subagent` element names a
+prompt that holds the same element or reaches it through `include` or
+`subagent` elements.
 
 ### Callback
 

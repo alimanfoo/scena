@@ -21,9 +21,11 @@ from pathlib import Path
 from lxml import etree
 
 from scena_lang import prompt_xml
+from scena_lang.paths import display_path
 
 # A file's device and inode.
 type FileId = tuple[int, int]
+type ElementId = tuple[FileId, int]
 
 SCHEMA = etree.RelaxNG(file=str(Path(__file__).with_name("scena.rng")))
 
@@ -32,11 +34,13 @@ SCHEMA = etree.RelaxNG(file=str(Path(__file__).with_name("scena.rng")))
 class Error:
     """An error in a prompt, and the line of its file where it is.
 
-    The line is None for an error with no known line.
+    The line is None for an error with no known line. A subject identifies
+    an offending element that can be reported at more than one launch site.
     """
 
     line: int | None
     message: str
+    subject: ElementId | None = None
 
 
 def logged(*, log: etree._ListErrorLog) -> list[Error]:
@@ -338,6 +342,39 @@ def subagent_cycle_errors(*, prompts: dict[FileId, Prompt]) -> dict[str, list[Er
     return errors
 
 
+def subagent_interaction_errors(
+    *, prompts: dict[FileId, Prompt]
+) -> dict[str, list[Error]]:
+    """Report each interactive element at a launch whose prompt includes it.
+
+    Every launch is considered, including those within a subagent's prompt.
+    A shared file is reported at the first launch that reaches it through
+    includes, or names it directly.
+    """
+    launches: dict[FileId, tuple[str, int | None]] = {}
+    for caller in prompts.values():
+        for launch, target in caller.subagents:
+            if target not in launches:
+                for file in closure(file=target, prompts=prompts):
+                    launches.setdefault(file, (caller.name, launch.sourceline))
+
+    errors = defaultdict(list)
+    for file, (caller_name, line) in launches.items():
+        prompt = prompts[file]
+        elements = prompt.root.iter("yield", "whenever", "callback")
+        for index, element in enumerate(elements):
+            location = f"{display_path(path=prompt.name)}:{element.sourceline}"
+            errors[caller_name].append(
+                Error(
+                    line=line,
+                    message="<subagent> runs a prompt that waits for later input: "
+                    f"<{element.tag}> at {location}",
+                    subject=(file, index),
+                )
+            )
+    return errors
+
+
 def unknown_routine_errors(
     *, root: etree._Element, routines: list[etree._Element]
 ) -> list[Error]:
@@ -566,17 +603,16 @@ class Reader:
         return target
 
 
-def closure(*, prompt: Prompt, prompts: dict[FileId, Prompt]) -> list[Prompt]:
+def closure(*, file: FileId, prompts: dict[FileId, Prompt]) -> dict[FileId, Prompt]:
     """Return a prompt and the prompts that it includes, directly or not."""
-    reached = {prompt.name: prompt}
-    pending = [prompt]
+    reached = {file: prompts[file]}
+    pending = [prompts[file]]
     while pending:
         for _, target in pending.pop().includes:
-            included = prompts[target]
-            if included.name not in reached:
-                reached[included.name] = included
-                pending.append(included)
-    return list(reached.values())
+            if target not in reached:
+                reached[target] = prompts[target]
+                pending.append(prompts[target])
+    return reached
 
 
 def check(*, path: Path) -> dict[str, list[Error]]:
@@ -597,17 +633,17 @@ def check(*, path: Path) -> dict[str, list[Error]]:
     # Each unit's files are in the order in which they were read, so that an
     # error in files that two units share is reported alike in each.
     units = [
-        sorted(closure(prompt=prompt, prompts=prompts), key=ordered.index)
+        sorted(closure(file=file, prompts=prompts).values(), key=ordered.index)
         for file, prompt in prompts.items()
         if prompt is ordered[0] or file in run
     ]
     routines = {
         prompt.name: [
             routine
-            for each in closure(prompt=prompt, prompts=prompts)
+            for each in closure(file=file, prompts=prompts).values()
             for routine in each.root.iterchildren("routine")
         ]
-        for prompt in ordered
+        for file, prompt in prompts.items()
     }
     visible = {
         name: {routine.attrib["name"] for routine in found}
@@ -618,6 +654,7 @@ def check(*, path: Path) -> dict[str, list[Error]]:
         *(routine_errors(prompts=unit) for unit in units),
         *(cycle_errors(prompts=unit, visible=visible) for unit in units),
         subagent_cycle_errors(prompts=prompts),
+        subagent_interaction_errors(prompts=prompts),
     ]
     for joint in joints:
         for name, more in joint.items():

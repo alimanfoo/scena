@@ -18,6 +18,7 @@ from typing import TYPE_CHECKING
 from lxml import etree
 
 from scena_lang import check, format_prompt
+from scena_lang.paths import display_path
 
 if TYPE_CHECKING:
     from collections.abc import Iterable, Sequence
@@ -39,15 +40,6 @@ class FormatMode(Enum):
     WRITE = auto()
     CHECK = auto()
     DIFF = auto()
-
-
-def display_path(*, path: str | Path) -> str:
-    """Show a normalised path relative to the working directory when possible."""
-    try:
-        return os.path.relpath(path)
-    except ValueError:
-        # On Windows a path on another drive cannot be made relative.
-        return os.path.normpath(path)
 
 
 def directory_prompts(*, directory: Path, failures: list[OSError]) -> list[Path]:
@@ -124,14 +116,13 @@ def diagnostic(*, name: str, error: check.Error) -> str:
 
 def check_prompts(*, files: list[Path], errors: list[str]) -> Status:
     """Report each checker diagnostic once and return the exit status."""
-    found = dict.fromkeys(errors)
-    found.update(
-        (diagnostic(name=name, error=error), None)
-        for path in files
-        for name, diagnostics in check.check(path=path).items()
-        for error in diagnostics
-    )
-    for line in found:
+    found: dict[str | check.ElementId, str] = {error: error for error in errors}
+    for path in files:
+        for name, diagnostics in check.check(path=path).items():
+            for error in diagnostics:
+                line = diagnostic(name=name, error=error)
+                found.setdefault(error.subject or line, line)
+    for line in found.values():
         print(line)
     return Status.FINDINGS if found else Status.SUCCESS
 

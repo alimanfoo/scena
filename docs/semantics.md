@@ -141,8 +141,9 @@ determines its abstract syntax.
 The static semantics of a prompt is the properties that the
 specification requires of it, such as that no two routines have the same
 name, that no routine calls itself, and that no prompt runs itself as a
-subagent. A prompt that has them all is **valid**, and the checker
-decides validity.
+subagent. A subagent's prompt must be
+[non-interactive](spec.md#subagent). A prompt that meets all these
+requirements is **valid**, and the checker decides validity.
 
 The dynamic semantics is defined only for valid prompts, and the
 semantics places no requirement on the execution of any other prompt.
@@ -326,8 +327,8 @@ attempted the work; for a test, an `items` or a `with-param` element,
 when the agent cannot establish what it asks for; for an `assert`
 element, when its condition does not hold, or cannot be established; and
 for an asynchronous `subagent`, when the launch fails; for a synchronous
-`subagent`, when the run of the subagent's execution fails, when the
-caller cannot have a subagent execute the prompt, or when the subagent's
+`subagent`, when the run of the subagent's task fails, when the caller
+cannot have a subagent execute the prompt, or when the subagent's
 execution ends without a report. A `do` occurrence whose work the agent
 does not attempt, because a rule in force forbids it, does not take a
 failure: what it requests is in conflict with the prompt's rules, and no
@@ -431,13 +432,13 @@ window.
 A single `subagent`, and each subagent child of a `parallel` or
 `for-all` occurrence, is carried out through another execution, the
 **subagent's execution**: an execution of the prompt that the `subagent`
-element names, by a subagent, in a session of its own. The caller gives
-the subagent only its first input, which the launch tool call supplies
-to request the execution with the values of the `with-param` elements as
-arguments. The subagent's context window holds nothing else of the
-caller's session. The contexts and rules of the caller's prompt have no
-part in the subagent's execution. The subagent's own pending callbacks
-may still deliver reports.
+element names, by a subagent, in a session of its own. That execution
+has one task, starting in `main`. The caller gives the subagent only its
+first input, which the launch tool call supplies to request the
+execution with the values of the `with-param` elements as arguments. The
+subagent's context window holds nothing else of the caller's session.
+The contexts and rules of the caller's prompt have no part in the
+subagent's execution.
 
 Scena's control flow is explicit, but most of its data flow is implicit.
 That implicit data flow runs through the context window, and through the
