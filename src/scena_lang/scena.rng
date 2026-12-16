@@ -66,6 +66,9 @@
       <choice>
         <ref name="do"/>
         <ref name="say"/>
+        <element name="think">
+          <text/>
+        </element>
         <ref name="call"/>
         <element name="subagent">
           <ref name="subagent-arguments"/>

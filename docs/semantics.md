@@ -92,7 +92,7 @@ which holds text.
 
 Every instruction is one of these elements:
 
-- a `do`, a `say` or an `assert` element, which holds text;
+- a `do`, a `say`, a `think` or an `assert` element, which holds text;
 - a `return`, an `exit` or a `yield` element, which holds nothing;
 - a `call` element, which names a routine and holds a `with-param`
   element for each of its parameters;
@@ -154,8 +154,8 @@ semantics places no requirement on the execution of any other prompt.
 
 The run of a task depends on what the agent finds out and achieves, and
 on the inputs that resume the task. When the agent realizes an
-occurrence, other than one of a `say` element, the occurrence takes an
-**outcome**:
+occurrence, other than one of a `say` or `think` element, the occurrence
+takes an **outcome**:
 
 - an occurrence of a test takes a **truth value**: true if its condition
   holds, and false if it does not;
@@ -276,9 +276,9 @@ task of a valid prompt is the expansion of its routine named `main`, or
 the empty sequence if it has no such routine. The run **fails** if that
 expansion fails, and the run's failing occurrence is then that
 expansion's. Each element of the run is an **occurrence** of a `do`, a
-`say`, an `assert`, a `with-param`, a `test`, an `items`, a `yield`, a
-`subagent`, a `parallel` or a `for-all` element. The order of the run is
-**program order**.
+`say`, a `think`, an `assert`, a `with-param`, a `test`, an `items`, a
+`yield`, a `subagent`, a `parallel` or a `for-all` element. The order of
+the run is **program order**.
 
 Each occurrence requests something of the agent:
 
@@ -286,6 +286,8 @@ Each occurrence requests something of the agent:
   states;
 - an occurrence of a `say` element requests a message that says what its
   text describes;
+- an occurrence of a `think` element requests thinking about what its
+  text states;
 - an occurrence of a `with-param` element requests that the agent find
   out what the text of its `select` attribute refers to;
 - an occurrence of a `test` element requests that the agent find out
@@ -564,8 +566,9 @@ A trace **conforms** to a prompt when it has a witness under which:
    done, once. A realization can be empty only when what its occurrence
    requests leaves no event in the trace. For a test decided wholly in
    thinking, no observable behaviour distinguishes carrying out the
-   occurrence from omitting it. The realization of a `yield` occurrence
-   is empty. The condition on yields requires the suspension.
+   occurrence from omitting it. The realizations of `think` and `yield`
+   occurrences are empty. The condition on yields requires the
+   suspension.
 2. **Ordering**: for occurrences `o` before `o′` in program order, each
    event that realizes `o` precedes each event that realizes `o′`,
    except that a tool call that realizes both does the part of `o`
@@ -605,10 +608,10 @@ An execution conforms to a prompt when its trace does.
 
 In the specification's terms:
 
-- a `do` outside a group, a `say`, an `assert`, a single `subagent`, a
-  `parallel` or a `for-all` element is executed when an occurrence of it
-  is realized; a grouped child is executed as part of its group
-  occurrence;
+- a `do` outside a group, a `say`, a `think`, an `assert`, a single
+  `subagent`, a `parallel` or a `for-all` element is executed when an
+  occurrence of it is realized; a grouped child is executed as part of
+  its group occurrence;
 - a test is decided when an occurrence of it is realized;
 - a routine is executed when the occurrences of an expansion of it in
   the run are realized, and a sequence of instructions when those of its
@@ -631,9 +634,8 @@ In the specification's terms:
 Eight consequences follow:
 
 1. The text of an instruction cannot add or remove an occurrence, or
-   change program order, other than through an outcome, so an execution
-   that skips or repeats an instruction because another's text says to
-   does not conform.
+   change program order, other than through an outcome. A trace that
+   exhibits such a change to the run does not conform.
 2. An outcome need not be stated. The test oracle infers it from what
    the occurrence's realization found out, and an execution that takes
    the branch that a test selects, or makes an iteration for each item

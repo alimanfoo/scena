@@ -19,6 +19,7 @@ def formatted(*, text):
 def test_nesting_short_instructions_and_prompt_sections(*, tmp_path):
     result = formatted(
         text='<prompt><routine name="main"><if><test>The file exists.</test>'
+        "<think>Consider   whether the file is still needed.</think>"
         "<do>Delete the file.</do></if></routine>"
         '<whenever><test>The user agrees.</test><call routine="retry"/></whenever>'
         '<routine name="retry"><yield/></routine></prompt>'
@@ -28,6 +29,7 @@ def test_nesting_short_instructions_and_prompt_sections(*, tmp_path):
           <routine name="main">
             <if>
               <test>The file exists.</test>
+              <think>Consider whether the file is still needed.</think>
               <do>Delete the file.</do>
             </if>
           </routine>

@@ -1,0 +1,4 @@
+purpose = "A do can use the conclusion of an earlier think that needs only reasoning."
+
+[expect.files]
+"third.txt" = ["Dev"]

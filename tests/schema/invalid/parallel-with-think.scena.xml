@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<prompt>
+  <routine name="main">
+    <parallel>
+      <do>Write the draft.</do>
+      <think>Consider the implications of the decision.</think>
+    </parallel>
+  </routine>
+</prompt>
