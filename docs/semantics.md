@@ -152,8 +152,8 @@ semantics places no requirement on the execution of any other prompt.
 
 ### Outcomes
 
-The run of a prompt depends on what the agent finds out and achieves,
-and on the inputs that resume its execution. When the agent realizes an
+The run of a task depends on what the agent finds out and achieves, and
+on the inputs that resume the task. When the agent realizes an
 occurrence, other than one of a `say` element, the occurrence takes an
 **outcome**:
 
@@ -171,8 +171,8 @@ occurrence, other than one of a `say` element, the occurrence takes an
 - any of these occurrences takes a **failure** instead, when what it
   requests is not achieved;
 - an occurrence of a `yield` element takes an **input**: the input that
-  resumes the execution after it, or **none**, if no input does, which
-  the agent does not determine.
+  resumes the task after it, or **none** if no input does. The agent
+  does not determine whether the input arrives.
 
 ### Expansion
 
@@ -398,8 +398,8 @@ defined directly, without an abstract machine.
 This is the precise sense in which Scena makes control flow explicit and
 leaves the rest as prose. The prompt determines which occurrences there
 can be and their order. The agent's judgement determines how each is
-realized, and so, through the outcomes, with the inputs that resume the
-execution, which of them there are.
+realized, and so, through the outcomes, with the inputs that resume each
+task, which of them there are.
 
 ## Executions
 
@@ -425,7 +425,7 @@ from its context window which occurrences it has carried out.
 The agent carries out each occurrence with the whole prompt and the
 execution so far in its context window, so the text of one instruction
 can refer to another, to what an earlier occurrence produced, or to the
-input that resumed the execution after a `yield`: "Fix the cause of each
+input that resumed the task after a `yield`: "Fix the cause of each
 error that you noted" refers to data that exists only in the context
 window.
 
@@ -490,8 +490,8 @@ program that is given the prompt and the transcript of the session, and
 the prompt and the transcript of each subagent's session, and makes
 these judgements:
 
-1. which turns the agent ends at a `yield` element, and so where the
-   execution, and its trace, end;
+1. which turns the agent ends at a `yield` element, and so which later
+   inputs belong to the execution;
 2. what each occurrence requests, read in the light of the whole prompt,
    except the contexts that are not in force for it, and of the
    transcript up to the occurrence's place;

@@ -65,8 +65,8 @@ one or more instructions. Each time a routine is executed, its sequence
 of instructions is executed. When a sequence of instructions is
 executed, its instructions are executed in order, each one once, unless
 one fails, as the section on failure describes; a `return` or an `exit`
-element ends the execution early; or the execution is suspended at a
-`yield` element and not resumed. No instruction follows a `return` or an
+element ends the sequence early; or the task suspends at a `yield`
+element and no input resumes it. No instruction follows a `return` or an
 `exit` element in the same sequence of instructions.
 
 ## Parameters
@@ -301,7 +301,7 @@ failure in its own `catch` elements.
 ### Return
 
 A `return` element holds no content. It ends the innermost routine call
-in the current task. Execution resumes after the corresponding `call`.
+in the current task. The task continues after the corresponding `call`.
 If there is no such call, it ends the current task, whether that task
 started in `main`, a handler or a callback. No `try` catches a `return`.
 
@@ -321,11 +321,11 @@ Other ready tasks can continue. The new turn's input resumes the task
 after the `yield`, and the text of the elements executed after it can
 refer to the input, as it can to what an instruction produced. A `say`
 element before a `yield` can ask a question, and a test after it can
-decide whether the input answers it. If no input follows, the execution
-is not resumed, and nothing fails. Where the input requires the agent to
-do other than what the prompt states, such as to skip an instruction,
-the prompt cannot be executed as it states, as where the user requires
-what a rule forbids.
+decide whether the input answers it. If no input follows, the task stays
+suspended, and nothing fails. Where the input requires the agent to do
+other than what the prompt states, such as to skip an instruction, the
+prompt cannot be executed as it states, as where the user requires what
+a rule forbids.
 
 ## Tests
 
