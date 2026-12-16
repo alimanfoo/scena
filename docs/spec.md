@@ -109,6 +109,9 @@ work. When a `do` element is executed, the agent does the work, and uses
 its judgement as to how. If the work is not achieved, the `do` element
 fails, as the section on failure describes.
 
+By convention, a `do` element states work whose result can be seen, and
+deliberation is expressed in a `think` element.
+
 ### Say
 
 A `say` element is an instruction that holds text describing something
@@ -118,6 +121,15 @@ thinking or in a tool call.
 
 By convention, consecutive `say` instructions in a task's execution,
 even across a branch, are expressed as one `say` element.
+
+### Think
+
+A `think` element is an instruction that holds text stating something to
+think about. Its text must contain more than white space. When it is
+executed, the agent thinks about what its text states without making a
+tool call or sending a message. Scena gives no guarantee about how the
+agent uses or retains its conclusion. A following `assert` can fail if a
+required conclusion does not hold.
 
 ### Call
 
@@ -377,9 +389,9 @@ against that element alone:
   cannot have a subagent execute the prompt, or when the subagent's
   execution ends without a report.
 
-A `say` element does not fail. Nor does a `do` element whose work the
-agent does not attempt because a rule in force forbids it: such a prompt
-cannot be executed as it states, as the section on rules says.
+A `say` or `think` element does not fail. Nor does a `do` element whose
+work the agent does not attempt because a rule in force forbids it: such
+a prompt cannot be executed as it states, as the section on rules says.
 
 When an element fails, what is left of the innermost sequence of
 instructions that holds it is not executed, and the failure propagates

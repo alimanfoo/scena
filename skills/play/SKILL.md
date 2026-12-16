@@ -46,6 +46,11 @@ assistant text before starting the next instruction, including when the
 `say` is the first instruction of a routine. Then carry on with your
 work.
 
+## think
+
+At a `think`, think about what its text states without calling a tool or
+sending a message. Then continue with the next instruction.
+
 ## call
 
 At a `call`, bind each parameter before starting the routine. A

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<prompt>
+  <routine name="main">
+    <for-all>
+      <items select="The proposed changes."/>
+      <think>Consider the implications of the current change.</think>
+    </for-all>
+  </routine>
+</prompt>
