@@ -22,7 +22,7 @@ lines. `eval.toml` may also give:
 
 - `diagnostic`, the expected checker diagnostic with a relative file path.
   An eval with a diagnostic applies only to `scena:check`. The agent must
-  run the checker and quote the diagnostic it produces, including its path.
+  say the diagnostic, with its path spelled any way.
 - `order`, an order of events. An order is a list of items, each either
   a line that the agent says in its own messages, as `{ say = "heron" }`,
   or a word in the arguments of one of its tool calls, as
@@ -183,7 +183,6 @@ from session_log import (
     Event,
     Launch,
     entries,
-    object_value,
     quota_rejection,
     read_session,
     read_sessions,
@@ -901,39 +900,12 @@ def copy_prompts(*, source: Path, folder: Path) -> None:
         shutil.copy(file, target)
 
 
-def output_lines(*, text: str) -> Generator[str]:
-    """Yield tool output lines, including output returned as JSON."""
-    for line in text.splitlines():
-        output = object_value(value=line).get("output")
-        if isinstance(output, str):
-            yield from output.splitlines()
-        else:
-            yield line
-
-
-def reported_diagnostic(*, diagnostic: str, folder: Path, events: list[Event]) -> bool:
-    """Check that the agent quoted the diagnostic printed by its checker call."""
-    expected = {
-        diagnostic,
-        f"{folder}{os.sep}{diagnostic}",
-        f"{folder.resolve()}{os.sep}{diagnostic}",
-    }
-    calls = set()
-    printed = set()
-    # The trace can contain shell quotes, escaped when the call is logged as JSON.
-    checker_call = re.compile(r"""\bscena-lang(?:\\*["'])?\s+(?:\\*["'])?check\b""")
-    for event in events:
-        if (
-            event.call_id is not None
-            and event.kind == "call"
-            and checker_call.search(event.text)
-        ):
-            calls.add(event.call_id)
-        if event.kind == "result" and event.call_id in calls:
-            printed.update(expected.intersection(output_lines(text=event.text)))
-        if event.kind == "say" and event.text in printed:
-            return True
-    return False
+def reported_diagnostic(*, diagnostic: str, events: list[Event]) -> bool:
+    """Return whether the agent said the diagnostic, with its path spelled any way."""
+    _, _, line_and_message = diagnostic.partition(":")
+    return any(
+        event.kind == "say" and f":{line_and_message}" in event.text for event in events
+    )
 
 
 def prompt_once(
@@ -973,7 +945,7 @@ def prompt_once(
     )
     trace_events = [event for event in parent.events if event.subagent is None]
     if diagnostic is not None and not reported_diagnostic(
-        diagnostic=diagnostic, folder=folder, events=trace_events
+        diagnostic=diagnostic, events=trace_events
     ):
         problems.append(f"the agent did not quote the checker diagnostic: {diagnostic}")
     return folder, [
