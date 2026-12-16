@@ -94,12 +94,12 @@ the truth value of a test, the list that the `items` element of a
 By convention, text that the agent must write or say exactly, on one
 line, is in double quotes, so that it cannot be read as part of the
 sentence: `Add the heading "Release notes" to README.md.`, for instance.
-Code, such as a command or a path, is a Markdown code span, in
-backticks. Text whose line breaks and indentation must be kept, such as
-several lines of code, or several lines that the agent must write
-exactly, is a Markdown fenced code block. A literal value is not in
-quotes, since it is the value itself. A `select` attribute whose text
-holds double quotes is delimited with single quotes:
+Code, such as a command, is a Markdown code span, in backticks. Text
+whose line breaks and indentation must be kept, such as several lines of
+code, or several lines that the agent must write exactly, is a Markdown
+fenced code block. A literal value is not in quotes, since it is the
+value itself. A `select` attribute whose text holds double quotes is
+delimited with single quotes:
 `select='the line after "start" in log.txt'`.
 
 ### Do
