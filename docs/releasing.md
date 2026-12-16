@@ -24,7 +24,10 @@ maintainer asks for one.
 A version has three parts, `major.minor.patch`. Scena's interface is
 what a user relies on from one release to the next: the language, as the
 specification defines it, the names of the skills, the plugin's install
-ID, `scena@scena`, and the harnesses that the plugin runs on.
+ID, `scena@scena`, and the harnesses that the plugin runs on. It also
+includes the distribution and command name `scena-lang`, its
+subcommands, options, output formats and exit statuses, and the
+pre-commit hook IDs `scena-format` and `scena-check`.
 
 The major part stays 0 while the language is built, until the maintainer
 judges it stable and releases 1.0.0. Until then, a release takes the

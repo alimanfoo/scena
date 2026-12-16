@@ -78,6 +78,40 @@ access.
 **Success guarantee:** the named files follow the layout convention and
 retain the same instructions and literal values.
 
+## Format and check prompts on commit
+
+### Goal
+
+Keep a Git repository's Scena prompts formatted and valid.
+
+### Preconditions
+
+The user has pre-commit and Python 3.12 or later. The first hook run may
+need network access to install the hook environment.
+
+1. The user configures `scena-format` and `scena-check` from a Scena
+   release tag and installs the pre-commit hook in their repository.
+2. The user stages changes to `.scena.xml` files and attempts a commit.
+3. `scena-format` formats the staged prompts in place. `scena-check`
+   checks the prompts and their includes and subagent files.
+4. The commit proceeds when the files need no formatting and the checker
+   reports no errors.
+
+### Extensions
+
+- **2a. The user wants to run the tools directly.** The user calls
+  `scena-lang format` or `scena-lang check` with the paths to process,
+  or omits the paths to search the working directory.
+- **3a. The formatter rewrites a file or a hook reports an error.**
+  Pre-commit stops the commit and reports the changes or errors. The
+  user reviews the changes, fixes any errors, stages the files again and
+  retries.
+
+### Success guarantee
+
+The prompts processed by the hooks follow the layout convention and pass
+the checker. This use case requires no agent or Scena plugin.
+
 ## Play a prompt
 
 **Goal:** an agent executes a prompt.
