@@ -60,11 +60,12 @@ eval states:
   active, before the join, and no more than its `peak` were active at
   once.
 
-The runner checks every confirmed launch's mode regardless of the expected
-counts. Under Claude Code, a launch must use the Agent tool with a fresh
-agent and a task that invokes `scena:play`. Under Codex, a launch must use
-`spawn_agent` with none of the launching agent's history. Codex encrypts the
-task in its log, so the runner only checks the mode.
+The runner measures a launch with readable task text when the task
+names one of the prompt files copied into the run. For encrypted
+Codex v2 launches, the transcript holds ciphertext in place of the
+task text, so the runner cannot match it to a copied prompt. It still
+counts those launches and checks their `fork_turns`. The fresh-session
+check applies to each confirmed launch, regardless of expected counts.
 
 Codex's log records each item of a response apart, so under Codex the
 check of tool calls in one response cannot fail. The events of a subagent
@@ -889,15 +890,18 @@ def new_folder(*, parent: Path) -> Path:
     return Path(tempfile.mkdtemp(dir=parent, prefix=""))
 
 
-def copy_prompts(*, source: Path, folder: Path) -> None:
+def copy_prompts(*, source: Path, folder: Path) -> list[Path]:
     """Copy each prompt file in a folder into another, at the same path.
 
-    A prompt file is one whose name ends in `.scena.xml`.
+    Return the copied paths of files whose names end in `.scena.xml`.
     """
+    copied = []
     for file in source.rglob(f"*{SUFFIX}"):
         target = folder / file.relative_to(source)
         target.parent.mkdir(parents=True, exist_ok=True)
         shutil.copy(file, target)
+        copied.append(target)
+    return copied
 
 
 def reported_diagnostic(*, diagnostic: str, events: list[Event]) -> bool:
@@ -923,7 +927,7 @@ def prompt_once(
     diagnostic = evaluation.diagnostic
     skill = "check" if diagnostic is not None else "play"
     folder = new_folder(parent=out)
-    copy_prompts(source=source, folder=folder)
+    prompts = copy_prompts(source=source, folder=folder)
     if evaluation.work is not None:
         shutil.copy(EVALS / "fixtures" / "work.py", folder)
     prompt = folder / PROMPT
@@ -941,7 +945,10 @@ def prompt_once(
     ):
         problems.append(f"{PROMPT} changed during the check")
     parent, *children = read_sessions(
-        stream=trace(folder=folder), child_streams=child_logs(folder=folder)
+        stream=trace(folder=folder),
+        child_streams=child_logs(folder=folder),
+        folder=folder,
+        prompts=prompts,
     )
     trace_events = [event for event in parent.events if event.subagent is None]
     if diagnostic is not None and not reported_diagnostic(
