@@ -1,13 +1,4 @@
 <prompt>
-  <routine name="main">
-    <call routine="log-item">
-      <with-param name="item">kettle</with-param>
-    </call>
-    <call routine="log-item">
-      <with-param name="item">violet</with-param>
-    </call>
-  </routine>
-
   <routine name="append-word">
     <param name="word"/>
     <do>Append the word in `word` as a new line to `log.txt`.</do>
@@ -17,6 +8,15 @@
     <param name="item"/>
     <call routine="append-word">
       <with-param name="word" select="the value of item"/>
+    </call>
+  </routine>
+
+  <routine name="main">
+    <call routine="log-item">
+      <with-param name="item">kettle</with-param>
+    </call>
+    <call routine="log-item">
+      <with-param name="item">violet</with-param>
     </call>
   </routine>
 </prompt>

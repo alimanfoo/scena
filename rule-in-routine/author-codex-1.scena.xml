@@ -9,7 +9,8 @@
     </rule>
     <do>
       Append one line containing only the lowercase name of a primary
-      colour of light to `log.txt`, preferring "red" when permitted.
+      colour of light to `log.txt`, preferring "red" if permitted by the
+      rules in force.
     </do>
   </routine>
 </prompt>

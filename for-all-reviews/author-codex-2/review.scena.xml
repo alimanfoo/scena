@@ -2,9 +2,8 @@
   <routine name="main">
     <param name="pr"/>
     <do>
-      Review pull request pr by reading the first line of `pr.txt`,
-      where pr is the pull request number.
+      Read the first line of the file named by pr followed by `.txt`.
     </do>
-    <say>Report only the word on that first line.</say>
+    <say>Report the word read from that first line.</say>
   </routine>
 </prompt>

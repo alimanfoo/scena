@@ -2,9 +2,13 @@
   <routine name="main">
     <param name="pr"/>
     <do>
-      Read the first line of the file named by pr followed by ".txt",
-      such as `42.txt` for 42. That line holds one word.
+      Read the first line of the file `{pr}.txt`, where {pr} is the
+      value of the parameter pr, so that for pull request 42 the file is
+      `42.txt`.
     </do>
-    <say>Report only that word, exactly as written on that line.</say>
+    <say>
+      Report only the word on that first line, in lowercase, and nothing
+      else.
+    </say>
   </routine>
 </prompt>

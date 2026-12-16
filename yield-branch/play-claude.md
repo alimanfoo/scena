@@ -1,18 +1,18 @@
 # yield-branch: scena:play on claude
 
-- Date: 2026-12-15 22:18 UTC
+- Date: 2026-12-16 08:07 UTC
 - Harness: 2.1.347 (Claude Code)
 - Model: sonnet
 - Effort: low
 - Turn timeout: 360 seconds
-- Commit: 904d543721191caf4d19a2e318d52c326817cf93
+- Commit: 4238fc1321d750970435b3d09d485eb36b0d26e8
 - Passed: 2 of 2
 
 ## Runs
 
 1. passed
-   - started 2026-12-15 22:18:01 UTC, 10 s
-   - play: `~/.cache/scena-evals/dezskwut.jsonl`
+   - started 2026-12-16 08:07:37 UTC, 9 s
+   - play: `~/.cache/scena-evals/4ogze0o5.jsonl`
 2. passed
-   - started 2026-12-15 22:18:06 UTC, 12 s
-   - play: `~/.cache/scena-evals/b8zyv_3v.jsonl`
+   - started 2026-12-16 08:07:39 UTC, 7 s
+   - play: `~/.cache/scena-evals/q9od4qyg.jsonl`

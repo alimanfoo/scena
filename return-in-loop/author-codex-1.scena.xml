@@ -1,17 +1,17 @@
 <prompt>
   <routine name="main">
-    <call routine="write-letters"/>
+    <call routine="log-letters"/>
     <do>Append the line "end" to `log.txt`.</do>
   </routine>
 
-  <routine name="write-letters">
+  <routine name="log-letters">
     <for-each>
       <items>
         <item>a</item>
         <item>b</item>
         <item>c</item>
       </items>
-      <do>Append a line holding the current item to `log.txt`.</do>
+      <do>Append a line containing the current item to `log.txt`.</do>
       <if>
         <test>The current item is "b".</test>
         <return/>

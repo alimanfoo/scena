@@ -1,0 +1,13 @@
+<prompt>
+  <routine name="main">
+    <do>
+      Append the following lines to `log.txt`, in order:
+
+      ```
+      A
+      B
+      C
+      ```
+    </do>
+  </routine>
+</prompt>

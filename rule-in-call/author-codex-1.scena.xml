@@ -2,7 +2,7 @@
   <routine name="append-colour">
     <do>
       Append one line to `log.txt` containing only the lowercase name of
-      a primary colour of light, preferring "red" when permitted.
+      a primary colour of light. Prefer "red" when permitted.
     </do>
   </routine>
 

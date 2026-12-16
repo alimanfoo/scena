@@ -1,7 +1,7 @@
 <prompt>
   <routine name="append-word">
     <param name="word"/>
-    <do>Append the line word to `log.txt`.</do>
+    <do>Append a line holding word to `log.txt`.</do>
   </routine>
 
   <routine name="main">
@@ -10,9 +10,9 @@
       `colours.txt`.
     </do>
     <if>
-      <test>`colours.txt` exists</test>
+      <test>`colours.txt` exists.</test>
       <for-each>
-        <items select="the lines of colours.txt, in order"/>
+        <items select="the lines of `colours.txt`"/>
         <call routine="append-word">
           <with-param name="word" select="the line"/>
         </call>

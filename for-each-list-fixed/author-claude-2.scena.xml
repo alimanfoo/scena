@@ -5,10 +5,10 @@
       `colours.txt`.
     </do>
     <for-each>
-      <items select="the lines of colours.txt as it is now"/>
+      <items select="the lines of `colours.txt` as it is after the first instruction, before any line is appended to it"/>
       <do>Append the line "grey" to `colours.txt`.</do>
       <do>
-        Append the item, the line of this iteration, to `log.txt`.
+        Append the item of this iteration, the line, to `log.txt`.
       </do>
     </for-each>
     <do>Append the line "end" to `log.txt`.</do>

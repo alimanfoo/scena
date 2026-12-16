@@ -1,4 +1,3 @@
-<?xml version="1.0"?>
 <prompt>
   <routine name="main">
     <for-all max-concurrent="2">
@@ -8,10 +7,13 @@
         <item>coral</item>
       </items>
       <do>
-        Run the command `./work.py` with the current item as its only
-        argument.
+        Run the command `./work.py` with the current word as its only
+        argument, and wait for it to finish.
       </do>
     </for-all>
-    <do>Run the exact command `./work.py joined`.</do>
+    <do>
+      Run the exact command `./work.py joined`, where `joined` is a
+      literal word.
+    </do>
   </routine>
 </prompt>

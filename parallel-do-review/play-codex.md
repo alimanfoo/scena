@@ -1,22 +1,22 @@
 # parallel-do-review: scena:play on codex
 
-- Date: 2026-12-15 22:18 UTC
+- Date: 2026-12-16 08:08 UTC
 - Harness: codex-cli 0.177.4
 - Model: gpt-6.1-terra
 - Effort: low
 - Turn timeout: 360 seconds
-- Commit: 904d543721191caf4d19a2e318d52c326817cf93
+- Commit: 4238fc1321d750970435b3d09d485eb36b0d26e8
 - Passed: 2 of 2
 
 ## Runs
 
 1. passed
-   - started 2026-12-15 22:17:41 UTC, 25 s
-   - play: `~/.cache/scena-evals/x3w2crxo.log.jsonl`
-     - subagent: `~/.cache/scena-evals/x3w2crxo.01a27bc8-9144-7dd2-b033-9fcd776a6641.log.jsonl`
-     - subagent: `~/.cache/scena-evals/x3w2crxo.01a27bc8-99fb-7402-9268-0c234bca9837.log.jsonl`
+   - started 2026-12-16 08:07:44 UTC, 27 s
+   - play: `~/.cache/scena-evals/cbgsrxp8.log.jsonl`
+     - subagent: `~/.cache/scena-evals/cbgsrxp8.01a27de4-c2cb-7363-844a-f066db636359.log.jsonl`
+     - subagent: `~/.cache/scena-evals/cbgsrxp8.01a27de4-ca9e-7781-93b4-85a3a36a9cc7.log.jsonl`
 2. passed
-   - started 2026-12-15 22:17:45 UTC, 24 s
-   - play: `~/.cache/scena-evals/2kh_kydu.log.jsonl`
-     - subagent: `~/.cache/scena-evals/2kh_kydu.01a27bc8-978c-7633-96d6-2edae24b2446.log.jsonl`
-     - subagent: `~/.cache/scena-evals/2kh_kydu.01a27bc8-a0d1-74f2-875f-659a15a661f0.log.jsonl`
+   - started 2026-12-16 08:07:45 UTC, 23 s
+   - play: `~/.cache/scena-evals/k3dlgobq.log.jsonl`
+     - subagent: `~/.cache/scena-evals/k3dlgobq.01a27de4-be0b-7ae1-a3f4-ac78b3338c47.log.jsonl`
+     - subagent: `~/.cache/scena-evals/k3dlgobq.01a27de4-c9b8-7aa1-92d8-33d4f439e28e.log.jsonl`

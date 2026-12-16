@@ -13,15 +13,16 @@
         </do>
       </for-all>
       <catch>
-        <do>Record the iteration failures for reporting.</do>
+        <do>
+          Run the exact command `./work.py joined` and wait for it to
+          finish.
+        </do>
+        <return/>
       </catch>
     </try>
     <do>
       Run the exact command `./work.py joined` and wait for it to
       finish.
     </do>
-    <say>
-      Report the commands' outcomes, including any iteration failures.
-    </say>
   </routine>
 </prompt>

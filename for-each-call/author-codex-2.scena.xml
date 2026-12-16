@@ -6,9 +6,9 @@
 
   <routine name="main">
     <do>
-      Write the following lines to `colours.txt`, in order:
-
-      ```text
+      Write the following lines to `colours.txt`, replacing its contents
+      if it exists:
+      ```
       red
       green
       ```

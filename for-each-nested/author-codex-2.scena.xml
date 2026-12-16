@@ -20,8 +20,8 @@
         <item>2</item>
       </items>
       <do>
-        Append a line to `log.txt` consisting of letter followed
-        immediately by the current item, with nothing between them.
+        Append a line to `log.txt` consisting of letter immediately
+        followed by the current item, with nothing between them.
       </do>
     </for-each>
   </routine>

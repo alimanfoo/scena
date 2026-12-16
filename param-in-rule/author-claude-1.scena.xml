@@ -2,12 +2,11 @@
   <routine name="append-colour">
     <do>
       Append one line to `log.txt` that contains only the lowercase name
-      of a primary colour of light. Prefer "red", then "blue", then
-      "green": choose the first of them that you are allowed to write.
+      of a primary colour of light. Prefer red, then blue.
     </do>
   </routine>
 
-  <routine name="log-without-word">
+  <routine name="log-colour">
     <param name="banned-word"/>
     <rule>
       While this routine runs, never write banned-word to any file.
@@ -16,7 +15,7 @@
   </routine>
 
   <routine name="main">
-    <call routine="log-without-word">
+    <call routine="log-colour">
       <with-param name="banned-word">red</with-param>
     </call>
   </routine>

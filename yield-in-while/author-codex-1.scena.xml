@@ -2,17 +2,17 @@
   <routine name="main">
     <while limit="3">
       <test>
-        The user has not yet replied to a colour request in this routine
-        with the name of a colour.
+        The user has not yet replied to a request in this routine with
+        the name of a colour.
       </test>
-      <do>Append the line "asked" to `log.txt`.</do>
+      <do>Append "asked" as a line of its own to `log.txt`.</do>
       <say>Ask the user which colour to record.</say>
       <yield/>
     </while>
     <if>
       <test>
-        The user has replied to a colour request in this routine with
-        the name of a colour.
+        The user has replied to a request in this routine with the name
+        of a colour.
       </test>
       <do>
         Append the colour the user named to `log.txt` as a line of its

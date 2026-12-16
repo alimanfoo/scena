@@ -1,15 +1,18 @@
 # check-invalid-prompt: scena:check on claude
 
-- Date: 2026-12-16 01:56 UTC
+- Date: 2026-12-16 08:03 UTC
 - Harness: 2.1.347 (Claude Code)
 - Model: sonnet
 - Effort: low
 - Turn timeout: 360 seconds
-- Commit: a84d740680d4910a6557cb02638be34da9e43e66
-- Passed: 1 of 1
+- Commit: 4238fc1321d750970435b3d09d485eb36b0d26e8
+- Passed: 2 of 2
 
 ## Runs
 
 1. passed
-   - started 2026-12-16 01:56:11 UTC, 5 s
-   - check: `/private/tmp/scena-GH174-evals.j5gMmb/retry-claude-check/x8mh2bwa.jsonl`
+   - started 2026-12-16 08:03:12 UTC, 7 s
+   - check: `~/.cache/scena-evals/eylmkl_2.jsonl`
+2. passed
+   - started 2026-12-16 08:03:12 UTC, 7 s
+   - check: `~/.cache/scena-evals/u9jvannw.jsonl`

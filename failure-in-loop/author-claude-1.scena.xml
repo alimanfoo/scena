@@ -3,7 +3,13 @@
     <do>Write the line "alpha" to `a.txt`.</do>
     <do>Write the line "gamma" to `c.txt`.</do>
     <do>
-      Write the lines "a.txt", "missing.txt" and "c.txt" to `files.txt`.
+      Write these lines to `files.txt`:
+
+      ```
+      a.txt
+      missing.txt
+      c.txt
+      ```
     </do>
     <try>
       <for-each>

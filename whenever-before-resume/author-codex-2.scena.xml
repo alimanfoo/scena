@@ -1,6 +1,6 @@
 <prompt>
   <whenever>
-    <test>The user message is exactly "ping".</test>
+    <test>The user message starting the turn is exactly "ping".</test>
     <do>Append the line "handled" to `log.txt`.</do>
   </whenever>
 

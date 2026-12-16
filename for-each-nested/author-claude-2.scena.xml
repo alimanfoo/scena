@@ -1,4 +1,3 @@
-<?xml version="1.0" encoding="UTF-8"?>
 <prompt>
   <routine name="main">
     <for-each>
@@ -6,17 +5,24 @@
         <item>a</item>
         <item>b</item>
       </items>
-      <for-each>
-        <items>
-          <item>1</item>
-          <item>2</item>
-        </items>
-        <do>
-          Append a line to `log.txt` that holds the letter, then the
-          digit, with nothing between them.
-        </do>
-      </for-each>
+      <call routine="log-letter">
+        <with-param name="letter" select="the letter of the current iteration"/>
+      </call>
     </for-each>
     <do>Append the line "end" to `log.txt`.</do>
+  </routine>
+
+  <routine name="log-letter">
+    <param name="letter"/>
+    <for-each>
+      <items>
+        <item>1</item>
+        <item>2</item>
+      </items>
+      <do>
+        Append a line to `log.txt` that holds the value of letter, then
+        the digit of this iteration, with nothing between them.
+      </do>
+    </for-each>
   </routine>
 </prompt>

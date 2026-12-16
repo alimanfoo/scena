@@ -13,7 +13,11 @@
         </do>
       </for-all>
       <catch>
-        <say>Report the iteration failures.</say>
+        <do>
+          Run the exact command `./work.py joined` and wait for it to
+          finish.
+        </do>
+        <return/>
       </catch>
     </try>
     <do>

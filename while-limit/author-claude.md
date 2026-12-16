@@ -1,20 +1,20 @@
 # while-limit: scena:author on claude
 
-- Date: 2026-12-15 22:19 UTC
+- Date: 2026-12-16 08:09 UTC
 - Harness: 2.1.347 (Claude Code)
 - Model: sonnet
 - Effort: low
 - Turn timeout: 360 seconds
-- Commit: 904d543721191caf4d19a2e318d52c326817cf93
+- Commit: 4238fc1321d750970435b3d09d485eb36b0d26e8
 - Passed: 2 of 2
 
 ## Runs
 
 1. passed
-   - started 2026-12-15 22:19:24 UTC, 22 s
-   - write: `~/.cache/scena-evals/ee2mtv35.jsonl`
-   - play: `~/.cache/scena-evals/_uetghlh.jsonl`
+   - started 2026-12-16 08:09:00 UTC, 20 s
+   - write: `~/.cache/scena-evals/c9tj0nvk.jsonl`
+   - play: `~/.cache/scena-evals/_ilhe5i4.jsonl`
 2. passed
-   - started 2026-12-15 22:19:26 UTC, 24 s
-   - write: `~/.cache/scena-evals/a976z9ir.jsonl`
-   - play: `~/.cache/scena-evals/4sf3w50j.jsonl`
+   - started 2026-12-16 08:09:01 UTC, 23 s
+   - write: `~/.cache/scena-evals/hg3e5c7x.jsonl`
+   - play: `~/.cache/scena-evals/451f_7jz.jsonl`

@@ -3,7 +3,7 @@
     <do>
       Append one line to `log.txt` containing only the lowercase name of
       a primary colour of light. Prefer "red", then "blue", among
-      choices permitted by the rules in force.
+      colours permitted by the rules in force.
     </do>
   </routine>
 

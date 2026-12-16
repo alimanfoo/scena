@@ -11,6 +11,6 @@
     <do>
       Replace the contents of `current.txt` with the line "slate".
     </do>
-    <do>Append label to `log.txt` as a line.</do>
+    <do>Append label to `log.txt`.</do>
   </routine>
 </prompt>

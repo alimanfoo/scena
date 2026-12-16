@@ -1,16 +1,20 @@
 # routine-main: scena:author on claude
 
-- Date: 2026-12-16 01:56 UTC
+- Date: 2026-12-16 08:07 UTC
 - Harness: 2.1.347 (Claude Code)
 - Model: sonnet
 - Effort: low
 - Turn timeout: 360 seconds
-- Commit: a84d740680d4910a6557cb02638be34da9e43e66
-- Passed: 1 of 1
+- Commit: 4238fc1321d750970435b3d09d485eb36b0d26e8
+- Passed: 2 of 2
 
 ## Runs
 
 1. passed
-   - started 2026-12-16 01:56:11 UTC, 14 s
-   - write: `/private/tmp/scena-GH174-evals.j5gMmb/retry-claude-author/10svjvi8.jsonl`
-   - play: `/private/tmp/scena-GH174-evals.j5gMmb/retry-claude-author/vwlcpv57.jsonl`
+   - started 2026-12-16 08:07:09 UTC, 20 s
+   - write: `~/.cache/scena-evals/q5chduzj.jsonl`
+   - play: `~/.cache/scena-evals/3pt9m1sh.jsonl`
+2. passed
+   - started 2026-12-16 08:07:12 UTC, 13 s
+   - write: `~/.cache/scena-evals/4t1tye5g.jsonl`
+   - play: `~/.cache/scena-evals/92vexd7o.jsonl`

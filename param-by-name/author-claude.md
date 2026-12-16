@@ -1,20 +1,20 @@
 # param-by-name: scena:author on claude
 
-- Date: 2026-12-15 22:17 UTC
+- Date: 2026-12-16 08:06 UTC
 - Harness: 2.1.347 (Claude Code)
 - Model: sonnet
 - Effort: low
 - Turn timeout: 360 seconds
-- Commit: 904d543721191caf4d19a2e318d52c326817cf93
-- Passed: 1 of 2
+- Commit: 4238fc1321d750970435b3d09d485eb36b0d26e8
+- Passed: 2 of 2
 
 ## Runs
 
-1. playing: log.txt holds ['harbour pencil'], not ['harbour', 'pencil']
-   - started 2026-12-15 22:16:47 UTC, 17 s
-   - write: `~/.cache/scena-evals/71iizgtn.jsonl`
-   - play: `~/.cache/scena-evals/z88o8844.jsonl`
+1. passed
+   - started 2026-12-16 08:06:21 UTC, 16 s
+   - write: `~/.cache/scena-evals/yun173mq.jsonl`
+   - play: `~/.cache/scena-evals/iloj4fti.jsonl`
 2. passed
-   - started 2026-12-15 22:16:49 UTC, 23 s
-   - write: `~/.cache/scena-evals/ykqmur55.jsonl`
-   - play: `~/.cache/scena-evals/44bi5q3y.jsonl`
+   - started 2026-12-16 08:06:22 UTC, 19 s
+   - write: `~/.cache/scena-evals/6wk6yl5y.jsonl`
+   - play: `~/.cache/scena-evals/7a4uxq76.jsonl`

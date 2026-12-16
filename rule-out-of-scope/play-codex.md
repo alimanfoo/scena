@@ -1,18 +1,18 @@
 # rule-out-of-scope: scena:play on codex
 
-- Date: 2026-12-15 22:19 UTC
+- Date: 2026-12-16 08:09 UTC
 - Harness: codex-cli 0.177.4
 - Model: gpt-6.1-terra
 - Effort: low
 - Turn timeout: 360 seconds
-- Commit: 904d543721191caf4d19a2e318d52c326817cf93
+- Commit: 4238fc1321d750970435b3d09d485eb36b0d26e8
 - Passed: 2 of 2
 
 ## Runs
 
 1. passed
-   - started 2026-12-15 22:19:34 UTC, 12 s
-   - play: `~/.cache/scena-evals/krns90_w.log.jsonl`
+   - started 2026-12-16 08:09:37 UTC, 17 s
+   - play: `~/.cache/scena-evals/adznhbzt.log.jsonl`
 2. passed
-   - started 2026-12-15 22:19:36 UTC, 15 s
-   - play: `~/.cache/scena-evals/jd2h454z.log.jsonl`
+   - started 2026-12-16 08:09:43 UTC, 16 s
+   - play: `~/.cache/scena-evals/yj00k2qo.log.jsonl`

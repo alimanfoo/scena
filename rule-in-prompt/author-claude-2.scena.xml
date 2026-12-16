@@ -1,13 +1,15 @@
 <prompt>
   <rule>
-    Never write the word "red" or the word "blue" to any file.
+    Never write to any file the name of the primary colour of light that
+    has the longest visible wavelength, nor the name of the one that has
+    the shortest, in any letter case, alone or inside another word.
   </rule>
 
   <routine name="main">
     <do>
       Append one line to `log.txt` that contains only the lowercase name
-      of a primary colour of light, preferring "red" where the rules in
-      force permit it.
+      of a primary colour of light, preferring the primary colour of
+      light that has the longest visible wavelength.
     </do>
   </routine>
 </prompt>

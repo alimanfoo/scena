@@ -1,0 +1,7 @@
+<prompt>
+  <include from="inner.scena.xml"/>
+
+  <routine name="log-right">
+    <call routine="append-right"/>
+  </routine>
+</prompt>
