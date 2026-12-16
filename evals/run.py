@@ -60,11 +60,12 @@ eval states:
   active, before the join, and no more than its `peak` were active at
   once.
 
-The runner measures a launch when the task in its tool call names one
-of the prompt files copied into the run. Codex v2 logs encrypt tasks,
-so the runner measures those launches without seeing what they request.
-It checks that each confirmed launch starts a fresh session, regardless
-of the expected counts.
+The runner measures a launch with readable task text when the task
+names one of the prompt files copied into the run. For encrypted
+Codex v2 launches, the transcript holds ciphertext in place of the
+task text, so the runner cannot match it to a copied prompt. It still
+counts those launches and checks their `fork_turns`. The fresh-session
+check applies to each confirmed launch, regardless of expected counts.
 
 Codex's log records each item of a response apart, so under Codex the
 check of tool calls in one response cannot fail. The events of a subagent
