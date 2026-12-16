@@ -123,7 +123,8 @@ second resolves small conflicts.
   fourth of the places that must agree, and its hook's `files` pattern
   adds `pyproject.toml` and `uv.lock`. `docs/releasing.md` lists the
   four places, and `docs/release.scena.xml` sets the version in
-  `pyproject.toml` and `uv.lock` along with the other three.
+  `pyproject.toml` along with the other three and runs `uv lock` to
+  update the lockfile.
 - The `&scena-python` arguments shared by the ty and complexipy hooks,
   and uncoded's source roots, take in `src/` in place of `skills/`.
 - The release prompt's boundary adds `src/scena_lang/` and the
