@@ -216,10 +216,10 @@ machine-readable output formats, and reading a prompt from stdin.
 2. The release evals and review run as today.
 3. The `Build package` job in CI builds the sdist and wheel with
    `uv build` on every pull request and is part of the required checks.
-   After the merge, pushing `v<version>` runs the same build, checks the
-   versions of both distributions against the tag, and passes them to
-   the `Publish to PyPI` job. That job uses trusted publishing with no
-   stored token.
+   After the merge, pushing `v<version>` checks that the tagged commit
+   is on main, runs the same build, and checks both distributions
+   against the tag. The `Publish to PyPI` job receives the distributions
+   and uses trusted publishing with no stored token.
 4. The release prompt waits for the tagged CI run, confirms that the
    version is on PyPI, then publishes the GitHub release.
 

@@ -49,12 +49,13 @@ environment in GitHub and register a
 [pending trusted publisher](https://docs.pypi.org/trusted-publishers/creating-a-project-through-oidc/)
 on PyPI. Set the project name to `scena-lang`, the owner to `alimanfoo`,
 the repository to `scena`, the workflow filename to `ci.yml`, and the
-environment to `pypi`.
+environment to `pypi`. In the environment's deployment policy, allow
+only tags matching `v*`.
 
 Pushing the release tag starts the publishing jobs in CI. The workflow
-checks that the built distributions match the tag and publishes them
-using trusted publishing. The release prompt waits for the workflow and
-confirms the version is on PyPI before publishing the GitHub release. If
-publishing fails, resolve the cause and rerun the failed jobs for the
-same tag. Plugin and pre-commit installations use the release tag
-directly.
+checks that the tagged commit is on main and the built distributions
+match the tag, then publishes them using trusted publishing. The release
+prompt waits for the workflow and confirms the version is on PyPI before
+publishing the GitHub release. If publishing fails, resolve the cause
+and rerun the failed jobs for the same tag. Plugin and pre-commit
+installations use the release tag directly.

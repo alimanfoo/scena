@@ -111,12 +111,14 @@ repos:
       - id: format-prompts
         name: format prompts
         entry: uv run scena-lang format
+        args: [--]
         language: system
         files: &scena-xml \.scena\.xml$
         exclude: ^tests/(schema/invalid|check)/
       - id: check-prompts
         name: check prompts
         entry: uv run scena-lang check
+        args: [--]
         language: system
         files: *scena-xml
         require_serial: true

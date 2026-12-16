@@ -57,6 +57,10 @@ repos:
       - id: scena-check
 ```
 
+If pre-commit selects an older Python, set
+`language_version: python3.12` on each Scena hook to use an installed
+Python 3.12 interpreter.
+
 Run `pre-commit install` to enable the hooks. They process staged
 `.scena.xml` files. If `scena-format` rewrites a file, pre-commit stops
 the commit. Review and stage the formatted file, fix any diagnostics
