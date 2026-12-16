@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<prompt>
+  <routine name="main">
+    <say>The line "Race results".</say>
+    <think>
+      Work out who finished third among Ada, Ben, Cora and Dev, with no
+      ties. Ada finished before Ben. Cora finished immediately before
+      Ada. Dev finished after Cora and before Ben.
+    </think>
+    <do>
+      Write only the name you worked out to third.txt, on one line.
+    </do>
+  </routine>
+</prompt>
