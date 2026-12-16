@@ -2,6 +2,7 @@
 
 from textwrap import dedent
 
+import pytest
 from lxml import etree
 
 from scena_lang import check, cli, format_prompt
@@ -232,3 +233,73 @@ def test_keeps_an_already_formatted_file(*, tmp_path):
     assert cli.main(argv=["format", str(path)]) == 0
     assert path.read_bytes() == original
     assert path.stat().st_mtime_ns == timestamp
+
+
+@pytest.mark.parametrize(
+    "option",
+    ["--check", "--diff"],
+)
+def test_read_only_modes_leave_already_formatted_files_alone(
+    *, option, tmp_path, monkeypatch, capsys
+):
+    monkeypatch.chdir(tmp_path)
+    path = tmp_path / "prompt.scena.xml"
+    canonical = b"<prompt/>\n"
+    path.write_bytes(canonical)
+    assert cli.main(argv=["format", option]) == 0
+    assert capsys.readouterr() == ("", "")
+    assert path.read_bytes() == canonical
+
+
+def test_format_check_reports_changes_without_writing(*, tmp_path, monkeypatch, capsys):
+    monkeypatch.chdir(tmp_path)
+    path = tmp_path / "prompt.scena.xml"
+    original = b"<prompt><context>Keep me.</context></prompt>"
+    path.write_bytes(original)
+    assert cli.main(argv=["format", "--check", str(path)]) == 1
+    assert capsys.readouterr() == ("Would reformat: prompt.scena.xml\n", "")
+    assert path.read_bytes() == original
+
+
+def test_format_diff_shows_line_endings_without_writing(
+    *, tmp_path, monkeypatch, capsysbinary
+):
+    monkeypatch.chdir(tmp_path)
+    path = tmp_path / "prompt.scena.xml"
+    original = b"<prompt>\r\n<context>Keep me.</context></prompt>"
+    path.write_bytes(original)
+    assert cli.main(argv=["format", "--diff", path.name]) == 1
+    assert capsysbinary.readouterr() == (
+        b"--- prompt.scena.xml\n"
+        b"+++ prompt.scena.xml\n"
+        b"@@ -1,2 +1,3 @@\n"
+        b"-<prompt>\r\n"
+        b"-<context>Keep me.</context></prompt>\n"
+        b"\\ No newline at end of file\n"
+        b"+<prompt>\n"
+        b"+  <context>Keep me.</context>\n"
+        b"+</prompt>\n",
+        b"",
+    )
+    assert path.read_bytes() == original
+
+
+@pytest.mark.parametrize(
+    "names",
+    [("malformed.xml", "would-change.xml"), ("would-change.xml", "malformed.xml")],
+)
+def test_format_error_takes_precedence_over_changes(
+    *, names, tmp_path, monkeypatch, capsys
+):
+    monkeypatch.chdir(tmp_path)
+    malformed = tmp_path / "malformed.xml"
+    malformed.write_bytes(b"<prompt>")
+    unformatted = tmp_path / "would-change.xml"
+    unformatted.write_bytes(b"<prompt/>")
+
+    assert cli.main(argv=["format", "--check", *names]) == 2
+    captured = capsys.readouterr()
+    assert captured.out == f"Would reformat: {unformatted.name}\n"
+    assert captured.err.startswith(f"{malformed.name}: ")
+    assert malformed.read_bytes() == b"<prompt>"
+    assert unformatted.read_bytes() == b"<prompt/>"

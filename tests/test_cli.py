@@ -17,7 +17,9 @@ def test_version(*, capsys):
     assert capsys.readouterr().out == f"{version('scena-lang')}\n"
 
 
-@pytest.mark.parametrize("argv", [[], ["unknown"], ["check", "--unknown"]])
+@pytest.mark.parametrize(
+    "argv", [[], ["unknown"], ["check", "--unknown"], ["format", "--check", "--diff"]]
+)
 def test_usage_errors_exit_two(*, argv, capsys):
     with pytest.raises(SystemExit) as exit_:
         cli.main(argv=argv)

@@ -6,8 +6,10 @@ import argparse
 import os
 import subprocess
 import sys
-from enum import IntEnum
+from difflib import diff_bytes, unified_diff
+from enum import Enum, IntEnum, auto
 from importlib.metadata import version
+from io import BytesIO
 from pathlib import Path
 from shutil import which
 from typing import TYPE_CHECKING
@@ -28,6 +30,14 @@ class Status(IntEnum):
     SUCCESS = 0
     FINDINGS = 1
     FAILURE = 2
+
+
+class FormatMode(Enum):
+    """How the formatter reports a change in layout."""
+
+    WRITE = auto()
+    CHECK = auto()
+    DIFF = auto()
 
 
 def display_path(*, path: str | Path) -> str:
@@ -113,16 +123,45 @@ def check_prompts(*, files: list[Path]) -> Status:
     return Status.FINDINGS if found else Status.SUCCESS
 
 
-def format_prompts(*, files: list[Path]) -> Status:
-    """Format each named file and report errors with its path."""
+def show_diff(*, name: str, original: bytes, formatted: bytes) -> None:
+    """Print a unified diff with the input's line endings intact."""
+    label = os.fsencode(name)
+    for line in diff_bytes(
+        unified_diff,
+        BytesIO(original).readlines(),
+        BytesIO(formatted).readlines(),
+        fromfile=label,
+        tofile=label,
+    ):
+        sys.stdout.buffer.write(line)
+        if not line.endswith(b"\n"):
+            sys.stdout.buffer.write(b"\n\\ No newline at end of file\n")
+
+
+def format_file(*, path: Path, mode: FormatMode) -> Status:
+    """Compute a file's layout and write or report a change."""
+    original = path.read_bytes()
+    formatted = format_prompt.format_prompt(source=original)
+    if formatted == original:
+        return Status.SUCCESS
+    if mode is FormatMode.WRITE:
+        format_prompt.replace_prompt(path=path, content=formatted)
+        return Status.SUCCESS
+    name = display_path(path=path)
+    if mode is FormatMode.CHECK:
+        print(f"Would reformat: {name}")
+    else:
+        show_diff(name=name, original=original, formatted=formatted)
+    return Status.FINDINGS
+
+
+def format_prompts(*, files: list[Path], mode: FormatMode) -> Status:
+    """Process every named file and report formatting errors with their paths."""
     status = Status.SUCCESS
     for path in files:
         try:
-            original = path.read_bytes()
-            formatted = format_prompt.format_prompt(source=original)
-            if formatted != original:
-                format_prompt.replace_prompt(path=path, content=formatted)
-        except (OSError, ValueError, LookupError, etree.XMLSyntaxError) as error:
+            status = max(status, format_file(path=path, mode=mode))
+        except (OSError, ValueError, etree.XMLSyntaxError) as error:
             reason = error.strerror if isinstance(error, OSError) else str(error)
             print(f"{display_path(path=path)}: {reason or error}", file=sys.stderr)
             status = Status.FAILURE
@@ -135,19 +174,38 @@ def main(*, argv: Sequence[str] | None = None) -> Status:
     parser.add_argument("--version", action="version", version=version("scena-lang"))
     subcommands = parser.add_subparsers(dest="command", required=True)
     checker = subcommands.add_parser("check", help="Check Scena prompts for errors.")
-    formatter = subcommands.add_parser("format", help="Format Scena prompts in place.")
+    formatter = subcommands.add_parser(
+        "format", help="Format Scena prompts.", allow_abbrev=False
+    )
+    modes = formatter.add_mutually_exclusive_group()
+    modes.add_argument(
+        "--check",
+        action="store_const",
+        dest="mode",
+        const=FormatMode.CHECK,
+        help="Report files that would be reformatted.",
+    )
+    modes.add_argument(
+        "--diff",
+        action="store_const",
+        dest="mode",
+        const=FormatMode.DIFF,
+        help="Show a unified diff of formatting changes.",
+    )
+    formatter.set_defaults(mode=FormatMode.WRITE)
     for subcommand in (checker, formatter):
         subcommand.add_argument("paths", type=Path, nargs="*", metavar="PATH")
     args = parser.parse_args(argv)
     paths = args.paths or [Path()]
-    commands = {"check": check_prompts, "format": format_prompts}
     try:
         files = prompts(paths=paths)
-        if files:
-            return commands[args.command](files=files)
-        under = ", ".join(display_path(path=path) for path in paths)
-        print(f"No prompts found under {under}", file=sys.stderr)
+        if not files:
+            under = ", ".join(display_path(path=path) for path in paths)
+            print(f"No prompts found under {under}", file=sys.stderr)
+            return Status.SUCCESS
+        if args.command == "check":
+            return check_prompts(files=files)
+        return format_prompts(files=files, mode=args.mode)
     except Exception as error:
         print(f"{parser.prog}: {error}", file=sys.stderr)
         return Status.FAILURE
-    return Status.SUCCESS
