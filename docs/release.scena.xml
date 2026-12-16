@@ -147,9 +147,8 @@
     <assert>
       Merging the release PR into current main would leave the protected
       release inputs as they are in the revision that the evals
-      measured, or, for a patch release, would leave the specification
-      and each skill's SKILL.md as they are at the previous release's
-      tag.
+      measured, or, for a patch release, would still qualify as a patch
+      under `docs/releasing.md`.
     </assert>
     <do>
       Merge the verified release PR into main with a merge commit.

@@ -224,8 +224,7 @@ machine-readable output formats, and reading a prompt from stdin.
    version is on PyPI, then publishes the GitHub release.
 
 If the publish fails after the tag is pushed, the plugin and pre-commit
-users are unaffected, since both install from the tag. Only PyPI users
-go without the release until the failed jobs are rerun for the same tag.
+users can still install from the tag.
 
 **The release's boundary.** `docs/release.scena.xml` keeps a release
 from changing what the evals measured. Today it draws that line around
@@ -326,9 +325,6 @@ Changes:
   changes with it.
 - **The tests.** They import `scena_lang`, and coverage is measured over
   `src/scena_lang`.
-- **Releases.** `check_release.py` checks four things, a publish
-  workflow is added, and the release prompt waits for it, with its new
-  boundary.
 - **Documents.** The architecture's Schema, Checker, Formatter and
   Plugin sections are rewritten. The use cases gain a case for
   formatting and checking prompts in a repository without an agent, and
