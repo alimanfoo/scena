@@ -15,8 +15,8 @@ results before starting its successor. Never do two instructions' work
 in one tool call.
 
 The arguments after the file, `--<name> <value>`, bind the parameters of
-`main`. A value in double quotes can span lines, with `\"` for `"` and
-`\\` for `\`. If any are missing or extra, say so and execute nothing.
+`main`. A quoted value keeps its line breaks. Its only escapes are `\"`
+and `\\`. If any are missing or extra, say so and execute nothing.
 Otherwise install the handlers, then execute `main` if present. Other
 routines run only when called.
 
