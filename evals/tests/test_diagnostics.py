@@ -69,17 +69,16 @@ def test_order_matches_consecutive_words_in_one_call():
 
 @pytest.mark.parametrize("absolute", [False, True])
 @pytest.mark.parametrize("json_output", [False, True])
+@pytest.mark.parametrize("invocation", ["scena-lang check", '"scena-lang"  "check"'])
 def test_check_eval_matches_the_report_to_the_checker_result(
-    *, tmp_path, absolute, json_output
+    *, tmp_path, absolute, json_output, invocation
 ):
     diagnostic = 'prompt.scena.xml:3: no routine named "missing"'
     reported = f"{tmp_path}{os.sep}{diagnostic}" if absolute else diagnostic
     output = json.dumps({"output": reported + "\n"}) if json_output else reported
+    command = f"uvx --isolated --from /plugin {invocation} prompt.scena.xml"
     call = replace(
-        bash(
-            command="uvx --from /plugin scena-lang check prompt.scena.xml", response="1"
-        ),
-        call_id="check",
+        bash(command=json.dumps({"command": command}), response="1"), call_id="check"
     )
     result = run.Event(kind="result", text=output, response="2", call_id="check")
     say = run.Event(kind="say", text=reported, response="3")

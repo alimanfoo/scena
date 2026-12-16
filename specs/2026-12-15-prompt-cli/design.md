@@ -19,9 +19,9 @@ schema, and installs one command, `scena-lang`, with the subcommands
 `check` and `format`. It is published to PyPI from each release tag.
 
 The plugin's skills run the package from the plugin's own installed copy
-with `uvx --from <plugin folder> scena-lang …`. So the plugin always
-runs the code it ships, the evals measure the working tree, and the
-skills name no version. Other repositories run it from pre-commit,
+with `uvx --isolated --from <plugin folder> scena-lang …`. So the plugin
+always runs the code it ships, the evals measure the working tree, and
+the skills name no version. Other repositories run it from pre-commit,
 through a `.pre-commit-hooks.yaml` at the root, or from PyPI with
 `uvx scena-lang …`.
 
@@ -49,14 +49,14 @@ repository root (= plugin root = Python project root)
 
 Who reaches the package, and how:
 
-| User                                          | How it runs the package                                                                                                 |
-| --------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
-| `scena:check`, `scena:format`, `scena:author` | `uvx --from <plugin folder> scena-lang check/format …`, the folder given as a link relative to the `SKILL.md` (`../..`) |
-| This repository's hooks                       | `uv run scena-lang format` and `uv run scena-lang check`, from the dev environment                                      |
-| The eval runner                               | `uv run --project <repository> scena-lang check` on each prompt an author writes                                        |
-| The tests                                     | `import scena_lang.check`, `import scena_lang.format`; coverage over `src/scena_lang`                                   |
-| Another repository's pre-commit               | `repo: https://github.com/alimanfoo/scena`, `rev: v<version>`; pre-commit runs `pip install .` at the tag               |
-| Anyone else                                   | `uvx scena-lang …` or `pip install scena-lang`, from PyPI                                                               |
+| User                                          | How it runs the package                                                                                                            |
+| --------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| `scena:check`, `scena:format`, `scena:author` | `uvx --isolated --from <plugin folder> scena-lang check/format …`, the folder given as a link relative to the `SKILL.md` (`../..`) |
+| This repository's hooks                       | `uv run scena-lang format` and `uv run scena-lang check`, from the dev environment                                                 |
+| The eval runner                               | `uv run --project <repository> scena-lang check` on each prompt an author writes                                                   |
+| The tests                                     | `import scena_lang.check`, `import scena_lang.format`; coverage over `src/scena_lang`                                              |
+| Another repository's pre-commit               | `repo: https://github.com/alimanfoo/scena`, `rev: v<version>`; pre-commit runs `pip install .` at the tag                          |
+| Anyone else                                   | `uvx scena-lang …` or `pip install scena-lang`, from PyPI                                                                          |
 
 **The package.** The distribution is `scena-lang`, the import package
 `scena_lang`, and the command `scena-lang`. The name `scena` on PyPI
@@ -71,11 +71,12 @@ mdformat's version. The build backend is hatchling, pinned exactly in
 and the licence, as uncoded's does. The wheel carries the package with
 `scena.rng` as package data.
 
-**The plugin's copy.** `uvx --from <folder>` builds the package from the
-folder, then reuses that build until a cache key changes. By default the
-only key is `pyproject.toml`, so an edit to `src/` would not reach the
-skills, the evals or a `--plugin-dir` session. The root `pyproject.toml`
-therefore sets
+**The plugin's copy.** `uvx --isolated --from <folder>` builds the
+package from the folder, then reuses that build until a cache key
+changes. Isolation avoids writes to uv's persistent tool directory. By
+default the only key is `pyproject.toml`, so an edit to `src/` would not
+reach the skills, the evals or a `--plugin-dir` session. The root
+`pyproject.toml` therefore sets
 `[tool.uv] cache-keys = [{file = "pyproject.toml"}, {file = "src/**/*"}]`,
 and with it uvx rebuilds after each edit (both behaviours checked on a
 throwaway package). The first run needs the network, to fetch hatchling
@@ -300,7 +301,7 @@ Changes:
 - **The specification.** It says that a prompt's file is UTF-8, without
   a byte order mark: a change to the language.
 - **The skills.** `scena:check`, `scena:format` and `scena:author` run
-  `uvx --from <plugin folder> scena-lang …`.
+  `uvx --isolated --from <plugin folder> scena-lang …`.
 - **This repository's hooks.** They run `uv run scena-lang …`, and the
   check hook sets `require_serial`. `trailing-whitespace` and
   `end-of-file-fixer` lose their `.scena.xml` exclusions; the

@@ -306,7 +306,7 @@ def codex_config(*, model: str, effort: str, skill: str) -> str:
         'sandbox_mode = "workspace-write"',
     ]
     if skill in ("author", "check"):
-        # uv run fetches the checker's dependency and writes to uv's cache.
+        # uvx fetches the package's dependencies and writes to uv's cache.
         settings += [
             "[sandbox_workspace_write]",
             "network_access = true",
@@ -922,9 +922,13 @@ def reported_diagnostic(*, diagnostic: str, folder: Path, events: list[Event]) -
     }
     calls = set()
     printed = set()
+    # The trace can contain shell quotes, escaped when the call is logged as JSON.
+    checker_call = re.compile(r"""\bscena-lang(?:\\*["'])?\s+(?:\\*["'])?check\b""")
     for event in events:
-        if event.call_id is not None and matches(
-            item={"call": "scena-lang check"}, event=event
+        if (
+            event.call_id is not None
+            and event.kind == "call"
+            and checker_call.search(event.text)
         ):
             calls.add(event.call_id)
         if event.kind == "result" and event.call_id in calls:

@@ -76,10 +76,11 @@ and Codex. Its manifest is `.claude-plugin/plugin.json`.
 
 Claude Code and Codex install the repository as the plugin. The
 specification in `docs/spec.md` and the Python package ship together.
-The skills use `uvx --from` the installed plugin folder, so the checker
-that `scena:author` runs implements the specification that it reads.
-Package metadata in `pyproject.toml` pins the build and runtime
-dependencies used for that installation.
+The skills run `uvx --isolated --from` the installed plugin folder, so
+the checker that `scena:author` runs implements the specification that
+it reads. Isolation lets uv use a writable cache in a sandbox without
+access to the persistent tool directory. Package metadata in
+`pyproject.toml` pins the build and runtime dependencies.
 
 `.claude-plugin/marketplace.json` lists the plugin, so that it can be
 installed from this repository, and names the tag of its latest release,

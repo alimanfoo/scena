@@ -103,9 +103,11 @@ second resolves small conflicts.
   `src/scena_lang/`, with `scena.rng` as package data. A `cli` module
   dispatches `scena-lang check` and `scena-lang format` to today's code,
   with today's arguments, output and exit status unchanged.
-- `scena:check`, `scena:format` and `scena:author` run `uvx --from` the
-  plugin's folder (`../..` from each `SKILL.md`), followed by
-  `scena-lang …`, and `skills/*/scripts/` is removed.
+- `scena:check`, `scena:format` and `scena:author` run
+  `uvx --isolated --from` the plugin's folder (`../..` from each
+  `SKILL.md`), followed by `scena-lang …`, and `skills/*/scripts/` is
+  removed. Isolation lets the skills run in a sandbox with access to
+  uv's cache.
 - The tests import `scena_lang`, and coverage is measured over
   `src/scena_lang`.
 - These are removed: the inline `# /// script` metadata,
