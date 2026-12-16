@@ -14,6 +14,7 @@ hide content from the schema.
 from collections import defaultdict
 from collections.abc import Iterator
 from dataclasses import dataclass
+from itertools import chain
 from operator import attrgetter
 from pathlib import Path
 
@@ -511,11 +512,20 @@ def unreadable_reference(*, element: etree._Element, failure: OSError) -> Error:
     )
 
 
-def scoped_file_errors(*, element: etree._Element, path: Path) -> list[Error]:
+def scoped_files(
+    *, root: etree._Element, path: Path
+) -> Iterator[tuple[etree._Element, Path]]:
+    """Yield the scoped elements with file-backed text and the paths they name."""
+    for element in root.iter("context", "rule"):
+        if "from" in element.attrib:
+            yield element, path.parent / element.attrib["from"]
+
+
+def scoped_file_errors(*, element: etree._Element, target: Path) -> list[Error]:
     """Check the text file that a context or a rule names."""
     given = element.attrib["from"]
     try:
-        text = (path.parent / given).read_text(encoding="utf-8")
+        text = target.read_text(encoding="utf-8")
     except OSError as failure:
         return [unreadable_reference(element=element, failure=failure)]
     except UnicodeDecodeError:
@@ -531,7 +541,7 @@ def scoped_file_errors(*, element: etree._Element, path: Path) -> list[Error]:
 
 
 class Reader:
-    """Reads a prompt's file and the prompt and text files it refers to.
+    """Reads a prompt's file, the files that it includes and those its subagents run.
 
     It reads each file by the path that leads to it, as an agent would, and
     names the file by that path. It keeps each file that is valid, by its
@@ -548,7 +558,8 @@ class Reader:
         self.errors: dict[str, list[Error]] = {}
         self.seen: set[FileId] = set()
         # Each file being read: its prompt, its path, the file and the files
-        # whose includes lead to it, and the file references still to read.
+        # whose includes lead to it, and the includes and subagents that it
+        # has still to follow.
         self.reading: list[
             tuple[Prompt, Path, list[FileId], Iterator[etree._Element]]
         ] = []
@@ -568,11 +579,6 @@ class Reader:
             if element is None:
                 self.reading.pop()
                 continue
-            if element.tag in {"context", "rule"}:
-                self.errors[prompt.name].extend(
-                    scoped_file_errors(element=element, path=where)
-                )
-                continue
             include = element.tag == "include"
             target = self.follow(
                 element=element, path=where, stack=stack if include else None
@@ -586,7 +592,8 @@ class Reader:
     ) -> None:
         """Parse and validate a file, and start reading the files that it names.
 
-        The stack holds the files whose includes lead to this one.
+        The stack holds the files whose includes lead to this one. The file's
+        includes come first, then its subagents.
         """
         self.seen.add(file)
         name = str(path)
@@ -595,11 +602,7 @@ class Reader:
             return
         prompt = Prompt(name=name, root=root, includes=[], subagents=[])
         self.prompts[file] = prompt
-        elements = (
-            element
-            for element in root.iter("include", "context", "rule", "subagent")
-            if "from" in element.attrib
-        )
+        elements = chain(root.iterchildren("include"), root.iter("subagent"))
         self.reading.append((prompt, path, [*stack, file], elements))
 
     def follow(
@@ -658,7 +661,21 @@ def check(*, path: Path) -> dict[str, list[Error]]:
     reader = Reader()
     reader.read(path=path)
     prompts = reader.prompts
+    scoped = {
+        prompt.name: [
+            error
+            for element, target in scoped_files(
+                root=prompt.root, path=Path(prompt.name)
+            )
+            for error in scoped_file_errors(element=element, target=target)
+        ]
+        for prompt in prompts.values()
+    }
     if any(reader.errors.values()):
+        for name, errors in scoped.items():
+            reader.errors[name] = sorted(
+                [*reader.errors[name], *errors], key=attrgetter("line")
+            )
         return reader.errors
     ordered = list(prompts.values())
     run = {target for prompt in ordered for _, target in prompt.subagents}
@@ -695,6 +712,7 @@ def check(*, path: Path) -> dict[str, list[Error]]:
         found[prompt.name] += [
             *same_name_errors(root=prompt.root),
             *text_errors(root=prompt.root),
+            *scoped[prompt.name],
             *unreachable_errors(root=prompt.root),
             *included_main_errors(prompt=prompt, prompts=prompts),
             *unknown_routine_errors(root=prompt.root, routines=routines[prompt.name]),

@@ -4,8 +4,9 @@ description: Executes a Scena prompt.
 argument-hint: <prompt file> [--<name> <value>]...
 ---
 
-Read the prompt, its includes and their context and rule files in full
-before executing. Use those contents throughout.
+Before any instruction, read the prompt, its includes and every file
+named by a context or rule, even in a routine. Read them in full. Keep
+the startup text throughout the execution, even if a file changes.
 
 ## routine
 
@@ -212,7 +213,7 @@ are in force throughout. A routine's contexts are in force while it
 runs, including in its calls.
 
 A `context` or `rule` with `from` takes its text from that UTF-8 file.
-Resolve the path as for an `include`.
+Resolve its path as for an `include`. Use the saved text.
 
 ## rule
 

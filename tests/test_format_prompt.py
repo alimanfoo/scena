@@ -23,6 +23,13 @@ def test_file_backed_context_keeps_its_empty_element():
     )
 
 
+def test_file_backed_rule_keeps_its_xml_whitespace():
+    assert (
+        formatted(text='<prompt><rule from="rules.md"> </rule></prompt>\n')
+        == '<prompt>\n  <rule from="rules.md"> </rule>\n</prompt>\n'
+    )
+
+
 def test_nesting_short_instructions_and_prompt_sections(*, tmp_path):
     result = formatted(
         text='<prompt><routine name="main"><if><test>The file exists.</test>'

@@ -413,9 +413,9 @@ session. Otherwise it ends when all tasks and pending callbacks finish
 or the session ends, whichever comes first. A task may span turns. A
 subagent report can arrive in the current turn or start a later one.
 When another task is ready, the agent can run it even if the first task
-has yielded. The agent reads the prompt, its includes and the text files
-named by their contexts and rules at the start of the execution and uses
-those contents throughout.
+has yielded. The prompt, its includes and the files that supply context
+and rule text are as they were when the execution began. The agent reads
+them all before executing any instruction.
 
 The agent has two roles. It interprets the prompt, determining the run
 and which occurrence comes next, and it carries out each occurrence. No

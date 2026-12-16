@@ -80,8 +80,9 @@ is `$XDG_CACHE_HOME/scena-evals` or `~/.cache/scena-evals` when
 `XDG_CACHE_HOME` is unset or empty. The runner leaves this directory in
 place, and it can be deleted freely. A play or check run copies the eval's
 files at the same paths, with `eval.toml` excluded. A run that plays an
-author's prompt copies the author's `.scena.xml` files. Either run can also
-receive the optional work.py fixture. An author's run therefore has two
+author's prompt copies their prompt files and the text files they name
+inside the author's folder. Either run can also receive the optional
+work.py fixture. An author's run therefore has two
 folders, side by side: the author's and the play's. The
 skills, and the checker that the author runs, come from the plugin in this
 working tree. Several runs are made at once, 8 by default. An eval's run
@@ -138,8 +139,8 @@ its duration in whole seconds and the paths of its session logs, with
 Codex subagent logs listed after their session's log. An author's sessions
 are labelled `write` and `play`. For an eval of `scena:author`, the prompt that
 the author wrote in run n, if any, is copied beside the record, as
-`<eval>/author-<harness>-<n>.scena.xml`, and each other prompt file that
-the author wrote, such as one that the prompt includes, into the folder
+`<eval>/author-<harness>-<n>.scena.xml`, and each other prompt or referenced
+text file that the author wrote into the folder
 `<eval>/author-<harness>-<n>/`, at the same path, in place of those of the
 last run.
 
@@ -189,6 +190,8 @@ from session_log import (
     read_sessions,
     show,
 )
+
+from scena_lang import check
 
 REPOSITORY = Path(__file__).resolve().parent.parent
 CHECKER = ("uv", "run", "--quiet", "--project", str(REPOSITORY), "scena-lang", "check")
@@ -890,18 +893,27 @@ def new_folder(*, parent: Path) -> Path:
     return Path(tempfile.mkdtemp(dir=parent, prefix=""))
 
 
-def copy_prompts(*, source: Path, folder: Path) -> list[Path]:
-    """Copy each prompt file in a folder into another, at the same path.
+def copy_authored_inputs(*, source: Path, folder: Path) -> list[Path]:
+    """Copy prompts and their local context and rule files at the same paths.
 
     Return the copied paths of files whose names end in `.scena.xml`.
     """
-    copied = []
-    for file in source.rglob(f"*{SUFFIX}"):
+    source = source.resolve()
+    prompts = list(source.rglob(f"*{SUFFIX}"))
+    inputs = set(prompts)
+    for file in prompts:
+        root, _ = check.parse(source=file.read_bytes())
+        if root is None:
+            continue
+        for _, text_file in check.scoped_files(root=root, path=file):
+            path = text_file.resolve()
+            if path.is_relative_to(source) and path.is_file():
+                inputs.add(path)
+    for file in inputs:
         target = folder / file.relative_to(source)
         target.parent.mkdir(parents=True, exist_ok=True)
         shutil.copy(file, target)
-        copied.append(target)
-    return copied
+    return [folder / file.relative_to(source) for file in prompts]
 
 
 def reported_diagnostic(*, diagnostic: str, events: list[Event]) -> bool:
@@ -933,7 +945,7 @@ def prompt_once(
         )
         prompts = list(folder.rglob(f"*{SUFFIX}"))
     else:
-        prompts = copy_prompts(source=source, folder=folder)
+        prompts = copy_authored_inputs(source=source, folder=folder)
     if evaluation.work is not None:
         shutil.copy(EVALS / "fixtures" / "work.py", folder)
     prompt = folder / PROMPT
@@ -1297,7 +1309,7 @@ def record(
         ).is_file():
             shutil.copy(prompt, path.parent / f"{path.stem}-{number}{SUFFIX}")
             others = path.parent / f"{path.stem}-{number}"
-            copy_prompts(source=writer, folder=others)
+            copy_authored_inputs(source=writer, folder=others)
             (others / PROMPT).unlink()
             if not any(others.iterdir()):
                 others.rmdir()
