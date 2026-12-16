@@ -60,18 +60,18 @@ routine's instructions, contexts and rules. Then continue after the
 
 Bind each `with-param` as for a call. Pass a literal value exactly, and
 a value that a `select` describes in a form the subagent can read in a
-fresh session. Quote each value as for `main`. Launch a fresh agent
-whose whole task is to play the named prompt. Resolve `from` relative to
-the file that holds it. Under Claude Code use a general-purpose Agent,
-never a fork, with `/scena:play <absolute path> --<name> "<value>"`.
-Under Codex use `spawn_agent` with `fork_turns` set to `none` and
+fresh session. Quote each value as for `main`. Launch a fresh subagent
+solely to play the named prompt. Give it no further input. Its last
+message is its report. Resolve `from` relative to the file that holds
+it. Under Claude Code use a general-purpose Agent, never a fork, with
+`/scena:play <absolute path> --<name> "<value>"`. Under Codex use
+`spawn_agent` with `fork_turns` set to `none` and
 `$scena:play <absolute path> --<name> "<value>"`. Use `wait_agent` when
 waiting. As each Codex subagent finishes, save its report or failure,
 then close it with `close_agent` if available to free capacity.
 
 A subagent without a callback is synchronous. Outside a group, wait for
-it to finish, using a foreground Agent under Claude Code. Give the
-subagent no further input. Its last message is its report.
+it to finish, using a foreground Agent under Claude Code.
 
 ## callback
 
