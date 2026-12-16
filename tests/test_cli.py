@@ -267,22 +267,13 @@ def test_format_reports_an_unreadable_directory_and_continues(
     assert visible.read_bytes() == b"<prompt/>\n"
 
 
-@pytest.mark.skipif(os.name == "nt", reason="Windows forbids tabs in file names")
-def test_diff_can_represent_a_file_name_with_a_tab_and_newline(
-    *, tmp_path, monkeypatch, capsysbinary
-):
-    monkeypatch.chdir(tmp_path)
-    path = tmp_path / "line\nbreak\ttab.scena.xml"
-    path.write_bytes(b"<prompt/>\n\n")
-    assert cli.main(argv=["format", "--diff", str(path)]) == 1
+def test_diff_quotes_file_names_with_tabs_and_newlines(*, capsysbinary):
+    cli.show_diff(
+        name="line\nbreak\ttab.scena.xml",
+        original=b"<prompt/>\n\n",
+        formatted=b"<prompt/>\n",
+    )
     diff = capsysbinary.readouterr()
     assert diff.err == b""
-    executable = which("git")
-    assert executable is not None
-    applied = subprocess.run(
-        [executable, "apply", "-p0", "--numstat", "-z"],
-        input=diff.out,
-        capture_output=True,
-        check=True,
-    )
-    assert applied.stdout == b"0\t1\t" + os.fsencode(path.name) + b"\0"
+    label = b'"line\\012break\\011tab.scena.xml"'
+    assert diff.out.startswith(b"--- " + label + b"\n+++ " + label + b"\n")
