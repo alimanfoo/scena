@@ -294,8 +294,8 @@ muster.
 
 `<items>` gives the list as written, one `<item>` per recruit, and the
 Bellman reads it once. He calls the Barrister and marks that recruit
-present before calling the Broker. Each entry gets a turn and each turn
-finishes before the next begins.
+present before calling the Broker. Each item's iteration finishes before
+the next begins.
 
 ### [`<subagent>`](spec.md#subagent)
 
@@ -310,7 +310,7 @@ receives its report. To audition for one part on its own, give
 ### [`<for-all>`](spec.md#for-all)
 
 Here `<items>` describes the same crew list with `select`. The
-`<for-all>` starts one child per entry. `max-concurrent="2"` lets at
+`<for-all>` starts one child for each item. `max-concurrent="2"` lets at
 most two recruits write at once. The Bellman waits for all the started
 work and gets the reports back in muster order, whoever finishes first.
 A `<for-all>` can also hold a single `<do>` when the current agent can
@@ -330,11 +330,11 @@ beside it and play the orders.
 
 #### [`<callback>`](spec.md#callback)
 
-A single `<subagent>` ordinarily waits for the report. Adding a callback
-lets the Bellman carry on once the Barrister has been sent for. When the
-report arrives, the callback runs once with that report as its input. It
-can put the opinion on record even if `main` has finished and the ship
-has sailed.
+A synchronous launch makes the Bellman wait for the report. Adding a
+callback lets him carry on once the Barrister has been sent for. When
+the report arrives, the callback runs once with that report as its
+input. It can put the opinion on record even if `main` has finished and
+the ship has sailed.
 
 ## Tea with the Dormouse
 

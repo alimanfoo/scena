@@ -46,16 +46,16 @@ handler alone does not keep a turn open.
 For each subsequent user turn, the agent considers the handlers once in
 declaration order, as if each included file appeared in place of the
 first include that names it. When the test holds, the handler's
-instructions run as a new cooperative task with the message as its
+instructions execute as a new cooperative task with the message as its
 input. An identical message on another turn is a new event, even if an
 earlier firing of this handler is still suspended.
 
-The agent runs each matching handler until it finishes or yields before
-resuming the tasks already waiting at the start of the turn. Each of
-those tasks receives the same input, in its own place in its own calls.
-A task reaching a new yield during this turn waits for the next user
-turn. An uncaught failure in one handler is reported as a task failure
-and the other handlers and waiting tasks can still run.
+The agent executes each matching handler until it finishes or yields
+before resuming the tasks already waiting at the start of the turn. Each
+of those tasks receives the same input, in its own place in its own
+calls. A task reaching a new yield during this turn waits for the next
+user turn. An uncaught failure in one handler is reported as a task
+failure and the other handlers and waiting tasks can still execute.
 
 ## Routines
 
@@ -116,9 +116,8 @@ to say. When a `say` element is executed, the agent says what the text
 describes in the text of the response that it is generating, not in its
 thinking or in a tool call.
 
-By convention, a `say` element is not followed in the run by another
-`say` element, even across a branch. One `say` element describes both
-messages instead.
+By convention, consecutive `say` instructions in a task's execution,
+even across a branch, are expressed as one `say` element.
 
 ### Call
 
@@ -149,13 +148,14 @@ pull request".
 
 The caller launches a subagent to execute that prompt with those values
 as its arguments. The subagent starts with nothing of the caller's
-conversation. For a single subagent without a callback, the caller waits
-until the subagent's execution has ended. The subagent's last message is
-its report, which is what the `subagent` element produced. The text of
-later instructions can refer to that report. Nothing else of the
-subagent's conversation reaches the caller, so, by convention, a prompt
-that a subagent executes ends with a `say` element that states what its
-caller needs. What the subagent changes, such as files, stays changed.
+conversation. A subagent without a callback is synchronous. Outside a
+group, the caller waits for a synchronous subagent's execution to end.
+The subagent's last message is its report, which is what the `subagent`
+element produced. The text of later instructions can refer to that
+report. Nothing else of the subagent's conversation reaches the caller,
+so, by convention, a prompt that a subagent executes ends with a `say`
+element that states what its caller needs. What the subagent changes,
+such as files, stays changed.
 
 Only the values of the `with-param` elements pass to the subagent. The
 routines of the prompt that holds the `subagent` element are not part of
@@ -163,8 +163,8 @@ the prompt that the subagent executes, its contexts and rules are not in
 force in the subagent's execution, and its rules do not restrict what
 the subagent does. The caller gives the subagent no further user input,
 so a yielded task of the subagent cannot resume on a reply from the
-caller. No prompt runs itself as a subagent, directly or through the
-prompts that its subagents run.
+caller. A subagent cannot execute a prompt that led to its launch,
+directly or through other subagent launches.
 
 ### Callback
 
@@ -188,7 +188,7 @@ calls from the launching task. It may call routines of the prompt. Its
 scheduling relative to other ready work is unspecified. A `return` from
 the task's outermost body, an `exit`, or an uncaught failure ends that
 task alone. The agent reports an uncaught failure in the task that
-incurred it. Pending callbacks still run.
+incurred it. Pending callbacks still execute.
 
 ### Parallel
 
@@ -200,9 +200,9 @@ failure propagates at that point.
 The agent starts the children in document order, together when possible.
 It starts the next child before waiting whenever capacity permits. A
 `do` requests its ordinary work from the agent executing the group, with
-the same parameters, contexts and rules in force. A `subagent` runs in a
-fresh session as usual. Children share external state. Their effects and
-completions can occur in any order.
+the same parameters, contexts and rules in force. A subagent executes
+its prompt in a fresh session as usual. Children share external state.
+Their effects and completions can occur in any order.
 
 The agent attempts every child, even after a failure, and waits for all
 started work to finish. If any child failed, the group fails once,
@@ -247,12 +247,12 @@ A `for-all` element holds an `items` element followed by one `do` or
 `subagent`. Its optional `max-concurrent` attribute is a positive
 integer written as for the `limit` of a `while`.
 
-The agent establishes the list once. Each entry gives one child,
-including repeated entries. In its `do` text or the `select` attributes
-of its `with-param` elements the current item means that entry. The
-agent establishes subagent arguments in list order and, within each
-entry, in document order. Failure to establish the list or an argument
-propagates before any child starts.
+The agent establishes the list once. It gives one child for each item,
+including repeated items. In the child's `do` text or the `select`
+attributes of its `with-param` elements, the current item means that
+item. The agent establishes subagent arguments in list order and, within
+each item, in document order. Failure to establish the list or an
+argument propagates before any child starts.
 
 The children execute as for `parallel`, in list order. At most
 `max-concurrent` children may be active at once if the attribute is
@@ -368,10 +368,10 @@ against that element alone:
   attribute, when the agent cannot establish what it asks for;
 - an `assert` element, when its condition does not hold, or cannot be
   established;
-- a `subagent` element without a callback, when the subagent's execution
-  is terminated by a failure that no `try` element catches, when the
-  caller cannot have a subagent execute the prompt, or when the
-  subagent's execution ends without a report.
+- a synchronous `subagent` element, when the subagent's execution is
+  terminated by a failure that no `try` element catches, when the caller
+  cannot have a subagent execute the prompt, or when the subagent's
+  execution ends without a report.
 
 A `say` element does not fail. Nor does a `do` element whose work the
 agent does not attempt because a rule in force forbids it: such a prompt
