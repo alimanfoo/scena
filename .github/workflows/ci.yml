@@ -113,7 +113,7 @@ jobs:
 
   publish:
     name: Publish to PyPI
-    if: github.event_name == 'push' && github.ref_type == 'tag'
+    if: github.ref_type == 'tag'
     needs: build-package
     runs-on: ubuntu-latest
     environment:

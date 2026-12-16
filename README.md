@@ -18,11 +18,10 @@ uvx scena-lang --version
 ```
 
 Both commands accept file or directory paths and default to the current
-directory. Directory searches find `.scena.xml` files recursively and
-honour Git ignores in a worktree. An explicitly named file is processed
-regardless of its name or ignore status. The checker also follows
-includes and subagent references. Write prompts in UTF-8 without a byte
-order mark.
+directory. Directory searches recurse over `.scena.xml` files and honour
+Git ignores in a worktree. Explicit files bypass both filters. Use `--`
+before paths starting with `-`. The checker also follows includes and
+subagent references. Write prompts in UTF-8 without a byte order mark.
 
 `check` prints each diagnostic once on stdout as `FILE:LINE: MESSAGE`,
 or `FILE: MESSAGE` when no line is known. Paths are normalised relative
