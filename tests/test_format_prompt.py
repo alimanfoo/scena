@@ -1,6 +1,5 @@
 """Test the formatting of Scena prompts."""
 
-import runpy
 import sys
 from textwrap import dedent
 
@@ -211,7 +210,7 @@ def test_refuses_to_write_if_wrapping_changes_words(*, tmp_path, monkeypatch, ca
     monkeypatch.setattr(
         format_prompt.mdformat, "text", lambda *args, **kwargs: "Changed words.\n"
     )
-    assert format_prompt.main(argv=[str(path)]) == 1
+    assert cli.main(argv=["format", str(path)]) == 1
     assert path.read_bytes() == original
     assert "line 1: formatting <context> changed its words" in capsys.readouterr().err
 
@@ -225,20 +224,17 @@ def test_keeps_original_if_replacement_fails(*, tmp_path, monkeypatch, capsys):
         raise OSError("replacement failed")
 
     monkeypatch.setattr(type(path), "replace", failed_replace)
-    assert format_prompt.main(argv=[str(path)]) == 1
+    assert cli.main(argv=["format", str(path)]) == 1
     assert "replacement failed" in capsys.readouterr().err
     assert path.read_bytes() == original
     assert list(tmp_path.iterdir()) == [path]
 
 
-def test_runs_as_a_script(*, tmp_path, monkeypatch):
+def test_keeps_an_already_formatted_file(*, tmp_path):
     path = tmp_path / "prompt.scena.xml"
     original = b"<prompt/>\n"
     path.write_bytes(original)
     timestamp = path.stat().st_mtime_ns
-    monkeypatch.setattr(sys, "argv", [format_prompt.__file__, str(path)])
-    with pytest.raises(SystemExit) as exit_:
-        runpy.run_path(format_prompt.__file__, run_name="__main__")
-    assert exit_.value.code == 0
+    assert cli.main(argv=["format", str(path)]) == 0
     assert path.read_bytes() == original
     assert path.stat().st_mtime_ns == timestamp

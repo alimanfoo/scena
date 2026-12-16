@@ -1,18 +1,15 @@
-"""Format named Scena prompt files in place.
+"""Lay out Scena prompts.
 
 Indent XML by two spaces and separate routines and handlers with a blank
 line. Keep prose that fits within 72 columns on one line. Otherwise put
 the tags on separate lines and wrap Markdown paragraphs at 72 columns
 including the prose indentation. Preserve Markdown blocks, inline code,
 quoted text, literal values, attribute values, and XML comments.
-Report errors on stderr and exit 1 if any file could not be formatted.
 """
 
 from __future__ import annotations
 
-import argparse
 import re
-import sys
 from codecs import BOM_UTF8, BOM_UTF16_BE, BOM_UTF16_LE, BOM_UTF32_BE, BOM_UTF32_LE
 from io import BytesIO
 from pathlib import Path
@@ -26,8 +23,6 @@ from markdown_it import MarkdownIt
 from markdown_it.rules_inline import backtick
 
 if TYPE_CHECKING:
-    from collections.abc import Sequence
-
     from markdown_it.rules_inline import StateInline
     from markdown_it.token import Token
 
@@ -247,25 +242,3 @@ def replace_prompt(*, path: Path, content: bytes) -> None:
         staged.write_bytes(content)
         staged.chmod(target.stat().st_mode)
         staged.replace(target)
-
-
-def main(*, argv: Sequence[str] | None = None, prog: str | None = None) -> int:
-    """Format each named file and report errors with its path."""
-    parser = argparse.ArgumentParser(prog=prog, description=__doc__)
-    parser.add_argument("files", type=Path, nargs="+")
-    files = parser.parse_args(argv).files
-    status = 0
-    for path in files:
-        try:
-            original = path.read_bytes()
-            formatted = format_prompt(source=original)
-            if formatted != original:
-                replace_prompt(path=path, content=formatted)
-        except (OSError, ValueError, LookupError, etree.XMLSyntaxError) as error:
-            print(f"{path}: {error}", file=sys.stderr)
-            status = 1
-    return status
-
-
-if __name__ == "__main__":
-    sys.exit(main())
