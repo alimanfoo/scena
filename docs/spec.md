@@ -410,8 +410,7 @@ not achieved, judged against that element alone:
 
 - a `do` element, when its work is not achieved: when the state that it
   asks for does not hold after it, whatever a command reported;
-- a `converse` element, when the conversation ends with its goal
-  unreached, as the section on `converse` describes;
+- a `converse` element, as [Converse](#converse) describes;
 - a test, or an `items`, `with-param` or `param` element with a `select`
   attribute, when the agent cannot establish what it asks for;
 - an `assert` element, when its condition does not hold, or cannot be

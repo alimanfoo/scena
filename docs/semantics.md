@@ -179,10 +179,10 @@ takes an **outcome**:
   resumes the task after it, or **none** if no input does. The agent
   does not determine whether the input arrives;
 - an occurrence of a `converse` element takes **success** when the goal
-  holds, a **failure** when the conversation ends with its goal
-  unreached, or **none** if it is still suspended at the end of the
-  trace. Its outcome also records the sequence of inputs that resumed
-  the task during the conversation.
+  holds, a **failure** as the [specification](spec.md#converse)
+  describes, or **none** if it is still suspended at the end of the
+  trace. Its outcome also records the inputs that resumed the task, in
+  order.
 
 ### Expansion
 
@@ -312,13 +312,8 @@ Each occurrence requests something of the agent:
   make it hold;
 - an occurrence of a `yield` element requests that the agent suspend
   this task until the next user turn;
-- an occurrence of a `converse` element requests that the agent suspend
-  this task until the next user turn, then converse with the user and do
-  work towards the condition in its `goal`. At each reply it continues
-  after the occurrence if the goal holds. Otherwise, it works towards
-  the goal and suspends again, or takes a failure if the user ends the
-  conversation or the user and agent conclude that the goal cannot be
-  achieved;
+- an occurrence of a `converse` element requests conversation with the
+  user and work towards the condition in its `goal`;
 - an occurrence of a `subagent` with a callback requests the launch with
   its arguments and association of the callback with that launch;
 - an occurrence of a synchronous `subagent` requests that the caller
@@ -511,7 +506,7 @@ program that is given the prompt and the transcript of the session, and
 the prompt and the transcript of each subagent's session, and makes
 these judgements:
 
-1. which turns the task suspends at a `yield` or `converse` element and
+1. on which turns a task suspends at a `yield` or `converse` element and
    which later inputs belong to the execution under
    [Executions](#executions);
 2. what each occurrence requests, read in the light of the whole prompt,
@@ -587,11 +582,10 @@ A trace **conforms** to a prompt when it has a witness under which:
    requests leaves no event in the trace. For a test decided wholly in
    thinking, no observable behaviour distinguishes carrying out the
    occurrence from omitting it. The realizations of `think` and `yield`
-   occurrences are empty. The condition on yields requires the
-   suspension. A `converse` realization may span turns. Any message or
-   tool call in the conversation that works towards the goal realizes
-   the occurrence. This lets a prompt move between structured and
-   freeform work. The unmatched-events condition constrains little
+   occurrences are empty. A `converse` realization may span turns. Any
+   message or tool call in the conversation that works towards the goal
+   realizes the occurrence. This lets a prompt move between structured
+   and freeform work. The unmatched-events condition constrains little
    during a conversation because its goal and the contexts and rules in
    force govern what the agent does.
 2. **Ordering**: for occurrences `o` before `o′` in program order, each
