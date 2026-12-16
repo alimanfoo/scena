@@ -6,7 +6,7 @@ argument-hint: <prompt file> <description of the prompt>
 
 Write the Scena prompt that the user describes:
 
-1. Read in full the [specification of Scena](../../spec.md).
+1. Read in full the [specification of Scena](../../docs/spec.md).
 2. Write the prompt to the file that the user names, and any file that
    it includes or that its subagents execute.
 3. Run [the checker](../check/scripts/check.py) with `uv run` on the

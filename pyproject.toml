@@ -24,14 +24,14 @@ dev = [
 
 [tool.ty.environment]
 # Match the import paths pytest supplies for the checker, formatter and eval runner.
-extra-paths = ["plugins/scena/skills/check/scripts", "plugins/scena/skills/format/scripts", "evals"]
+extra-paths = ["skills/check/scripts", "skills/format/scripts", "evals"]
 # Match the Linux CI job for the POSIX-only eval runner on any host.
 python-platform = "linux"
 
 [tool.pytest.ini_options]
 testpaths = ["tests", "evals/tests"]
 # Tests import the plugin scripts and the eval runner from their own folders.
-pythonpath = ["plugins/scena/skills/check/scripts", "plugins/scena/skills/format/scripts", "evals"]
+pythonpath = ["skills/check/scripts", "skills/format/scripts", "evals"]
 addopts = ["--cov"]
 # A test with no cases fails, so that a folder of prompts cannot go missing
 # unnoticed.
@@ -39,7 +39,7 @@ empty_parameter_set_mark = "fail_at_collect"
 
 [tool.coverage.run]
 branch = true
-source = ["plugins/scena/skills/check/scripts", "plugins/scena/skills/format/scripts"]
+source = ["skills/check/scripts", "skills/format/scripts"]
 
 [tool.coverage.report]
 fail_under = 100
@@ -118,5 +118,5 @@ convention = "pep257"
 ]
 
 [tool.uncoded]
-source-roots = ["plugins/scena/skills", "evals", "tests", "scripts"]
-doc-roots = ["README.md", "AGENTS.md", "docs", "plugins"]
+source-roots = ["skills", "evals", "tests", "scripts"]
+doc-roots = ["README.md", "AGENTS.md", "docs", "skills"]

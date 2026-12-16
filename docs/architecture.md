@@ -14,11 +14,11 @@ fact has one statement.
 
 ## Specification
 
-`plugins/scena/spec.md` defines the language: each element, where it can
-appear, and what an agent does when it executes it, or while it is in
-force. It is the only definition of the language: the schema and the
-checker implement its syntax and its requirements, and `scena:author`
-reads it rather than restating it.
+`docs/spec.md` defines the language: each element, where it can appear,
+and what an agent does when it executes it, or while it is in force. It
+is the only definition of the language: the schema and the checker
+implement its syntax and its requirements, and `scena:author` reads it
+rather than restating it.
 
 [`docs/semantics.md`](semantics.md) defines the semantics in whose terms
 the specification is written: the dynamic semantics of a prompt, its
@@ -40,15 +40,14 @@ kinds, and its kind determines what checks it.
 
 ## Schema
 
-`plugins/scena/skills/check/scripts/scena.rng` is a RELAX NG schema, in
-XML syntax, that defines the elements and attributes of a valid prompt.
+`skills/check/scripts/scena.rng` is a RELAX NG schema, in XML syntax,
+that defines the elements and attributes of a valid prompt.
 
 ## Checker
 
-The checker is `plugins/scena/skills/check/scripts/check.py`, a Python
-script that is run with `uv run`. It declares its dependency on lxml in
-inline script metadata, so uv installs lxml in an environment of the
-script's own.
+The checker is `skills/check/scripts/check.py`, a Python script that is
+run with `uv run`. It declares its dependency on lxml in inline script
+metadata, so uv installs lxml in an environment of the script's own.
 
 The checker validates a prompt against the schema, and applies the
 requirements that the schema cannot express. The checker is the only
@@ -59,15 +58,16 @@ that interface.
 
 ## Formatter
 
-`plugins/scena/skills/format/scripts/format_prompt.py` defines the
-prompt layout convention. Its inline script metadata declares its
-dependencies for `uv run`. It uses lxml for XML and mdformat for prose.
-`scena:format`, `scena:author` and the repository's prompt formatting
-hook run the same script.
+`skills/format/scripts/format_prompt.py` defines the prompt layout
+convention. Its inline script metadata declares its dependencies for
+`uv run`. It uses lxml for XML and mdformat for prose. `scena:format`,
+`scena:author` and the repository's prompt formatting hook run the same
+script.
 
 ## Plugin
 
-`plugins/scena/` is the `scena` plugin for Claude Code and Codex.
+The repository root is the root of the `scena` plugin for Claude Code
+and Codex. Its manifest is `.claude-plugin/plugin.json`.
 
 - `scena:author`, in `skills/author/SKILL.md`, reads the specification
   and runs the checker and formatter.
@@ -80,10 +80,10 @@ hook run the same script.
   specification defines. The evals show where the agent needs those
   instructions.
 
-Claude Code and Codex install a plugin as a copy of its folder, so
-everything the skills read or run is inside `plugins/scena/`. The
-checker that `scena:author` runs therefore implements the specification
-that it reads.
+Claude Code and Codex install the repository as the plugin. The
+specification in `docs/spec.md` and the scripts in `skills/` ship
+together, so the checker that `scena:author` runs implements the
+specification that it reads.
 
 `.claude-plugin/marketplace.json` lists the plugin, so that it can be
 installed from this repository, and names the tag of its latest release,
@@ -111,9 +111,11 @@ prompt and plays it. An eval of `scena:check` checks the eval's prompt
 and verifies the reported diagnostic and the prompt's bytes.
 
 `evals/run.py` runs each skill's evals several times under Claude Code
-or Codex, using the plugin from the working tree. Each run takes an
-agent session and its outcome can vary, so the evals run before each
-minor or major release and stay out of CI.
+or Codex, using the plugin from the working tree. Claude Code loads it
+from the repository root. Codex installs it from a temporary marketplace
+containing the manifests, the skills and the specification. Each run
+takes an agent session and its outcome can vary, so the evals run before
+each minor or major release and stay out of CI.
 
 The runner writes each eval's record and a copy of each prompt the
 author wrote to a worktree of the `eval-results` branch, where they are
