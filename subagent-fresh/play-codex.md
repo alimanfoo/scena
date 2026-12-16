@@ -1,16 +1,20 @@
 # subagent-fresh: scena:play on codex
 
-- Date: 2026-12-16 18:26 UTC
+- Date: 2026-12-16 20:20 UTC
 - Harness: codex-cli 0.177.4
 - Model: gpt-6.1-terra
 - Effort: low
 - Turn timeout: 360 seconds
-- Commit: 0ab9cd9c4fc1fb2edf303966dca3913bf2660c3b
-- Passed: 1 of 1
+- Commit: 05e8d6625afea9bb4c4b0d73059dfe94c1256752
+- Passed: 2 of 2
 
 ## Runs
 
 1. passed
-   - started 2026-12-16 18:25:55 UTC, 23 s
-   - play: `/private/tmp/scena-gh194-final-codex/n3qpmj03.log.jsonl`
-     - subagent: `/private/tmp/scena-gh194-final-codex/n3qpmj03.01a2801a-b686-7810-8973-504662d34705.log.jsonl`
+   - started 2026-12-16 20:20:05 UTC, 21 s
+   - play: `~/.cache/scena-evals/qq_squl0.log.jsonl`
+     - subagent: `~/.cache/scena-evals/qq_squl0.01a28083-34d7-76d1-b935-744b3bbe5340.log.jsonl`
+2. passed
+   - started 2026-12-16 20:20:10 UTC, 21 s
+   - play: `~/.cache/scena-evals/ebuqd37z.log.jsonl`
+     - subagent: `~/.cache/scena-evals/ebuqd37z.01a28083-4a59-7b01-9663-f1df5356c006.log.jsonl`

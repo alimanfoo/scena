@@ -1,18 +1,18 @@
 # whenever-yield-in-call: scena:play on claude
 
-- Date: 2026-12-16 08:07 UTC
-- Harness: 2.1.347 (Claude Code)
+- Date: 2026-12-16 20:19 UTC
+- Harness: 2.1.349 (Claude Code)
 - Model: sonnet
 - Effort: low
 - Turn timeout: 360 seconds
-- Commit: 4238fc1321d750970435b3d09d485eb36b0d26e8
+- Commit: 05e8d6625afea9bb4c4b0d73059dfe94c1256752
 - Passed: 2 of 2
 
 ## Runs
 
 1. passed
-   - started 2026-12-16 08:07:17 UTC, 21 s
-   - play: `~/.cache/scena-evals/gl2eb30z.jsonl`
+   - started 2026-12-16 20:19:19 UTC, 18 s
+   - play: `~/.cache/scena-evals/h8i5nu6g.jsonl`
 2. passed
-   - started 2026-12-16 08:07:19 UTC, 22 s
-   - play: `~/.cache/scena-evals/5_a73pz5.jsonl`
+   - started 2026-12-16 20:19:22 UTC, 18 s
+   - play: `~/.cache/scena-evals/fkw68i1t.jsonl`

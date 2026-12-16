@@ -1,18 +1,18 @@
 # for-each-list-fixed: scena:play on claude
 
-- Date: 2026-12-16 08:05 UTC
-- Harness: 2.1.347 (Claude Code)
+- Date: 2026-12-16 20:18 UTC
+- Harness: 2.1.349 (Claude Code)
 - Model: sonnet
 - Effort: low
 - Turn timeout: 360 seconds
-- Commit: 4238fc1321d750970435b3d09d485eb36b0d26e8
+- Commit: 05e8d6625afea9bb4c4b0d73059dfe94c1256752
 - Passed: 2 of 2
 
 ## Runs
 
 1. passed
-   - started 2026-12-16 08:04:59 UTC, 10 s
-   - play: `~/.cache/scena-evals/3i9hhhk_.jsonl`
+   - started 2026-12-16 20:18:02 UTC, 12 s
+   - play: `~/.cache/scena-evals/09dd0v05.jsonl`
 2. passed
-   - started 2026-12-16 08:04:59 UTC, 10 s
-   - play: `~/.cache/scena-evals/ak_8mfw1.jsonl`
+   - started 2026-12-16 20:18:02 UTC, 10 s
+   - play: `~/.cache/scena-evals/dry0lbek.jsonl`
