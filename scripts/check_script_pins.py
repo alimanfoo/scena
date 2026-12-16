@@ -6,14 +6,13 @@ import tomllib
 from collections.abc import Iterator
 from pathlib import Path
 
-PLUGIN = Path("plugins/scena")
 PROJECT = Path("pyproject.toml")
 METADATA = re.compile(r"(?ms)^# /// script\n(.*?)^# ///$")
 
 
 def errors(*, dev: list[str]) -> Iterator[str]:
     """Report inline requirements without matching dev dependency pins."""
-    for script in sorted(PLUGIN.glob("skills/*/scripts/*.py")):
+    for script in sorted(Path("skills").glob("*/scripts/*.py")):
         metadata = METADATA.search(script.read_text(encoding="utf-8"))
         if metadata is None:
             yield f"{script}: missing inline script metadata"

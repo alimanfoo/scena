@@ -192,7 +192,7 @@ from session_log import (
 )
 
 REPOSITORY = Path(__file__).resolve().parent.parent
-PLUGIN = REPOSITORY / "plugins" / "scena"
+PLUGIN = REPOSITORY
 CHECKER = PLUGIN / "skills" / "check" / "scripts" / "check.py"
 EVALS = REPOSITORY / "evals"
 SUFFIX = ".scena.xml"
@@ -380,20 +380,24 @@ def codex_home(*, config: str) -> Generator[dict[str, str]]:
         shutil.copy(user_home / "auth.json", home)
         (Path(home) / "config.toml").write_text(config, encoding="utf-8")
         marketplace = Path(home) / "marketplace"
+        (marketplace / ".claude-plugin").mkdir(parents=True)
+        shutil.copy(
+            PLUGIN / ".claude-plugin" / "plugin.json", marketplace / ".claude-plugin"
+        )
         shutil.copytree(
-            PLUGIN,
-            marketplace / "plugins" / "scena",
+            PLUGIN / "skills",
+            marketplace / "skills",
             ignore=shutil.ignore_patterns("__pycache__"),
         )
+        (marketplace / "docs").mkdir()
+        shutil.copy(PLUGIN / "docs" / "spec.md", marketplace / "docs")
+        marketplace_manifest = Path(".claude-plugin/marketplace.json")
         manifest = json.loads(
-            (REPOSITORY / ".claude-plugin" / "marketplace.json").read_text(
-                encoding="utf-8"
-            )
+            (PLUGIN / marketplace_manifest).read_text(encoding="utf-8")
         )
         for entry in manifest["plugins"]:
-            entry["source"] = "./plugins/scena"
-        (marketplace / ".claude-plugin").mkdir()
-        (marketplace / ".claude-plugin" / "marketplace.json").write_text(
+            entry["source"] = "./"
+        (marketplace / marketplace_manifest).write_text(
             json.dumps(manifest), encoding="utf-8"
         )
         env = {**os.environ, "CODEX_HOME": home}

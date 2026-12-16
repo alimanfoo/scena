@@ -2,17 +2,22 @@
 
 A release of Scena is a commit on main, tagged `v<version>`, in which:
 
-- `plugins/scena/.claude-plugin/plugin.json` sets the plugin's
-  `version`;
+- `.claude-plugin/plugin.json` sets the plugin's `version`;
 - [`docs/changelog.md`](changelog.md) has a section for the version;
-- the plugin's entry in `.claude-plugin/marketplace.json` is a
-  `git-subdir` source whose `ref` is the tag.
+- the plugin's entry in `.claude-plugin/marketplace.json` is a `url`
+  source whose `ref` is the tag, with the plugin at the root of that
+  revision.
 
 A GitHub release is published from the tag. Claude Code and Codex read
 the marketplace from main, and install the plugin from the tag that the
 entry names, so a change to the plugin merged to main reaches no user
 until a later release names a later tag. A hook checks that the plugin's
 version, the entry's tag and the changelog's newest section agree.
+
+The marketplace entry on main requires the plugin at the repository
+root. Installs through it will fail until the first release with that
+layout, because its current tag, `v0.13.0`, still has the plugin in a
+subdirectory.
 
 A coding agent runs each release with the maintainer, when the
 maintainer asks for one.

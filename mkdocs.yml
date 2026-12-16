@@ -51,13 +51,11 @@ markdown_extensions:
   - pymdownx.superfences
   - toc:
       permalink: true
-watch:
-  - plugins/scena/spec.md
 nav:
   - Home: index.md
   - User guide:
       - Tutorial: guide.md
-      - Language reference: reference.md
+      - Language reference: spec.md
       - Changelog: changelog.md
   - Development:
       - Goal: goal.md

@@ -68,7 +68,7 @@ repos:
       - id: ty
         name: ty check
         entry: uv run ty check
-        args: &scena-python [plugins/scena/skills, evals, tests, scripts]
+        args: &scena-python [skills, evals, tests, scripts]
         language: system
         pass_filenames: false
       # Limit cognitive complexity, which weights nesting in control flow.
@@ -117,32 +117,25 @@ repos:
       # most of which have errors on purpose.
       - id: format-prompts
         name: format prompts
-        entry: uv run plugins/scena/skills/format/scripts/format_prompt.py
+        entry: uv run skills/format/scripts/format_prompt.py
         language: system
         files: *scena-xml
         exclude: ^tests/(schema/invalid|check)/
       - id: check-prompts
         name: check prompts
-        entry: uv run plugins/scena/skills/check/scripts/check.py
+        entry: uv run skills/check/scripts/check.py
         language: system
         files: *scena-xml
         # The check-skill eval needs a prompt with a checker diagnostic.
         exclude: ^(tests/(schema/invalid|check)/|evals/check-invalid-prompt/prompt\.scena\.xml$)
       # Claude Code's validator checks each manifest, but passes a skill whose
       # front matter does not parse, so validate-skills checks the skills.
-      - id: validate-marketplace
-        name: validate the marketplace manifest
+      - id: validate-plugin
+        name: validate the plugin and marketplace manifests
         entry: claude plugin validate .
         language: node
         additional_dependencies: ["@anthropic-ai/claude-code@2.1.336"]
-        files: ^\.claude-plugin/marketplace\.json$
-        pass_filenames: false
-      - id: validate-plugin
-        name: validate the plugin manifest
-        entry: claude plugin validate plugins/scena
-        language: node
-        additional_dependencies: ["@anthropic-ai/claude-code@2.1.336"]
-        files: ^plugins/scena/
+        files: ^(\.claude-plugin/|skills/)
         pass_filenames: false
       - id: validate-skills
         name: validate skill front matter
@@ -154,12 +147,12 @@ repos:
         name: check that the plugin's version, marketplace entry and changelog agree
         entry: python scripts/check_release.py
         language: python
-        files: ^(plugins/scena/\.claude-plugin/plugin\.json|\.claude-plugin/marketplace\.json|docs/changelog\.md)$
+        files: ^(\.claude-plugin/(plugin|marketplace)\.json|docs/changelog\.md)$
         pass_filenames: false
       # Dependabot updates dev dependencies without updating inline pins.
       - id: check-script-pins
         name: check that plugin scripts and tests use the same pins
         entry: python scripts/check_script_pins.py
         language: python
-        files: ^(pyproject\.toml|scripts/check_script_pins\.py|plugins/scena/.*\.py)$
+        files: ^(pyproject\.toml|scripts/check_script_pins\.py|skills/.*\.py)$
         pass_filenames: false

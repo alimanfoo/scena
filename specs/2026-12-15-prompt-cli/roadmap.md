@@ -49,7 +49,8 @@ second resolves small conflicts.
   new shape.
 - In `evals/run.py`, `PLUGIN` becomes the repository root, and
   `codex_home` copies a named list of files: the manifests, `skills/`
-  and `docs/spec.md`. It no longer copies the whole folder.
+  and `docs/spec.md`. The temporary marketplace uses the local source
+  `./` to install the plugin from its root.
 - Every other reference to `plugins/` follows (`git grep plugins/`).
   These include:
   - the hook entries and the arguments shared by the ty and complexipy
