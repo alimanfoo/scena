@@ -197,7 +197,7 @@ def test_subagent_prompts_are_non_interactive(*, route, tmp_path, monkeypatch, c
 
     assert cli.main(argv=["check", "interactive.scena.xml"]) == 0
     assert capsys.readouterr().out == ""
-    assert cli.main(argv=["check", "caller.scena.xml"]) == 1
+    assert cli.main(argv=["check", str(tmp_path / "caller.scena.xml")]) == 1
     caller = target if route == "nested" else "caller.scena.xml"
     diagnostic = f"{caller}:3: <subagent> runs a prompt that waits for later input: "
     assert capsys.readouterr().out == (

@@ -21,6 +21,7 @@ from pathlib import Path
 from lxml import etree
 
 from scena_lang import prompt_xml
+from scena_lang.paths import display_path
 
 # A file's device and inode.
 type FileId = tuple[int, int]
@@ -362,11 +363,12 @@ def subagent_interaction_errors(
         prompt = prompts[file]
         elements = prompt.root.iter("yield", "whenever", "callback")
         for index, element in enumerate(elements):
+            location = f"{display_path(path=prompt.name)}:{element.sourceline}"
             errors[caller_name].append(
                 Error(
                     line=line,
                     message="<subagent> runs a prompt that waits for later input: "
-                    f"<{element.tag}> at {prompt.name}:{element.sourceline}",
+                    f"<{element.tag}> at {location}",
                     subject=(file, index),
                 )
             )

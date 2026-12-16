@@ -18,6 +18,7 @@ from typing import TYPE_CHECKING
 from lxml import etree
 
 from scena_lang import check, format_prompt
+from scena_lang.paths import display_path
 
 if TYPE_CHECKING:
     from collections.abc import Iterable, Sequence
@@ -39,15 +40,6 @@ class FormatMode(Enum):
     WRITE = auto()
     CHECK = auto()
     DIFF = auto()
-
-
-def display_path(*, path: str | Path) -> str:
-    """Show a normalised path relative to the working directory when possible."""
-    try:
-        return os.path.relpath(path)
-    except ValueError:
-        # On Windows a path on another drive cannot be made relative.
-        return os.path.normpath(path)
 
 
 def directory_prompts(*, directory: Path, failures: list[OSError]) -> list[Path]:
