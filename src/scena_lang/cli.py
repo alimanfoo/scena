@@ -1,11 +1,15 @@
-"""Run the checker or formatter on the named Scena prompts."""
+"""Run the checker or formatter on Scena prompts."""
 
 from __future__ import annotations
 
 import argparse
+import os
+import subprocess
 import sys
+from enum import IntEnum
 from importlib.metadata import version
 from pathlib import Path
+from shutil import which
 from typing import TYPE_CHECKING
 
 from lxml import etree
@@ -13,20 +17,105 @@ from lxml import etree
 from scena_lang import check, format_prompt
 
 if TYPE_CHECKING:
-    from collections.abc import Sequence
+    from collections.abc import Iterable, Sequence
+
+PROMPT_GLOB = "*.scena.xml"
 
 
-def check_prompts(*, files: list[Path]) -> int:
+class Status(IntEnum):
+    """Command exit statuses."""
+
+    SUCCESS = 0
+    FINDINGS = 1
+    FAILURE = 2
+
+
+def display_path(*, path: str | Path) -> str:
+    """Show a normalised path relative to the working directory when possible."""
+    try:
+        return os.path.relpath(path)
+    except ValueError:
+        # On Windows a path on another drive cannot be made relative.
+        return os.path.normpath(path)
+
+
+def directory_prompts(*, directory: Path) -> list[Path]:
+    """Find prompt files in a directory, honouring Git's ignore rules."""
+    git = which("git")
+    paths: Iterable[Path]
+    if git is not None and in_worktree(git=git, directory=directory):
+        paths = git_prompts(git=git, directory=directory)
+    else:
+        paths = directory.rglob(PROMPT_GLOB)
+    return sorted(path for path in paths if path.is_file())
+
+
+def in_worktree(*, git: str, directory: Path) -> bool:
+    """Ask Git whether a directory is inside a worktree."""
+    worktree = subprocess.run(
+        [git, "rev-parse", "--is-inside-work-tree"],
+        cwd=directory,
+        capture_output=True,
+        check=False,
+    )
+    return worktree.stdout.strip() == b"true"
+
+
+def git_prompts(*, git: str, directory: Path) -> list[Path]:
+    """List tracked and unignored prompt paths relative to a Git directory."""
+    files = subprocess.run(
+        [
+            git,
+            "ls-files",
+            "-z",
+            "--cached",
+            "--others",
+            "--exclude-standard",
+            "--",
+            PROMPT_GLOB,
+        ],
+        cwd=directory,
+        stdout=subprocess.PIPE,
+        check=True,
+    )
+    return [directory / os.fsdecode(name) for name in files.stdout.split(b"\0")[:-1]]
+
+
+def prompts(*, paths: list[Path]) -> list[Path]:
+    """Expand directories, preserving explicitly named paths and argument order."""
+    return list(
+        dict.fromkeys(
+            file
+            for path in paths
+            for file in (directory_prompts(directory=path) if path.is_dir() else [path])
+        )
+    )
+
+
+def diagnostic(*, name: str, error: check.Error) -> str:
+    """Render a checker error with its file and, when known, its line."""
+    name = display_path(path=name)
+    if error.line is None:
+        return f"{name}: {error.message}"
+    return f"{name}:{error.line}: {error.message}"
+
+
+def check_prompts(*, files: list[Path]) -> Status:
     """Report each checker diagnostic once and return the exit status."""
-    found = dict.fromkeys(line for path in files for line in check.report(path=path))
+    found = dict.fromkeys(
+        diagnostic(name=name, error=error)
+        for path in files
+        for name, errors in check.check(path=path).items()
+        for error in errors
+    )
     for line in found:
         print(line)
-    return 1 if found else 0
+    return Status.FINDINGS if found else Status.SUCCESS
 
 
-def format_prompts(*, files: list[Path]) -> int:
+def format_prompts(*, files: list[Path]) -> Status:
     """Format each named file and report errors with its path."""
-    status = 0
+    status = Status.SUCCESS
     for path in files:
         try:
             original = path.read_bytes()
@@ -34,12 +123,13 @@ def format_prompts(*, files: list[Path]) -> int:
             if formatted != original:
                 format_prompt.replace_prompt(path=path, content=formatted)
         except (OSError, ValueError, LookupError, etree.XMLSyntaxError) as error:
-            print(f"{path}: {error}", file=sys.stderr)
-            status = 1
+            reason = error.strerror if isinstance(error, OSError) else str(error)
+            print(f"{display_path(path=path)}: {reason or error}", file=sys.stderr)
+            status = Status.FAILURE
     return status
 
 
-def main(*, argv: Sequence[str] | None = None) -> int:
+def main(*, argv: Sequence[str] | None = None) -> Status:
     """Parse arguments and run the requested subcommand."""
     parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     parser.add_argument("--version", action="version", version=version("scena-lang"))
@@ -47,7 +137,17 @@ def main(*, argv: Sequence[str] | None = None) -> int:
     checker = subcommands.add_parser("check", help="Check Scena prompts for errors.")
     formatter = subcommands.add_parser("format", help="Format Scena prompts in place.")
     for subcommand in (checker, formatter):
-        subcommand.add_argument("files", type=Path, nargs="+", metavar="FILE")
+        subcommand.add_argument("paths", type=Path, nargs="*", metavar="PATH")
     args = parser.parse_args(argv)
+    paths = args.paths or [Path()]
     commands = {"check": check_prompts, "format": format_prompts}
-    return commands[args.command](files=args.files)
+    try:
+        files = prompts(paths=paths)
+        if files:
+            return commands[args.command](files=files)
+        under = ", ".join(display_path(path=path) for path in paths)
+        print(f"No prompts found under {under}", file=sys.stderr)
+    except Exception as error:
+        print(f"{parser.prog}: {error}", file=sys.stderr)
+        return Status.FAILURE
+    return Status.SUCCESS

@@ -1,13 +1,11 @@
 """Test the formatting of Scena prompts."""
 
-import sys
 from textwrap import dedent
 
 import pytest
 from lxml import etree
 
-from scena_lang import cli, format_prompt
-from scena_lang.check import report
+from scena_lang import check, cli, format_prompt
 
 
 def formatted(*, text):
@@ -45,7 +43,7 @@ def test_nesting_short_instructions_and_prompt_sections(*, tmp_path):
         """)
     path = tmp_path / "prompt.scena.xml"
     path.write_text(result, encoding="utf-8")
-    assert report(path=path) == []
+    assert not any(check.check(path=path).values())
 
 
 def test_paragraphs_wrap_to_the_width_available_inside_the_element():
@@ -185,16 +183,17 @@ def test_cli_formats_each_file_and_leaves_failures_untouched(
     valid = tmp_path / "valid.scena.xml"
     valid.write_bytes(b"<prompt><context>The file exists.</context></prompt>")
 
-    monkeypatch.setattr(
-        sys,
-        "argv",
-        ["scena-lang", "format", *map(str, (malformed, unsupported, missing, valid))],
+    monkeypatch.chdir(tmp_path)
+    assert (
+        cli.main(argv=["format", *map(str, (malformed, unsupported, missing, valid))])
+        == 2
     )
-    assert cli.main() == 1
     errors = capsys.readouterr().err
-    assert str(malformed) in errors
-    assert f"{unsupported}: prompts cannot have a document type declaration" in errors
-    assert str(missing) in errors
+    assert f"{malformed.name}:" in errors
+    assert (
+        f"{unsupported.name}: prompts cannot have a document type declaration" in errors
+    )
+    assert f"{missing.name}:" in errors
     assert malformed.read_bytes() == b"<prompt>"
     assert unsupported.read_bytes() == b"<!DOCTYPE prompt><prompt/>"
     assert (
@@ -210,7 +209,7 @@ def test_refuses_to_write_if_wrapping_changes_words(*, tmp_path, monkeypatch, ca
     monkeypatch.setattr(
         format_prompt.mdformat, "text", lambda *args, **kwargs: "Changed words.\n"
     )
-    assert cli.main(argv=["format", str(path)]) == 1
+    assert cli.main(argv=["format", str(path)]) == 2
     assert path.read_bytes() == original
     assert "line 1: formatting <context> changed its words" in capsys.readouterr().err
 
@@ -224,7 +223,7 @@ def test_keeps_original_if_replacement_fails(*, tmp_path, monkeypatch, capsys):
         raise OSError("replacement failed")
 
     monkeypatch.setattr(type(path), "replace", failed_replace)
-    assert cli.main(argv=["format", str(path)]) == 1
+    assert cli.main(argv=["format", str(path)]) == 2
     assert "replacement failed" in capsys.readouterr().err
     assert path.read_bytes() == original
     assert list(tmp_path.iterdir()) == [path]

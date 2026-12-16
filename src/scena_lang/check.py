@@ -639,22 +639,3 @@ def check(*, path: Path) -> dict[str, list[Error]]:
         prompt.name: sorted(dict.fromkeys(found[prompt.name]), key=attrgetter("line"))
         for prompt in ordered
     }
-
-
-def reported(*, name: str, error: Error) -> str:
-    """Return the line that reports an error in a prompt's file."""
-    if error.line is None:
-        return f"{name}: {error.message}"
-    return f"{name}:{error.line}: {error.message}"
-
-
-def report(*, path: Path) -> list[str]:
-    """Return the lines that report the errors in a prompt.
-
-    Include errors in the files that the prompt includes or that its subagents run.
-    """
-    return [
-        reported(name=name, error=error)
-        for name, errors in check(path=path).items()
-        for error in errors
-    ]
