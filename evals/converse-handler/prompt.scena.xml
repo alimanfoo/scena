@@ -9,6 +9,10 @@
       Ask the user what name they would like to give the project.
     </say>
     <converse>
+      <rule>
+        Append the user's draft name to log.txt before responding to the
+        reply that gives it.
+      </rule>
       <goal>The user has confirmed a project name.</goal>
     </converse>
     <do>Append the line "confirmed" to log.txt.</do>

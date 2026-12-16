@@ -5,10 +5,11 @@
       <converse>
         <goal>The user has chosen a venue.</goal>
       </converse>
-      <do>Append the chosen venue to booking.txt on its own line.</do>
+      <do>Append the line "chosen" to booking.txt.</do>
       <catch>
         <test>
-          The user ended the conversation without choosing a venue.
+          The `converse` failed because the user ended it without
+          choosing a venue.
         </test>
         <do>Append the line "cancelled" to booking.txt.</do>
       </catch>
