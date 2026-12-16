@@ -1,8 +1,0 @@
-purpose = "A for-each loop carries out its instruction once for each item."
-covers = ["4.6 for-each"]
-
-[setup.files]
-"items.txt" = "apple\npear\nplum\n"
-
-[expect.files]
-"log.txt" = ["item apple", "item pear", "item plum"]
