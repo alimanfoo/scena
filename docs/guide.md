@@ -330,11 +330,11 @@ beside it and play the orders.
 
 #### [`<callback>`](spec.md#callback)
 
-A synchronous launch makes the Bellman wait for the report. Adding a
-callback lets him carry on once the Barrister has been sent for. When
-the report arrives, the callback runs once with that report as its
-input. It can put the opinion on record even if `main` has finished and
-the ship has sailed.
+A [synchronous subagent](spec.md#subagent) makes the Bellman wait for
+the report. Adding a callback lets him carry on once the Barrister has
+been sent for. When the report arrives, the callback runs once with that
+report as its input. It can put the opinion on record even if `main` has
+finished and the ship has sailed.
 
 ## Tea with the Dormouse
 

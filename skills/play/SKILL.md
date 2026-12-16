@@ -186,8 +186,8 @@ after those calls. A `try` does not catch it.
 At `yield`, suspend the current task. End your turn if no other work is
 ready. Resume after the `yield` on the next user turn, keeping the
 task's calls and iteration. The user's reply means that input, whatever
-it says. A subagent report starts its callback and does not answer a
-yield.
+it says. A subagent report can start its associated callback while the
+task stays suspended.
 
 ## failure
 

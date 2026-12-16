@@ -163,8 +163,9 @@ the prompt that the subagent executes, its contexts and rules are not in
 force in the subagent's execution, and its rules do not restrict what
 the subagent does. The caller gives the subagent no further user input,
 so a yielded task of the subagent cannot resume on a reply from the
-caller. A subagent cannot execute a prompt that led to its launch,
-directly or through other subagent launches.
+caller. A prompt is invalid if a `subagent` element names a prompt that
+holds the same element or reaches it through `include` or `subagent`
+elements.
 
 ### Callback
 
