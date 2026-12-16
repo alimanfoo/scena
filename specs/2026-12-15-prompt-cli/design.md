@@ -169,8 +169,7 @@ MB of tracked files once `poc/` is gone, against about 73 KB for
 - `--check`: write nothing, print `Would reformat: FILE` for each file
   that would change, and exit 1 if any would.
 - `--diff`: write nothing, print a unified diff of the changes, and exit
-  1 if there are any (ruff's rule). A prompt in another encoding, such
-  as UTF-16, is decoded in its own encoding for the diff.
+  1 if there are any (ruff's rule).
 - A file that cannot be read or parsed, or whose words formatting would
   change, is reported on stderr as `FILE: <reason>`, left untouched, and
   makes the exit status 2. Today it is 1. No skill depends on the code:
@@ -185,7 +184,15 @@ Both subcommands:
 
 The rules that both subcommands share, the directory search, git
 ignores, path normalisation, the exit status and the "No prompts found"
-message, live in one module that both use.
+message, live in one module that both use. There is one argument parser,
+in `cli`, with a subcommand for each; `check` and `format` expose plain
+functions, with no `main` of their own.
+
+Prompts are UTF-8. The specification gains a sentence saying that a
+prompt's file is encoded in UTF-8, without a byte order mark. A file in
+any other encoding, or whose XML declaration names one, is an error:
+`check` reports it like any other error, and `format` reports it and
+exits 2. The formatter's support for other encodings goes.
 
 Left out, until a user needs them: a configuration file,
 machine-readable output formats, and reading a prompt from stdin.
@@ -290,6 +297,8 @@ Changes:
   `scena.rng` become modules and package data of `scena_lang`, behind
   the `scena-lang` command, which adds the subcommands, directory
   search, normalised paths and the new options.
+- **The specification.** It says that a prompt's file is UTF-8, without
+  a byte order mark: a change to the language.
 - **The skills.** `scena:check`, `scena:format` and `scena:author` run
   `uvx --from <plugin folder> scena-lang …`.
 - **This repository's hooks.** They run `uv run scena-lang …`, and the
@@ -325,6 +334,15 @@ Changes:
 
 Removed, and what each removal gains:
 
+- **Support for prompts in encodings other than UTF-8.** The formatter's
+  table of byte order marks, its encoding-preserving output, and its
+  test across four encodings go, and `--diff` needs no decoding rule. No
+  tracked prompt uses another encoding, and the specification never
+  promised one.
+- **Each tool's own `main` and argument parser.** One parser in `cli`
+  replaces them, with the `__main__` blocks and the `runpy` tests that
+  ran them.
+
 - **The second copy of the code.** The scripts no longer live in
   `skills/*/scripts/`, so there is one home for the checker and
   formatter.
@@ -341,9 +359,7 @@ Removed, and what each removal gains:
   newline, or uses an encoding other than UTF-8. What this gives up:
   trailing white space that a prompt relied on is stripped, and a hard
   line break made with two trailing spaces is then rewrapped into the
-  next line. `end-of-file-fixer` also assumes a byte-level newline,
-  which a prompt in UTF-16 would not have. Neither is expected in
-  practice.
+  next line. That is not expected in practice.
 - **`poc/`.** 198 files leave every install, along with six exceptions
   kept only for it: the global exclude in `.pre-commit-config.yaml`,
   markdownlint's and Prettier's ignores, ruff's `extend-exclude`, the

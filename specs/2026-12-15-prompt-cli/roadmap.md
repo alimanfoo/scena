@@ -161,11 +161,19 @@ plugin's folder for the skills' `uvx --from ../..` to reach them.
   normalisation; the exit status; and the "No prompts found under …"
   message. The parser settings and the check for a document type
   declaration join it if that reads more clearly.
+- `cli` holds one argument parser, with a subcommand for each tool.
+  `check` and `format` expose plain functions, and their own `main`
+  functions, `__main__` blocks and the `runpy` tests that ran them go.
+- Prompts are UTF-8. `docs/spec.md` gains the sentence that a prompt's
+  file is encoded in UTF-8, without a byte order mark, which is a change
+  to the language. Both subcommands report any other encoding, or an XML
+  declaration that names one, as an error. The formatter's support for
+  other encodings goes, with its test across four encodings.
 - `scena-lang check` prints each path normalised and relative to the
   working directory, so an error in a shared file prints once.
-- `scena-lang format` gains `--check` and `--diff`. The diff decodes
-  each file in its own encoding. A file the formatter cannot read, parse
-  or format without changing its words makes the exit status 2.
+- `scena-lang format` gains `--check` and `--diff`. A file the formatter
+  cannot read, parse or format without changing its words makes the exit
+  status 2.
 - Usage errors exit 2, and `scena-lang --version` prints the version.
 
 **Proof.**
