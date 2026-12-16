@@ -2,6 +2,7 @@ purpose = "A for-each launches seven synchronous subagents in sequence and leave
 
 [expect]
 subagents = 7
+peak_children = 1
 
 [expect.files]
 "result.txt" = ["shade-amber", "shade-indigo", "shade-teal", "shade-coral", "shade-ochre", "shade-violet", "shade-jade"]
