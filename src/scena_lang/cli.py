@@ -9,7 +9,6 @@ import subprocess
 import sys
 from difflib import diff_bytes, unified_diff
 from enum import Enum, IntEnum, auto
-from fnmatch import fnmatchcase
 from importlib.metadata import version
 from io import BytesIO
 from pathlib import Path
@@ -23,7 +22,6 @@ from scena_lang import check, format_prompt
 if TYPE_CHECKING:
     from collections.abc import Iterable, Sequence
 
-PROMPT_GLOB = "*.scena.xml"
 DIFF_PATH_ESCAPE = re.compile(rb'[\x00-\x1f\x7f"\\]')
 
 
@@ -55,46 +53,42 @@ def display_path(*, path: str | Path) -> str:
 def directory_prompts(*, directory: Path, failures: list[OSError]) -> list[Path]:
     """Find prompt files in a directory, honouring Git's ignore rules."""
     git = which("git")
+    in_git = git_paths(git=git, directory=directory) if git is not None else None
     paths: Iterable[Path]
-    if git is not None and in_worktree(git=git, directory=directory):
-        # Git may list tracked paths even when it cannot read the directory.
-        with os.scandir(directory):
-            paths = git_paths(git=git, directory=directory)
-    else:
+    if in_git is None:
         paths = (
             root / name
             for root, _, names in directory.walk(on_error=failures.append)
             for name in names
         )
+    else:
+        paths = in_git
     return sorted(
-        path for path in paths if fnmatchcase(path.name, PROMPT_GLOB) and path.is_file()
+        path for path in paths if path.name.endswith(".scena.xml") and path.is_file()
     )
 
 
-def in_worktree(*, git: str, directory: Path) -> bool:
-    """Ask Git whether a directory is inside a worktree."""
-    worktree = subprocess.run(
-        [git, "rev-parse", "--is-inside-work-tree"],
-        cwd=directory,
-        env={**os.environ, "LC_ALL": "C"},
-        capture_output=True,
-        check=False,
-    )
-    if worktree.returncode:
-        reason = os.fsdecode(worktree.stderr).strip()
-        if not reason.startswith("fatal: not a git repository"):
-            raise RuntimeError(reason or f"git rev-parse exited {worktree.returncode}")
-    return worktree.stdout.strip() == b"true"
-
-
-def git_paths(*, git: str, directory: Path) -> list[Path]:
-    """List tracked and unignored paths relative to a Git directory."""
-    files = subprocess.run(
-        [git, "ls-files", "-z", "--cached", "--others", "--exclude-standard"],
-        cwd=directory,
-        stdout=subprocess.PIPE,
-        check=True,
-    )
+def git_paths(*, git: str, directory: Path) -> list[Path] | None:
+    """List tracked and unignored paths, or return None outside a worktree."""
+    # Git may list tracked paths even when it cannot read the directory.
+    with os.scandir(directory):
+        files = subprocess.run(
+            [git, "ls-files", "-z", "--cached", "--others", "--exclude-standard"],
+            cwd=directory,
+            env={**os.environ, "LC_ALL": "C"},
+            capture_output=True,
+            check=False,
+        )
+    if files.returncode:
+        reason = os.fsdecode(files.stderr).strip()
+        if reason.startswith(
+            (
+                "fatal: not a git repository (or any",
+                "fatal: this operation must be run in a work tree",
+            )
+        ):
+            return None
+        raise RuntimeError(f"git ls-files failed ({files.returncode}): {reason}")
     return [directory / os.fsdecode(name) for name in files.stdout.split(b"\0")[:-1]]
 
 
@@ -128,13 +122,14 @@ def diagnostic(*, name: str, error: check.Error) -> str:
     return f"{name}:{error.line}: {error.message}"
 
 
-def check_prompts(*, files: list[Path]) -> Status:
+def check_prompts(*, files: list[Path], errors: list[str]) -> Status:
     """Report each checker diagnostic once and return the exit status."""
-    found = dict.fromkeys(
-        diagnostic(name=name, error=error)
+    found = dict.fromkeys(errors)
+    found.update(
+        (diagnostic(name=name, error=error), None)
         for path in files
-        for name, errors in check.check(path=path).items()
-        for error in errors
+        for name, diagnostics in check.check(path=path).items()
+        for error in diagnostics
     )
     for line in found:
         print(line)
@@ -176,9 +171,11 @@ def format_file(*, path: Path, mode: FormatMode) -> Status:
     return Status.FINDINGS
 
 
-def format_prompts(*, files: list[Path], mode: FormatMode) -> Status:
+def format_prompts(*, files: list[Path], errors: list[str], mode: FormatMode) -> Status:
     """Process every named file and report formatting errors with their paths."""
-    status = Status.SUCCESS
+    for message in errors:
+        print(message, file=sys.stderr)
+    status = Status.FAILURE if errors else Status.SUCCESS
     for path in files:
         try:
             status = max(status, format_file(path=path, mode=mode))
@@ -187,21 +184,6 @@ def format_prompts(*, files: list[Path], mode: FormatMode) -> Status:
             print(f"{display_path(path=path)}: {reason or error}", file=sys.stderr)
             status = Status.FAILURE
     return status
-
-
-def run_command(
-    *, args: argparse.Namespace, files: list[Path], errors: list[str]
-) -> Status:
-    """Run the selected tool and include any path diagnostics from discovery."""
-    if args.command == "check":
-        for message in errors:
-            print(message)
-        status = check_prompts(files=files)
-        return max(status, Status.FINDINGS) if errors else status
-    for message in errors:
-        print(message, file=sys.stderr)
-    status = format_prompts(files=files, mode=args.mode)
-    return Status.FAILURE if errors else status
 
 
 def main(*, argv: Sequence[str] | None = None) -> Status:
@@ -239,7 +221,9 @@ def main(*, argv: Sequence[str] | None = None) -> Status:
             under = ", ".join(display_path(path=path) for path in paths)
             print(f"No prompts found under {under}", file=sys.stderr)
             return Status.SUCCESS
-        return run_command(args=args, files=files, errors=errors)
+        if args.command == "check":
+            return check_prompts(files=files, errors=errors)
+        return format_prompts(files=files, errors=errors, mode=args.mode)
     except Exception as error:
         print(f"{parser.prog}: {error}", file=sys.stderr)
         return Status.FAILURE
