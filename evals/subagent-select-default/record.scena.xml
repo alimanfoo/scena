@@ -2,6 +2,9 @@
 <prompt>
   <routine name="main">
     <param name="tree" select="the only line in species.txt"/>
+    <assert>
+      The request to play this prompt supplied no argument named tree.
+    </assert>
     <do>
       Write the tree as one line to log.txt in the working directory.
     </do>

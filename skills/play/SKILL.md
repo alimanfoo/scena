@@ -16,15 +16,16 @@ results before starting its successor. Never do two instructions' work
 in one tool call.
 
 Pass `main` arguments as `--<name> <value>` after the file. A quoted
-value keeps its line breaks. Its only escapes are `\"` and `\\`. Report
-any missing required or unknown argument and execute nothing. Otherwise
-install handlers and execute `main` if present.
+value keeps its line breaks. Its only escapes are `\"` and `\\`. If a
+name is unknown or repeated, or a parameter without a default has no
+argument, say so and execute nothing. Otherwise install handlers and
+execute `main` if present.
 
 On entering any routine, use supplied values first. For each omitted
 parameter, bind its default in declaration order before the first
 instruction, with the routine's contexts and rules in force. A `param`
-with text or a `select` gives its default as a `with-param` gives a
-value. Propagate a failed default from the routine.
+with nonblank text or a `select` gives its default as a `with-param`
+gives a value. Propagate a failed default from the routine.
 
 ## whenever
 

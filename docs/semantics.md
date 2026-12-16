@@ -95,11 +95,10 @@ Every instruction is one of these elements:
 - a `do`, a `say`, a `think` or an `assert` element, which holds text;
 - a `return`, an `exit` or a `yield` element, which holds nothing;
 - a `call` element, which names a routine and holds a `with-param`
-  element for each of its parameters;
+  element for each argument it supplies;
 - a `subagent` element, which names another prompt's file and holds a
-  `with-param` element for each parameter of that prompt's routine named
-  `main`, optionally followed by a callback holding a list of
-  instructions;
+  `with-param` element for each argument it supplies to `main`,
+  optionally followed by a callback holding a list of instructions;
 - a `parallel` element with two or more children, each a `do` or a
   `subagent` without a callback;
 - a `for-all` element, which holds an `items` element and one such
@@ -185,7 +184,7 @@ reaches them, the **expansion** of a list of instructions is the
 sequence of its instructions, in order, with:
 
 - each `call` element replaced by its `with-param` elements, in order,
-  then the expansion of the instructions of the routine that it names;
+  then the expansion of the routine that it names;
 - each `subagent` element replaced by its `with-param` elements, in
   order, then the `subagent` element itself;
 - each `parallel` element replaced by all its children's `with-param`

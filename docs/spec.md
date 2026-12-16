@@ -17,9 +17,9 @@ that `scena-lang format` gives it.
 Executing a prompt installs its handlers and executes its routine named
 `main` if it has one. Any other routine is executed only when called. A
 request to execute a prompt gives arguments by parameter name for its
-routine named `main`. A request that omits a parameter with no default
-or gives an argument for an undeclared parameter cannot be executed as
-it states.
+routine named `main`. A request cannot be executed as it states if it
+omits a parameter with no default or uses a name that is undeclared or
+repeated.
 
 ## Includes
 
@@ -75,8 +75,8 @@ element and no input resumes it. No instruction follows a `return` or an
 A parameter is a `param` element whose `name` attribute is a name, as a
 routine's is. No two parameters of a routine have the same name. A
 parameter may give a default value in either form that a `with-param`
-uses. A parameter with no content and no `select` attribute has no
-default.
+uses. A parameter with no text other than white space and no `select`
+attribute has no default.
 
 Each time a routine is executed, an explicitly supplied value takes
 precedence over the parameter's default. After the supplied values are
