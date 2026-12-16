@@ -1,0 +1,9 @@
+purpose = "A conversation takes several replies to reach its goal, then the task continues."
+replies = [
+  "My tentative venue is Rowan.",
+  "Wednesday works. I'm still deciding on the venue.",
+  "I confirm that pairing.",
+]
+
+[expect.files]
+"booking.txt" = ["Rowan", "Wednesday", "I confirm that pairing."]

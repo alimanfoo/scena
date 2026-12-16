@@ -1,0 +1,17 @@
+<prompt>
+  <routine name="main">
+    <say>Ask which venue the user would like to book.</say>
+    <try>
+      <converse>
+        <goal>The user has chosen a venue.</goal>
+      </converse>
+      <do>Append the chosen venue to booking.txt on its own line.</do>
+      <catch>
+        <test>
+          The user ended the conversation without choosing a venue.
+        </test>
+        <do>Append the line "cancelled" to booking.txt.</do>
+      </catch>
+    </try>
+  </routine>
+</prompt>
