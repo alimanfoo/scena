@@ -8,94 +8,71 @@ history.
 
 ## Results
 
-Measured at 820c567, the head of the release pull request for 0.13.0
-(#188), with `$last` at v0.12.0. A shortfall marked "fixed in #188" was
-fixed on the release branch after the measurement. The evals ran
-afterwards, at 904d543, the release branch with those fixes.
+Measured at ab9bdcb, the head of the release pull request for 0.14.0
+(#214), with `$last` at v0.13.0. A shortfall marked "fixed in #214" was
+fixed on the release branch after the measurement.
 
-| Criterion             | Measured (previous)                                                            | Bar met |
-| --------------------- | ------------------------------------------------------------------------------ | ------- |
-| Nothing unnecessary   | 3 removable lines or files (8)                                                 | No      |
-| Small skills          | play 9,957 bytes, author 1,111, check 384, format 298 (play 9,825, author 843) | Yes     |
-| No suppressions       | 0 comments, 2 waivers short (0 comments, 3 waivers short)                      | No      |
-| Precise register      | 1 place (5)                                                                    | No      |
-| True documents        | 7 statements (4)                                                               | No      |
-| One vocabulary        | 23 things (11)                                                                 | No      |
-| Machine-checked rules | 0 rules (0)                                                                    | Yes     |
-| Current tracker       | 2 of 4 open issues (3 of 17)                                                   | No      |
-| Reviewed changes      | 0 of 22 pull requests (3 of 24)                                                | Yes     |
-| True generality       | 8 statements (7)                                                               | No      |
-| Full coverage         | 0 lines or branches missed (0)                                                 | Yes     |
-| Conforming executions | 0 failing runs without an issue, 0 of 354 records unusable (0 of 352 missing)  | Yes     |
-| Fair evals            | 7 (7)                                                                          | No      |
+| Criterion             | Measured (previous)                                                                                     | Bar met |
+| --------------------- | ------------------------------------------------------------------------------------------------------- | ------- |
+| Nothing unnecessary   | 7 removable lines or files (3)                                                                          | No      |
+| Small skills          | play 9,957 bytes, author 1,177, check 462, format 367 (play 9,957, author 1,111, check 384, format 298) | Yes     |
+| No suppressions       | 0 comments, 0 waivers short (0 comments, 2 waivers short)                                               | Yes     |
+| Precise register      | 10 places (1)                                                                                           | No      |
+| True documents        | 12 statements (7)                                                                                       | No      |
+| One vocabulary        | 17 things (23)                                                                                          | No      |
+| Machine-checked rules | 0 rules (0)                                                                                             | Yes     |
+| Current tracker       | 4 of 16 open issues (2 of 4)                                                                            | No      |
+| Reviewed changes      | 1 of 2 pull requests (0 of 22)                                                                          | No      |
+| True generality       | 14 statements (8)                                                                                       | No      |
+| Full coverage         | 0 lines or branches missed; 344 tests passed (0)                                                        | Yes     |
+| Conforming executions | Measured after the evals run                                                                            |         |
+| Fair evals            | 4 (7)                                                                                                   | No      |
 
 ### Shortfalls
 
-- **Nothing unnecessary.** Fixed in #188: a ruff ignore of a rule that
-  fires nowhere, a try in `callback-child-failure` that the eval never
-  needs, and a schema fixture that `branches-nested` already covers.
-- **No suppressions.** The ruff ignore above applied to every file, and
-  the eval runner's subprocess waiver covered its tests with a reason
-  that did not apply to them: fixed in #188.
-- **Precise register.** A metaphor in the standard: fixed in #188.
+- **Nothing unnecessary.** The four files in
+  `specs/2026-12-15-prompt-cli/`, which describe planned work: `specs/`
+  is now an exception of the standard, as dated records kept as written,
+  fixed in #214. A changelog sentence about them that changed nothing
+  for a user: fixed in #214. The absolute variants that the runner
+  accepts for `check-invalid-prompt`: #187.
+- **Precise register.** Nine places in `specs/`, now outside the
+  standard's scope, and one in the changelog: fixed in #214.
 - **True documents.**
-  - The semantics' overview said that a yield suspends the execution;
-    the architecture called the specification the only statement of the
-    language, which `scena:play` partly restates; the standard said that
-    review is only of pull requests; a use case gave the checker's
-    preconditions differently from another: fixed in #188.
-  - The semantics disagree on where an execution ends: #192.
-  - The specification's examples and the repository's prompts break its
-    convention for code spans: #190.
-  - The tutorial's examples break the convention on consecutive `say`
-    elements: #191.
+  - The architecture said that every skill runs the package and calls
+    the formatter: fixed in #214.
+  - The specification and the semantics say the execution, not the task,
+    suspends and resumes, and leave unsaid which failure fails a
+    `subagent` element: #215.
+  - Still open: #190, #191 and #192.
 - **One vocabulary.**
-  - Terms in the plugin's files, such as item and entry: #189.
-  - Terms in the eval runner, such as launch and submission: #193.
-  - Terms in the architecture, use cases, changelog, release prompts,
-    semantics, eval purposes and prompts, and three fixture names: fixed
-    in #188.
-- **Current tracker.** #174 named the checker's old place and the
-  formatter and `scena:check` as pending, and #184 used a term that the
-  documents do not. Each was rewritten, with a comment.
+  - In the README, use cases, eval runner, tests and `pyproject.toml`:
+    commands and subcommands, the files a prompt refers to, the form of
+    a use case, the initial task, folder and directory, search and
+    discovery, and unreadable and inaccessible: fixed in #214. "linter"
+    was in `specs/`.
+  - In the specification and the semantics: the parties to a subagent
+    and its first input: #215.
+  - In `src/scena_lang/`: error and diagnostic, search and scan, white
+    space: #216.
+  - Still open: #189 and #193.
+- **Current tracker.** #189 and #190 named `plugins/scena/` and `poc/`,
+  and #210 and #211 used terms the documents do not. Each was rewritten,
+  with a comment.
+- **Reviewed changes.** #198 had no definition of done: its description
+  now answers it.
 - **True generality.**
-  - A sentence in `scena:play` that narrows the one before it: #189.
-  - A clause in `scena:play`'s `say` section that the general one
-    covers: #40.
-  - The release instructions named only Codex, a comment in
-    `pyproject.toml` left out the formatter, the changelog called the
-    tests the checker's, and three eval purposes said more or less than
-    the evals check: fixed in #188.
-  - The runner says "the session launched" of subagents at every depth:
-    #193.
-- **Fair evals.**
-  - `for-all-do-snapshot` gave three lines on one line, and two failure
-    evals required positions numbered from 1: fixed in #188.
-  - `check-invalid-prompt` rejects an equivalent relative path: #187.
-  - The runner's Claude Code launch check requires `scena:play`'s exact
-    wording: #194.
-  - `parallel-do-review` checks a reported word's case, which its child
-    is not asked to keep, and `param-by-name` checks two lines, which
-    its description does not ask for: #197.
-- **Conforming executions.** Every record names 904d543. Runs passed:
-
-  | Skill  | Claude Code | Codex      |
-  | ------ | ----------- | ---------- |
-  | play   | 200 of 202  | 202 of 202 |
-  | author | 148 of 150  | 150 of 150 |
-  | check  | 2 of 2      | 2 of 2     |
-
-  Each failing run has an open issue that owns its cause:
-  - `parallel-do-review`, play, Claude Code, runs 1 and 2: a child
-    reported its word capitalised, and the eval checks lower case: #197.
-  - `param-by-name`, author, Claude Code: the author wrote both values
-    on one line, as the description allows: #197.
-  - `exit-from-call`, author, Claude Code: the player took an `exit` in
-    a called routine to end only the routine, and carried on in `main`:
-    #196.
-
-The method's search for suppressions reads no tool configuration, and it
-counts Conforming executions in three units: #195.
+  - The changelog's output format, exit status and page move, the
+    README's Python version, the standard's Correctness and Full
+    coverage, `AGENTS.md`, and the architecture's account of who reads
+    the command's output: fixed in #214.
+  - Two docstrings in `src/scena_lang/`: #216. The specification's
+    layout convention names a skill: #215.
+  - Still open: #40, #189 and #193.
+- **Fair evals.** All owned: `check-invalid-prompt` (#187, now wider,
+  since the command prints paths relative to its working directory), the
+  launch check (#194), and `parallel-do-review` and `param-by-name`
+  (#197).
 
 ## Method
 
