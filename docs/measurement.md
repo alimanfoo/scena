@@ -10,7 +10,8 @@ history.
 
 Measured at ab9bdcb, the head of the release pull request for 0.14.0
 (#214), with `$last` at v0.13.0. A shortfall marked "fixed in #214" was
-fixed on the release branch after the measurement.
+fixed on the release branch after the measurement. The evals ran
+afterwards, at 4238fc1, the release branch with those fixes.
 
 | Criterion             | Measured (previous)                                                                                     | Bar met |
 | --------------------- | ------------------------------------------------------------------------------------------------------- | ------- |
@@ -25,7 +26,7 @@ fixed on the release branch after the measurement.
 | Reviewed changes      | 1 of 2 pull requests (0 of 22)                                                                          | No      |
 | True generality       | 14 statements (8)                                                                                       | No      |
 | Full coverage         | 0 lines or branches missed; 344 tests passed (0)                                                        | Yes     |
-| Conforming executions | Measured after the evals run                                                                            |         |
+| Conforming executions | 0 failing runs without an issue, 0 of 354 records unusable (0, 0 of 354)                                | Yes     |
 | Fair evals            | 4 (7)                                                                                                   | No      |
 
 ### Shortfalls
@@ -69,6 +70,25 @@ fixed on the release branch after the measurement.
   - Two docstrings in `src/scena_lang/`: #216. The specification's
     layout convention names a skill: #215.
   - Still open: #40, #189 and #193.
+- **Conforming executions.** Every record names 4238fc1. Runs passed:
+
+  | Skill  | Claude Code | Codex      |
+  | ------ | ----------- | ---------- |
+  | play   | 200 of 202  | 201 of 202 |
+  | author | 150 of 150  | 150 of 150 |
+  | check  | 2 of 2      | 2 of 2     |
+
+  Each failing run has an open issue that owns its cause:
+  - `for-all-do-snapshot`, play, Claude Code: after the harness refused
+    a compound command, the player repeated a child's `./work.py amber`:
+    #217.
+  - `subagent-literal`, play, Claude Code: the player escaped a
+    multi-line literal value as `\n`, which `scena:play` does not
+    define, then launched the subagent a second time: #218.
+  - `for-all-reviews`, play, Codex: one child stalled after reading
+    `scena:play`, and the turn timed out while the player waited for it:
+    #219.
+
 - **Fair evals.** All owned: `check-invalid-prompt` (#187, now wider,
   since the command prints paths relative to its working directory), the
   launch check (#194), and `parallel-do-review` and `param-by-name`
