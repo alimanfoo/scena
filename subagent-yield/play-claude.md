@@ -1,18 +1,15 @@
 # subagent-yield: scena:play on claude
 
-- Date: 2026-12-16 08:07 UTC
-- Harness: 2.1.347 (Claude Code)
+- Date: 2026-12-16 18:22 UTC
+- Harness: 2.1.348 (Claude Code)
 - Model: sonnet
 - Effort: low
 - Turn timeout: 360 seconds
-- Commit: 4238fc1321d750970435b3d09d485eb36b0d26e8
-- Passed: 2 of 2
+- Commit: 417e7256fcb1b4f634fa861545b7ccfcf4b60f88
+- Passed: 1 of 1
 
 ## Runs
 
 1. passed
-   - started 2026-12-16 08:06:57 UTC, 15 s
-   - play: `~/.cache/scena-evals/hvfw2zeq.jsonl`
-2. passed
-   - started 2026-12-16 08:06:57 UTC, 11 s
-   - play: `~/.cache/scena-evals/ako3ukia.jsonl`
+   - started 2026-12-16 18:21:52 UTC, 12 s
+   - play: `/private/tmp/scena-gh194-claude/es0y2xzg.jsonl`

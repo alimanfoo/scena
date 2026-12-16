@@ -1,18 +1,15 @@
 # parallel-one-slot: scena:play on claude
 
-- Date: 2026-12-16 08:05 UTC
-- Harness: 2.1.347 (Claude Code)
+- Date: 2026-12-16 18:21 UTC
+- Harness: 2.1.348 (Claude Code)
 - Model: sonnet
 - Effort: low
 - Turn timeout: 360 seconds
-- Commit: 4238fc1321d750970435b3d09d485eb36b0d26e8
-- Passed: 2 of 2
+- Commit: 417e7256fcb1b4f634fa861545b7ccfcf4b60f88
+- Passed: 1 of 1
 
 ## Runs
 
 1. passed
-   - started 2026-12-16 08:05:37 UTC, 13 s
-   - play: `~/.cache/scena-evals/b1_c68hh.jsonl`
-2. passed
-   - started 2026-12-16 08:05:40 UTC, 14 s
-   - play: `~/.cache/scena-evals/qpujqhcm.jsonl`
+   - started 2026-12-16 18:21:30 UTC, 25 s
+   - play: `/private/tmp/scena-gh194-claude/fyo96zh8.jsonl`

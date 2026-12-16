@@ -1,22 +1,17 @@
 # callback-task-failure: scena:play on codex
 
-- Date: 2026-12-16 17:52 UTC
+- Date: 2026-12-16 18:21 UTC
 - Harness: codex-cli 0.177.4
 - Model: gpt-6.1-terra
 - Effort: low
 - Turn timeout: 360 seconds
-- Commit: efa1444ea0ed2ce6ad09807e4fd063ff64c5936d
-- Passed: 2 of 2
+- Commit: 417e7256fcb1b4f634fa861545b7ccfcf4b60f88
+- Passed: 0 of 1
 
 ## Runs
 
-1. passed
-   - started 2026-12-16 17:52:04 UTC, 29 s
-   - play: `~/.cache/scena-evals/2849km0d.log.jsonl`
-     - subagent: `~/.cache/scena-evals/2849km0d.01a27ffb-b599-7030-82da-4e9682b154d7.log.jsonl`
-     - subagent: `~/.cache/scena-evals/2849km0d.01a27ffb-bf07-7a81-99a3-309aebfa7ba0.log.jsonl`
-2. passed
-   - started 2026-12-16 17:52:09 UTC, 27 s
-   - play: `~/.cache/scena-evals/hyu82zv2.log.jsonl`
-     - subagent: `~/.cache/scena-evals/hyu82zv2.01a27ffb-cb8e-7ca3-ab7e-2a435b1bc14f.log.jsonl`
-     - subagent: `~/.cache/scena-evals/hyu82zv2.01a27ffb-d3ec-7992-9967-66f40b98d7d8.log.jsonl`
+1. the session launched 0 subagents, not 2
+   - started 2026-12-16 18:20:58 UTC, 30 s
+   - play: `/private/tmp/scena-gh194-codex/sidha0ea.log.jsonl`
+     - subagent: `/private/tmp/scena-gh194-codex/sidha0ea.01a28016-32d0-7180-a5be-17856b9bc3f4.log.jsonl`
+     - subagent: `/private/tmp/scena-gh194-codex/sidha0ea.01a28016-3c05-76e1-8046-604f8e36a04a.log.jsonl`
