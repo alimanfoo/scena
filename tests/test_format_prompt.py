@@ -1,5 +1,6 @@
 """Test the formatting of Scena prompts."""
 
+import os
 from textwrap import dedent
 
 import pytest
@@ -259,6 +260,54 @@ def test_format_check_reports_changes_without_writing(*, tmp_path, monkeypatch, 
     assert cli.main(argv=["format", "--check", ".", str(path)]) == 1
     assert capsys.readouterr() == ("Would reformat: prompt.scena.xml\n", "")
     assert path.read_bytes() == original
+
+
+@pytest.mark.parametrize(
+    ("option", "header"),
+    [
+        ("--check", "Would reformat: prompt.scena.xml"),
+        ("--diff", "--- prompt.scena.xml"),
+    ],
+)
+def test_read_only_modes_report_one_change_for_paths_with_parent_segments(
+    *, option, header, tmp_path, monkeypatch, capsys
+):
+    monkeypatch.chdir(tmp_path)
+    (tmp_path / "a").mkdir()
+    path = tmp_path / "prompt.scena.xml"
+    original = b"<prompt/>"
+    path.write_bytes(original)
+
+    alias = str(tmp_path / "a" / ".." / path.name)
+    assert cli.main(argv=["format", option, path.name, alias]) == 1
+    result = capsys.readouterr()
+    assert result.out.splitlines().count(header) == 1
+    assert result.err == ""
+    assert path.read_bytes() == original
+
+
+@pytest.mark.skipif(os.name == "nt", reason="POSIX resolves the symlink before '..'")
+def test_format_follows_a_symlink_before_resolving_its_parent(
+    *, tmp_path, monkeypatch, capsys
+):
+    monkeypatch.chdir(tmp_path)
+    target = tmp_path / "real" / "child"
+    target.mkdir(parents=True)
+    (tmp_path / "link").symlink_to(target, target_is_directory=True)
+    (tmp_path / "prompt.scena.xml").write_bytes(b"<prompt/>\n")
+    actual = target.parent / "prompt.scena.xml"
+    original = b"<prompt><context>Reached through the link.</context></prompt>"
+    actual.write_bytes(original)
+
+    assert (
+        cli.main(argv=["format", "--diff", "link/../prompt.scena.xml", str(actual)])
+        == 1
+    )
+    result = capsys.readouterr()
+    assert result.out.count("--- ") == 1
+    assert "+  <context>Reached through the link.</context>\n" in result.out
+    assert result.err == ""
+    assert actual.read_bytes() == original
 
 
 def test_format_diff_shows_line_endings_without_writing(

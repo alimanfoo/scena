@@ -176,10 +176,15 @@ def format_prompts(*, files: list[Path], errors: list[str], mode: FormatMode) ->
     for message in errors:
         print(message, file=sys.stderr)
     status = Status.FAILURE if errors else Status.SUCCESS
+    visited: set[Path] = set()
     for path in files:
         try:
+            target = path.resolve(strict=True)
+            if target in visited:
+                continue
+            visited.add(target)
             status = max(status, format_file(path=path, mode=mode))
-        except (OSError, ValueError, etree.XMLSyntaxError) as error:
+        except (OSError, RuntimeError, ValueError, etree.XMLSyntaxError) as error:
             reason = error.strerror if isinstance(error, OSError) else str(error)
             print(f"{display_path(path=path)}: {reason or error}", file=sys.stderr)
             status = Status.FAILURE

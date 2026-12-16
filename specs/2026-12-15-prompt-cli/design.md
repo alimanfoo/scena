@@ -183,6 +183,12 @@ Both subcommands:
   hold no prompt.
 - `scena-lang --version` prints the package's version.
 
+Directory discovery asks Git for tracked and unignored paths with
+`git ls-files --cached --others --exclude-standard`. This uses the
+repository and user's Git ignore settings without adding a package
+dependency. Outside a Git worktree or without Git, discovery walks the
+directory tree.
+
 The rules that both subcommands share, the directory search, git
 ignores, path normalisation, the exit status and the "No prompts found"
 message, live in one module that both use. There is one argument parser,
@@ -407,9 +413,6 @@ Removed, and what each removal gains:
   its hooks, while its users play its prompts with whatever plugin
   release they installed. Before 1.0 the two can disagree about what a
   valid prompt is. This stays open, as the requirements say.
-- **Skipping what git ignores.** Whether this uses a dependency or asks
-  git is for planning. It is the only behaviour that today's scripts
-  lack entirely.
 - **One-time PyPI set-up.** The maintainer registers `scena-lang` as a
   pending trusted publisher on PyPI before the first release that
   publishes.
