@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<prompt>
+  <routine name="main">
+    <for-each>
+      <items>
+        <item>amber</item>
+        <item>indigo</item>
+        <item>teal</item>
+        <item>coral</item>
+        <item>ochre</item>
+        <item>violet</item>
+        <item>jade</item>
+      </items>
+      <subagent from="label.scena.xml">
+        <with-param name="colour" select="the current item"/>
+      </subagent>
+    </for-each>
+    <do>
+      Write the values from the subagent reports to result.txt, one per
+      line, in iteration order.
+    </do>
+  </routine>
+</prompt>
