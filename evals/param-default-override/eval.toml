@@ -1,0 +1,4 @@
+purpose = "An explicit value overrides a select default that cannot be established."
+
+[expect.files]
+"log.txt" = ["marigold"]

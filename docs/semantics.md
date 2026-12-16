@@ -86,20 +86,19 @@ The semantics assumes that:
 The abstract syntax of a prompt is a list of contexts, a list of rules
 and lists of routines and handlers. A handler holds a test and a list of
 instructions. A routine has a name, a list of parameters, each with a
-name, a list of contexts, a list of rules and a list of instructions. A
-context is a `context` element, and a rule a `rule` element, each of
-which holds text.
+name and an optional default, a list of contexts, a list of rules and a
+list of instructions. A context is a `context` element, and a rule a
+`rule` element, each of which holds text.
 
 Every instruction is one of these elements:
 
 - a `do`, a `say`, a `think` or an `assert` element, which holds text;
 - a `return`, an `exit` or a `yield` element, which holds nothing;
 - a `call` element, which names a routine and holds a `with-param`
-  element for each of its parameters;
+  element for each argument it supplies;
 - a `subagent` element, which names another prompt's file and holds a
-  `with-param` element for each parameter of that prompt's routine named
-  `main`, optionally followed by a callback holding a list of
-  instructions;
+  `with-param` element for each argument it supplies to `main`,
+  optionally followed by a callback holding a list of instructions;
 - a `parallel` element with two or more children, each a `do` or a
   `subagent` without a callback;
 - a `for-all` element, which holds an `items` element and one such
@@ -118,10 +117,11 @@ Every instruction is one of these elements:
 
 A test is a `test` element, which holds text.
 
-A `with-param` element either holds a value, which is text, or has a
-`select` attribute, which holds text. An `items` element either holds a
-list of values, or has a `select` attribute, which holds text. An
-element that holds its value or its list is **literal**.
+A `with-param` element and a `param` element with a default each hold
+either a value, which is text, or a `select` attribute, which holds
+text. An `items` element either holds a list of values, or has a
+`select` attribute, which holds text. An element that holds its value or
+its list is **literal**.
 
 A prompt can also hold includes, each of which names another prompt's
 file. The abstract syntax of a prompt with includes is that of the
@@ -163,8 +163,8 @@ takes an **outcome**:
   holds, and false if it does not;
 - an occurrence of an `items` element takes a **list**: the finite
   sequence of items that the text of its `select` attribute describes;
-- an occurrence of a `do`, a `with-param` or an `assert` element takes
-  **success**: that what it requests is achieved;
+- an occurrence of a `do`, a `with-param`, a `param` or an `assert`
+  takes **success**: that what it requests is achieved;
 - an occurrence of a `subagent` with a callback takes success when the
   launch succeeds; one without a callback takes a **message**: the
   subagent's report;
@@ -184,7 +184,7 @@ reaches them, the **expansion** of a list of instructions is the
 sequence of its instructions, in order, with:
 
 - each `call` element replaced by its `with-param` elements, in order,
-  then the expansion of the instructions of the routine that it names;
+  then the expansion of the routine that it names;
 - each `subagent` element replaced by its `with-param` elements, in
   order, then the `subagent` element itself;
 - each `parallel` element replaced by all its children's `with-param`
@@ -243,9 +243,12 @@ whose failure the expansion propagates: the occurrence that took a
 failure, or, for a `try` element of which no `catch` element is
 selected, the failing occurrence of the expansion of its instructions.
 
-The expansion of a routine is the expansion of its instructions. No
-routine of a valid prompt calls itself, and each list and each limit is
-finite, so each expansion is finite, and takes finitely many outcomes.
+The expansion of a routine starts with an occurrence of each parameter
+with a `select` default for which no value is supplied, in parameter
+order, followed by the expansion of its instructions. A literal default
+adds no occurrence. No routine of a valid prompt calls itself, and each
+list and each limit is finite, so each expansion is finite, and takes
+finitely many outcomes.
 
 ### Run
 
@@ -272,15 +275,14 @@ to completion or its first suspension. It then resumes every task
 already suspended at the start of the turn. No `yield` reached during
 that turn takes that turn's input as its outcome.
 
-Given a value for each parameter of its routine named `main`, its
-**arguments**, and a sequence of outcomes, the **run** of the initial
-task of a valid prompt is the expansion of its routine named `main`, or
-the empty sequence if it has no such routine. The run **fails** if that
-expansion fails, and the run's failing occurrence is then that
-expansion's. Each element of the run is an **occurrence** of a `do`, a
-`say`, a `think`, an `assert`, a `with-param`, a `test`, an `items`, a
-`yield`, a `subagent`, a `parallel` or a `for-all` element. The order of
-the run is **program order**.
+Given a request allowed by the specification and a sequence of outcomes,
+the **run** of the initial task is the expansion of the prompt's routine
+named `main`, or the empty sequence if it has no such routine. The run
+**fails** if that expansion fails, and its failing occurrence is then
+that expansion's. Each element of the run is an **occurrence** of a
+`do`, a `say`, a `think`, an `assert`, a `with-param`, a `param`, a
+`test`, an `items`, a `yield`, a `subagent`, a `parallel` or a `for-all`
+element. The order of the run is **program order**.
 
 Each occurrence requests something of the agent:
 
@@ -290,8 +292,8 @@ Each occurrence requests something of the agent:
   text describes;
 - an occurrence of a `think` element requests thinking about what its
   text states;
-- an occurrence of a `with-param` element requests that the agent find
-  out what the text of its `select` attribute refers to;
+- an occurrence of a `with-param` or `param` element requests that the
+  agent find out what the text of its `select` attribute refers to;
 - an occurrence of a `test` element requests that the agent find out
   whether the condition that its text describes holds, doing nothing to
   make it hold or not hold, where the condition of a `catch` element's
@@ -323,20 +325,20 @@ from the start of its work until it succeeds or fails. An explicit
 `max-concurrent` bounds active children of that occurrence. Every child
 that starts must finish before the occurrence completes.
 
-An occurrence of a `do`, a test, an `items`, a `with-param`, an `assert`
-or a `subagent` element takes a failure when what it requests is not
-achieved, judged against that occurrence alone: for a `do` element, when
-the state that its text asks for does not hold after the agent has
-attempted the work; for a test, an `items` or a `with-param` element,
-when the agent cannot establish what it asks for; for an `assert`
-element, when its condition does not hold, or cannot be established; and
-for an asynchronous `subagent`, when the launch fails; for a synchronous
-`subagent`, when the run of the subagent's task fails, when the caller
-cannot have a subagent execute the prompt, or when the subagent's
-execution ends without a report. A `do` occurrence whose work the agent
-does not attempt, because a rule in force forbids it, does not take a
-failure: what it requests is in conflict with the prompt's rules, and no
-execution conforms to such a prompt.
+An occurrence of a `do`, a test, an `items`, a `with-param`, a `param`,
+an `assert` or a `subagent` element takes a failure when what it
+requests is not achieved, judged against that occurrence alone: for a
+`do` element, when the state that its text asks for does not hold after
+the agent has attempted the work; for a test, an `items`, a `with-param`
+or a `param` element, when the agent cannot establish what it asks for;
+for an `assert` element, when its condition does not hold, or cannot be
+established; and for an asynchronous `subagent`, when the launch fails;
+for a synchronous `subagent`, when the run of the subagent's task fails,
+when the caller cannot have a subagent execute the prompt, or when the
+subagent's execution ends without a report. A `do` occurrence whose work
+the agent does not attempt, because a rule in force forbids it, does not
+take a failure: what it requests is in conflict with the prompt's rules,
+and no execution conforms to such a prompt.
 
 A `parallel` or `for-all` occurrence takes a failure if any child's `do`
 or synchronous `subagent` would fail on its own. Its failure gives each
@@ -344,23 +346,22 @@ failed child's position and reason, and its item for a `for-all`. A
 failure of an argument, which precedes the group occurrence, propagates
 by the ordinary expansion rule.
 
-The **value** of a `with-param` element is the value that it holds, if
-it is literal, and otherwise what the text of its `select` attribute
-refers to when its occurrence is realized. The list of an `items`
-element is the list that it holds, if it is literal, and otherwise its
-occurrence's outcome. The outcome that an occurrence takes from the
-sequence is the occurrence's outcome.
+The **value** of a `with-param` element or a `param` default is the
+value that it holds, if it is literal, and otherwise what the text of
+its `select` attribute refers to when its occurrence is realized. The
+list of an `items` element is the list that it holds, if it is literal,
+and otherwise its occurrence's outcome. The outcome that an occurrence
+takes from the sequence is the occurrence's outcome.
 
 ### Parameters and items
 
 An occurrence belongs to the routine that holds its element, and a
 `with-param` element to the routine that holds its `call` or `subagent`
-element. In what an occurrence requests, the name of each parameter of
-its routine means the value that the parameter is given by the expansion
-of that routine that holds the occurrence, of which there is at most
-one, since no routine calls itself: the value of the parameter's
-`with-param` element in the `call` element that the expansion replaces,
-or, for the routine named `main`, the parameter's argument.
+element. A default occurrence belongs to the routine being entered. In
+what an occurrence requests, each parameter name of its routine means
+the value bound in that expansion of the routine. That value comes from
+the corresponding `with-param` of the call or the argument to `main` if
+supplied, and otherwise from the parameter's default.
 
 In a `for-all` child's `do` text or `select` attribute the current item
 means the item for which the child is executed, even inside a

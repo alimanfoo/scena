@@ -126,7 +126,8 @@ instructions and literal values.
 Codex, and the checker finds no error in the prompt.
 
 1. The user runs `scena:play` on the prompt's file, with an argument for
-   each parameter of its routine named `main`.
+   each parameter of its routine named `main` that has no default. The
+   user can also supply arguments for parameters with defaults.
 2. The player reads the prompt file, its includes and the text files
    named by their contexts and rules in full, then executes the prompt.
 
@@ -145,8 +146,9 @@ Codex, and the checker finds no error in the prompt.
   The player launches a fresh subagent with the named non-interactive
   prompt and arguments, sharing none of its conversation, and waits for
   it to finish. Later instructions can refer to the subagent's report.
-- **2e. An argument is missing for a parameter of `main`, or names
-  none.** The player says so, and executes nothing.
+- **2e. A parameter of `main` with no default lacks an argument, or an
+  argument name is unknown or repeated.** The player says so, and
+  executes nothing.
 - **2f. The player reaches a `parallel`.** It establishes the arguments
   of all subagents before starting any work. It performs each `do`
   itself and launches each subagent as capacity permits, waiting for all

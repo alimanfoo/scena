@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<prompt>
+  <routine name="main">
+    <call routine="record-colour">
+      <with-param name="colour">marigold</with-param>
+    </call>
+  </routine>
+
+  <routine name="record-colour">
+    <param name="colour" select="the only line in missing.txt"/>
+    <do>Write the colour as one line to log.txt.</do>
+  </routine>
+</prompt>

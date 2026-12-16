@@ -1,0 +1,4 @@
+purpose = "An omitted main argument takes its literal default, preserving line breaks and literal text."
+
+[expect.files]
+"note.txt" = ["The ferry leaves at noon.", 'Say "ahoy" to the captain.']
