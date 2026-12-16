@@ -1,18 +1,18 @@
 # callback-after-return: scena:play on claude
 
-- Date: 2026-12-16 20:17 UTC
+- Date: 2026-12-16 20:58 UTC
 - Harness: 2.1.349 (Claude Code)
 - Model: sonnet
 - Effort: low
 - Turn timeout: 360 seconds
-- Commit: 05e8d6625afea9bb4c4b0d73059dfe94c1256752
+- Commit: 4e9de0b4c37c9b7cb946d16a4ce6139d7258204f
 - Passed: 2 of 2
 
 ## Runs
 
 1. passed
-   - started 2026-12-16 20:16:53 UTC, 13 s
-   - play: `~/.cache/scena-evals/le8pwcn8.jsonl`
+   - started 2026-12-16 20:58:44 UTC, 11 s
+   - play: `~/.cache/scena-evals/5e6_4ukm.jsonl`
 2. passed
-   - started 2026-12-16 20:16:53 UTC, 12 s
-   - play: `~/.cache/scena-evals/o7h_q1i1.jsonl`
+   - started 2026-12-16 20:58:44 UTC, 10 s
+   - play: `~/.cache/scena-evals/nc70gdc7.jsonl`
