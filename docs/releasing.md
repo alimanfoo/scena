@@ -10,11 +10,11 @@ A release of Scena is a commit on main, tagged `v<version>`, in which:
 - `pyproject.toml` sets the package's `version`. Run `uv lock` after
   setting it to update the package version in `uv.lock`.
 
-A GitHub release is published from the tag. Claude Code and Codex read
-the marketplace from main, and install the plugin from the tag that the
-entry names, so a change to the plugin merged to main reaches no user
-until a later release names a later tag. A hook checks that these four
-version declarations agree.
+A GitHub release and the PyPI distributions are published from the tag.
+Claude Code and Codex read the marketplace from main, and install the
+plugin from the tag that the entry names, so a change to the plugin
+merged to main reaches no user until a later release names a later tag.
+A hook checks that these four version declarations agree.
 
 A coding agent runs each release with the maintainer, when the
 maintainer asks for one.
@@ -40,3 +40,18 @@ highest of these increments that any of its changes calls for:
 
 In Claude Code or Codex, invoke the `release` skill from this
 repository, which plays the [release prompt](release.scena.xml).
+
+Before the first release that publishes to PyPI, create the `pypi`
+environment in GitHub and register a
+[pending trusted publisher](https://docs.pypi.org/trusted-publishers/creating-a-project-through-oidc/)
+on PyPI. Set the project name to `scena-lang`, the owner to `alimanfoo`,
+the repository to `scena`, the workflow filename to `ci.yml`, and the
+environment to `pypi`.
+
+Pushing the release tag starts the publishing jobs in CI. The workflow
+checks that the built distributions match the tag and publishes them
+using trusted publishing. The release prompt waits for the workflow and
+confirms the version is on PyPI before publishing the GitHub release. If
+publishing fails, resolve the cause and rerun the failed jobs for the
+same tag. Plugin and pre-commit installations use the release tag
+directly.

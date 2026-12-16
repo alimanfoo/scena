@@ -159,6 +159,17 @@
       and immediately push that tag.
     </do>
     <do>
+      Wait for the CI run for the pushed tag and release commit. Find it
+      with `gh run list` filtered by workflow `ci.yml`, event `push`,
+      the tag and the commit. Use `gh run watch --exit-status` and
+      confirm that its `Publish to PyPI` job succeeded. If it fails,
+      resolve the cause and rerun the failed jobs for the same tag.
+    </do>
+    <assert>
+      The PyPI JSON endpoint for `scena-lang` at the chosen version
+      returns that version and lists its source distribution and wheel.
+    </assert>
+    <do>
       Publish the GitHub release from the pushed tag, using the tag as
       the title and the new changelog section in a file as its notes.
     </do>
