@@ -81,10 +81,10 @@ tokens of each skill that has been invoked.
 #### Small specification
 
 The specification is small enough for an agent to read whole in one
-read.
+read. Claude Code and Codex can each read 32,000 bytes in one call.
 
 - **Measure:** the size in bytes of `docs/spec.md`.
-- **Bar:** at most 24,000 bytes. A specification that is larger is
+- **Bar:** at most 32,000 bytes. A specification that is larger is
   flagged, and an issue is filed to reduce it.
 - **Check:** review.
 
