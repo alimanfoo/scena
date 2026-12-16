@@ -134,9 +134,10 @@ nothing below refers to them, other than to the files that they name.
 The prompt that a `subagent` element names is not part of the abstract
 syntax of the prompt that holds the element: it is a prompt of its own.
 
-The concrete syntax is XML. The specification's requirements of the XML,
-such as that a prompt has no document type declaration, ensure that the
-text of a prompt determines its abstract syntax.
+The concrete syntax is XML encoded in UTF-8 without a byte order mark.
+The specification's requirements of the XML, such as that a prompt has
+no document type declaration, ensure that the text of a prompt
+determines its abstract syntax.
 
 The static semantics of a prompt is the properties that the
 specification requires of it, such as that no two routines have the same

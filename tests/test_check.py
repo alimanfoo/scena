@@ -10,7 +10,6 @@ of their own.
 """
 
 import os
-import runpy
 import sys
 from functools import cache
 from operator import attrgetter
@@ -48,7 +47,7 @@ def expected(*, name):
 )
 def test_check_reports_the_errors_in_a_prompt(*, path, monkeypatch, capsys):
     monkeypatch.chdir(CASES)
-    status = check.main(argv=[path.name])
+    status = cli.main(argv=["check", path.name])
     output = expected(name=path.name)
     assert capsys.readouterr().out == output
     assert status == (1 if output else 0)
@@ -65,7 +64,7 @@ def test_check_reports_the_errors_in_each_file_in_turn(*, monkeypatch, capsys):
 
 def test_check_reports_a_file_that_it_cannot_read(*, tmp_path, monkeypatch, capsys):
     monkeypatch.chdir(tmp_path)
-    status = check.main(argv=["missing.scena.xml"])
+    status = cli.main(argv=["check", "missing.scena.xml"])
     message = filesystem_messages()["missing_file"]
     assert capsys.readouterr().out == f"missing.scena.xml: {message}\n"
     assert status == 1
@@ -84,7 +83,7 @@ def test_check_reports_a_parse_error_that_lxml_does_not_log(*, monkeypatch, caps
 
     monkeypatch.setattr(etree, "fromstring", fromstring)
     monkeypatch.chdir(CASES)
-    status = check.main(argv=["valid.scena.xml"])
+    status = cli.main(argv=["check", "valid.scena.xml"])
     assert capsys.readouterr().out == "valid.scena.xml: Prompt is not well-formed XML\n"
     assert status == 1
 
@@ -93,20 +92,11 @@ def test_check_reports_a_schema_error_that_lxml_does_not_log(*, monkeypatch, cap
     schema = SimpleNamespace(validate=lambda _root: False, error_log=[])
     monkeypatch.setattr(check, "SCHEMA", schema)
     monkeypatch.chdir(CASES)
-    status = check.main(argv=["valid.scena.xml"])
+    status = cli.main(argv=["check", "valid.scena.xml"])
     assert capsys.readouterr().out == (
         "valid.scena.xml:2: Prompt does not match the schema\n"
     )
     assert status == 1
-
-
-def test_check_runs_as_a_script(*, monkeypatch, capsys):
-    monkeypatch.chdir(CASES)
-    monkeypatch.setattr(sys, "argv", [check.__file__, "errors-in-line-order.scena.xml"])
-    with pytest.raises(SystemExit) as exit_:
-        runpy.run_path(check.__file__, run_name="__main__")
-    assert capsys.readouterr().out == expected(name="errors-in-line-order.scena.xml")
-    assert exit_.value.code == 1
 
 
 def prompt(*, body):
@@ -123,7 +113,7 @@ def test_check_follows_an_absolute_include(*, tmp_path, monkeypatch, capsys):
         )
     )
     monkeypatch.chdir(tmp_path)
-    assert check.main(argv=["main.scena.xml"]) == 0
+    assert cli.main(argv=["check", "main.scena.xml"]) == 0
     assert capsys.readouterr().out == ""
 
 
@@ -142,7 +132,7 @@ def test_check_counts_a_file_once_however_its_path_is_spelled(
         )
     )
     monkeypatch.chdir(tmp_path)
-    assert check.main(argv=["main.scena.xml"]) == 0
+    assert cli.main(argv=["check", "main.scena.xml"]) == 0
     assert capsys.readouterr().out == ""
 
 
@@ -197,5 +187,5 @@ def test_check_follows_a_chain_deeper_than_the_recursion_limit(
     for name, text in chain(kind=kind, depth=sys.getrecursionlimit()).items():
         (tmp_path / name).write_text(text)
     monkeypatch.chdir(tmp_path)
-    assert check.main(argv=["0.scena.xml"]) == 0
+    assert cli.main(argv=["check", "0.scena.xml"]) == 0
     assert capsys.readouterr().out == ""

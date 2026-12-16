@@ -1,13 +1,7 @@
 """Check each Scena prompt for errors.
 
-Each error is reported as FILE:LINE: MESSAGE, or as FILE: MESSAGE for an
-error with no known line, such as a file that cannot be read. The exit
-status is 1 if any prompt has an error, and 0 if none has.
-
 A prompt is checked with the prompts that it includes and the prompts
-that its subagents run, and theirs, and each error is reported in the
-file where it is, named by the path that leads to it from the prompt's,
-through the includes and subagents. Each file is parsed as XML, then
+that its subagents run, and theirs. Each file is parsed as XML, then
 validated against the schema, scena.rng, and its includes and subagents
 are followed. Only if every file passes are they checked against the
 requirements of the specification that the schema cannot express, since
@@ -17,16 +11,16 @@ before the schema, since the entities that a declaration defines would
 hide content from the schema.
 """
 
-import argparse
-import sys
 from collections import defaultdict
-from collections.abc import Iterator, Sequence
+from collections.abc import Iterator
 from dataclasses import dataclass
 from itertools import chain
 from operator import attrgetter
 from pathlib import Path
 
 from lxml import etree
+
+from scena_lang import prompt_xml
 
 # A file's device and inode.
 type FileId = tuple[int, int]
@@ -438,14 +432,12 @@ def cycle_errors(
 def parse(*, source: bytes) -> tuple[etree._Element | None, list[Error]]:
     """Return a prompt's root element, given the contents of its file, and its errors.
 
-    The root is None if the file is not well-formed XML, has a document type
-    declaration or does not match the schema.
+    The root is None if the file cannot be parsed as Scena XML or does not
+    match the schema.
     """
-    # The checker reads files that it did not write, so it expands no entity
-    # and reads nothing from the network.
-    parser = etree.XMLParser(resolve_entities=False, no_network=True)
+    parser = prompt_xml.parser()
     try:
-        root = etree.fromstring(source, parser)
+        root, _ = prompt_xml.parse(source=source, xml_parser=parser)
     except etree.XMLSyntaxError as error:
         # lxml can raise the error with nothing in the parser's log, and even
         # with no message, and with the line 0 when it knows no line.
@@ -455,11 +447,8 @@ def parse(*, source: bytes) -> tuple[etree._Element | None, list[Error]]:
                 message=error.msg or "Prompt is not well-formed XML",
             )
         ]
-    # lxml does not give the line of a document type declaration.
-    if root.getroottree().docinfo.doctype:
-        return None, [
-            Error(line=None, message="Prompt has a document type declaration")
-        ]
+    except ValueError as error:
+        return None, [Error(line=None, message=str(error))]
     if not SCHEMA.validate(root):
         # As with the parser, nothing in lxml ensures that the log holds an
         # error.
@@ -647,45 +636,3 @@ def check(*, path: Path) -> dict[str, list[Error]]:
         prompt.name: sorted(dict.fromkeys(found[prompt.name]), key=attrgetter("line"))
         for prompt in ordered
     }
-
-
-def reported(*, name: str, error: Error) -> str:
-    """Return the line that reports an error in a prompt's file."""
-    if error.line is None:
-        return f"{name}: {error.message}"
-    return f"{name}:{error.line}: {error.message}"
-
-
-def report(*, path: Path) -> list[str]:
-    """Return the lines that report the errors in a prompt.
-
-    Include errors in the files that the prompt includes or that its subagents run.
-    """
-    return [
-        reported(name=name, error=error)
-        for name, errors in check(path=path).items()
-        for error in errors
-    ]
-
-
-def main(*, argv: Sequence[str] | None = None, prog: str | None = None) -> int:
-    """Check the prompts named on the command line, and return the exit status."""
-    parser = argparse.ArgumentParser(
-        prog=prog,
-        description=__doc__,
-        formatter_class=argparse.RawDescriptionHelpFormatter,
-    )
-    parser.add_argument("files", nargs="+", type=Path, metavar="FILE")
-    # An error in a file that several prompts include or run is reported once.
-    found = list(
-        dict.fromkeys(
-            line for path in parser.parse_args(argv).files for line in report(path=path)
-        )
-    )
-    for line in found:
-        print(line)
-    return 1 if found else 0
-
-
-if __name__ == "__main__":
-    sys.exit(main())

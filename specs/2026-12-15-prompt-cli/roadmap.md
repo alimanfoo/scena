@@ -193,9 +193,6 @@ plugin's folder for the skills' `uvx --from ../..` to reach them.
 **Needs.** Stage 3: the package and its `cli` module, which this stage
 extends.
 
-**Open, for this stage to settle.** Whether skipping what git ignores
-uses a library or asks git.
-
 ## Stage 5: Distribution
 
 **Delivers.**

@@ -48,9 +48,9 @@ installs it alongside the checker.
 ## Checker
 
 `scena_lang.check` validates a prompt against the schema with lxml and
-applies the requirements that the schema cannot express. Its docstring
-defines the diagnostic format and exit status of `scena-lang check`,
-which the skills, prompt hooks, tests and eval runner rely on.
+applies the requirements that the schema cannot express.
+`scena_lang.cli` runs the checker as `scena-lang check` and reports its
+diagnostics to skills, prompt hooks, and the eval runner.
 
 ## Formatter
 
@@ -90,7 +90,7 @@ as [releasing](releasing.md) describes.
 
 The tests are deterministic, and CI runs them on every pull request and
 every push to main. `tests/` holds the tests of what the plugin ships:
-the checker, the schema and the formatter.
+the checker, the schema, the formatter and the command line.
 
 `evals/tests/` holds the tests of the eval runner, which no user runs.
 The runner decides whether each eval passes, so a bug in it would make
