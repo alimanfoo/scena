@@ -99,9 +99,6 @@ need network access to install the hook environment.
 
 ### Extensions
 
-- **2a. The user wants to run the tools directly.** The user calls
-  `scena-lang format` or `scena-lang check` with the paths to process,
-  or omits the paths to search the working directory.
 - **3a. The formatter rewrites a file or a hook reports an error.**
   Pre-commit stops the commit and reports the changes or errors. The
   user reviews the changes, fixes any errors, stages the files again and
@@ -111,6 +108,21 @@ need network access to install the hook environment.
 
 The prompts processed by the hooks follow the layout convention and pass
 the checker. This use case requires no agent or Scena plugin.
+
+## Format or check prompts from the command line
+
+**Goal:** format prompts or find their errors from a terminal.
+
+**Preconditions:** the user can run `scena-lang`.
+
+1. The user runs `scena-lang format` or `scena-lang check` with the
+   paths to process, or omits the paths to search the working directory.
+2. The formatter applies Scena's layout convention, or the checker
+   checks the prompts and the files they refer to.
+
+**Success guarantee:** the user receives the check or format result.
+Checking preserves the files, and formatting preserves their
+instructions and literal values.
 
 ## Play a prompt
 
