@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "scena-lang"
-version = "0.13.0"
+version = "0.14.0"
 description = "Check and format Scena prompts"
 readme = "README.md"
 license = "MIT"
@@ -46,7 +46,7 @@ python-platform = "linux"
 
 [tool.pytest.ini_options]
 testpaths = ["tests", "evals/tests"]
-# Tests import the eval runner from its own folder.
+# Tests import the eval runner from its own directory.
 pythonpath = ["evals"]
 addopts = ["--cov"]
 # A test with no cases fails, so that a folder of prompts cannot go missing
@@ -120,7 +120,7 @@ convention = "pep257"
 # supplies its arguments and ignores its result, so it needs no
 # annotations; and it checks with assert.
 "{tests,evals/tests}/**" = ["D", "ANN", "assert"]
-# Prompt discovery and its tests invoke Git with argument lists.
+# Prompt search and its tests invoke Git with argument lists.
 "{src/scena_lang/cli.py,tests/test_cli.py}" = [
     "suspicious-subprocess-import",
     "subprocess-without-shell-equals-true",

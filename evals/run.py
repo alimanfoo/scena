@@ -191,7 +191,6 @@ from session_log import (
 )
 
 REPOSITORY = Path(__file__).resolve().parent.parent
-PLUGIN = REPOSITORY
 CHECKER = ("uv", "run", "--quiet", "--project", str(REPOSITORY), "scena-lang", "check")
 EVALS = REPOSITORY / "evals"
 SUFFIX = ".scena.xml"
@@ -273,7 +272,7 @@ def claude_options(*, model: str, effort: str, skill: str) -> list[str]:
         "--effort",
         effort,
         "--plugin-dir",
-        str(PLUGIN),
+        str(REPOSITORY),
         "--permission-mode",
         "acceptEdits",
         "--allowedTools",
@@ -388,16 +387,16 @@ def codex_home(*, config: str) -> Generator[dict[str, str]]:
         ):
             destination = marketplace / relative
             destination.parent.mkdir(parents=True, exist_ok=True)
-            shutil.copy(PLUGIN / relative, destination)
+            shutil.copy(REPOSITORY / relative, destination)
         for relative in ("skills", "src"):
             shutil.copytree(
-                PLUGIN / relative,
+                REPOSITORY / relative,
                 marketplace / relative,
                 ignore=shutil.ignore_patterns("__pycache__"),
             )
         marketplace_manifest = Path(".claude-plugin/marketplace.json")
         manifest = json.loads(
-            (PLUGIN / marketplace_manifest).read_text(encoding="utf-8")
+            (REPOSITORY / marketplace_manifest).read_text(encoding="utf-8")
         )
         for entry in manifest["plugins"]:
             entry["source"] = "./"

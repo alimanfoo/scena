@@ -3,6 +3,34 @@
 Each release of Scena, newest first, with what it changed for a user.
 [Releasing](releasing.md) gives the rules for versions.
 
+## 0.14.0 (2026-12-16)
+
+Scena's checker and formatter are now a Python package, `scena-lang`,
+published on PyPI, so prompts can be checked and formatted in any
+repository, like other code. `scena-lang check` reports each error as
+`FILE:LINE: MESSAGE`, or `FILE: MESSAGE` when no line is known, and
+`scena-lang format` lays out prompt files, or with `--check` or `--diff`
+reports what it would change without writing. Both take files or
+directories, default to the current directory, and skip what git
+ignores. They exit 0 when they have nothing to report, 1 when `check`
+finds errors or `format --check` or `--diff` finds changes, and 2 when
+they cannot do their work. This repository also provides the pre-commit
+hooks `scena-format` and `scena-check`, and the README says how to use
+them and `uvx scena-lang`. The command and the hooks are now part of
+Scena's interface. ([#205](https://github.com/alimanfoo/scena/pull/205))
+
+This release changes the language: a prompt's file is encoded in UTF-8
+without a byte order mark. The checker and the formatter report a file
+in any other encoding as an error, and the formatter no longer keeps
+other encodings. ([#205](https://github.com/alimanfoo/scena/pull/205))
+
+The plugin now lives at the root of the repository, and `scena:check`,
+`scena:format` and `scena:author` run the package from the plugin's own
+copy. The checker prints each file's path normalised, so an error in a
+file that several prompts include is reported once. The language
+reference's page has moved from `reference` to `spec`.
+([#205](https://github.com/alimanfoo/scena/pull/205))
+
 ## 0.13.0 (2026-12-15)
 
 This release adds two skills. `scena:format` lays out a prompt file: it
