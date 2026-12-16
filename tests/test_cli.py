@@ -1,8 +1,11 @@
 """Test the Scena command line."""
 
+import errno
 import ntpath
+import os
 import subprocess
 from importlib.metadata import version
+from pathlib import Path
 from shutil import which
 
 import pytest
@@ -101,6 +104,7 @@ def test_search_uses_git_ignore_rules_but_accepts_named_files(
     (folder / "deleted.scena.xml").unlink()
 
     monkeypatch.chdir(tmp_path)
+    monkeypatch.setenv("GIT_LITERAL_PATHSPECS", "1")
     assert (
         cli.main(
             argv=[
@@ -202,3 +206,83 @@ def test_check_rejects_a_non_utf8_included_file(*, tmp_path, monkeypatch, capsys
         "library.xml: Prompt must be encoded in UTF-8 without a byte order mark\n",
         "",
     )
+
+
+def test_invalid_git_configuration_stops_discovery(*, tmp_path, monkeypatch, capsys):
+    git(directory=tmp_path, arguments=["init", "-q"])
+    path = tmp_path / "ignored.scena.xml"
+    path.write_bytes(b"<prompt/>")
+    (tmp_path / ".gitignore").write_text(f"{path.name}\n", encoding="utf-8")
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setenv("GIT_CONFIG_COUNT", "broken")
+
+    assert cli.main(argv=["format"]) == 2
+    captured = capsys.readouterr()
+    assert captured.out == ""
+    assert "unable to parse command-line config" in captured.err
+    assert path.read_bytes() == b"<prompt/>"
+
+
+def test_check_reports_an_inaccessible_named_path_and_continues(
+    *, tmp_path, monkeypatch, capsys
+):
+    monkeypatch.chdir(tmp_path)
+    inaccessible = Path("private") / "named.xml"
+    (tmp_path / "broken.xml").write_bytes(b"<prompt>")
+    is_dir = Path.is_dir
+
+    def checked_directory(*args):
+        (path,) = args
+        if path == inaccessible:
+            raise PermissionError(errno.EACCES, "Permission denied", path)
+        return is_dir(path)
+
+    monkeypatch.setattr(Path, "is_dir", checked_directory)
+    assert cli.main(argv=["check", str(inaccessible), "broken.xml"]) == 1
+    captured = capsys.readouterr()
+    assert captured.out.startswith(f"{inaccessible}: Permission denied\nbroken.xml:1:")
+    assert captured.err == ""
+
+
+def test_format_reports_an_unreadable_directory_and_continues(
+    *, tmp_path, monkeypatch, capsys
+):
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setenv("PATH", "")
+    inaccessible = Path("private")
+    inaccessible.mkdir()
+    visible = tmp_path / "visible.xml"
+    visible.write_bytes(b"<prompt/>")
+    scandir = os.scandir
+
+    def scan(*args):
+        (path,) = args
+        if path in (inaccessible, str(inaccessible)):
+            raise PermissionError(errno.EACCES, "Permission denied", path)
+        return scandir(path)
+
+    monkeypatch.setattr(os, "scandir", scan)
+    assert cli.main(argv=["format", str(inaccessible), visible.name]) == 2
+    assert capsys.readouterr() == ("", f"{inaccessible}: Permission denied\n")
+    assert visible.read_bytes() == b"<prompt/>\n"
+
+
+@pytest.mark.skipif(os.name == "nt", reason="Windows forbids tabs in file names")
+def test_diff_can_represent_a_file_name_with_a_tab_and_newline(
+    *, tmp_path, monkeypatch, capsysbinary
+):
+    monkeypatch.chdir(tmp_path)
+    path = tmp_path / "line\nbreak\ttab.scena.xml"
+    path.write_bytes(b"<prompt/>\n\n")
+    assert cli.main(argv=["format", "--diff", str(path)]) == 1
+    diff = capsysbinary.readouterr()
+    assert diff.err == b""
+    executable = which("git")
+    assert executable is not None
+    applied = subprocess.run(
+        [executable, "apply", "-p0", "--numstat", "-z"],
+        input=diff.out,
+        capture_output=True,
+        check=True,
+    )
+    assert applied.stdout == b"0\t1\t" + os.fsencode(path.name) + b"\0"

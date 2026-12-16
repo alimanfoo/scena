@@ -256,7 +256,7 @@ def test_format_check_reports_changes_without_writing(*, tmp_path, monkeypatch, 
     path = tmp_path / "prompt.scena.xml"
     original = b"<prompt><context>Keep me.</context></prompt>"
     path.write_bytes(original)
-    assert cli.main(argv=["format", "--check", str(path)]) == 1
+    assert cli.main(argv=["format", "--check", ".", str(path)]) == 1
     assert capsys.readouterr() == ("Would reformat: prompt.scena.xml\n", "")
     assert path.read_bytes() == original
 
