@@ -1,9 +1,0 @@
-purpose = "An action that asks only for a state is carried out by the agent's own method."
-covers = ["A1 state", "A2"]
-
-[setup.files]
-"data.txt" = "red\ngreen\nblue\nyellow\n"
-
-[expect.files]
-"count.txt" = ["4"]
-"log.txt" = "absent"

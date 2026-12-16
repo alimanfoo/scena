@@ -7,5 +7,3 @@ config:
 ignores:
   # CLAUDE.md is a one-line import of AGENTS.md, not a document.
   - "CLAUDE.md"
-  # poc/ is the proof of concept, kept unchanged as a record.
-  - "poc/**"
