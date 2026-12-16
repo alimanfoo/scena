@@ -58,6 +58,14 @@ diagnostics to skills, prompt hooks, and the eval runner.
 lxml for XML and mdformat for prose. The skills and the repository's
 prompt formatting hook call it through `scena-lang format`.
 
+## Distribution
+
+CI builds the source distribution and wheel for
+[publication to PyPI](releasing.md#running-a-release). Other
+repositories use `.pre-commit-hooks.yaml` at the release tag to install
+the package from the same source. The hook entries call the same
+commands that the skills and repository hooks use.
+
 ## Plugin
 
 The repository root is the root of the `scena` plugin for Claude Code

@@ -39,6 +39,9 @@ configures it, as with any linter. This is a new use case beside "Check
 a prompt" and "Format a prompt", which run through the plugin's skills.
 It needs no plugin, no skills and no agent.
 
+The command-line tool and hook IDs are part of Scena's interface, as
+defined in `docs/releasing.md`.
+
 ## What limits this?
 
 It has to work in any repository, not only in Scena's. There's nothing
@@ -51,6 +54,3 @@ about it particular to dream.
   Before 1.0, any minor release can change the language, so the two
   versions can disagree about what a valid prompt is. I've left what
   should happen then open for now.
-- The tool's commands would join what users rely on from one release to
-  the next. That makes them part of Scena's interface, for the purposes
-  of versioning, which `docs/releasing.md` doesn't list yet.

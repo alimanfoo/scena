@@ -111,14 +111,17 @@ repos:
       - id: format-prompts
         name: format prompts
         entry: uv run scena-lang format
+        args: [--]
         language: system
         files: &scena-xml \.scena\.xml$
         exclude: ^tests/(schema/invalid|check)/
       - id: check-prompts
         name: check prompts
         entry: uv run scena-lang check
+        args: [--]
         language: system
         files: *scena-xml
+        require_serial: true
         # The check-skill eval needs a prompt with a checker diagnostic.
         exclude: ^(tests/(schema/invalid|check)/|evals/check-invalid-prompt/prompt\.scena\.xml$)
       # Claude Code's validator checks each manifest, but passes a skill whose

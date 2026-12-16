@@ -202,12 +202,12 @@ extends.
   `require_serial: true`), both `language: python` with
   `files: \.scena\.xml$`. This repository's own check hook also sets
   `require_serial`.
-- A publish workflow builds the sdist and wheel with `uv build` on every
-  pull request, as a job that the "Required checks pass" job needs. On a
-  `v*` tag, it also checks that the built version equals the tag, then
-  publishes to PyPI with trusted publishing.
-- `docs/release.scena.xml` waits for that workflow after pushing the
-  tag, and confirms that the version is on PyPI, before it publishes the
+- CI builds the sdist and wheel with `uv build` on every pull request,
+  as a job that the "Required checks pass" job needs. On a `v*` tag, the
+  build job checks both distributions against the tag, then a separate
+  job publishes them to PyPI with trusted publishing.
+- `docs/release.scena.xml` waits for the CI run after pushing the tag,
+  and confirms that the version is on PyPI, before it publishes the
   GitHub release.
 - `docs/releasing.md` gains the PyPI step, and adds the command line to
   the interface: the distribution name, the command, its subcommands,

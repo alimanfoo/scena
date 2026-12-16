@@ -214,19 +214,18 @@ machine-readable output formats, and reading a prompt from stdin.
    entry in its new `url` shape. Its hook's `files` pattern adds
    `pyproject.toml` and `uv.lock`.
 2. The release evals and review run as today.
-3. A new workflow builds the package on every pull request, as a
-   required check, so the build is tested continually. After the merge,
-   pushing the tag `v<version>` runs it again. It builds the sdist and
-   wheel with `uv build`, checks that the built version equals the tag,
-   as a guard against releasing from the wrong commit, and publishes to
-   PyPI with trusted publishing, with no stored token.
-4. The release prompt waits for that workflow, confirms that the version
-   is on PyPI, then publishes the GitHub release.
+3. The `Build package` job in CI builds the sdist and wheel with
+   `uv build` on every pull request and is part of the required checks.
+   After the merge, pushing `v<version>` checks that the tagged commit
+   is on main, runs the same build, and checks both distributions
+   against the tag. The `Publish to PyPI` job receives the distributions
+   and uses trusted publishing with no stored token.
+4. The release prompt waits for the tagged CI run, confirms that the
+   version is on PyPI, then publishes the GitHub release.
 
 If the publish fails after the tag is pushed, the plugin and pre-commit
 users are unaffected, since both install from the tag. Only PyPI users
-go without the release until the workflow is rerun. Rerun it, and never
-re-tag.
+go without the release until the failed jobs are rerun for the same tag.
 
 **The release's boundary.** `docs/release.scena.xml` keeps a release
 from changing what the evals measured. Today it draws that line around
@@ -415,4 +414,4 @@ Removed, and what each removal gains:
   valid prompt is. This stays open, as the requirements say.
 - **One-time PyPI set-up.** The maintainer registers `scena-lang` as a
   pending trusted publisher on PyPI before the first release that
-  publishes.
+  publishes, using the settings in `docs/releasing.md`.
