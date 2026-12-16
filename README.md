@@ -17,11 +17,12 @@ uvx scena-lang check
 uvx scena-lang --version
 ```
 
-Both commands accept file or directory paths and default to the current
-directory. Directory searches recurse over `.scena.xml` files and honour
-Git ignores in a worktree. Explicit files bypass both filters. Use `--`
-before paths starting with `-`. The checker also follows includes and
-subagent references. Write prompts in UTF-8 without a byte order mark.
+Both subcommands accept file or directory paths and default to the
+current directory. Directory searches recurse over `.scena.xml` files
+and honour Git ignores in a worktree. Explicit files bypass both
+filters. Use `--` before paths starting with `-`. The checker also
+follows includes and subagent references. Write prompts in UTF-8 without
+a byte order mark.
 
 `check` prints each diagnostic once on stdout as `FILE:LINE: MESSAGE`,
 or `FILE: MESSAGE` when no line is known. Paths are normalised relative
@@ -37,7 +38,7 @@ on stderr as `FILE: MESSAGE`.
 | 1           | Prompt or file errors     | Changes found in `--check` or `--diff` mode |
 | 2           | Usage or internal failure | Usage, internal or file formatting failure  |
 
-If a search finds no prompts, both commands report
+If a search finds no prompts, both subcommands report
 `No prompts found under …` on stderr and exit 0.
 
 ## Pre-commit hooks
@@ -56,9 +57,8 @@ repos:
       - id: scena-check
 ```
 
-If pre-commit selects an older Python, set
-`language_version: python3.12` on each Scena hook to use an installed
-Python 3.12 interpreter.
+If pre-commit selects an older Python, set `language_version` on each
+Scena hook to an installed Python 3.12 or later, such as `python3.12`.
 
 Run `pre-commit install` to enable the hooks. They process staged
 `.scena.xml` files. If `scena-format` rewrites a file, pre-commit stops

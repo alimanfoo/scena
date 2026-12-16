@@ -57,7 +57,8 @@ access.
    checker found no errors.
 
 **Success guarantee:** the user receives the check result, and the
-prompt and the files it refers to are unchanged.
+prompt and the files that it includes or that its subagents execute are
+unchanged.
 
 ## Format a prompt
 
@@ -80,34 +81,30 @@ retain the same instructions and literal values.
 
 ## Format and check prompts on commit
 
-### Goal
+**Goal:** keep a Git repository's Scena prompts formatted and valid.
 
-Keep a Git repository's Scena prompts formatted and valid.
-
-### Preconditions
-
-The user has pre-commit and Python 3.12 or later. The first hook run may
-need network access to install the hook environment.
+**Preconditions:** the user has pre-commit and Python 3.12 or later. The
+first hook run may need network access to install the hook environment.
 
 1. The user configures `scena-format` and `scena-check` from a Scena
    release tag and installs the pre-commit hook in their repository.
 2. The user stages changes to `.scena.xml` files and attempts a commit.
 3. `scena-format` formats the staged prompts in place. `scena-check`
-   checks the prompts and their includes and subagent files.
+   checks the prompts and the files that they include or that their
+   subagents execute.
 4. The commit proceeds when the files need no formatting and the checker
    reports no errors.
 
-### Extensions
+**Extensions:**
 
 - **3a. The formatter rewrites a file or a hook reports an error.**
   Pre-commit stops the commit and reports the changes or errors. The
   user reviews the changes, fixes any errors, stages the files again and
   retries.
 
-### Success guarantee
-
-The prompts processed by the hooks follow the layout convention and pass
-the checker. This use case requires no agent or Scena plugin.
+**Success guarantee:** the prompts processed by the hooks follow the
+layout convention and pass the checker. This use case requires no agent
+or Scena plugin.
 
 ## Format or check prompts from the command line
 
@@ -118,7 +115,8 @@ the checker. This use case requires no agent or Scena plugin.
 1. The user runs `scena-lang format` or `scena-lang check` with the
    paths to process, or omits the paths to search the working directory.
 2. The formatter applies Scena's layout convention, or the checker
-   checks the prompts and the files they refer to.
+   checks the prompts and the files that they include or that their
+   subagents execute.
 
 **Success guarantee:** the user receives the check or format result.
 Checking preserves the files, and formatting preserves their
@@ -168,7 +166,7 @@ Codex, and the checker finds no error in the prompt.
   failures identify the affected children and their items.
 - **2h. The subagent has a callback.** After launch the player carries
   on. It runs that launch's callback once when the child finishes, even
-  after the main task has ended.
+  after the initial task has ended.
 - **2i. A user message begins a later turn.** The player tests the
   installed handlers in order and starts a task for each match. It then
   resumes the tasks already waiting for this input, each in its own

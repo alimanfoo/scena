@@ -50,13 +50,15 @@ installs it alongside the checker.
 `scena_lang.check` validates a prompt against the schema with lxml and
 applies the requirements that the schema cannot express.
 `scena_lang.cli` runs the checker as `scena-lang check` and reports its
-diagnostics to skills, prompt hooks, and the eval runner.
+diagnostics to whoever runs it: a user, a skill, a hook or the eval
+runner.
 
 ## Formatter
 
 `scena_lang.format_prompt` defines the prompt layout convention. It uses
-lxml for XML and mdformat for prose. The skills and the repository's
-prompt formatting hook call it through `scena-lang format`.
+lxml for XML and mdformat for prose. `scena:format`, `scena:author` and
+the repository's prompt formatting hook call it through
+`scena-lang format`.
 
 ## Distribution
 
@@ -84,11 +86,12 @@ and Codex. Its manifest is `.claude-plugin/plugin.json`.
 
 Claude Code and Codex install the repository as the plugin. The
 specification in `docs/spec.md` and the Python package ship together.
-The skills run `uvx --isolated --from` the installed plugin folder, so
-the checker that `scena:author` runs implements the specification that
-it reads. Isolation lets uv use a writable cache in a sandbox without
-access to the persistent tool directory. Package metadata in
-`pyproject.toml` pins the build and runtime dependencies.
+The skills that check or format prompts run `uvx --isolated --from` the
+installed plugin folder, so the checker that `scena:author` runs
+implements the specification that it reads. Isolation lets uv use a
+writable cache in a sandbox without access to the persistent tool
+directory. Package metadata in `pyproject.toml` pins the build and
+runtime dependencies.
 
 `.claude-plugin/marketplace.json` lists the plugin, so that it can be
 installed from this repository, and names the tag of its latest release,

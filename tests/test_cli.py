@@ -52,11 +52,11 @@ def test_default_directory_search_outside_a_repository(
     monkeypatch.chdir(tmp_path)
     if not has_git:
         monkeypatch.setenv("PATH", "")
-    folder = tmp_path / "nested folder"
-    folder.mkdir()
-    prompt = folder / "broken.scena.xml"
+    directory = tmp_path / "nested directory"
+    directory.mkdir()
+    prompt = directory / "broken.scena.xml"
     prompt.write_bytes(b"<prompt>")
-    (tmp_path / ".gitignore").write_text("nested folder/\n", encoding="utf-8")
+    (tmp_path / ".gitignore").write_text("nested directory/\n", encoding="utf-8")
     (tmp_path / "notes.xml").write_bytes(b"<prompt>")
     assert cli.main(argv=["check"]) == 1
     captured = capsys.readouterr()
@@ -75,10 +75,10 @@ def test_search_uses_git_ignore_rules_but_accepts_named_files(
     *, tmp_path, monkeypatch, capsys
 ):
     git(directory=tmp_path, arguments=["init", "-q"])
-    folder = tmp_path / "prompts"
-    folder.mkdir()
+    directory = tmp_path / "prompts"
+    directory.mkdir()
     (tmp_path / ".gitignore").write_text("root-ignored.scena.xml\n", encoding="utf-8")
-    (folder / ".gitignore").write_text("local-*.scena.xml\n", encoding="utf-8")
+    (directory / ".gitignore").write_text("local-*.scena.xml\n", encoding="utf-8")
     (tmp_path / ".git" / "info" / "exclude").write_text(
         "private.scena.xml\n", encoding="utf-8"
     )
@@ -91,7 +91,7 @@ def test_search_uses_git_ignore_rules_but_accepts_named_files(
         "with spaces.scena.xml",
         "plain.xml",
     ):
-        (folder / name).write_bytes(b"<prompt/>")
+        (directory / name).write_bytes(b"<prompt/>")
     git(
         directory=tmp_path,
         arguments=[
@@ -101,7 +101,7 @@ def test_search_uses_git_ignore_rules_but_accepts_named_files(
             "prompts/deleted.scena.xml",
         ],
     )
-    (folder / "deleted.scena.xml").unlink()
+    (directory / "deleted.scena.xml").unlink()
 
     monkeypatch.chdir(tmp_path)
     monkeypatch.setenv("GIT_LITERAL_PATHSPECS", "1")
@@ -123,9 +123,9 @@ def test_search_uses_git_ignore_rules_but_accepts_named_files(
         "with spaces.scena.xml",
         "plain.xml",
     ):
-        assert (folder / name).read_bytes() == b"<prompt/>\n"
+        assert (directory / name).read_bytes() == b"<prompt/>\n"
     for name in ("root-ignored.scena.xml", "private.scena.xml"):
-        assert (folder / name).read_bytes() == b"<prompt/>"
+        assert (directory / name).read_bytes() == b"<prompt/>"
 
 
 def test_a_git_failure_exits_two(*, tmp_path, monkeypatch, capsys):
@@ -140,7 +140,7 @@ def test_a_git_failure_exits_two(*, tmp_path, monkeypatch, capsys):
 
 def test_display_path_normalises_an_absolute_path_on_another_drive(*, monkeypatch):
     monkeypatch.setattr(cli.os, "path", ntpath)
-    assert cli.display_path(path=r"Z:\folder\..\example.xml") == r"Z:\example.xml"
+    assert cli.display_path(path=r"Z:\directory\..\example.xml") == r"Z:\example.xml"
 
 
 def test_check_follows_ignored_includes_and_reports_one_normalised_path(
@@ -208,7 +208,7 @@ def test_check_rejects_a_non_utf8_included_file(*, tmp_path, monkeypatch, capsys
     )
 
 
-def test_invalid_git_configuration_stops_discovery(*, tmp_path, monkeypatch, capsys):
+def test_invalid_git_configuration_stops_search(*, tmp_path, monkeypatch, capsys):
     git(directory=tmp_path, arguments=["init", "-q"])
     path = tmp_path / "ignored.scena.xml"
     path.write_bytes(b"<prompt/>")
@@ -223,24 +223,24 @@ def test_invalid_git_configuration_stops_discovery(*, tmp_path, monkeypatch, cap
     assert path.read_bytes() == b"<prompt/>"
 
 
-def test_check_reports_an_inaccessible_named_path_and_continues(
+def test_check_reports_an_unreadable_named_path_and_continues(
     *, tmp_path, monkeypatch, capsys
 ):
     monkeypatch.chdir(tmp_path)
-    inaccessible = Path("private") / "named.xml"
+    unreadable = Path("private") / "named.xml"
     (tmp_path / "broken.xml").write_bytes(b"<prompt>")
     is_dir = Path.is_dir
 
     def checked_directory(*args):
         (path,) = args
-        if path == inaccessible:
+        if path == unreadable:
             raise PermissionError(errno.EACCES, "Permission denied", path)
         return is_dir(path)
 
     monkeypatch.setattr(Path, "is_dir", checked_directory)
-    assert cli.main(argv=["check", str(inaccessible), "broken.xml"]) == 1
+    assert cli.main(argv=["check", str(unreadable), "broken.xml"]) == 1
     captured = capsys.readouterr()
-    assert captured.out.startswith(f"{inaccessible}: Permission denied\nbroken.xml:1:")
+    assert captured.out.startswith(f"{unreadable}: Permission denied\nbroken.xml:1:")
     assert captured.err == ""
 
 
@@ -249,21 +249,21 @@ def test_format_reports_an_unreadable_directory_and_continues(
 ):
     monkeypatch.chdir(tmp_path)
     monkeypatch.setenv("PATH", "")
-    inaccessible = Path("private")
-    inaccessible.mkdir()
+    unreadable = Path("private")
+    unreadable.mkdir()
     visible = tmp_path / "visible.xml"
     visible.write_bytes(b"<prompt/>")
     scandir = os.scandir
 
     def scan(*args):
         (path,) = args
-        if path in (inaccessible, str(inaccessible)):
+        if path in (unreadable, str(unreadable)):
             raise PermissionError(errno.EACCES, "Permission denied", path)
         return scandir(path)
 
     monkeypatch.setattr(os, "scandir", scan)
-    assert cli.main(argv=["format", str(inaccessible), visible.name]) == 2
-    assert capsys.readouterr() == ("", f"{inaccessible}: Permission denied\n")
+    assert cli.main(argv=["format", str(unreadable), visible.name]) == 2
+    assert capsys.readouterr() == ("", f"{unreadable}: Permission denied\n")
     assert visible.read_bytes() == b"<prompt/>\n"
 
 
