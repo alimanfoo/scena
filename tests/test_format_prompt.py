@@ -153,7 +153,8 @@ def test_literals_mixed_content_and_attributes_keep_their_xml_text():
         b"select='The path containing &quot;this&quot; "
         b"that the user named in their latest message.'/></call>"
         b"</routine><routine name='work'>"
-        b"<param name='literal'/><param name='selected'/>"
+        b"<param name='literal'><![CDATA[ default\n\tvalue ]]></param>"
+        b"<param name='selected' select='the &quot;backup&quot; file'/>"
         b"<do>Read both files.</do></routine></prompt>"
     )
     result = formatted(text=source.decode())
@@ -167,6 +168,8 @@ def test_literals_mixed_content_and_attributes_keep_their_xml_text():
     ] == [node.attrib for node in etree.fromstring(source).findall(nodes)]
     assert """select='The path containing "this" """ in result
     assert "that the user named in their latest message.'/>" in result
+    assert "<![CDATA[ default\n\tvalue ]]>" in result
+    assert """<param name="selected" select='the "backup" file'/>""" in result
 
 
 def test_reflows_prose_with_inconsistent_indentation():

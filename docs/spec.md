@@ -16,9 +16,10 @@ that `scena-lang format` gives it.
 
 Executing a prompt installs its handlers and executes its routine named
 `main` if it has one. Any other routine is executed only when called. A
-request to execute a prompt gives an argument for each parameter of its
-routine named `main`: the parameter's value. A request that lacks one of
-them, or gives any other argument, cannot be executed as it states.
+request to execute a prompt gives arguments by parameter name for its
+routine named `main`. A request that omits a parameter with no default
+or gives an argument for an undeclared parameter cannot be executed as
+it states.
 
 ## Includes
 
@@ -71,14 +72,23 @@ element and no input resumes it. No instruction follows a `return` or an
 
 ## Parameters
 
-A parameter is a `param` element, which holds no content, and whose
-`name` attribute is a name, as a routine's is. No two parameters of a
-routine have the same name. Each time a routine is executed, each of its
-parameters has a value, which, for the routine named `main`, is the
-parameter's argument, and the parameter's name, in the text of the
-routine's instructions, contexts and rules, means that value, including
-while one of those contexts or rules is in force in a routine that it
-calls.
+A parameter is a `param` element whose `name` attribute is a name, as a
+routine's is. No two parameters of a routine have the same name. A
+parameter may give a default value in either form that a `with-param`
+uses. A parameter with no content and no `select` attribute has no
+default.
+
+Each time a routine is executed, an explicitly supplied value takes
+precedence over the parameter's default. After the supplied values are
+established, the agent establishes the omitted parameters' defaults in
+declaration order, before the routine's first instruction. The routine's
+contexts and rules are in force. A default with a `select` can fail as a
+`with-param` with a `select` can, and its failure propagates from the
+routine.
+
+A parameter's name in the text of its routine's instructions, contexts
+and rules means its bound value, including while one of those contexts
+or rules is in force in a routine that it calls.
 
 ## Instructions
 
@@ -134,29 +144,28 @@ required conclusion does not hold.
 ### Call
 
 A `call` element is an instruction whose `routine` attribute names a
-routine of the prompt, and which holds one `with-param` element for each
-parameter of that routine, and nothing else. A `with-param` element's
-`name` attribute names one of the routine's parameters, and the element
-gives the parameter's value, as the section on values describes, when
-the call is executed, before any of the routine's instructions are. When
-a `call` element is executed, the instructions of the routine that it
-names are executed in place of the call, with those values. No routine
-calls itself, either directly or through the routines that it calls.
+routine of the prompt and whose only children are `with-param` elements.
+Each names one of the routine's parameters in its `name` attribute and
+gives that parameter's value as the section on values describes. The
+names are distinct and cover every parameter with no default. The agent
+establishes the supplied values in document order in the caller's scope.
+Then it executes the named routine in place of the call, binding its
+parameters as above. No routine calls itself, either directly or through
+the routines that it calls.
 
 ### Subagent
 
 A `subagent` element is an instruction whose `from` attribute is the
 path of another prompt's file, relative to the directory of the file
 that holds the `subagent` element if it is not absolute. That prompt has
-a routine named `main`, and the `subagent` element holds one
-`with-param` element for each parameter of that routine, optionally
-followed by one `callback`. The agent that executes the `subagent`
-element is its caller. A `with-param` element gives the parameter's
-value as it does in a `call` element, and the caller passes that value
-as the argument: a literal value exactly, and a value that a `select`
-attribute describes in text that the subagent can read without the
-caller's context, "pull request 42", for instance, rather than "this
-pull request".
+a routine named `main`, and the `subagent` element supplies its
+`with-param` elements as a call would, optionally followed by one
+`callback`. The agent that executes the `subagent` element is its
+caller. The caller establishes each supplied value and passes it as the
+argument: a literal value exactly, and a value that a `select` attribute
+describes in text that the subagent can read without the caller's
+context, "pull request 42", for instance, rather than "this pull
+request".
 
 A prompt executed by a subagent is non-interactive. Its file and every
 file it includes, directly or through other files, must be free of
@@ -164,7 +173,8 @@ file it includes, directly or through other files, must be free of
 every nested subagent's prompt.
 
 The caller launches a subagent to execute that prompt with those values
-as its arguments. The subagent starts with nothing of the caller's
+as its arguments. The subagent establishes the defaults for omitted
+parameters when it enters `main`. It starts with nothing of the caller's
 conversation. A subagent without a callback is synchronous. Outside a
 group, the caller waits for a synchronous subagent's execution to end.
 The subagent's last message is its report, which is what the `subagent`
@@ -352,13 +362,14 @@ make the condition hold, or not hold.
 
 ## Values
 
-A `with-param` element gives a value, and an `items` element gives a
-list of values, which are its items.
+A `param` with a default and a `with-param` each give a value. An
+`items` element gives a list of values, which are its items.
 
-A `with-param` element either holds a literal value as its content, or
-has a `select` attribute and no content. An `items` element either holds
-one or more `item` elements, each of which holds a literal value as its
-content, or has a `select` attribute and no content.
+A `param` with a default or a `with-param` either holds a literal value
+as its content or has a `select` attribute and no content. An `items`
+element either holds one or more `item` elements, each of which holds a
+literal value as its content, or has a `select` attribute and no
+content.
 
 A literal value is the content of its element exactly as written, except
 that white space at the start of its first line is removed, as is the
@@ -374,13 +385,13 @@ as for a test, and that is the element's value or list.
 
 ## Failure
 
-A `do`, a test, an `items`, a `with-param`, an `assert` or a `subagent`
-element fails when what it asks of the agent is not achieved, judged
-against that element alone:
+A `do`, a test, an `items`, a `with-param`, a `param`, an `assert` or a
+`subagent` element fails when what it asks of the agent is not achieved,
+judged against that element alone:
 
 - a `do` element, when its work is not achieved: when the state that it
   asks for does not hold after it, whatever a command reported;
-- a test, or an `items` or a `with-param` element with a `select`
+- a test, or an `items`, `with-param` or `param` element with a `select`
   attribute, when the agent cannot establish what it asks for;
 - an `assert` element, when its condition does not hold, or cannot be
   established;

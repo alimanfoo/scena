@@ -213,28 +213,17 @@ def included_main_errors(
     ]
 
 
-def parameter_names(*, routine: etree._Element) -> list[str]:
-    """Return the names of a routine's parameters."""
-    return [param.attrib["name"] for param in routine.iterchildren("param")]
-
-
 def mismatch_errors(
-    *, element: etree._Element, declared: list[str], routine: str
+    *, element: etree._Element, routine: etree._Element, description: str
 ) -> list[Error]:
-    """Return an error for each with-param and parameter that do not match.
-
-    The element is a call or a subagent, and the declared names are the
-    parameters of the routine that it runs, which the routine's description,
-    such as `the routine "tick"`, names in each error. A with-param that
-    names none of them is an error, as is a parameter that the element
-    gives no value for.
-    """
-    given = [each.attrib["name"] for each in element.iterchildren("with-param")]
+    """Report unknown arguments and omitted parameters without defaults."""
+    declared = {param.attrib["name"]: param for param in routine.iterchildren("param")}
+    given = {each.attrib["name"] for each in element.iterchildren("with-param")}
     return [
         *(
             Error(
                 line=each.sourceline,
-                message=f"<with-param> names no parameter of {routine}, "
+                message=f"<with-param> names no parameter of {description}, "
                 f'"{each.attrib["name"]}"',
             )
             for each in element.iterchildren("with-param")
@@ -243,11 +232,13 @@ def mismatch_errors(
         *(
             Error(
                 line=element.sourceline,
-                message=f'<{element.tag}> gives no value for the parameter "{param}" '
-                f"of {routine}",
+                message=f'<{element.tag}> gives no value for the parameter "{name}" '
+                f"of {description}",
             )
-            for param in dict.fromkeys(declared)
-            if param not in given
+            for name, param in declared.items()
+            if name not in given
+            and "select" not in param.attrib
+            and not str(param.xpath("string()")).strip()
         ),
     ]
 
@@ -261,17 +252,17 @@ def with_param_errors(
     such error if it names no routine, or a name that more than one routine
     has, since another error reports that.
     """
-    params = defaultdict(list)
+    routines_by_name = defaultdict(list)
     for routine in routines:
-        params[routine.attrib["name"]].append(parameter_names(routine=routine))
+        routines_by_name[routine.attrib["name"]].append(routine)
     errors = []
     for call in root.iter("call"):
         name = call.attrib["routine"]
-        if len(params.get(name, [])) != 1:
+        if len(routines_by_name.get(name, [])) != 1:
             continue
-        [declared] = params[name]
+        [routine] = routines_by_name[name]
         errors += mismatch_errors(
-            element=call, declared=declared, routine=f'the routine "{name}"'
+            element=call, routine=routine, description=f'the routine "{name}"'
         )
     return errors
 
@@ -299,8 +290,8 @@ def subagent_errors(*, prompt: Prompt, prompts: dict[FileId, Prompt]) -> list[Er
         elif len(mains) == 1:
             errors += mismatch_errors(
                 element=element,
-                declared=parameter_names(routine=mains[0]),
-                routine=f'the routine "main" of "{given}"',
+                routine=mains[0],
+                description=f'the routine "main" of "{given}"',
             )
     return errors
 

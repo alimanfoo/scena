@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<prompt>
+  <routine name="main">
+    <call routine="stamp">
+      <with-param name="file">log.txt</with-param>
+    </call>
+    <call routine="stamp"/>
+    <subagent from="subagents/word-default.scena.xml">
+      <with-param name="file">log.txt</with-param>
+    </subagent>
+    <subagent from="subagents/word-default.scena.xml"/>
+  </routine>
+  <routine name="stamp">
+    <param name="word"><!-- default -->teal</param>
+    <param name="colour" select="the default colour"/>
+    <param name="file"> <!-- no default --> </param>
+    <do>Append the word and colour to the file.</do>
+  </routine>
+</prompt>

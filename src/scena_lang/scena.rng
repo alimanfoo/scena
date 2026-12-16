@@ -277,7 +277,7 @@
       <attribute name="name">
         <ref name="name"/>
       </attribute>
-      <empty/>
+      <ref name="value"/>
     </element>
   </define>
 
@@ -286,11 +286,15 @@
       <attribute name="name">
         <ref name="name"/>
       </attribute>
-      <choice>
-        <ref name="select"/>
-        <text/>
-      </choice>
+      <ref name="value"/>
     </element>
+  </define>
+
+  <define name="value">
+    <choice>
+      <ref name="select"/>
+      <text/>
+    </choice>
   </define>
 
   <define name="name">

@@ -1,0 +1,2 @@
+parameter-defaults.scena.xml:7: <call> gives no value for the parameter "file" of the routine "stamp"
+parameter-defaults.scena.xml:11: <subagent> gives no value for the parameter "file" of the routine "main" of "subagents/word-default.scena.xml"

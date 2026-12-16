@@ -15,11 +15,16 @@ including inside branches and loops. Wait for an instruction's tool
 results before starting its successor. Never do two instructions' work
 in one tool call.
 
-The arguments after the file, `--<name> <value>`, bind the parameters of
-`main`. A quoted value keeps its line breaks. Its only escapes are `\"`
-and `\\`. If any are missing or extra, say so and execute nothing.
-Otherwise install the handlers, then execute `main` if present. Other
-routines run only when called.
+Pass `main` arguments as `--<name> <value>` after the file. A quoted
+value keeps its line breaks. Its only escapes are `\"` and `\\`. Report
+any missing required or unknown argument and execute nothing. Otherwise
+install handlers and execute `main` if present.
+
+On entering any routine, use supplied values first. For each omitted
+parameter, bind its default in declaration order before the first
+instruction, with the routine's contexts and rules in force. A `param`
+with text or a `select` gives its default as a `with-param` gives a
+value. Propagate a failed default from the routine.
 
 ## whenever
 
@@ -54,20 +59,18 @@ sending a message. Then continue with the next instruction.
 
 ## call
 
-At a `call`, bind each parameter before starting the routine. A
-`with-param`'s content is its value, exactly as written, less its
-indentation and the blank lines around it. A `select` describes the
-value: find out now, in the caller's context, what it refers to, and use
-that, never the description itself. Use each value throughout the
-routine's instructions, contexts and rules. Then continue after the
-`call`.
+At a `call`, evaluate its `with-param` elements in order in the caller's
+scope, then enter the routine. Take literal content as written less its
+indentation and surrounding blank lines. For a `select`, establish the
+value it describes. Use the bound values in the routine's instructions,
+contexts and rules. Then continue after the `call`.
 
 ## subagent
 
-Bind each `with-param` as for a call. Pass a literal value exactly, and
-a value that a `select` describes in a form the subagent can read in a
-fresh session. Quote each value as for `main`. Launch a fresh subagent
-solely to play the named prompt. Give it no further input. Its last
+Bind each `with-param` as for a call. Pass only supplied values, with
+literals exact and selected values readable in a fresh session. Quote
+each value as for `main`. Launch a fresh subagent to play the named
+prompt and bind its own defaults. Give it no further input. Its last
 message is its report. Resolve `from` relative to the file that holds
 it. Under Claude Code use a general-purpose Agent, never a fork, with
 `/scena:play <absolute path> --<name> "<value>"`. Under Codex use
@@ -119,13 +122,9 @@ Otherwise the group produces the subagent reports in child order.
 
 ## if
 
-An `if` element is an instruction to do some work only if a condition
-holds. When you reach an `if` instruction, decide its `test`: find out
-whether the condition that it describes holds at that point, once the
-instructions before it have returned their results, doing nothing to
-make it hold or not hold. If it holds, execute the instructions that
-follow the `test`, in order. Then, once the last of them has returned
-its results, carry on with the instruction after the `if`.
+At an `if`, decide its `test` at that point without changing whether the
+condition holds. If it holds, execute the instructions after the `test`
+in order. Then continue after the `if`.
 
 ## choose
 
