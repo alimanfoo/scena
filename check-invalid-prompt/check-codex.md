@@ -1,18 +1,15 @@
 # check-invalid-prompt: scena:check on codex
 
-- Date: 2026-12-15 22:13 UTC
+- Date: 2026-12-16 00:29 UTC
 - Harness: codex-cli 0.177.4
 - Model: gpt-6.1-terra
 - Effort: low
 - Turn timeout: 360 seconds
-- Commit: 904d543721191caf4d19a2e318d52c326817cf93
-- Passed: 2 of 2
+- Commit: 87216e8f750fecf6df0b544ac8307e39c53c69e4
+- Passed: 1 of 1
 
 ## Runs
 
 1. passed
-   - started 2026-12-15 22:13:17 UTC, 12 s
-   - check: `~/.cache/scena-evals/x8yrybj5.log.jsonl`
-2. passed
-   - started 2026-12-15 22:13:17 UTC, 16 s
-   - check: `~/.cache/scena-evals/sj96ajom.log.jsonl`
+   - started 2026-12-16 00:29:35 UTC, 12 s
+   - check: `~/.cache/scena-evals/etynb83d.log.jsonl`

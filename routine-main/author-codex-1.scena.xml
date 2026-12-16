@@ -1,7 +1,8 @@
 <prompt>
   <routine name="main">
     <do>
-      Append the following lines to `log.txt`, in this order:
+      Append the following lines to `log.txt` in order, creating the
+      file if it does not exist:
 
       ```text
       A
