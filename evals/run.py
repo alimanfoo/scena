@@ -78,11 +78,10 @@ takes no hints from the name, and the harness's output is kept beside the
 folder, under the same name, for inspection. The default output directory
 is `$XDG_CACHE_HOME/scena-evals` or `~/.cache/scena-evals` when
 `XDG_CACHE_HOME` is unset or empty. The runner leaves this directory in
-place, and it can be deleted freely. A prompt is played or checked in a
-folder that holds the optional work.py fixture and the prompt files of the eval's
-folder, or of the author's: each file whose name ends in `.scena.xml`, at the
-same path, so that the files that the prompt includes are there. An author's run
-therefore has two folders, side by side: the author's and the play's. The
+place, and it can be deleted freely. A play or check run copies the
+prompt files and the local text files they name at the same paths.
+It can also receive the optional work.py fixture. An author's run has two
+folders, side by side: the author's and the play's. The
 skills, and the checker that the author runs, come from the plugin in this
 working tree. Several runs are made at once, 8 by default. An eval's run
 fails if the harness exits with an error status, if its output names no session
@@ -138,8 +137,8 @@ its duration in whole seconds and the paths of its session logs, with
 Codex subagent logs listed after their session's log. An author's sessions
 are labelled `write` and `play`. For an eval of `scena:author`, the prompt that
 the author wrote in run n, if any, is copied beside the record, as
-`<eval>/author-<harness>-<n>.scena.xml`, and each other prompt file that
-the author wrote, such as one that the prompt includes, into the folder
+`<eval>/author-<harness>-<n>.scena.xml`, and each other prompt or referenced
+text file that the author wrote into the folder
 `<eval>/author-<harness>-<n>/`, at the same path, in place of those of the
 last run.
 
@@ -189,6 +188,8 @@ from session_log import (
     read_sessions,
     show,
 )
+
+from scena_lang import check
 
 REPOSITORY = Path(__file__).resolve().parent.parent
 CHECKER = ("uv", "run", "--quiet", "--project", str(REPOSITORY), "scena-lang", "check")
@@ -890,18 +891,32 @@ def new_folder(*, parent: Path) -> Path:
     return Path(tempfile.mkdtemp(dir=parent, prefix=""))
 
 
-def copy_prompts(*, source: Path, folder: Path) -> list[Path]:
-    """Copy each prompt file in a folder into another, at the same path.
+def copy_prompt_inputs(*, source: Path, folder: Path) -> list[Path]:
+    """Copy prompts and their local context and rule files at the same paths.
 
     Return the copied paths of files whose names end in `.scena.xml`.
     """
-    copied = []
-    for file in source.rglob(f"*{SUFFIX}"):
-        target = folder / file.relative_to(source)
+    source = source.resolve()
+    prompts = list(source.rglob(f"*{SUFFIX}"))
+    inputs = {file.relative_to(source): file for file in prompts}
+    for file in prompts:
+        root, _ = check.parse(source=file.read_bytes())
+        if root is None:
+            continue
+        for _, text_file in check.scoped_files(root=root, path=file):
+            declared = Path(os.path.normpath(text_file))
+            resolved = text_file.resolve()
+            if (
+                declared.is_relative_to(source)
+                and resolved.is_relative_to(source)
+                and resolved.is_file()
+            ):
+                inputs[declared.relative_to(source)] = resolved
+    for relative, file in inputs.items():
+        target = folder / relative
         target.parent.mkdir(parents=True, exist_ok=True)
         shutil.copy(file, target)
-        copied.append(target)
-    return copied
+    return [folder / file.relative_to(source) for file in prompts]
 
 
 def reported_diagnostic(*, diagnostic: str, events: list[Event]) -> bool:
@@ -922,12 +937,12 @@ def prompt_once(
 ) -> tuple[Path, list[str]]:
     """Play or check the prompt and return the run's folder and problems.
 
-    The prompt's files are copied from the source folder.
+    The run uses the prompt inputs from the source folder.
     """
     diagnostic = evaluation.diagnostic
     skill = "check" if diagnostic is not None else "play"
     folder = new_folder(parent=out)
-    prompts = copy_prompts(source=source, folder=folder)
+    prompts = copy_prompt_inputs(source=source, folder=folder)
     if evaluation.work is not None:
         shutil.copy(EVALS / "fixtures" / "work.py", folder)
     prompt = folder / PROMPT
@@ -1291,7 +1306,7 @@ def record(
         ).is_file():
             shutil.copy(prompt, path.parent / f"{path.stem}-{number}{SUFFIX}")
             others = path.parent / f"{path.stem}-{number}"
-            copy_prompts(source=writer, folder=others)
+            copy_prompt_inputs(source=writer, folder=others)
             (others / PROMPT).unlink()
             if not any(others.iterdir()):
                 others.rmdir()

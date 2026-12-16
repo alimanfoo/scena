@@ -154,7 +154,9 @@ def text_errors(*, root: etree._Element) -> list[Error]:
             "item",
             "with-param",
         )
-        if "select" not in element.attrib and not str(element.xpath("string()")).strip()
+        if "select" not in element.attrib
+        and "from" not in element.attrib
+        and not str(element.xpath("string()")).strip()
     ]
     selects = [
         Error(
@@ -498,6 +500,46 @@ def identity(*, path: Path) -> FileId:
     return status.st_dev, status.st_ino
 
 
+def unreadable_reference(*, element: etree._Element, failure: OSError) -> Error:
+    """Report a read failure where the file is named."""
+    given = element.attrib["from"]
+    return Error(
+        line=element.sourceline,
+        message=(
+            f"<{element.tag}> names a file that cannot be read, "
+            f'"{given}": {failure.strerror}'
+        ),
+    )
+
+
+def scoped_files(
+    *, root: etree._Element, path: Path
+) -> Iterator[tuple[etree._Element, Path]]:
+    """Yield the scoped elements with file-backed text and the paths they name."""
+    for element in root.iter("context", "rule"):
+        if "from" in element.attrib:
+            yield element, path.parent / element.attrib["from"]
+
+
+def scoped_file_errors(*, element: etree._Element, target: Path) -> list[Error]:
+    """Check the text file that a context or a rule names."""
+    given = element.attrib["from"]
+    try:
+        text = target.read_text(encoding="utf-8")
+    except OSError as failure:
+        return [unreadable_reference(element=element, failure=failure)]
+    except UnicodeDecodeError:
+        message = f'<{element.tag}> names a file that is not UTF-8, "{given}"'
+    else:
+        if text.strip():
+            return []
+        message = (
+            f"<{element.tag}> names a file that holds no text other than "
+            f'white space, "{given}"'
+        )
+    return [Error(line=element.sourceline, message=message)]
+
+
 class Reader:
     """Reads a prompt's file, the files that it includes and those its subagents run.
 
@@ -588,12 +630,8 @@ class Reader:
                 return target
             source = target_path.read_bytes()
         except OSError as failure:
-            message = (
-                f"<{element.tag}> names a file that cannot be read, "
-                f'"{given}": {failure.strerror}'
-            )
             self.errors[str(path)].append(
-                Error(line=element.sourceline, message=message)
+                unreadable_reference(element=element, failure=failure)
             )
             return None
         self.visit(file=target, path=target_path, source=source, stack=stack or [])
@@ -623,8 +661,21 @@ def check(*, path: Path) -> dict[str, list[Error]]:
     reader = Reader()
     reader.read(path=path)
     prompts = reader.prompts
-    if any(reader.errors.values()):
-        return reader.errors
+    found = reader.errors
+    graph_failed = any(found.values())
+    for prompt in prompts.values():
+        errors = found[prompt.name]
+        errors.extend(
+            error
+            for element, target in scoped_files(
+                root=prompt.root, path=Path(prompt.name)
+            )
+            for error in scoped_file_errors(element=element, target=target)
+        )
+        if graph_failed:
+            errors.sort(key=attrgetter("line"))
+    if graph_failed:
+        return found
     ordered = list(prompts.values())
     run = {target for prompt in ordered for _, target in prompt.subagents}
     # Each unit's files are in the order in which they were read, so that an
@@ -646,7 +697,6 @@ def check(*, path: Path) -> dict[str, list[Error]]:
         name: {routine.attrib["name"] for routine in found}
         for name, found in routines.items()
     }
-    found = defaultdict(list)
     joints = [
         *(routine_errors(prompts=unit) for unit in units),
         *(cycle_errors(prompts=unit, visible=visible) for unit in units),

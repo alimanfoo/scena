@@ -26,22 +26,20 @@ need network access.
 
 1. The user runs `scena:author`, names the prompt's file and describes
    the prompt.
-2. The author writes the prompt to the file, and any file that it
-   includes or that its subagents execute, and runs the checker on it,
-   fixing each error that the checker reports until it reports none.
-3. The author reviews the prompt against the specification and against
-   the user's description, fixes each error it finds and checks its
-   changes. After a successful check and review, the author formats the
-   files it wrote or changed.
-4. The user reads the prompt's file, and the files that it includes or
-   that its subagents execute, to confirm that it matches their intent.
+2. The author writes the prompt to the named file and writes any other
+   files it needs. The author checks the prompt and fixes each error
+   that the checker reports until it reports none.
+3. The author reviews the prompt against the specification and the
+   user's description, fixes and checks any changes, then formats the
+   prompt files it wrote or changed.
+4. The user reviews the prompt and the files it depends on to confirm
+   that it matches their intent.
 5. The user asks for changes, and steps 2 to 4 repeat until the user
    accepts the prompt.
 
 **Success guarantee:** the user has accepted the prompt, which is in the
-file that they named and the files that it includes or that its
-subagents execute. The checker finds no error, and the files the author
-wrote or changed follow the layout convention.
+file that they named and any other files it needs. The checker finds no
+error, and the author's prompt files follow the layout convention.
 
 ## Check a prompt
 
@@ -57,8 +55,7 @@ access.
    checker found no errors.
 
 **Success guarantee:** the user receives the check result, and the
-prompt and the files that it includes or that its subagents execute are
-unchanged.
+prompt and the files it depends on are unchanged.
 
 ## Format a prompt
 
@@ -90,8 +87,8 @@ first hook run may need network access to install the hook environment.
    release tag and installs the pre-commit hook in their repository.
 2. The user stages changes to `.scena.xml` files and attempts a commit.
 3. `scena-format` formats the staged prompts in place. `scena-check`
-   checks the prompts and the files that they include or that their
-   subagents execute.
+   checks the prompts, including their includes, subagent prompts and
+   files that supply context and rule text.
 4. The commit proceeds when the files need no formatting and the checker
    reports no errors.
 
@@ -115,8 +112,7 @@ or Scena plugin.
 1. The user runs `scena-lang format` or `scena-lang check` with the
    paths to process, or omits the paths to search the working directory.
 2. The formatter applies Scena's layout convention, or the checker
-   checks the prompts and the files that they include or that their
-   subagents execute.
+   checks the prompts and the files they depend on.
 
 **Success guarantee:** the user receives the check or format result.
 Checking preserves the files, and formatting preserves their
@@ -131,8 +127,8 @@ Codex, and the checker finds no error in the prompt.
 
 1. The user runs `scena:play` on the prompt's file, with an argument for
    each parameter of its routine named `main`.
-2. The player reads the file in full, and each file that it includes,
-   and executes the prompt.
+2. The player reads the prompt file, its includes and the text files
+   named by their contexts and rules in full, then executes the prompt.
 
 **Extensions:**
 

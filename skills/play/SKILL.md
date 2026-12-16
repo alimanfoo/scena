@@ -4,8 +4,9 @@ description: Executes a Scena prompt.
 argument-hint: <prompt file> [--<name> <value>]...
 ---
 
-Read in full the given prompt file, and each file that it includes, then
-execute it as described below.
+Before any instruction, read the prompt, its includes and every file
+named by a context or rule, even in a routine. Read them in full. Keep
+the startup text throughout the execution, even if a file changes.
 
 ## routine
 
@@ -206,17 +207,19 @@ element failed, and why.
 
 ## context
 
-A `context` element states information. It is not an instruction: do
-nothing because of it alone. A `context` of the prompt is in force
-throughout, and one of a routine is in force while the routine is
-executed, including in the routines that it calls. Read the prompt in
-the light of the contexts in force, and of no other.
+A `context` states information and requests nothing. Read the prompt in
+the light of the contexts in force, and of no other. A prompt's contexts
+are in force throughout. A routine's contexts are in force while it
+runs, including in its calls.
+
+A `context` or `rule` with `from` takes its text from that UTF-8 file.
+Resolve its path as for an `include`. Use the saved text.
 
 ## rule
 
-A `rule` element states a constraint. It is not an instruction: obey it
-in everything that you do while it is in force, including work that no
-instruction asks for. A `rule` is in force as a `context` is.
+A `rule` states a constraint. Obey it in everything you do while it is
+in force, including work outside instructions. It is in force as a
+`context` is.
 
 ## include
 

@@ -112,6 +112,33 @@ def test_record_points_to_the_logs_of_each_session_reached(
         assert result.sessions["write"].with_suffix(".jsonl").name not in content
 
 
+@pytest.mark.parametrize("reference", ["colour.txt", "alias.txt"])
+def test_copies_authored_text_inputs_beside_their_prompts(*, tmp_path, reference):
+    source = tmp_path / "author"
+    library = source / "library"
+    library.mkdir(parents=True)
+    (source / run.PROMPT).write_text(
+        '<prompt><include from="library/colour.scena.xml"/></prompt>',
+        encoding="utf-8",
+    )
+    (library / "colour.scena.xml").write_text(
+        f'<prompt><context from="{reference}"/></prompt>', encoding="utf-8"
+    )
+    (library / "colour.txt").write_text("green\n", encoding="utf-8")
+    if reference == "alias.txt":
+        (library / reference).symlink_to("colour.txt")
+    (source / "log.txt").write_text("output\n", encoding="utf-8")
+
+    playback = tmp_path / "play"
+    assert set(run.copy_prompt_inputs(source=source, folder=playback)) == {
+        playback / run.PROMPT,
+        playback / "library/colour.scena.xml",
+    }
+    assert not any(run.check.check(path=playback / run.PROMPT).values())
+    assert (playback / "library" / reference).read_text(encoding="utf-8") == "green\n"
+    assert not (playback / "log.txt").exists()
+
+
 def test_eval_record_round_trip(*, tmp_path):
     path = tmp_path / "author-codex.md"
     folder = tmp_path / "session\nfolder"

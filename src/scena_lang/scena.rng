@@ -39,26 +39,40 @@
 
   <define name="include">
     <element name="include">
-      <attribute name="from">
-        <data type="string">
-          <param name="minLength">1</param>
-        </data>
-      </attribute>
+      <ref name="from"/>
       <empty/>
     </element>
+  </define>
+
+  <define name="from">
+    <attribute name="from">
+      <data type="string">
+        <param name="minLength">1</param>
+      </data>
+    </attribute>
   </define>
 
   <define name="scoped">
     <zeroOrMore>
       <element name="context">
-        <text/>
+        <ref name="scoped-text"/>
       </element>
     </zeroOrMore>
     <zeroOrMore>
       <element name="rule">
-        <text/>
+        <ref name="scoped-text"/>
       </element>
     </zeroOrMore>
+  </define>
+
+  <define name="scoped-text">
+    <choice>
+      <text/>
+      <group>
+        <ref name="from"/>
+        <empty/>
+      </group>
+    </choice>
   </define>
 
   <define name="instructions">
@@ -137,11 +151,7 @@
   </define>
 
   <define name="subagent-arguments">
-    <attribute name="from">
-      <data type="string">
-        <param name="minLength">1</param>
-      </data>
-    </attribute>
+    <ref name="from"/>
     <zeroOrMore>
       <ref name="with-param"/>
     </zeroOrMore>

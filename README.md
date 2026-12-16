@@ -21,8 +21,8 @@ Both subcommands accept file or directory paths and default to the
 current directory. Directory searches recurse over `.scena.xml` files
 and honour Git ignores in a worktree. Explicit files bypass both
 filters. Use `--` before paths starting with `-`. The checker also
-follows includes and subagent references. Write prompts in UTF-8 without
-a byte order mark.
+follows includes and subagent references and checks the text files named
+by contexts and rules. Write prompts in UTF-8 without a byte order mark.
 
 `check` prints each diagnostic once on stdout as `FILE:LINE: MESSAGE`,
 or `FILE: MESSAGE` when no line is known. Paths are normalised relative

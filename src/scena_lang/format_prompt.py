@@ -165,7 +165,7 @@ def lay_out(*, element: etree._Element, depth: int) -> None:
     """Lay out XML while keeping literal and mixed character content."""
     indent = "  " * depth
     if not len(element):
-        if element.tag in PROSE and element.text:
+        if element.tag in PROSE and element.text and "from" not in element.attrib:
             lay_out_prose(element=element, indent=indent, original=element.text)
         return
     if (element.text or "").strip() or any(

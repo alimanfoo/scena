@@ -107,10 +107,8 @@ the checker, the schema, the formatter and the command line.
 The runner decides whether each eval passes, so a bug in it would make
 the evals' results wrong, and nothing else would show it.
 
-Each eval in `evals/` runs a skill and checks what the agent did. The
-eval's folder holds the prompt, any other prompt files it needs, and
-`eval.toml`, which states the eval's purpose and what the execution must
-show. The docstring of `evals/run.py` defines the format of `eval.toml`.
+Each eval in `evals/` holds the prompt, its dependencies and
+`eval.toml`, whose format `evals/run.py` documents.
 
 An eval of `scena:play` plays the eval's prompt. An eval of
 `scena:author` starts with a user's description in `eval.toml`. The
@@ -125,9 +123,9 @@ containing the manifests, skills, specification and package sources.
 Each run takes an agent session and its outcome can vary, so the evals
 run before each minor or major release and stay out of CI.
 
-The runner writes each eval's record and a copy of each prompt the
-author wrote to a worktree of the `eval-results` branch, where they are
-committed. This keeps the records out of main's history.
+The runner saves each eval's record and the author's prompt files and
+referenced text in the `eval-results` worktree. This keeps the records
+out of main's history.
 
 ## Sources
 

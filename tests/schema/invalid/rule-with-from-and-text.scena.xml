@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<prompt>
+  <routine name="main">
+    <rule from="project.txt">Always run the tests.</rule>
+    <do>Fix the error.</do>
+  </routine>
+</prompt>
