@@ -2,7 +2,6 @@
 
 import argparse
 import json
-import os
 import subprocess
 from dataclasses import replace
 
@@ -67,32 +66,22 @@ def test_order_matches_consecutive_words_in_one_call():
     ) == ["no event matched call 'end' after say 'heron'"]
 
 
-@pytest.mark.parametrize("absolute", [False, True])
-@pytest.mark.parametrize("json_output", [False, True])
-@pytest.mark.parametrize("invocation", ["scena-lang check", '"scena-lang"  "check"'])
-def test_check_eval_matches_the_report_to_the_checker_result(
-    *, tmp_path, absolute, json_output, invocation
-):
+@pytest.mark.parametrize(
+    ("reported", "matches"),
+    [
+        ('prompt.scena.xml:3: no routine named "missing"', True),
+        ('../prompt.scena.xml:3: no routine named "missing"', True),
+        ('private/tmp/eval/prompt.scena.xml:3: no routine named "missing"', True),
+        ("prompt.scena.xml:3: missing routine", False),
+        ('prompt.scena.xml:4: no routine named "missing"', False),
+    ],
+)
+def test_check_eval_matches_diagnostic_with_any_path(*, reported, matches):
     diagnostic = 'prompt.scena.xml:3: no routine named "missing"'
-    reported = f"{tmp_path}{os.sep}{diagnostic}" if absolute else diagnostic
-    output = json.dumps({"output": reported + "\n"}) if json_output else reported
-    command = f"uvx --isolated --from /plugin {invocation} prompt.scena.xml"
-    call = replace(
-        bash(command=json.dumps({"command": command}), response="1"), call_id="check"
-    )
-    result = run.Event(kind="result", text=output, response="2", call_id="check")
-    say = run.Event(kind="say", text=reported, response="3")
-
-    assert run.reported_diagnostic(
-        diagnostic=diagnostic, folder=tmp_path, events=[call, result, say]
-    )
+    say = run.Event(kind="say", text=reported, response="1")
+    assert run.reported_diagnostic(diagnostic=diagnostic, events=[say]) is matches
     assert not run.reported_diagnostic(
-        diagnostic=diagnostic, folder=tmp_path, events=[call, say]
-    )
-    assert not run.reported_diagnostic(
-        diagnostic=diagnostic,
-        folder=tmp_path,
-        events=[call, replace(result, call_id="another-call"), say],
+        diagnostic=diagnostic, events=[replace(say, kind="result")]
     )
 
 
