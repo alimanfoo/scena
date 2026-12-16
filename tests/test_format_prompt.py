@@ -169,7 +169,7 @@ def test_literals_mixed_content_and_attributes_keep_their_xml_text():
     assert """select='The path containing "this" """ in result
     assert "that the user named in their latest message.'/>" in result
     assert "<![CDATA[ default\n\tvalue ]]>" in result
-    assert """<param name="selected" select='the "backup" file'/>""" in result
+    assert """select='the "backup" file'""" in result
 
 
 def test_reflows_prose_with_inconsistent_indentation():

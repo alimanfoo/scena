@@ -213,10 +213,11 @@ def included_main_errors(
     ]
 
 
-def mismatch_errors(
-    *, element: etree._Element, routine: etree._Element, description: str
-) -> list[Error]:
+def mismatch_errors(*, element: etree._Element, routine: etree._Element) -> list[Error]:
     """Report unknown arguments and omitted parameters without defaults."""
+    description = f'the routine "{routine.attrib["name"]}"'
+    if element.tag == "subagent":
+        description += f' of "{element.attrib["from"]}"'
     declared = {param.attrib["name"]: param for param in routine.iterchildren("param")}
     given = {each.attrib["name"] for each in element.iterchildren("with-param")}
     return [
@@ -261,9 +262,7 @@ def with_param_errors(
         if len(routines_by_name.get(name, [])) != 1:
             continue
         [routine] = routines_by_name[name]
-        errors += mismatch_errors(
-            element=call, routine=routine, description=f'the routine "{name}"'
-        )
+        errors += mismatch_errors(element=call, routine=routine)
     return errors
 
 
@@ -277,9 +276,9 @@ def subagent_errors(*, prompt: Prompt, prompts: dict[FileId, Prompt]) -> list[Er
     """
     errors = []
     for element, file in prompt.subagents:
-        given = element.attrib["from"]
         mains = prompts[file].root.findall("routine[@name='main']")
         if not mains:
+            given = element.attrib["from"]
             errors.append(
                 Error(
                     line=element.sourceline,
@@ -288,11 +287,7 @@ def subagent_errors(*, prompt: Prompt, prompts: dict[FileId, Prompt]) -> list[Er
                 )
             )
         elif len(mains) == 1:
-            errors += mismatch_errors(
-                element=element,
-                routine=mains[0],
-                description=f'the routine "main" of "{given}"',
-            )
+            errors += mismatch_errors(element=element, routine=mains[0])
     return errors
 
 

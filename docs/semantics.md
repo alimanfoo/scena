@@ -275,12 +275,11 @@ to completion or its first suspension. It then resumes every task
 already suspended at the start of the turn. No `yield` reached during
 that turn takes that turn's input as its outcome.
 
-Given the **arguments** supplied to `main` and a sequence of outcomes,
-the **run** of the initial task of a valid prompt is the expansion of
-its routine named `main`, or the empty sequence if it has no such
-routine. This applies to a subagent's initial task too. The run
-**fails** if that expansion fails, and the run's failing occurrence is
-then that expansion's. Each element of the run is an **occurrence** of a
+Given a request allowed by the specification and a sequence of outcomes,
+the **run** of the initial task is the expansion of the prompt's routine
+named `main`, or the empty sequence if it has no such routine. The run
+**fails** if that expansion fails, and its failing occurrence is then
+that expansion's. Each element of the run is an **occurrence** of a
 `do`, a `say`, a `think`, an `assert`, a `with-param`, a `param`, a
 `test`, an `items`, a `yield`, a `subagent`, a `parallel` or a `for-all`
 element. The order of the run is **program order**.
