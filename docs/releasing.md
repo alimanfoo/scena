@@ -14,11 +14,6 @@ entry names, so a change to the plugin merged to main reaches no user
 until a later release names a later tag. A hook checks that the plugin's
 version, the entry's tag and the changelog's newest section agree.
 
-The marketplace entry on main requires the plugin at the repository
-root. Installs through it will fail until the first release with that
-layout, because its current tag, `v0.13.0`, still has the plugin in a
-subdirectory.
-
 A coding agent runs each release with the maintainer, when the
 maintainer asks for one.
 
