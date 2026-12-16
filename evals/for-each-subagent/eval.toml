@@ -1,0 +1,7 @@
+purpose = "A for-each launches seven synchronous subagents in sequence and leaves their reports available in iteration order."
+
+[expect]
+subagents = 7
+
+[expect.files]
+"result.txt" = ["shade-amber", "shade-indigo", "shade-teal", "shade-coral", "shade-ochre", "shade-violet", "shade-jade"]
