@@ -51,8 +51,8 @@ In **Codex**, enter:
 $scena:play cheese-shop.scena.xml
 ```
 
-Try “Wensleydale?”, then “Stilton?”, then “Good afternoon.” On one
-visit, Claude Code explained the shortage of Wensleydale like this:
+Try “Wensleydale?”, then “Stilton?”, then “That's all, thank you.” On
+one visit, Claude Code explained the shortage of Wensleydale like this:
 
 > A coach party from Yorkshire cleared the whole wheel.
 
@@ -100,8 +100,9 @@ wording to them. Here it opens the conversation.
 ```
 
 The task first waits for your reply. “Stilton?” prompts another excuse
-under the conversation's rule. “Good afternoon” indicates that you are
-done, so the goal holds and the proprietor moves on to the farewell.
+under the conversation's rule. “That's all, thank you” indicates that
+you are done, so the goal holds and the proprietor moves on to the
+farewell.
 
 To have the agent write a variation for you, try:
 
