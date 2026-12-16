@@ -23,9 +23,9 @@ routines run only when called.
 ## whenever
 
 Keep top-level handlers for later user turns, even after `main` ends.
-The invocation, tool results, child reports and inputs within a turn do
-not trigger them. At the start of each user turn, remember which tasks
-are already at yield. Test each handler once in declaration order,
+The invocation, tool results, subagent reports and inputs within a turn
+do not trigger them. At the start of each user turn, remember which
+tasks are already at yield. Test each handler once in declaration order,
 expanding includes in place once. For each match, even if an earlier
 firing is suspended, run a fresh task with that message as input until
 it ends or yields. Then resume each of the previously waiting tasks once
@@ -59,26 +59,27 @@ routine's instructions, contexts and rules. Then continue after the
 ## subagent
 
 Bind each `with-param` as for a call. Pass a literal value exactly, and
-a value that a `select` describes in a form the child can understand in
-a fresh session. Quote each value as for `main`. Launch a fresh agent
+a value that a `select` describes in a form the subagent can read in a
+fresh session. Quote each value as for `main`. Launch a fresh agent
 whose whole task is to play the named prompt. Resolve `from` relative to
 the file that holds it. Under Claude Code use a general-purpose Agent,
 never a fork, with `/scena:play <absolute path> --<name> "<value>"`.
 Under Codex use `spawn_agent` with `fork_turns` set to `none` and
 `$scena:play <absolute path> --<name> "<value>"`.
 
-For a plain subagent use the foreground under Claude Code, or
-`wait_agent` under Codex, waiting again until finished. Give the child
-no further input. Use its last message as the report.
+A subagent without a callback is synchronous. Outside a group, use the
+foreground under Claude Code or call `wait_agent` under Codex until it
+finishes. Give the subagent no further input. Use its last message as
+the report.
 
 ## callback
 
 With a callback, use a background Agent under Claude Code or spawn under
 Codex. Associate this launch with this callback, then carry on
-immediately with the caller. When the child finishes, run its callback
-once in your session with its report, even a failure report. If it
-finished silently, use notice of the missing report. A failed launch
-starts no callback and fails at the launch site.
+immediately with the caller. When the subagent finishes, execute its
+callback once in your session with its report, even a failure report. If
+it ends without a report, use notice of the missing report. A failed
+launch starts no callback and fails at the launch site.
 
 A callback is a separate task with its own calls. Only prompt-level
 contexts and rules carry over. Return, exit or uncaught failure ends
@@ -89,13 +90,11 @@ a wakeup.
 
 ## parallel and for-all
 
-First establish the `for-all` list once, as for `for-each`, keeping
-duplicates. Bind the current entry in its `do` or selects. Before doing
-even the first child's work, bind every `with-param` across the entire
-group in order. If finding out a value requires reading a file, do that
-now. Propagate any argument failure before starting a child. Once all
-arguments are ready, start the children in list or document order, each
-once.
+Establish the `for-all` list once, as for `for-each`. Each item,
+including repeated items, gives one child. Bind the current item in its
+`do` or selects. Before starting any child, bind every `with-param` in
+the group in order. Propagate any argument failure. Start each child
+once in list or document order.
 
 Do local work yourself, concurrently as capacity permits. For concurrent
 Claude Code Bash calls use `run_in_background: true` and wait for
@@ -140,8 +139,8 @@ instruction after the `choose`.
 
 Take the list that `items` gives: its `item` elements, each a literal
 value, or what its `select` describes at this point, as for a test. Keep
-that list for all iterations. For each entry in list order, execute the
-instructions after `items` with that entry as the current item. Finish
+that list for all iterations. For each item in list order, execute the
+instructions after `items` with that item as the current item. Finish
 each iteration before starting the next.
 
 ## while
@@ -172,35 +171,37 @@ applies, or the `catch` fails, the failure propagates instead.
 
 ## return
 
-A `return` element is an instruction to stop executing the routine that
-holds it: skip the rest of the routine's instructions, from wherever the
-`return` is, and carry on after the `call` that called the routine. A
-`return` at task level ends that task. A `try` does not catch it.
+At `return`, end the innermost routine call and continue after that
+`call`. In the task's body, where no call is active, `return` ends the
+task. A `try` does not catch it.
 
 ## exit
 
-An `exit` element is an instruction to stop executing the current task,
-from wherever it is. A `try` does not catch it.
+At `exit`, end the current task, including every routine call that led
+to it. Skip the remaining instructions in the task, including those
+after those calls. A `try` does not catch it.
 
 ## yield
 
 At `yield`, suspend the current task. End your turn if no other work is
 ready. Resume after the `yield` on the next user turn, keeping the
 task's calls and iteration. The user's reply means that input, whatever
-it says. A child report starts its callback and does not answer a yield.
+it says. A subagent report can start its associated callback while the
+task stays suspended.
 
 ## failure
 
 A `do` fails when its work is not achieved, and a `test` or a `select`
-fails when you cannot establish what it asks for: do not guess. A plain
-`subagent` fails when its subagent cannot be launched, ends without a
-report, or reports that its execution failed. Do not count work that a
-`rule` forbids as failed: do not do it, and say so. When a child of a
-group fails, finish the group as above. When a failure propagates, do
-nothing more of the instructions that hold it, and propagate the failure
-outward, through the routines that called its routine, to the nearest
-`try` whose instructions before its `catch` elements hold it. If no
-`try` catches it, end that task, and say which element failed, and why.
+fails when you cannot establish what it asks for: do not guess. A
+synchronous `subagent` fails when its subagent cannot be launched, ends
+without a report, or reports that its execution failed. Do not count
+work that a `rule` forbids as failed: do not do it, and say so. When a
+child of a group fails, finish the group as above. When a failure
+propagates, do nothing more of the instructions that hold it, and
+propagate the failure outward, through the routines that called its
+routine, to the nearest `try` whose instructions before its `catch`
+elements hold it. If no `try` catches it, end that task, and say which
+element failed, and why.
 
 ## context
 

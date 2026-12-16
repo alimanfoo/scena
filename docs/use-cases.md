@@ -145,11 +145,10 @@ Codex, and the checker finds no error in the prompt.
   carries on after the `yield`, and the instructions that follow can
   refer to the reply. If the user does not reply, the player has
   executed the prompt as far as the `yield`.
-- **2d. The player reaches a synchronous `subagent`.** The player
-  launches a subagent, which starts with none of the player's
-  conversation, to play the prompt that the `subagent` names, with the
-  arguments that it gives, and waits until the subagent has finished.
-  The instructions that follow can refer to the subagent's report.
+- **2d. The player reaches a synchronous `subagent` outside a group.**
+  The player launches a fresh subagent with the named prompt and
+  arguments, sharing none of its conversation, and waits for it to
+  finish. Later instructions can refer to the subagent's report.
 - **2e. An argument is missing for a parameter of `main`, or names
   none.** The player says so, and executes nothing.
 - **2f. The player reaches a `parallel`.** It establishes the arguments
@@ -159,14 +158,15 @@ Codex, and the checker finds no error in the prompt.
   document order. If one or more children fail, the group reports their
   failures together after the others end.
 - **2g. The player reaches a `for-all`.** It establishes the list once
-  and gives one child per entry. The current item means that entry in
-  the `do` or in the `select` of each subagent argument. It starts
-  children as capacity permits, respecting `max-concurrent` if it is
-  given, and waits for all that started. Reports follow list order and
-  failures identify the affected children and their items.
+  and gives one child for each item, including repeated items. The
+  current item means that item in the `do` or in the `select` of each
+  subagent argument. It starts children as capacity permits, respecting
+  `max-concurrent` if it is given, and waits for all that started.
+  Reports follow list order and failures identify the affected children
+  and their items.
 - **2h. The subagent has a callback.** After launch the player carries
-  on. It runs that launch's callback once when the child finishes, even
-  after the initial task has ended.
+  on. It executes that launch's callback once when the subagent
+  finishes, even after the initial task has ended.
 - **2i. A user message begins a later turn.** The player tests the
   installed handlers in order and starts a task for each match. It then
   resumes the tasks already waiting for this input, each in its own

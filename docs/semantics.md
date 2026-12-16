@@ -187,7 +187,7 @@ sequence of its instructions, in order, with:
 - each `parallel` element replaced by all its children's `with-param`
   elements in document order, then the `parallel` element itself;
 - each `for-all` element replaced by its `items` element, then for each
-  list entry in order any `with-param` elements of its child in document
+  list item in order any `with-param` elements of its child in document
   order, then the `for-all` element itself;
 - each `if` element replaced by its test, then, if the test's truth
   value is true, the expansion of its instructions;
@@ -252,10 +252,10 @@ of `main`, of a handler after its test, or of a callback. The initial
 task starts in `main`. A successful launch with a callback associates
 the callback body with that launch. Delivery of the subagent's report
 starts a task whose run is the expansion of that body and whose input is
-that report. A subagent that ends silently supplies notice of the
-missing report instead. A failed launch creates no task. Each callback
-starts once, after the subagent ends. There is no further ordering
-between its run and other ready tasks.
+that report. A subagent that ends without a report supplies notice of
+the missing report instead. A failed launch creates no task. Each
+callback starts once, after the subagent ends. There is no further
+ordering between its run and other ready tasks.
 
 A subsequent user input beginning a turn requests one test occurrence
 per installed `whenever`, in declaration order. For each true outcome,
@@ -300,16 +300,16 @@ Each occurrence requests something of the agent:
   this task until the next user turn;
 - an occurrence of a `subagent` with a callback requests the launch with
   its arguments and association of the callback with that launch;
-- an occurrence of a `subagent` without a callback requests that the
-  caller have a subagent execute the prompt that the element names, with
-  the values of its `with-param` elements as the arguments, without a
+- an occurrence of a synchronous `subagent` requests that the caller
+  have a subagent execute the prompt that the element names, with the
+  values of its `with-param` elements as the arguments, without a
   failure that no `try` element catches, and wait until that execution
   has ended;
 - an occurrence of a `parallel` element requests each child's work once,
   in the agent's session for a `do` and in a fresh session with the
   established arguments for a `subagent`;
 - an occurrence of a `for-all` element requests its child's work once
-  for each entry of the established list, including repeated entries. An
+  for each item of the established list, including repeated items. An
   empty list requests no work.
 
 A group attempts all children in document or list order, starting the
@@ -325,16 +325,16 @@ the state that its text asks for does not hold after the agent has
 attempted the work; for a test, an `items` or a `with-param` element,
 when the agent cannot establish what it asks for; for an `assert`
 element, when its condition does not hold, or cannot be established; and
-for a `subagent` with a callback, when the launch fails; for one without
-a callback, when the run of the subagent's execution fails, when the
+for an asynchronous `subagent`, when the launch fails; for a synchronous
+`subagent`, when the run of the subagent's execution fails, when the
 caller cannot have a subagent execute the prompt, or when the subagent's
 execution ends without a report. A `do` occurrence whose work the agent
 does not attempt, because a rule in force forbids it, does not take a
 failure: what it requests is in conflict with the prompt's rules, and no
 execution conforms to such a prompt.
 
-A `parallel` or `for-all` occurrence takes a failure if any child would
-have failed as an individual `do` or `subagent`. Its failure gives each
+A `parallel` or `for-all` occurrence takes a failure if any child's `do`
+or synchronous `subagent` would fail on its own. Its failure gives each
 failed child's position and reason, and its item for a `for-all`. A
 failure of an argument, which precedes the group occurrence, propagates
 by the ordinary expansion rule.
@@ -358,7 +358,7 @@ one, since no routine calls itself: the value of the parameter's
 or, for the routine named `main`, the parameter's argument.
 
 In a `for-all` child's `do` text or `select` attribute the current item
-means the entry for which the child is executed, even inside a
+means the item for which the child is executed, even inside a
 `for-each`. In the `items` element an enclosing iteration still binds
 its own item.
 
