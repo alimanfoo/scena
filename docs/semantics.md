@@ -396,9 +396,9 @@ defined directly, without an abstract machine.
 
 This is the precise sense in which Scena makes control flow explicit and
 leaves the rest as prose. The prompt determines which occurrences there
-can be and their order. The agent's judgement determines how each is
-realized, and so, through the outcomes, with the inputs that resume each
-task, which of them there are.
+can be and their order. The agent's judgement determines how each
+occurrence is realized. The outcomes determine which occurrences take
+place.
 
 ## Executions
 
@@ -662,9 +662,8 @@ Eight consequences follow:
    condition on subagents. Nor does one that carries on past a
    synchronous subagent before it ends, or past a group before all its
    children end. The ordering and subagent conditions require the join
-   in that task. A callback launch returns before the subagent ends. The
-   launching task does not wait for it, though the subagent may end
-   before the task's next occurrence.
+   in that task. A subagent with a callback may end before the launching
+   task's next occurrence.
 
 ### Sequential executions
 
