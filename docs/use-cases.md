@@ -168,7 +168,13 @@ Codex, and the checker finds no error in the prompt.
 - **2i. A user message begins a later turn.** The player tests the
   installed handlers in order and starts a task for each match. It then
   resumes the tasks already waiting for this input, each in its own
-  calls. A handler can itself yield and resume on a later turn.
+  calls. A handler can itself suspend and resume on a later turn.
+- **2j. The player reaches a `converse`.** The player waits for the
+  user's reply, then converses and does work towards the goal, with the
+  conversation's contexts and rules in force. The player continues after
+  the instruction when the goal holds. If the user ends the conversation
+  before that, or both conclude the goal cannot be achieved, the
+  instruction fails.
 
 **Success guarantee:** the player has executed the prompt, as the
 specification defines, which includes reporting each uncaught task

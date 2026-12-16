@@ -1,0 +1,7 @@
+<prompt>
+  <routine name="main">
+    <converse>
+      <goal>The user <test>chooses a name.</test></goal>
+    </converse>
+  </routine>
+</prompt>

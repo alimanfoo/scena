@@ -1,0 +1,10 @@
+<prompt>
+  <routine name="main">
+    <parallel>
+      <do>Write the draft.</do>
+      <converse>
+        <goal>The user chooses a name.</goal>
+      </converse>
+    </parallel>
+  </routine>
+</prompt>

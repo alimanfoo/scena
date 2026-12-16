@@ -51,12 +51,13 @@ instructions execute as a new cooperative task with the message as its
 input. An identical message on another turn is a new event, even if an
 earlier firing of this handler is still suspended.
 
-The agent executes each matching handler until it finishes or yields
-before resuming the tasks already waiting at the start of the turn. Each
-of those tasks receives the same input, in its own place in its own
-calls. A task reaching a new yield during this turn waits for the next
-user turn. An uncaught failure in one handler is reported as a task
-failure and the other handlers and waiting tasks can still execute.
+The agent executes each matching handler until it finishes or suspends
+at a `yield` or `converse` before resuming the tasks already waiting at
+the start of the turn. Each of those tasks receives the same input, in
+its own place in its own calls. A task that suspends during this turn
+waits for the next user turn. An uncaught failure in one handler is
+reported as a task failure and the other handlers and waiting tasks can
+still execute.
 
 ## Routines
 
@@ -66,9 +67,9 @@ one or more instructions. Each time a routine is executed, its sequence
 of instructions is executed. When a sequence of instructions is
 executed, its instructions are executed in order, each one once, unless
 one fails, as the section on failure describes; a `return` or an `exit`
-element ends the sequence early; or the task suspends at a `yield`
-element and no input resumes it. No instruction follows a `return` or an
-`exit` element in the same sequence of instructions.
+element ends the sequence early; or the task suspends at a `yield` or
+`converse` element and no input resumes it. No instruction follows a
+`return` or an `exit` element in the same sequence of instructions.
 
 ## Parameters
 
@@ -169,8 +170,8 @@ request".
 
 A prompt executed by a subagent is non-interactive. Its file and every
 file it includes, directly or through other files, must be free of
-`yield`, `whenever` and `callback` elements. The same rule applies to
-every nested subagent's prompt.
+`yield`, `converse`, `whenever` and `callback` elements. The same rule
+applies to every nested subagent's prompt.
 
 The caller launches a subagent to execute that prompt with those values
 as its arguments. The subagent establishes the defaults for omitted
@@ -353,6 +354,24 @@ other than what the prompt states, such as to skip an instruction, the
 prompt cannot be executed as it states, as where the user requires what
 a rule forbids.
 
+The suspensions of a [`converse`](#converse) follow the same turn
+scheduling. A reply resumes the task within the conversation.
+
+### Converse
+
+A `converse` element holds zero or more contexts, then zero or more
+rules, then one `goal` element. The `goal` holds text stating a
+condition, with more than white space.
+
+A preceding `say` can open the conversation. At `converse` the task
+first suspends as at a `yield`. After each reply, if the goal holds, the
+task continues after `converse`. Otherwise the agent uses its judgement
+to respond and do work towards the goal, then suspends again. There is
+no limit on turns. If no reply arrives, the task stays suspended.
+
+If the user ends the conversation before the goal holds, or the user and
+agent conclude that the goal cannot be achieved, the `converse` fails.
+
 ## Tests
 
 A test is a `test` element, which holds text that describes a condition.
@@ -385,12 +404,14 @@ as for a test, and that is the element's value or list.
 
 ## Failure
 
-A `do`, a test, an `items`, a `with-param`, a `param`, an `assert` or a
-`subagent` element fails when what it asks of the agent is not achieved,
-judged against that element alone:
+A `do`, a `converse`, a test, an `items`, a `with-param`, a `param`, an
+`assert` or a `subagent` element fails when what it asks of the agent is
+not achieved, judged against that element alone:
 
 - a `do` element, when its work is not achieved: when the state that it
   asks for does not hold after it, whatever a command reported;
+- a `converse` element, when the conversation ends with its goal
+  unreached, as the section on `converse` describes;
 - a test, or an `items`, `with-param` or `param` element with a `select`
   attribute, when the agent cannot establish what it asks for;
 - an `assert` element, when its condition does not hold, or cannot be
@@ -425,7 +446,8 @@ execution throughout.
 A context or a rule is in force while the element that holds it is
 executed: one of the prompt throughout the execution of the prompt, and
 one of a routine while the routine is executed, including while the
-routines that it calls are executed.
+routines that it calls are executed. Those of a `converse` are in force
+for the conversation's work.
 
 ### Context
 

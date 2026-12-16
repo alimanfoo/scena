@@ -36,7 +36,8 @@ def test_nesting_short_instructions_and_prompt_sections(*, tmp_path):
         "<think>Consider   whether the file is still needed.</think>"
         "<do>Delete the file.</do></if></routine>"
         '<whenever><test>The user agrees.</test><call routine="retry"/></whenever>'
-        '<routine name="retry"><yield/></routine></prompt>'
+        '<routine name="retry"><converse>'
+        "<goal>The user   chooses a name.</goal></converse></routine></prompt>"
     )
     assert result == dedent("""\
         <prompt>
@@ -54,7 +55,9 @@ def test_nesting_short_instructions_and_prompt_sections(*, tmp_path):
           </whenever>
 
           <routine name="retry">
-            <yield/>
+            <converse>
+              <goal>The user chooses a name.</goal>
+            </converse>
           </routine>
         </prompt>
         """)

@@ -20,14 +20,15 @@ The semantics has five components:
    instructions, and each instruction holds text, calls a routine,
    branches on a test, repeats a list of instructions for each item of a
    list or while a test holds, catches a failure, ends its routine or
-   the run, suspends its task until the next user turn, or delegates
-   prompts to subagents or groups independent work for parallel
-   execution.
+   the run, suspends its task until the next user turn, converses with
+   the user towards a goal, delegates prompts to subagents or groups
+   independent work for parallel execution.
 2. **Dynamic semantics**: the run of a task is the sequence of
    occurrences that its control flow gives, given the values of its
    arguments and the outcome of each occurrence that takes one: a truth
    value, a list, success, a failure, a message, a list of messages, or
-   an input or none.
+   an input or none. A conversation also takes the inputs that resume
+   it.
 3. **Executions**: an execution is what an agent does when it is given a
    prompt to execute.
 4. **Observable behaviour**: the trace of an execution is what the
@@ -94,6 +95,8 @@ Every instruction is one of these elements:
 
 - a `do`, a `say`, a `think` or an `assert` element, which holds text;
 - a `return`, an `exit` or a `yield` element, which holds nothing;
+- a `converse` element, which holds a list of contexts, a list of rules
+  and a `goal` element that holds text stating a condition;
 - a `call` element, which names a routine and holds a `with-param`
   element for each argument it supplies;
 - a `subagent` element, which names another prompt's file and holds a
@@ -174,7 +177,12 @@ takes an **outcome**:
   requests is not achieved;
 - an occurrence of a `yield` element takes an **input**: the input that
   resumes the task after it, or **none** if no input does. The agent
-  does not determine whether the input arrives.
+  does not determine whether the input arrives;
+- an occurrence of a `converse` element takes **success** when the goal
+  holds, a **failure** when the conversation ends with its goal
+  unreached, or **none** if it is still suspended at the end of the
+  trace. Its outcome also records the sequence of inputs that resumed
+  the task during the conversation.
 
 ### Expansion
 
@@ -216,8 +224,8 @@ sequence of its instructions, in order, with:
   since the prompt gives its value or its list;
 - each `return` or `exit` element replaced by nothing, the expansion
   ending there, as below;
-- each `yield` element kept, and, if its outcome is none, the expansion
-  ending after it, as below.
+- each `yield` or `converse` element kept, and, if its outcome is none,
+  the expansion ending after it, as below.
 
 An expansion **fails** where an occurrence in it takes a failure: it
 ends at that occurrence, and so does the expansion of each element and
@@ -231,12 +239,11 @@ selected one's instructions fails. A `try` element does not catch a
 failure in its own `catch` elements.
 
 A `return` ends the innermost routine call in this task, or its
-outermost body if there is no such call, and an `exit`, or a `yield`
-whose outcome is none, ends the run, in the same way as a failure but
-without failing: the expansion of each list of instructions, element and
-routine that holds it ends there, including, for an `exit` or a `yield`,
-the routines whose calls led to its routine, and none of them fails, so
-no `try` element expands its `catch` elements.
+outermost body if there is no such call. An `exit`, or a `yield` or
+`converse` whose outcome is none, ends the run without failing. The
+expansion of each list of instructions, element and routine that holds
+it ends there, including the routines whose calls led to it, and no
+`try` element expands its `catch` elements.
 
 The **failing occurrence** of an expansion that fails is the occurrence
 whose failure the expansion propagates: the occurrence that took a
@@ -272,8 +279,8 @@ rules in force. None inherits the calls of a suspended task.
 
 The input first starts its matching handlers in order, running each up
 to completion or its first suspension. It then resumes every task
-already suspended at the start of the turn. No `yield` reached during
-that turn takes that turn's input as its outcome.
+already suspended at the start of the turn. A task that suspends during
+the turn needs a later turn to resume from that suspension.
 
 Given a request allowed by the specification and a sequence of outcomes,
 the **run** of the initial task is the expansion of the prompt's routine
@@ -281,8 +288,8 @@ named `main`, or the empty sequence if it has no such routine. The run
 **fails** if that expansion fails, and its failing occurrence is then
 that expansion's. Each element of the run is an **occurrence** of a
 `do`, a `say`, a `think`, an `assert`, a `with-param`, a `param`, a
-`test`, an `items`, a `yield`, a `subagent`, a `parallel` or a `for-all`
-element. The order of the run is **program order**.
+`test`, an `items`, a `yield`, a `converse`, a `subagent`, a `parallel`
+or a `for-all` element. The order of the run is **program order**.
 
 Each occurrence requests something of the agent:
 
@@ -305,6 +312,13 @@ Each occurrence requests something of the agent:
   make it hold;
 - an occurrence of a `yield` element requests that the agent suspend
   this task until the next user turn;
+- an occurrence of a `converse` element requests that the agent suspend
+  this task until the next user turn, then converse with the user and do
+  work towards the condition in its `goal`. At each reply it continues
+  after the occurrence if the goal holds. Otherwise, it works towards
+  the goal and suspends again, or takes a failure if the user ends the
+  conversation or the user and agent conclude that the goal cannot be
+  achieved;
 - an occurrence of a `subagent` with a callback requests the launch with
   its arguments and association of the callback with that launch;
 - an occurrence of a synchronous `subagent` requests that the caller
@@ -381,7 +395,8 @@ Contexts and rules add no occurrence to the run. The contexts and rules
 of a routine are **in force** for each occurrence in an expansion of the
 routine, including the expansions of the routines that it calls: for the
 **dynamic extent** of the routine's execution. Those of the prompt are
-in force for every occurrence.
+in force for every occurrence. A `converse` adds its contexts and rules
+to those in force for that occurrence in its task.
 
 What an occurrence requests is read in the light of the contexts in
 force for it, and not of any other context. A context requests nothing
@@ -414,7 +429,7 @@ session. Otherwise it ends when all tasks and pending callbacks finish
 or the session ends, whichever comes first. A task may span turns. A
 subagent report can arrive in the current turn or start a later one.
 When another task is ready, the agent can run it even if the first task
-has yielded. The prompt, its includes and the files that supply context
+is suspended. The prompt, its includes and the files that supply context
 and rule text are as they were when the execution began. The agent reads
 them all before executing any instruction.
 
@@ -496,8 +511,9 @@ program that is given the prompt and the transcript of the session, and
 the prompt and the transcript of each subagent's session, and makes
 these judgements:
 
-1. which turns the agent ends at a `yield` element and which later
-   inputs belong to the execution under [Executions](#executions);
+1. which turns the task suspends at a `yield` or `converse` element and
+   which later inputs belong to the execution under
+   [Executions](#executions);
 2. what each occurrence requests, read in the light of the whole prompt,
    except the contexts that are not in force for it, and of the
    transcript up to the occurrence's place;
@@ -572,7 +588,12 @@ A trace **conforms** to a prompt when it has a witness under which:
    thinking, no observable behaviour distinguishes carrying out the
    occurrence from omitting it. The realizations of `think` and `yield`
    occurrences are empty. The condition on yields requires the
-   suspension.
+   suspension. A `converse` realization may span turns. Any message or
+   tool call in the conversation that works towards the goal realizes
+   the occurrence. This lets a prompt move between structured and
+   freeform work. The unmatched-events condition constrains little
+   during a conversation because its goal and the contexts and rules in
+   force govern what the agent does.
 2. **Ordering**: for occurrences `o` before `o′` in program order, each
    event that realizes `o` precedes each event that realizes `o′`,
    except that a tool call that realizes both does the part of `o`
@@ -589,15 +610,19 @@ A trace **conforms** to a prompt when it has a witness under which:
    and every message and tool call of the trace respects the rules of
    the prompt. A tool call that realizes a `subagent`, `parallel` or
    `for-all` occurrence is judged against the rules by its own
-   arguments, and not by what the subagent's execution does.
+   arguments, and not by what the subagent's execution does. All
+   messages and tool calls of a task during its `converse`, including
+   unmatched events of that task, respect the conversation's rules.
 6. **Failure**: the last message of a failed task reports its failing
    occurrence and reason. Its failure does not end another task.
-7. **Yields**: a task at `yield` does no further work until the next
-   user turn resumes it. The outcome is that input, or none if it never
-   arrives. The same input resumes all tasks already waiting for it,
-   after that turn's handlers have run to completion or suspension.
-   Delivery of a subagent's report can start a callback without resuming
-   a yielded task.
+7. **Suspension**: a task at `yield` or awaiting a reply at `converse`
+   does no further work until the next user turn resumes it. The same
+   input resumes all tasks already waiting for it, after that turn's
+   handlers have run to completion or suspension. Delivery of a
+   subagent's report can start a callback without resuming a suspended
+   task. A `converse` first waits for a reply, then suspends again after
+   each reply that leaves the conversation open. It takes success only
+   when the goal holds.
 8. **Subagents**: the caller attempts a fresh launch each time it
    executes a `subagent` element, including a child of a group. After a
    successful launch it waits for the subagent's execution to end,
@@ -612,10 +637,10 @@ An execution conforms to a prompt when its trace does.
 
 In the specification's terms:
 
-- a `do` outside a group, a `say`, a `think`, an `assert`, a single
-  `subagent`, a `parallel` or a `for-all` element is executed when an
-  occurrence of it is realized; a grouped child is executed as part of
-  its group occurrence;
+- a `do` outside a group, a `say`, a `think`, an `assert`, a `converse`,
+  a single `subagent`, a `parallel` or a `for-all` element is executed
+  when an occurrence of it is realized; a grouped child is executed as
+  part of its group occurrence;
 - a test is decided when an occurrence of it is realized;
 - a routine is executed when the occurrences of an expansion of it in
   the run are realized, and a sequence of instructions when those of its
@@ -658,12 +683,12 @@ Eight consequences follow:
    nothing more: no event after the realization of the run's failing
    occurrence carries out further work for that task, and its last
    message reports the failure.
-7. A task that does not suspend at a `yield`, such as one that asks a
-   question and carries on with an answer of its own, does not conform.
-   Nor does one that, because the input that resumes it says to, skips,
-   repeats or changes the work of an instruction: the input is outside
-   the prompt, as what the user requires is in consequence 5. One that
-   no input resumes can conform, since the run then ends at the `yield`.
+7. A task that skips a suspension, such as one that asks a question and
+   carries on with an answer of its own, does not conform. Nor does one
+   that skips, repeats or changes an instruction because the input
+   directs it to. A reply can shape the work of an ongoing `converse`,
+   subject to the prompt. A task that no input resumes can conform,
+   since the run then ends at the suspended occurrence.
 8. An execution that does the work of a subagent's prompt itself, or
    gives the subagent its own context, does not conform, by the
    condition on subagents. Nor does one that carries on past a

@@ -221,6 +221,7 @@ def test_subagent_prompts_are_non_interactive(*, route, tmp_path, monkeypatch, c
         "interactive.scena.xml": (
             f'  <routine name="{routine}">\n'
             "    <yield/>\n"
+            "    <converse><goal>The user chooses a name.</goal></converse>\n"
             '    <subagent from="finish.scena.xml">\n'
             "      <callback><say>Report the result.</say></callback>\n"
             "    </subagent>\n"
@@ -256,8 +257,9 @@ def test_subagent_prompts_are_non_interactive(*, route, tmp_path, monkeypatch, c
     diagnostic = f"{caller}:3: <subagent> runs a prompt that waits for later input: "
     assert capsys.readouterr().out == (
         f"{diagnostic}<yield> at interactive.scena.xml:4\n"
-        f"{diagnostic}<callback> at interactive.scena.xml:6\n"
-        f"{diagnostic}<whenever> at interactive.scena.xml:9\n"
+        f"{diagnostic}<converse> at interactive.scena.xml:5\n"
+        f"{diagnostic}<callback> at interactive.scena.xml:7\n"
+        f"{diagnostic}<whenever> at interactive.scena.xml:10\n"
     )
 
 
