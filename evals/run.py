@@ -61,8 +61,10 @@ eval states:
   once.
 
 The runner measures a launch when the task in its tool call names one
-of the prompt files copied into the run. It checks that each confirmed
-launch starts a fresh session, regardless of the expected counts.
+of the prompt files copied into the run. Codex v2 logs encrypt tasks,
+so the runner measures those launches without seeing what they request.
+It checks that each confirmed launch starts a fresh session, regardless
+of the expected counts.
 
 Codex's log records each item of a response apart, so under Codex the
 check of tool calls in one response cannot fail. The events of a subagent

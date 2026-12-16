@@ -8,6 +8,8 @@ from dataclasses import dataclass, field, replace
 from datetime import UTC, datetime
 from pathlib import Path
 
+CODEX_ENCRYPTED_TASK = re.compile(r"gAAAA[A-Za-z0-9_-]{93,}={0,2}")
+
 
 @dataclass(frozen=True)
 class Event:
@@ -381,7 +383,13 @@ def codex_call(*, item: dict, response: str, log: SessionLog) -> list[Event]:
     ]
     if item.get("name") == "spawn_agent":
         arguments = object_value(value=tool_input)
-        if not log.names_prompt(task=arguments.get("message")):
+        task = arguments.get("message")
+        # Codex v2 records an encrypted token in place of the message. Keep
+        # measuring these launches until their task text is available.
+        is_encrypted = (
+            isinstance(task, str) and CODEX_ENCRYPTED_TASK.fullmatch(task) is not None
+        )
+        if not is_encrypted and not log.names_prompt(task=task):
             return found
         mode = arguments.get("fork_turns")
         call_id = item["call_id"]
@@ -518,13 +526,18 @@ def read_sessions(
     for prompt in prompts:
         relative = prompt.relative_to(folder)
         names.update(
-            (str(relative), f"./{relative}", str(prompt), str(prompt.resolve()))
+            (
+                str(relative),
+                f"./{relative}",
+                str(prompt),
+                str(folder.resolve() / relative),
+            )
         )
     alternatives = "|".join(re.escape(name) for name in sorted(names))
     # A filename can end a sentence. A longer filename or path is a different
     # file, even when it contains the entire spelling of a copied prompt.
     pattern = re.compile(
-        rf"(?<![\w./~-])(?:{alternatives})(?![\w/-]|\.[\w.-])"
+        rf"(?<![\w./+~-])(?:{alternatives})(?![\w/+~-]|\.[\w.+~-])"
         if alternatives
         else r"(?!)"
     )

@@ -236,6 +236,7 @@ def test_only_launches_naming_copied_prompts_count(
         ("summary", "Summarize the scena:play skill.", mode),
         ("other-file", "Run other/review.scena.xml.", mode),
         ("longer-name", "Run helpers/review.scena.xml.backup.", mode),
+        ("backup", "Run helpers/review.scena.xml~.", mode),
         ("relative", "Execute ./helpers/review.scena.xml.", {}),
         ("absolute", f"Please execute `{nested}`.", {}),
     ]:
@@ -274,6 +275,25 @@ def test_claude_task_is_a_launch(*, tmp_path):
         ],
     )
     assert not run.launch_problems(launches=launches, expected=1, background=0)
+
+
+def test_codex_measures_encrypted_launches(*, tmp_path):
+    task = "gAAAA" + "A" * 93 + "=="
+    launches = launches_from(
+        stream=tmp_path / "trace.jsonl",
+        records=[
+            *codex_lifetime(action="start", child="fresh", message=task),
+            *codex_lifetime(action="end", child="fresh"),
+            *codex_lifetime(
+                action="start", child="fork", message=task, fork_turns="all"
+            ),
+            *codex_lifetime(action="end", child="fork"),
+        ],
+    )
+    assert run.launch_problems(launches=launches, expected=2, background=None) == [
+        "subagent launch fork: used fork_turns='all'"
+    ]
+    assert not run.peak_problems(expected=1, launches=launches)
 
 
 def test_claude_duplicate_terminal_notice_emits_one_order_event(*, tmp_path):
