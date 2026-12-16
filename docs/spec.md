@@ -12,7 +12,7 @@ A name is one of the letters `a` to `z` or `A` to `Z`, followed by any
 number of those letters, the digits `0` to `9` and hyphens, in any
 order. No two routines of a prompt have the same name. By convention, a
 prompt's file name ends in `.scena.xml`, and the prompt has the layout
-that `scena:format` gives it.
+that `scena-lang format` gives it.
 
 Executing a prompt installs its handlers and executes its routine named
 `main` if it has one. Any other routine is executed only when called. A
@@ -39,7 +39,7 @@ that it includes, directly or through other files.
 A handler is a top-level `whenever` element holding a test followed by
 one or more instructions. Its test concerns the user message starting a
 new turn in the same session. The invocation itself, inputs within a
-turn, tool results, agent messages and child reports do not trigger
+turn, tool results, agent messages and subagent reports do not trigger
 handlers. Handlers remain installed after `main` finishes. An installed
 handler alone does not keep a turn open.
 
@@ -65,8 +65,8 @@ one or more instructions. Each time a routine is executed, its sequence
 of instructions is executed. When a sequence of instructions is
 executed, its instructions are executed in order, each one once, unless
 one fails, as the section on failure describes; a `return` or an `exit`
-element ends the execution early; or the execution is suspended at a
-`yield` element and not resumed. No instruction follows a `return` or an
+element ends the sequence early; or the task suspends at a `yield`
+element and no input resumes it. No instruction follows a `return` or an
 `exit` element in the same sequence of instructions.
 
 ## Parameters
@@ -139,32 +139,32 @@ path of another prompt's file, relative to the directory of the file
 that holds the `subagent` element if it is not absolute. That prompt has
 a routine named `main`, and the `subagent` element holds one
 `with-param` element for each parameter of that routine, optionally
-followed by one `callback`. A `with-param` element gives the parameter's
-value as it does in a `call` element, and the agent passes that value as
-the argument: a literal value exactly, and a value that a `select`
+followed by one `callback`. The agent that executes the `subagent`
+element is its caller. A `with-param` element gives the parameter's
+value as it does in a `call` element, and the caller passes that value
+as the argument: a literal value exactly, and a value that a `select`
 attribute describes in text that the subagent can read without the
-agent's context, "pull request 42", for instance, rather than "this pull
-request".
+caller's context, "pull request 42", for instance, rather than "this
+pull request".
 
-When a `subagent` element is executed, the agent has another agent, a
-subagent, which starts with nothing of the agent's conversation, execute
-that prompt with those values as its arguments. For a single subagent
-without a callback, the agent waits until the subagent's execution has
-ended. The subagent's last message is its report, which is what the
-`subagent` element produced. The text of later instructions can refer to
-that report. Nothing else of the subagent's conversation reaches the
-agent, so, by convention, a prompt that a subagent executes ends with a
-`say` element that states what its caller needs. What the subagent
-changes, such as files, stays changed.
+The caller launches a subagent to execute that prompt with those values
+as its arguments. The subagent starts with nothing of the caller's
+conversation. For a single subagent without a callback, the caller waits
+until the subagent's execution has ended. The subagent's last message is
+its report, which is what the `subagent` element produced. The text of
+later instructions can refer to that report. Nothing else of the
+subagent's conversation reaches the caller, so, by convention, a prompt
+that a subagent executes ends with a `say` element that states what its
+caller needs. What the subagent changes, such as files, stays changed.
 
 Only the values of the `with-param` elements pass to the subagent. The
 routines of the prompt that holds the `subagent` element are not part of
 the prompt that the subagent executes, its contexts and rules are not in
 force in the subagent's execution, and its rules do not restrict what
-the subagent does. The agent gives the subagent no further user input,
-so a yielded child task cannot resume on a reply from its caller. No
-prompt runs itself as a subagent, directly or through the prompts that
-its subagents run.
+the subagent does. The caller gives the subagent no further user input,
+so a yielded task of the subagent cannot resume on a reply from the
+caller. No prompt runs itself as a subagent, directly or through the
+prompts that its subagents run.
 
 ### Callback
 
@@ -172,23 +172,23 @@ A `callback` holds one or more instructions. A child of a `parallel` or
 `for-all` has no callback.
 
 A subagent with a callback is asynchronous. Once the launch succeeds,
-the caller continues its work. When the report arrives, the calling
-agent executes the callback once as a separate task in the same session,
-even if the launching work has ended. Its input is that launch's report,
-including a report of failure. If a launched child ends without a
-report, the callback receives notice of the missing report. Failure to
-establish an argument or launch the child propagates at the launch site
-and starts no callback.
+the caller continues its work. When the report arrives, the caller
+executes the associated callback once as a separate task in the same
+session, even if the launching task has ended. Its input is that
+launch's report, including a report of failure. If the subagent ends
+without a report, the callback receives notice of the missing report.
+Failure to establish an argument or launch the subagent propagates at
+the launch site and starts no callback.
 
 Each task has its own sequence of instructions and routine calls. The
 instructions that a task starts with are its body: those of `main`, of a
 handler after its test, or of a callback. The callback starts with the
-prompt's contexts and rules in force and no bindings or routine scope
-from the launch. It may call routines of the prompt. Its scheduling
-relative to other ready work is unspecified. A `return` from the task's
-outermost body, an `exit`, or an uncaught failure ends that task alone.
-The agent reports an uncaught failure in the task that incurred it.
-Pending callbacks still run.
+prompt's contexts and rules in force and no parameter values or routine
+calls from the launching task. It may call routines of the prompt. Its
+scheduling relative to other ready work is unspecified. A `return` from
+the task's outermost body, an `exit`, or an uncaught failure ends that
+task alone. The agent reports an uncaught failure in the task that
+incurred it. Pending callbacks still run.
 
 ### Parallel
 
@@ -199,9 +199,9 @@ failure propagates at that point.
 
 The agent starts the children in document order, together when possible.
 It starts the next child before waiting whenever capacity permits. A
-`do` requests its ordinary work from the calling agent, with the same
-parameters, contexts and rules in force. A `subagent` runs in a fresh
-session as usual. Children share external state. Their effects and
+`do` requests its ordinary work from the agent executing the group, with
+the same parameters, contexts and rules in force. A `subagent` runs in a
+fresh session as usual. Children share external state. Their effects and
 completions can occur in any order.
 
 The agent attempts every child, even after a failure, and waits for all
@@ -301,7 +301,7 @@ failure in its own `catch` elements.
 ### Return
 
 A `return` element holds no content. It ends the innermost routine call
-in the current task. Execution resumes after the corresponding `call`.
+in the current task. The task continues after the corresponding `call`.
 If there is no such call, it ends the current task, whether that task
 started in `main`, a handler or a callback. No `try` catches a `return`.
 
@@ -321,11 +321,11 @@ Other ready tasks can continue. The new turn's input resumes the task
 after the `yield`, and the text of the elements executed after it can
 refer to the input, as it can to what an instruction produced. A `say`
 element before a `yield` can ask a question, and a test after it can
-decide whether the input answers it. If no input follows, the execution
-is not resumed, and nothing fails. Where the input requires the agent to
-do other than what the prompt states, such as to skip an instruction,
-the prompt cannot be executed as it states, as where the user requires
-what a rule forbids.
+decide whether the input answers it. If no input follows, the task stays
+suspended, and nothing fails. Where the input requires the agent to do
+other than what the prompt states, such as to skip an instruction, the
+prompt cannot be executed as it states, as where the user requires what
+a rule forbids.
 
 ## Tests
 
@@ -370,7 +370,7 @@ against that element alone:
   established;
 - a `subagent` element without a callback, when the subagent's execution
   is terminated by a failure that no `try` element catches, when the
-  agent cannot have a subagent execute the prompt, or when the
+  caller cannot have a subagent execute the prompt, or when the
   subagent's execution ends without a report.
 
 A `say` element does not fail. Nor does a `do` element whose work the

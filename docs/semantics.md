@@ -57,11 +57,10 @@ follows:
   response is a **message**.
 - A **tool call** requests that the harness run a tool, such as one that
   runs a command or edits a file, and the harness returns a **result**.
-- A **subagent** is an agent that the harness starts at a tool call, in
-  a session of its own, which begins with an input that the tool call
-  gives. The harness returns the subagent's report to the session that
-  made the tool call, as the result of a tool call or as an input within
-  or at the start of a turn.
+- A **subagent** is an agent that the harness starts in a session of its
+  own at a tool call from another agent, its **caller**. The harness
+  returns the subagent's report to the caller's session as the result of
+  a tool call or as an input within or at the start of a turn.
 - The **transcript** of a session is the harness's log of the session's
   inputs, the messages and tool calls of the model's responses, and the
   results of the tool calls.
@@ -152,8 +151,8 @@ semantics places no requirement on the execution of any other prompt.
 
 ### Outcomes
 
-The run of a prompt depends on what the agent finds out and achieves,
-and on the inputs that resume its execution. When the agent realizes an
+The run of a task depends on what the agent finds out and achieves, and
+on the inputs that resume the task. When the agent realizes an
 occurrence, other than one of a `say` element, the occurrence takes an
 **outcome**:
 
@@ -171,8 +170,8 @@ occurrence, other than one of a `say` element, the occurrence takes an
 - any of these occurrences takes a **failure** instead, when what it
   requests is not achieved;
 - an occurrence of a `yield` element takes an **input**: the input that
-  resumes the execution after it, or **none**, if no input does, which
-  the agent does not determine.
+  resumes the task after it, or **none** if no input does. The agent
+  does not determine whether the input arrives.
 
 ### Expansion
 
@@ -251,12 +250,12 @@ Program order is local to a **task**, which has its own expansion and
 call stack. The instructions that a task starts with are its body: those
 of `main`, of a handler after its test, or of a callback. The initial
 task starts in `main`. A successful launch with a callback associates
-the callback body with that particular child. Delivery of its report
+the callback body with that launch. Delivery of the subagent's report
 starts a task whose run is the expansion of that body and whose input is
-that report. A child that ends silently supplies notice of the missing
-report instead. A failed launch creates no task. Each callback starts
-once, after the child ends. There is no further ordering between its run
-and other ready tasks.
+that report. A subagent that ends silently supplies notice of the
+missing report instead. A failed launch creates no task. Each callback
+starts once, after the subagent ends. There is no further ordering
+between its run and other ready tasks.
 
 A subsequent user input beginning a turn requests one test occurrence
 per installed `whenever`, in declaration order. For each true outcome,
@@ -300,15 +299,15 @@ Each occurrence requests something of the agent:
 - an occurrence of a `yield` element requests that the agent suspend
   this task until the next user turn;
 - an occurrence of a `subagent` with a callback requests the launch with
-  its arguments and registration of the callback;
+  its arguments and association of the callback with that launch;
 - an occurrence of a `subagent` without a callback requests that the
-  agent have a subagent execute the prompt that the element names, with
+  caller have a subagent execute the prompt that the element names, with
   the values of its `with-param` elements as the arguments, without a
   failure that no `try` element catches, and wait until that execution
   has ended;
 - an occurrence of a `parallel` element requests each child's work once,
-  in the caller for a `do` and in a fresh session with the established
-  arguments for a `subagent`;
+  in the agent's session for a `do` and in a fresh session with the
+  established arguments for a `subagent`;
 - an occurrence of a `for-all` element requests its child's work once
   for each entry of the established list, including repeated entries. An
   empty list requests no work.
@@ -328,7 +327,7 @@ when the agent cannot establish what it asks for; for an `assert`
 element, when its condition does not hold, or cannot be established; and
 for a `subagent` with a callback, when the launch fails; for one without
 a callback, when the run of the subagent's execution fails, when the
-agent cannot have a subagent execute the prompt, or when the subagent's
+caller cannot have a subagent execute the prompt, or when the subagent's
 execution ends without a report. A `do` occurrence whose work the agent
 does not attempt, because a rule in force forbids it, does not take a
 failure: what it requests is in conflict with the prompt's rules, and no
@@ -397,9 +396,9 @@ defined directly, without an abstract machine.
 
 This is the precise sense in which Scena makes control flow explicit and
 leaves the rest as prose. The prompt determines which occurrences there
-can be and their order. The agent's judgement determines how each is
-realized, and so, through the outcomes, with the inputs that resume the
-execution, which of them there are.
+can be and their order. The agent's judgement determines how each
+occurrence is realized. The outcomes determine which occurrences take
+place.
 
 ## Executions
 
@@ -407,10 +406,10 @@ An **execution** begins with the input that requests the prompt and
 gives its arguments. With installed handlers the execution lasts for the
 session. Otherwise it ends when all tasks and pending callbacks finish
 or the session ends, whichever comes first. A task may span turns. A
-child report can arrive in the current turn or start a later one. When
-another task is ready, the agent can run it even if the first task has
-yielded. The prompt and its includes are as they were when the execution
-began.
+subagent report can arrive in the current turn or start a later one.
+When another task is ready, the agent can run it even if the first task
+has yielded. The prompt and its includes are as they were when the
+execution began.
 
 The agent has two roles. It interprets the prompt, determining the run
 and which occurrence comes next, and it carries out each occurrence. No
@@ -425,20 +424,20 @@ from its context window which occurrences it has carried out.
 The agent carries out each occurrence with the whole prompt and the
 execution so far in its context window, so the text of one instruction
 can refer to another, to what an earlier occurrence produced, or to the
-input that resumed the execution after a `yield`: "Fix the cause of each
+input that resumed the task after a `yield`: "Fix the cause of each
 error that you noted" refers to data that exists only in the context
 window.
 
 A single `subagent`, and each subagent child of a `parallel` or
 `for-all` occurrence, is carried out through another execution, the
 **subagent's execution**: an execution of the prompt that the `subagent`
-element names, by a subagent, in a session of its own. The input that
-begins that session requests the execution and gives its arguments, and
-the subagent's context window holds nothing else of the calling session.
-The caller gives the child only its initial request. Its own pending
-callbacks may still deliver reports. It is an execution in its own
-right, to which everything below applies: the contexts and rules of the
-calling prompt have no part in it.
+element names, by a subagent, in a session of its own. The caller gives
+the subagent only its first input, which the launch tool call supplies
+to request the execution with the values of the `with-param` elements as
+arguments. The subagent's context window holds nothing else of the
+caller's session. The contexts and rules of the caller's prompt have no
+part in the subagent's execution. The subagent's own pending callbacks
+may still deliver reports.
 
 Scena's control flow is explicit, but most of its data flow is implicit.
 That implicit data flow runs through the context window, and through the
@@ -450,10 +449,10 @@ only through those arguments, the subagent's report and the external
 state.
 
 The children of a group can overlap and share external state. The
-calling agent's work for each `do`, and its launches and waits for
-subagents, all realize the same group occurrence. The parent's run
-therefore remains a sequence even when the harness runs tool calls for
-different children concurrently.
+agent's work for each `do`, and its launches and waits for subagents,
+all realize the same group occurrence. The task's run therefore remains
+a sequence even when the harness runs tool calls for different children
+concurrently.
 
 ## Observable behaviour
 
@@ -490,8 +489,8 @@ program that is given the prompt and the transcript of the session, and
 the prompt and the transcript of each subagent's session, and makes
 these judgements:
 
-1. which turns the agent ends at a `yield` element, and so where the
-   execution, and its trace, end;
+1. which turns the agent ends at a `yield` element and which later
+   inputs belong to the execution under [Executions](#executions);
 2. what each occurrence requests, read in the light of the whole prompt,
    except the contexts that are not in force for it, and of the
    transcript up to the occurrence's place;
@@ -543,7 +542,7 @@ call.
 Program order, places and routine spans are taken within a single task.
 The witness attributes work to the task that performs it. A callback
 starts with only prompt-level contexts and rules and its report. It
-inherits no routine calls, parameter bindings, loop item or enclosing
+inherits no routine calls, parameter values, loop item or enclosing
 `try` from the launching task.
 
 The **span** of an expansion of a routine is the part of the trace after
@@ -591,19 +590,15 @@ A trace **conforms** to a prompt when it has a witness under which:
    after that turn's handlers have run to completion or suspension.
    Delivery of a subagent's report can start a callback without resuming
    a yielded task.
-8. **Subagents**: for each subagent child, the agent attempts a fresh
-   launch. After a successful launch it waits for the execution to end,
-   except that, for a launch with a callback, the tool call that
-   launches the child returns before the child's execution ends, and the
-   caller does not wait for that execution before realizing its next
-   occurrence, if it has one. Every delivered callback input is handled
-   once, even after the caller ends, returns or fails. The calling
-   session gives each launched subagent only its first input. The
-   subagent's session begins with an input that requests the execution
-   of the prompt that the element names, with the values of that child's
-   or single subagent's `with-param` elements as its arguments, and its
-   context window holds nothing else of the calling session. The
-   subagent's execution conforms to that prompt, given those arguments.
+8. **Subagents**: the caller attempts a fresh launch each time it
+   executes a `subagent` element, including a child of a group. After a
+   successful launch it waits for the subagent's execution to end,
+   except that for a launch with a callback, the launch tool call
+   returns before the subagent's execution ends and the launching task
+   continues without waiting. Every delivered callback input is handled
+   once, even after the launching task ends. The subagent starts as
+   described in [Executions](#executions), and its execution conforms to
+   the named prompt with the given arguments.
 
 An execution conforms to a prompt when its trace does.
 
@@ -665,11 +660,10 @@ Eight consequences follow:
 8. An execution that does the work of a subagent's prompt itself, or
    gives the subagent its own context, does not conform, by the
    condition on subagents. Nor does one that carries on past a
-   synchronous subagent or group before its children end. The ordering
-   and subagent conditions require the join in that task. A callback
-   launch returns before the child ends and does not wait for it before
-   the caller's next occurrence; the child may nevertheless end first.
-   The caller gives the child no further input.
+   synchronous subagent before it ends, or past a group before all its
+   children end. The ordering and subagent conditions require the join
+   in that task. A subagent with a callback may end before the launching
+   task's next occurrence.
 
 ### Sequential executions
 
