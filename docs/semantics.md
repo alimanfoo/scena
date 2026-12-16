@@ -489,8 +489,8 @@ program that is given the prompt and the transcript of the session, and
 the prompt and the transcript of each subagent's session, and makes
 these judgements:
 
-1. which turns the agent ends at a `yield` element, and so which later
-   inputs belong to the execution;
+1. which turns the agent ends at a `yield` element and which later
+   inputs belong to the execution under [Executions](#executions);
 2. what each occurrence requests, read in the light of the whole prompt,
    except the contexts that are not in force for it, and of the
    transcript up to the occurrence's place;
