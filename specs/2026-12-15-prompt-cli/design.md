@@ -41,7 +41,7 @@ repository root (= plugin root = Python project root)
 ├── .claude-plugin/marketplace.json   entry: source kind "url", ref = release tag
 ├── .pre-commit-hooks.yaml            hooks scena-format, scena-check
 ├── pyproject.toml                    package scena-lang (static version) + dev groups
-├── src/scena_lang/                   check, format, cli, scena.rng (package data)
+├── src/scena_lang/                   check, format_prompt, cli, scena.rng (package data)
 ├── skills/{author,check,format,play}/SKILL.md
 ├── docs/spec.md                      the specification, also the site's page
 ├── tests/, evals/, docs/, scripts/   development only
@@ -54,7 +54,7 @@ Who reaches the package, and how:
 | `scena:check`, `scena:format`, `scena:author` | `uvx --isolated --from <plugin folder> scena-lang check/format …`, the folder given as a link relative to the `SKILL.md` (`../..`) |
 | This repository's hooks                       | `uv run scena-lang format` and `uv run scena-lang check`, from the dev environment                                                 |
 | The eval runner                               | `uv run --project <repository> scena-lang check` on each prompt an author writes                                                   |
-| The tests                                     | `import scena_lang.check`, `import scena_lang.format`; coverage over `src/scena_lang`                                              |
+| The tests                                     | `import scena_lang.check`, `import scena_lang.format_prompt`; coverage over `src/scena_lang`                                       |
 | Another repository's pre-commit               | `repo: https://github.com/alimanfoo/scena`, `rev: v<version>`; pre-commit runs `pip install .` at the tag                          |
 | Anyone else                                   | `uvx scena-lang …` or `pip install scena-lang`, from PyPI                                                                          |
 
