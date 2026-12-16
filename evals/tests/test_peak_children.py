@@ -296,6 +296,37 @@ def test_codex_measures_encrypted_launches(*, tmp_path):
     assert not run.peak_problems(expected=1, launches=launches)
 
 
+def test_codex_completion_matches_the_launch_that_used_the_path(*, tmp_path):
+    child_path = "/root/worker"
+    output = json.dumps({"task_name": child_path})
+    records = [
+        codex_request(child="summary", message="Summarize the skill."),
+        codex_item(kind="function_call_output", call_id="summary", output=output),
+        *codex_lifetime(action="end", child=child_path),
+        codex_request(child="review"),
+        codex_item(kind="function_call_output", call_id="review", output=output),
+        codex_item(
+            kind="function_call",
+            name="exec_command",
+            call_id="join",
+            arguments='{"cmd": "cat result"}',
+        ),
+        *codex_lifetime(action="end", child=child_path),
+    ]
+    [log] = read_sessions(
+        stream=trace_file(stream=tmp_path / "trace.jsonl", records=records),
+        child_streams=[],
+        folder=tmp_path,
+        prompts=[tmp_path / "review.scena.xml"],
+    )
+    assert not run.disorder(
+        order=[{"call": "cat result"}, {"child": "end"}], trace_events=log.events
+    )
+    assert run.disorder(
+        order=[{"child": "end"}, {"call": "cat result"}], trace_events=log.events
+    )
+
+
 def test_claude_duplicate_terminal_notice_emits_one_order_event(*, tmp_path):
     notice = claude_lifetime(action="end", child="child")[0]
     stream = trace_file(
