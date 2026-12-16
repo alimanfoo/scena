@@ -145,11 +145,10 @@ Codex, and the checker finds no error in the prompt.
   carries on after the `yield`, and the instructions that follow can
   refer to the reply. If the user does not reply, the player has
   executed the prompt as far as the `yield`.
-- **2d. The player reaches a synchronous `subagent`.** The player
-  launches a subagent, which starts with none of the player's
-  conversation, to play the prompt that the `subagent` names, with the
-  arguments that it gives, and waits until the subagent has finished.
-  The instructions that follow can refer to the subagent's report.
+- **2d. The player reaches a synchronous `subagent` outside a group.**
+  The player launches a fresh subagent with the named prompt and
+  arguments, sharing none of its conversation, and waits for it to
+  finish. Later instructions can refer to the subagent's report.
 - **2e. An argument is missing for a parameter of `main`, or names
   none.** The player says so, and executes nothing.
 - **2f. The player reaches a `parallel`.** It establishes the arguments
