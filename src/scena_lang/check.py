@@ -132,11 +132,7 @@ def same_name_errors(*, root: etree._Element) -> list[Error]:
 
 
 def text_errors(*, root: etree._Element) -> list[Error]:
-    """Return an error for each element or select that holds only white space.
-
-    The elements are those that hold text: context, rule, do, say, think,
-    assert, test, item, and with-param when it has no select attribute.
-    A select attribute holds text too.
+    """Report elements and select attributes that lack required text.
 
     An element's text is its XPath string value, so a comment in it is not
     text. White space is as `str.isspace` defines it, which takes in the
