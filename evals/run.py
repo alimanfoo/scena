@@ -78,11 +78,11 @@ takes no hints from the name, and the harness's output is kept beside the
 folder, under the same name, for inspection. The default output directory
 is `$XDG_CACHE_HOME/scena-evals` or `~/.cache/scena-evals` when
 `XDG_CACHE_HOME` is unset or empty. The runner leaves this directory in
-place, and it can be deleted freely. A prompt is played or checked in a
-folder that holds the optional work.py fixture and the prompt files of the eval's
-folder, or of the author's: each file whose name ends in `.scena.xml`, at the
-same path, so that the files that the prompt includes are there. An author's run
-therefore has two folders, side by side: the author's and the play's. The
+place, and it can be deleted freely. A play or check run copies the eval's
+files at the same paths, with `eval.toml` excluded. A run that plays an
+author's prompt copies the author's `.scena.xml` files. Either run can also
+receive the optional work.py fixture. An author's run therefore has two
+folders, side by side: the author's and the play's. The
 skills, and the checker that the author runs, come from the plugin in this
 working tree. Several runs are made at once, 8 by default. An eval's run
 fails if the harness exits with an error status, if its output names no session
@@ -922,12 +922,18 @@ def prompt_once(
 ) -> tuple[Path, list[str]]:
     """Play or check the prompt and return the run's folder and problems.
 
-    The prompt's files are copied from the source folder.
+    An eval supplies its fixtures. An author supplies the prompts it wrote.
     """
     diagnostic = evaluation.diagnostic
     skill = "check" if diagnostic is not None else "play"
     folder = new_folder(parent=out)
-    prompts = copy_prompts(source=source, folder=folder)
+    if source == evaluation.folder:
+        shutil.copytree(
+            source, folder, ignore=shutil.ignore_patterns(TOML), dirs_exist_ok=True
+        )
+        prompts = list(folder.rglob(f"*{SUFFIX}"))
+    else:
+        prompts = copy_prompts(source=source, folder=folder)
     if evaluation.work is not None:
         shutil.copy(EVALS / "fixtures" / "work.py", folder)
     prompt = folder / PROMPT

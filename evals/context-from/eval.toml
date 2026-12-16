@@ -1,0 +1,5 @@
+purpose = "A context file is resolved beside the prompt that names it and read before the first instruction changes it."
+
+[expect.files]
+"library/project.txt" = ["The project's colour is blue."]
+"log.txt" = ["green"]

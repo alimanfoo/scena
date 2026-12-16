@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<prompt>
+  <include from="library/colour.scena.xml"/>
+
+  <routine name="main">
+    <do>
+      Replace the contents of library/project.txt with the single line
+      "The project's colour is blue."
+    </do>
+    <call routine="record-colour"/>
+  </routine>
+</prompt>
