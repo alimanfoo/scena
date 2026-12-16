@@ -160,3 +160,43 @@ def test_check_follows_ignored_includes_and_reports_one_normalised_path(
     assert captured.out.count("\n") == 1
     assert captured.out.startswith(f"{library.relative_to(tmp_path)}:1:")
     assert captured.err == ""
+
+
+@pytest.mark.parametrize(
+    "source",
+    [
+        pytest.param(b"\xef\xbb\xbf<prompt/>", id="utf8-bom"),
+        pytest.param(b"<prompt><!-- \xff --></prompt>", id="invalid-utf8"),
+        pytest.param("<prompt/>".encode("utf-16"), id="utf16"),
+        pytest.param("<prompt/>".encode("utf-32-be"), id="utf32-without-bom"),
+        pytest.param(
+            b'<?xml version="1.0" encoding="iso-8859-1"?><prompt/>',
+            id="non-utf8-declaration-in-ascii",
+        ),
+    ],
+)
+def test_both_commands_reject_other_encodings(*, source, tmp_path, monkeypatch, capsys):
+    monkeypatch.chdir(tmp_path)
+    path = tmp_path / "prompt.scena.xml"
+    path.write_bytes(source)
+    message = (
+        f"{path.name}: Prompt must be encoded in UTF-8 without a byte order mark\n"
+    )
+    assert cli.main(argv=["check", path.name]) == 1
+    assert capsys.readouterr() == (message, "")
+    assert cli.main(argv=["format", path.name]) == 2
+    assert capsys.readouterr() == ("", message)
+    assert path.read_bytes() == source
+
+
+def test_check_rejects_a_non_utf8_included_file(*, tmp_path, monkeypatch, capsys):
+    monkeypatch.chdir(tmp_path)
+    (tmp_path / "main.scena.xml").write_bytes(
+        b'<prompt><include from="library.xml"/></prompt>'
+    )
+    (tmp_path / "library.xml").write_bytes(b"\xef\xbb\xbf<prompt/>")
+    assert cli.main(argv=["check", "main.scena.xml"]) == 1
+    assert capsys.readouterr() == (
+        "library.xml: Prompt must be encoded in UTF-8 without a byte order mark\n",
+        "",
+    )

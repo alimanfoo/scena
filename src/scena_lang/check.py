@@ -20,6 +20,8 @@ from pathlib import Path
 
 from lxml import etree
 
+from scena_lang import prompt_xml
+
 # A file's device and inode.
 type FileId = tuple[int, int]
 
@@ -430,14 +432,12 @@ def cycle_errors(
 def parse(*, source: bytes) -> tuple[etree._Element | None, list[Error]]:
     """Return a prompt's root element, given the contents of its file, and its errors.
 
-    The root is None if the file is not well-formed XML, has a document type
-    declaration or does not match the schema.
+    The root is None if the file cannot be parsed as Scena XML or does not
+    match the schema.
     """
-    # The checker reads files that it did not write, so it expands no entity
-    # and reads nothing from the network.
-    parser = etree.XMLParser(resolve_entities=False, no_network=True)
+    parser = prompt_xml.parser()
     try:
-        root = etree.fromstring(source, parser)
+        root, _ = prompt_xml.parse(source=source, xml_parser=parser)
     except etree.XMLSyntaxError as error:
         # lxml can raise the error with nothing in the parser's log, and even
         # with no message, and with the line 0 when it knows no line.
@@ -447,11 +447,8 @@ def parse(*, source: bytes) -> tuple[etree._Element | None, list[Error]]:
                 message=error.msg or "Prompt is not well-formed XML",
             )
         ]
-    # lxml does not give the line of a document type declaration.
-    if root.getroottree().docinfo.doctype:
-        return None, [
-            Error(line=None, message="Prompt has a document type declaration")
-        ]
+    except ValueError as error:
+        return None, [Error(line=None, message=str(error))]
     if not SCHEMA.validate(root):
         # As with the parser, nothing in lxml ensures that the log holds an
         # error.

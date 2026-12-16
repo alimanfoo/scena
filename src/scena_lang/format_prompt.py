@@ -10,8 +10,6 @@ quoted text, literal values, attribute values, and XML comments.
 from __future__ import annotations
 
 import re
-from codecs import BOM_UTF8, BOM_UTF16_BE, BOM_UTF16_LE, BOM_UTF32_BE, BOM_UTF32_LE
-from io import BytesIO
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from typing import TYPE_CHECKING
@@ -21,6 +19,8 @@ import mdformat
 from lxml import etree
 from markdown_it import MarkdownIt
 from markdown_it.rules_inline import backtick
+
+from scena_lang import prompt_xml
 
 if TYPE_CHECKING:
     from markdown_it.rules_inline import StateInline
@@ -34,13 +34,6 @@ EXACT_TEXT = re.compile(r'"[^"\n]*"|[<>&]')
 HARD_BREAK = re.compile(r"((?<!\\)(?:\\\\)*\\\n| {2,}\n)")
 XML_MARKUP = re.compile(r"<!--.*?-->|<!\[CDATA\[.*?\]\]>|<\?.*?\?>|<[^<>]+>", re.S)
 QUOTED_SELECT = re.compile(r'\sselect="([^"]*&quot;[^"]*)"')
-BOM_ENCODINGS = (
-    (BOM_UTF32_BE, "utf-32-be"),
-    (BOM_UTF32_LE, "utf-32-le"),
-    (BOM_UTF16_BE, "utf-16-be"),
-    (BOM_UTF16_LE, "utf-16-le"),
-    (BOM_UTF8, "utf-8"),
-)
 
 
 def code_span(*, state: StateInline, silent: bool) -> bool:
@@ -197,25 +190,18 @@ def lay_out_children(*, element: etree._Element, depth: int, indent: str) -> Non
 
 
 def format_prompt(*, source: bytes) -> bytes:
-    """Return a prompt in canonical layout without changing its encoding."""
-    parser = etree.XMLParser(resolve_entities=False, no_network=True, strip_cdata=False)
-    document = etree.parse(BytesIO(source), parser)
-    if document.docinfo.doctype:
-        raise ValueError("prompts cannot have a document type declaration")
-    lay_out(element=document.getroot(), depth=0)
-    encoding = document.docinfo.encoding
-    bom, encoding = next(
-        ((mark, codec) for mark, codec in BOM_ENCODINGS if source.startswith(mark)),
-        (b"", encoding),
-    )
-    declaration = DECLARATION.match(source[len(bom) :].decode(encoding))
+    """Return a UTF-8 prompt in canonical layout."""
+    root, text = prompt_xml.parse(source=source, xml_parser=prompt_xml.parser())
+    document = root.getroottree()
+    lay_out(element=root, depth=0)
+    declaration = DECLARATION.match(text)
     xml = XML_MARKUP.sub(
         lambda match: quote_select(match=match),
         etree.tostring(document, encoding="unicode", pretty_print=True),
     )
     if declaration is not None:
         xml = declaration[0] + "\n" + xml
-    return bom + xml.encode(encoding, errors="xmlcharrefreplace")
+    return xml.encode("utf-8")
 
 
 def quote_select(*, match: re.Match[str]) -> str:

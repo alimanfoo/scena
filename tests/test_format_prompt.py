@@ -2,7 +2,6 @@
 
 from textwrap import dedent
 
-import pytest
 from lxml import etree
 
 from scena_lang import check, cli, format_prompt
@@ -159,14 +158,12 @@ def test_reflows_prose_with_inconsistent_indentation():
     assert "  <context>The file still exists.</context>" in result
 
 
-@pytest.mark.parametrize("encoding", ["iso-8859-1", "utf-16", "utf-32", "utf-8-sig"])
-def test_declaration_and_document_comments_survive(*, encoding):
-    declared = encoding.removesuffix("-sig")
-    declaration = f"<?xml version='1.0' encoding='{declared}' standalone='no'?>"
-    source = (declaration + "<!-- før --><prompt/><!-- efter -->").encode(encoding)
+def test_declaration_and_document_comments_survive():
+    declaration = "<?xml version='1.0' encoding='utf-8' standalone='no'?>"
+    source = (declaration + "<!-- før --><prompt/><!-- efter -->").encode("utf-8")
     result = format_prompt.format_prompt(source=source)
     assert (
-        result.decode(encoding)
+        result.decode("utf-8")
         == f"{declaration}\n<!-- før -->\n<prompt/>\n<!-- efter -->\n"
     )
     assert format_prompt.format_prompt(source=result) == result
@@ -190,9 +187,7 @@ def test_cli_formats_each_file_and_leaves_failures_untouched(
     )
     errors = capsys.readouterr().err
     assert f"{malformed.name}:" in errors
-    assert (
-        f"{unsupported.name}: prompts cannot have a document type declaration" in errors
-    )
+    assert f"{unsupported.name}: Prompt has a document type declaration" in errors
     assert f"{missing.name}:" in errors
     assert malformed.read_bytes() == b"<prompt>"
     assert unsupported.read_bytes() == b"<!DOCTYPE prompt><prompt/>"
