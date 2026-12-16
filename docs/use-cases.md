@@ -146,9 +146,9 @@ Codex, and the checker finds no error in the prompt.
   refer to the reply. If the user does not reply, the player has
   executed the prompt as far as the `yield`.
 - **2d. The player reaches a synchronous `subagent` outside a group.**
-  The player launches a fresh subagent with the named prompt and
-  arguments, sharing none of its conversation, and waits for it to
-  finish. Later instructions can refer to the subagent's report.
+  The player launches a fresh subagent with the named non-interactive
+  prompt and arguments, sharing none of its conversation, and waits for
+  it to finish. Later instructions can refer to the subagent's report.
 - **2e. An argument is missing for a parameter of `main`, or names
   none.** The player says so, and executes nothing.
 - **2f. The player reaches a `parallel`.** It establishes the arguments
@@ -164,8 +164,8 @@ Codex, and the checker finds no error in the prompt.
   `max-concurrent` if it is given, and waits for all that started.
   Reports follow list order and failures identify the affected children
   and their items.
-- **2h. The subagent has a callback.** After launch the player carries
-  on. It executes that launch's callback once when the subagent
+- **2h. The player launches a subagent with a callback.** The player
+  carries on. It executes that launch's callback once when the subagent
   finishes, even after the initial task has ended.
 - **2i. A user message begins a later turn.** The player tests the
   installed handlers in order and starts a task for each match. It then

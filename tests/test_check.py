@@ -147,6 +147,110 @@ def test_check_reports_an_error_in_a_file_that_two_prompts_include_once(
     assert status == 1
 
 
+@pytest.mark.parametrize("route", ["direct", "include", "nested"])
+def test_subagent_prompts_are_non_interactive(*, route, tmp_path, monkeypatch, capsys):
+    monkeypatch.chdir(tmp_path)
+    routine = "work" if route == "include" else "main"
+    Path("interactive.scena.xml").write_text(
+        prompt(
+            body=f'  <routine name="{routine}">\n'
+            "    <yield/>\n"
+            '    <subagent from="finish.scena.xml">\n'
+            "      <callback><say>Report the result.</say></callback>\n"
+            "    </subagent>\n"
+            "  </routine>\n"
+            "  <whenever><test>The user says hello.</test>"
+            "<say>Greet them.</say></whenever>"
+        ),
+        encoding="utf-8",
+    )
+    Path("finish.scena.xml").write_text(
+        prompt(body='  <routine name="main"><say>Say hello.</say></routine>'),
+        encoding="utf-8",
+    )
+    Path("library.scena.xml").write_text(
+        prompt(body='  <include from="interactive.scena.xml"/>'), encoding="utf-8"
+    )
+    Path("includes-library.scena.xml").write_text(
+        prompt(
+            body='  <include from="library.scena.xml"/>\n'
+            '  <routine name="main"><call routine="work"/></routine>'
+        ),
+        encoding="utf-8",
+    )
+    Path("launches-interactive.scena.xml").write_text(
+        prompt(
+            body='  <routine name="main"><subagent from="interactive.scena.xml"/>'
+            "</routine>"
+        ),
+        encoding="utf-8",
+    )
+    target = {
+        "direct": "interactive.scena.xml",
+        "include": "includes-library.scena.xml",
+        "nested": "launches-interactive.scena.xml",
+    }[route]
+    Path("caller.scena.xml").write_text(
+        prompt(body=f'  <routine name="main"><subagent from="{target}"/></routine>'),
+        encoding="utf-8",
+    )
+
+    assert cli.main(argv=["check", "interactive.scena.xml"]) == 0
+    assert capsys.readouterr().out == ""
+    assert cli.main(argv=["check", "caller.scena.xml"]) == 1
+    caller = target if route == "nested" else "caller.scena.xml"
+    diagnostic = f"{caller}:3: <subagent> runs a prompt that waits for later input: "
+    assert capsys.readouterr().out == (
+        f"{diagnostic}<yield> at interactive.scena.xml:4\n"
+        f"{diagnostic}<callback> at interactive.scena.xml:6\n"
+        f"{diagnostic}<whenever> at interactive.scena.xml:9\n"
+    )
+
+
+def test_shared_interactive_elements_are_each_reported_once(
+    *, tmp_path, monkeypatch, capsys
+):
+    monkeypatch.chdir(tmp_path)
+    Path("library.scena.xml").write_text(
+        prompt(body='  <routine name="ask"><yield/><yield/></routine>'),
+        encoding="utf-8",
+    )
+    for target in ("first", "second"):
+        Path(f"{target}.scena.xml").write_text(
+            prompt(
+                body='  <include from="library.scena.xml"/>\n'
+                '  <routine name="main"><call routine="ask"/></routine>'
+            ),
+            encoding="utf-8",
+        )
+    Path("caller.scena.xml").write_text(
+        prompt(
+            body='  <routine name="main">\n'
+            '    <subagent from="first.scena.xml"/>\n'
+            '    <subagent from="first.scena.xml"/>\n'
+            '    <subagent from="second.scena.xml"/>\n'
+            "  </routine>"
+        ),
+        encoding="utf-8",
+    )
+    Path("other-caller.scena.xml").write_text(
+        prompt(
+            body='  <routine name="main"><subagent from="second.scena.xml"/></routine>'
+        ),
+        encoding="utf-8",
+    )
+
+    assert cli.main(argv=["check", "caller.scena.xml", "other-caller.scena.xml"]) == 1
+    assert (
+        capsys.readouterr().out
+        == (
+            "caller.scena.xml:4: <subagent> runs a prompt that waits for later input: "
+            "<yield> at library.scena.xml:3\n"
+        )
+        * 2
+    )
+
+
 def chain(*, kind, depth):
     """Return the files of a valid chain of calls, includes or subagents, by name.
 

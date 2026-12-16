@@ -124,14 +124,13 @@ def diagnostic(*, name: str, error: check.Error) -> str:
 
 def check_prompts(*, files: list[Path], errors: list[str]) -> Status:
     """Report each checker diagnostic once and return the exit status."""
-    found = dict.fromkeys(errors)
-    found.update(
-        (diagnostic(name=name, error=error), None)
-        for path in files
-        for name, diagnostics in check.check(path=path).items()
-        for error in diagnostics
-    )
-    for line in found:
+    found: dict[str | check.ElementId, str] = {error: error for error in errors}
+    for path in files:
+        for name, diagnostics in check.check(path=path).items():
+            for error in diagnostics:
+                line = diagnostic(name=name, error=error)
+                found.setdefault(error.subject or line, line)
+    for line in found.values():
         print(line)
     return Status.FINDINGS if found else Status.SUCCESS
 
