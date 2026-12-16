@@ -1,16 +1,9 @@
-# poc/ is the proof of concept, kept unchanged as a record, so no hook rewrites it.
-exclude: ^poc/
-
 repos:
   - repo: https://github.com/pre-commit/pre-commit-hooks
     rev: 3e8a8703264a2f4a69428a0aa4dcb512790b2c8c # frozen: v6.0.0
     hooks:
       - id: trailing-whitespace
-        # Trailing whitespace can belong to a Scena literal or code block.
-        exclude: &scena-xml \.scena\.xml$
       - id: end-of-file-fixer
-        # The prompt formatter writes the final newline in the XML encoding.
-        exclude: *scena-xml
       - id: check-merge-conflict
       # Catch malformed YAML configuration.
       - id: check-yaml
@@ -119,7 +112,7 @@ repos:
         name: format prompts
         entry: uv run skills/format/scripts/format_prompt.py
         language: system
-        files: *scena-xml
+        files: &scena-xml \.scena\.xml$
         exclude: ^tests/(schema/invalid|check)/
       - id: check-prompts
         name: check prompts

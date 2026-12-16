@@ -114,7 +114,7 @@ scope.
   first:
 
   ```sh
-  git ls-files -z -- ':!poc' ':!uv.lock' ':!.agents/skills/uncoded-*' ':!.github' ':!.pre-commit-config.yaml' \
+  git ls-files -z -- ':!uv.lock' ':!.agents/skills/uncoded-*' ':!.github' ':!.pre-commit-config.yaml' \
     | xargs -0 wc -l | sort -rn
   ```
 
@@ -133,7 +133,7 @@ scope.
 
   ```sh
   git grep -n -E 'noqa|pragma: no ?cover|markdownlint-disable|prettier-ignore|fmt: ?(off|skip)' -- \
-    ':!poc' ':!uv.lock' ':!.agents/skills/uncoded-*' ':!.github' ':!.pre-commit-config.yaml' \
+    ':!uv.lock' ':!.agents/skills/uncoded-*' ':!.github' ':!.pre-commit-config.yaml' \
     ':!docs/standard.md' ':!docs/measurement.md'
   ```
 

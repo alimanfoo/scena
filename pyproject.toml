@@ -49,10 +49,6 @@ skip_covered = true
 [tool.complexipy]
 max-complexity-allowed = 15
 
-[tool.ruff]
-# poc/ is the proof of concept, kept unchanged as a record.
-extend-exclude = ["poc"]
-
 [tool.ruff.lint]
 preview = true
 select = [
