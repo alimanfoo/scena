@@ -181,9 +181,11 @@ scope.
 - **Conforming executions.** After the evals run, use
   `uv run evals/run.py --report` from the checkout of the revision
   measured. Take the count of unusable records and the run totals from
-  the report. Diagnose each failed run in the report from its record,
-  and name the open issue that owns its cause. A diagnosis that finds
-  the eval at fault is also a shortfall of Fair evals.
+  the report. Diagnose each failed run from its record. Record the run
+  on the open issue that owns its cause, or file an issue with that
+  evidence if none owns it. Name the owning issue in the results. A
+  diagnosis that finds the eval at fault is also a shortfall of Fair
+  evals.
 
 The results give, for each criterion, what was measured, with the
 previous measurement's figure in brackets, and whether it meets its bar.

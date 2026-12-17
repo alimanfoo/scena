@@ -118,8 +118,12 @@
       <for-each>
         <items select="The failed runs listed in the eval report."/>
         <do>
-          Diagnose the failing run, and file an issue for its cause, or
-          identify the open issue that covers it.
+          Diagnose the failed run from its record. Record the run on the
+          open issue that owns its cause, or file an issue with that
+          evidence if none owns it. Include the eval name, run number,
+          skill, harness, revision measured, a link to the record's
+          commit on eval-results, and the session logs named in the
+          record.
         </do>
       </for-each>
       <do>
