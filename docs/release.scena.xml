@@ -183,13 +183,11 @@
         <items select="The open issues that own the cause of a failed eval run."/>
         <if>
           <test>
-            The evals for this release and the previous minor or major
-            release both ran after the issue's latest recorded
-            occurrence and show that the failure did not recur.
+            The issue meets the closure condition under Conforming
+            executions in `docs/measurement.md`.
           </test>
           <do>
-            Close the issue with a comment naming both releases and
-            linking their eval results as evidence.
+            Close the issue with the comment that method requires.
           </do>
         </if>
       </for-each>
