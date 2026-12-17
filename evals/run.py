@@ -27,8 +27,8 @@ lines. `eval.toml` may also give:
   or a word in the arguments of one of its tool calls, as
   `{ call = "one" }`, or a launch request or completion of a direct child, as
   `{ child = "launch" }` or `{ child = "end" }`.
-- `subagents`, the number of confirmed launches by the playing session
-  and its subagents at every depth.
+- `subagents`, the number of confirmed launches by the session that
+  played or checked the prompt and its subagents at every depth.
 - `background_subagents`, the number of these children that start in
   background mode under Claude Code. It is not checked under Codex.
 - `peak_children`, the most direct children that may be active at once,
@@ -51,7 +51,7 @@ eval states:
   items of the order, each after the one before. Consecutive call items can match
   words in one call, but distinct matched calls cannot be in one
   response, since a harness can run those concurrently;
-- the playing session and its subagents at every depth account for
+- the session that played or checked the prompt and its subagents account for
   `subagents` confirmed launches, with `background_subagents` in background
   mode under Claude Code;
 - every direct child that started ended, and no more than
@@ -216,15 +216,7 @@ UNCOMMITTED = ", with uncommitted changes"
 
 @dataclass(frozen=True)
 class Eval:
-    """An eval's folder, the lines it expects, its replies and its description.
-
-    The eval expects each file to hold its lines, the session to have
-    events that match the items of `order`, in order, and `subagents` confirmed
-    launches across the playing session and its subagents at every depth,
-    unless that count is None. The session that
-    plays the prompt is resumed once for each of `replies`. The description
-    is None for an eval that has none.
-    """
+    """An eval's prompt folder, inputs and expected results."""
 
     folder: Path
     files: dict[str, list[str]]
