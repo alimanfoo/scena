@@ -10,7 +10,8 @@ history.
 
 Measured at 326cf3e, the head of the release pull request for 0.15.0
 (#261), with `$last` at v0.14.0. A shortfall marked "fixed in #261" was
-fixed on the release branch after the measurement.
+fixed on the release branch after the measurement. The evals ran
+afterwards, at 3b13b09, the release branch with those fixes.
 
 | Criterion             | Measured (previous)                                                                                     | Bar met |
 | --------------------- | ------------------------------------------------------------------------------------------------------- | ------- |
@@ -27,6 +28,7 @@ fixed on the release branch after the measurement.
 | Reviewed changes      | 0 of 1 pull requests (1 of 2)                                                                           | Yes     |
 | True generality       | 5 statements (14)                                                                                       | No      |
 | Full coverage         | 0 lines or branches missed; 378 tests passed (0; 344)                                                   | Yes     |
+| Conforming executions | 0 failing runs without an issue, 0 of 372 records unusable (0, 0 of 354)                                | Yes     |
 | Fair evals            | 1 (4)                                                                                                   | No      |
 
 ### Shortfalls
@@ -53,6 +55,19 @@ fixed on the release branch after the measurement.
 - **True generality.** Four docstrings in `src/scena_lang/`: #262. The
   command-line page's account of when `No prompts found` is printed:
   fixed in #261.
+- **Conforming executions.** Every record names 3b13b09. Runs passed:
+
+  | Skill  | Claude Code | Codex      |
+  | ------ | ----------- | ---------- |
+  | play   | 221 of 222  | 222 of 222 |
+  | author | 148 of 148  | 148 of 148 |
+  | check  | 2 of 2      | 2 of 2     |
+
+  The one failing run has an open issue that owns its cause:
+  - `say-in-order`, play, Claude Code, run 2: the player appended to
+    `log.txt` before writing the `say` that opens `main`, and wrote the
+    next `say` late as well: #40.
+
 - **Fair evals.** `think-before-do` expects the conclusion of a `think`,
   which the specification says Scena does not guarantee: #264.
 
