@@ -179,7 +179,7 @@ def test_check_reports_scoped_file_errors_in_reached_prompts(
     monkeypatch.chdir(tmp_path)
     assert cli.main(argv=["check", "main.scena.xml"]) == 1
     with pytest.raises(FileNotFoundError) as missing:
-        Path("missing.txt").read_text(encoding="utf-8")
+        Path("missing.txt").stat()
     assert capsys.readouterr().out.splitlines() == [
         "main.scena.xml:4: <context> names a file that cannot be read, "
         f'"missing.txt": {missing.value.strerror}',
