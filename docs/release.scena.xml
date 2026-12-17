@@ -130,7 +130,8 @@
         Add the eval results to the Results section of
         docs/measurement.md. Include the report's count of unusable
         records and run totals, and the cause and owning issue of each
-        failed run.
+        failed run. Include any shortfalls of Fair evals that the
+        diagnoses identify.
       </do>
       <say>
         Give the maintainer the link and summarise the results,
