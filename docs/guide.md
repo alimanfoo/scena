@@ -261,10 +261,11 @@ your account.
 ### [`<think>`](spec.md#think)
 
 [Play Holmes meets Watson](examples/holmes-watson.scena.xml){download="holmes-watson.scena.xml"}
-and reply “I'm an army surgeon, back in England after being wounded at
-Maiwand.” Holmes uses `<think>` to work out where you served from the
-account alone. The deliberation uses no tool calls or messages. The
-following `<say>` gives the deduction and explains the clues.
+and reply “I'm an army doctor, just back in London. My left shoulder is
+stiff, and my face is tanned, though my wrists are pale.” Holmes uses
+`<think>` to work out where you served from the account alone. The
+deliberation uses no tool calls or messages. The following `<say>` gives
+the deduction and explains the clues.
 
 ## The meeting above Magrathea
 
