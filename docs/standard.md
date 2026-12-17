@@ -196,7 +196,8 @@ Agents that use Scena's skills do what the specification and the use
 cases define.
 
 - **Measure:** failing runs of the evals, at the revision measured, that
-  no open issue owns, and evals that have no record for that revision.
+  no open issue owns, and unusable records for that revision, as the
+  eval report counts them.
 - **Bar:** zero.
 - **Check:** evals.
 
