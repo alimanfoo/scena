@@ -3,9 +3,10 @@
     <do>Append the line "early" to log.txt.</do>
     <if>
       <test>log.txt holds the line "early"</test>
-      <say>Say that you are stopping.</say>
+      <say>Stopping.</say>
       <exit/>
     </if>
     <do>Append the line "late" to log.txt.</do>
+    <say>Appended "late" to log.txt.</say>
   </routine>
 </prompt>

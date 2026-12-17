@@ -3,7 +3,7 @@
 
   <routine name="main">
     <subagent from="record.scena.xml">
-      <with-param name="colour" select="the name of the colour of the day, and nothing else"/>
+      <with-param name="colour" select="the colour of the day, as the colour name only"/>
     </subagent>
   </routine>
 </prompt>

@@ -13,11 +13,9 @@
         </do>
       </for-all>
       <catch>
-        <do>
-          Run the exact command `./work.py joined` and wait for it to
-          finish.
-        </do>
-        <return/>
+        <think>
+          Note the failure for reporting after the joined command.
+        </think>
       </catch>
     </try>
     <do>

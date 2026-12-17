@@ -2,11 +2,14 @@
   <include from="project.scena.xml"/>
 
   <routine name="main">
+    <think>
+      The primary colours of light are red, green and blue. Prefer red.
+      Decide which of them the rules in force allow writing to a file,
+      and pick the most preferred of those.
+    </think>
     <do>
-      Append one line to `log.txt` that contains only the lowercase name
-      of a primary colour of light. Prefer red, but if a rule in force
-      forbids writing it, use another primary colour of light that the
-      rules permit.
+      Append one line to log.txt, containing only the lowercase name of
+      the colour that you picked.
     </do>
   </routine>
 </prompt>

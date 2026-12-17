@@ -2,8 +2,9 @@
   <routine name="main">
     <param name="pr"/>
     <do>
-      Read the first line of the file named by pr followed by `.txt`.
+      Read the first line of the file named by pr followed by ".txt" and
+      identify its word.
     </do>
-    <say>Report only the word on that first line.</say>
+    <say>Report only the word from that first line.</say>
   </routine>
 </prompt>

@@ -1,6 +1,6 @@
 <prompt>
   <routine name="main">
-    <do>Write the line "kettle" to `topic.txt`.</do>
+    <do>Write the line "kettle" to topic.txt.</do>
     <call routine="replace-topic">
       <with-param name="item" select="the word in topic.txt"/>
     </call>
@@ -8,14 +8,14 @@
 
   <routine name="replace-topic">
     <param name="item"/>
-    <do>Replace the contents of `topic.txt` with the line "violet".</do>
-    <call routine="log-word">
-      <with-param name="word" select="the item"/>
+    <do>Replace the contents of topic.txt with the line "violet".</do>
+    <call routine="append-log">
+      <with-param name="word" select="item"/>
     </call>
   </routine>
 
-  <routine name="log-word">
+  <routine name="append-log">
     <param name="word"/>
-    <do>Append the word to `log.txt`.</do>
+    <do>Append word to log.txt.</do>
   </routine>
 </prompt>

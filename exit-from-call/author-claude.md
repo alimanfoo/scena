@@ -1,20 +1,20 @@
 # exit-from-call: scena:author on claude
 
-- Date: 2026-12-16 08:04 UTC
-- Harness: 2.1.347 (Claude Code)
+- Date: 2026-12-17 01:40 UTC
+- Harness: 2.1.349 (Claude Code)
 - Model: sonnet
 - Effort: low
 - Turn timeout: 360 seconds
-- Commit: 4238fc1321d750970435b3d09d485eb36b0d26e8
+- Commit: 3b13b09b8618f8fe84150556316987f697833a48
 - Passed: 2 of 2
 
 ## Runs
 
 1. passed
-   - started 2026-12-16 08:04:19 UTC, 20 s
-   - write: `~/.cache/scena-evals/wmxk_lwx.jsonl`
-   - play: `~/.cache/scena-evals/684xpckt.jsonl`
+   - started 2026-12-17 01:40:33 UTC, 14 s
+   - write: `~/.cache/scena-evals/_hh1fbek.jsonl`
+   - play: `~/.cache/scena-evals/jt91eyh7.jsonl`
 2. passed
-   - started 2026-12-16 08:04:20 UTC, 19 s
-   - write: `~/.cache/scena-evals/hmkdorp4.jsonl`
-   - play: `~/.cache/scena-evals/fge2j9xc.jsonl`
+   - started 2026-12-17 01:40:34 UTC, 17 s
+   - write: `~/.cache/scena-evals/g70s25zy.jsonl`
+   - play: `~/.cache/scena-evals/z4lh7lpv.jsonl`

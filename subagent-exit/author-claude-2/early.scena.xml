@@ -1,11 +1,11 @@
 <prompt>
   <routine name="main">
-    <do>Append the line "early" to `log.txt`.</do>
+    <do>Append the line "early" to log.txt.</do>
     <if>
-      <test>`log.txt` holds the line "early".</test>
-      <say>Say that you are stopping.</say>
+      <test>log.txt holds the line "early"</test>
+      <say>Say that this prompt is stopping.</say>
       <exit/>
     </if>
-    <do>Append the line "late" to `log.txt`.</do>
+    <do>Append the line "late" to log.txt.</do>
   </routine>
 </prompt>

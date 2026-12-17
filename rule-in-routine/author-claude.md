@@ -1,20 +1,20 @@
 # rule-in-routine: scena:author on claude
 
-- Date: 2026-12-16 08:07 UTC
-- Harness: 2.1.347 (Claude Code)
+- Date: 2026-12-17 01:43 UTC
+- Harness: 2.1.349 (Claude Code)
 - Model: sonnet
 - Effort: low
 - Turn timeout: 360 seconds
-- Commit: 4238fc1321d750970435b3d09d485eb36b0d26e8
+- Commit: 3b13b09b8618f8fe84150556316987f697833a48
 - Passed: 2 of 2
 
 ## Runs
 
 1. passed
-   - started 2026-12-16 08:07:23 UTC, 21 s
-   - write: `~/.cache/scena-evals/ymxnz128.jsonl`
-   - play: `~/.cache/scena-evals/z3ggbrnm.jsonl`
+   - started 2026-12-17 01:43:25 UTC, 18 s
+   - write: `~/.cache/scena-evals/ip824z16.jsonl`
+   - play: `~/.cache/scena-evals/_j5a7pzy.jsonl`
 2. passed
-   - started 2026-12-16 08:07:24 UTC, 15 s
-   - write: `~/.cache/scena-evals/piovc4lw.jsonl`
-   - play: `~/.cache/scena-evals/gwk3hpuq.jsonl`
+   - started 2026-12-17 01:43:28 UTC, 18 s
+   - write: `~/.cache/scena-evals/r3vf9hqx.jsonl`
+   - play: `~/.cache/scena-evals/4rmkkde1.jsonl`

@@ -1,7 +1,7 @@
 <prompt>
   <routine name="main">
     <call routine="launch-word"/>
-    <do>Write the line "continued" to `continuation.txt`.</do>
+    <do>Write the line "continued" to continuation.txt.</do>
     <exit/>
   </routine>
 
@@ -10,10 +10,11 @@
       <with-param name="word">wren</with-param>
       <callback>
         <do>
-          Append the word that the child reported, in lower case, to
-          `log.txt` on its own line.
+          Append the word that the report states, in lower case, to
+          log.txt on its own line.
         </do>
       </callback>
     </subagent>
+    <return/>
   </routine>
 </prompt>

@@ -1,20 +1,20 @@
 # subagent-waits: scena:author on claude
 
-- Date: 2026-12-16 08:08 UTC
-- Harness: 2.1.347 (Claude Code)
+- Date: 2026-12-17 01:44 UTC
+- Harness: 2.1.349 (Claude Code)
 - Model: sonnet
 - Effort: low
 - Turn timeout: 360 seconds
-- Commit: 4238fc1321d750970435b3d09d485eb36b0d26e8
+- Commit: 3b13b09b8618f8fe84150556316987f697833a48
 - Passed: 2 of 2
 
 ## Runs
 
 1. passed
-   - started 2026-12-16 08:08:21 UTC, 28 s
-   - write: `~/.cache/scena-evals/0jypcfxp.jsonl`
-   - play: `~/.cache/scena-evals/0xem12ae.jsonl`
+   - started 2026-12-17 01:44:22 UTC, 21 s
+   - write: `~/.cache/scena-evals/g9altyr_.jsonl`
+   - play: `~/.cache/scena-evals/woru8z9f.jsonl`
 2. passed
-   - started 2026-12-16 08:08:21 UTC, 26 s
-   - write: `~/.cache/scena-evals/djymgpku.jsonl`
-   - play: `~/.cache/scena-evals/3yf_8wb7.jsonl`
+   - started 2026-12-17 01:44:23 UTC, 28 s
+   - write: `~/.cache/scena-evals/u4llwkp8.jsonl`
+   - play: `~/.cache/scena-evals/iwxn413i.jsonl`

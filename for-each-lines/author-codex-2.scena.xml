@@ -1,7 +1,7 @@
 <prompt>
   <routine name="main">
     <do>
-      Write the following lines to `colours.txt`, in order:
+      Write these lines to colours.txt, replacing its existing contents:
 
       ```text
       red
@@ -10,9 +10,9 @@
       ```
     </do>
     <for-each>
-      <items select="the lines of `colours.txt` in file order"/>
-      <do>Append the current line to `log.txt` as a line.</do>
+      <items select="the lines of colours.txt in order"/>
+      <do>Append the current line to log.txt as a line.</do>
     </for-each>
-    <do>Append the line "end" to `log.txt`.</do>
+    <do>Append the line "end" to log.txt.</do>
   </routine>
 </prompt>

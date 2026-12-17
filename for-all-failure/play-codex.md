@@ -1,24 +1,24 @@
 # for-all-failure: scena:play on codex
 
-- Date: 2026-12-16 20:59 UTC
+- Date: 2026-12-17 01:43 UTC
 - Harness: codex-cli 0.177.4
 - Model: gpt-6.1-terra
 - Effort: low
 - Turn timeout: 360 seconds
-- Commit: 4e9de0b4c37c9b7cb946d16a4ce6139d7258204f
+- Commit: 3b13b09b8618f8fe84150556316987f697833a48
 - Passed: 2 of 2
 
 ## Runs
 
 1. passed
-   - started 2026-12-16 20:58:46 UTC, 62 s
-   - play: `~/.cache/scena-evals/s0c_ja4d.log.jsonl`
-     - subagent: `~/.cache/scena-evals/s0c_ja4d.01a280a6-aa88-7503-bb7c-38640064beb0.log.jsonl`
-     - subagent: `~/.cache/scena-evals/s0c_ja4d.01a280a6-e48a-76e3-ba23-1d0edc3faf29.log.jsonl`
-     - subagent: `~/.cache/scena-evals/s0c_ja4d.01a280a7-2c87-7880-bf2c-70888e76cd14.log.jsonl`
+   - started 2026-12-17 01:42:05 UTC, 59 s
+   - play: `~/.cache/scena-evals/eb7vkuxh.log.jsonl`
+     - subagent: `~/.cache/scena-evals/eb7vkuxh.01a281aa-140c-7922-a005-09011c37541a.log.jsonl`
+     - subagent: `~/.cache/scena-evals/eb7vkuxh.01a281aa-4bbb-7652-af5b-f81fea10cacd.log.jsonl`
+     - subagent: `~/.cache/scena-evals/eb7vkuxh.01a281aa-8c27-7642-8cb8-82c0b184d03c.log.jsonl`
 2. passed
-   - started 2026-12-16 20:58:46 UTC, 62 s
-   - play: `~/.cache/scena-evals/lwz73tuv.log.jsonl`
-     - subagent: `~/.cache/scena-evals/lwz73tuv.01a280a6-a726-7dd0-b23f-a3633dbf8093.log.jsonl`
-     - subagent: `~/.cache/scena-evals/lwz73tuv.01a280a6-dd82-7053-b817-e065e0205ffb.log.jsonl`
-     - subagent: `~/.cache/scena-evals/lwz73tuv.01a280a7-206b-7bd0-a8e9-314f932cf941.log.jsonl`
+   - started 2026-12-17 01:42:06 UTC, 53 s
+   - play: `~/.cache/scena-evals/irtz_t__.log.jsonl`
+     - subagent: `~/.cache/scena-evals/irtz_t__.01a281aa-0ba1-7950-b41c-94aad080f516.log.jsonl`
+     - subagent: `~/.cache/scena-evals/irtz_t__.01a281aa-39de-7031-964c-022647f520cd.log.jsonl`
+     - subagent: `~/.cache/scena-evals/irtz_t__.01a281aa-7fcc-7c73-8568-0547b64c9111.log.jsonl`

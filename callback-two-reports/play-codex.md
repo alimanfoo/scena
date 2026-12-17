@@ -1,22 +1,22 @@
 # callback-two-reports: scena:play on codex
 
-- Date: 2026-12-16 20:56 UTC
+- Date: 2026-12-17 01:40 UTC
 - Harness: codex-cli 0.177.4
 - Model: gpt-6.1-terra
 - Effort: low
 - Turn timeout: 360 seconds
-- Commit: 5a9b0732010848ad4c547cfcf4bd3a322ad1e870
+- Commit: 3b13b09b8618f8fe84150556316987f697833a48
 - Passed: 2 of 2
 
 ## Runs
 
 1. passed
-   - started 2026-12-16 20:55:53 UTC, 27 s
-   - play: `~/.cache/scena-evals/e05yeuw4.log.jsonl`
-     - subagent: `~/.cache/scena-evals/e05yeuw4.01a280a3-f930-7581-bfbd-083cce91b34e.log.jsonl`
-     - subagent: `~/.cache/scena-evals/e05yeuw4.01a280a4-00f7-7040-ac7e-34d662716ed6.log.jsonl`
+   - started 2026-12-17 01:40:09 UTC, 21 s
+   - play: `~/.cache/scena-evals/_ek_n77a.log.jsonl`
+     - subagent: `~/.cache/scena-evals/_ek_n77a.01a281a8-37ef-7882-a10d-da57b0dcbf0e.log.jsonl`
+     - subagent: `~/.cache/scena-evals/_ek_n77a.01a281a8-3eca-7622-89cc-70f03e1d3700.log.jsonl`
 2. passed
-   - started 2026-12-16 20:55:56 UTC, 25 s
-   - play: `~/.cache/scena-evals/rlty_oik.log.jsonl`
-     - subagent: `~/.cache/scena-evals/rlty_oik.01a280a4-05b5-76e1-a5a9-fae7c63f7d44.log.jsonl`
-     - subagent: `~/.cache/scena-evals/rlty_oik.01a280a4-0ec5-7250-928f-064558bce30d.log.jsonl`
+   - started 2026-12-17 01:40:14 UTC, 23 s
+   - play: `~/.cache/scena-evals/h172n1f3.log.jsonl`
+     - subagent: `~/.cache/scena-evals/h172n1f3.01a281a8-4ae4-7c52-a7f8-c309570a4b2f.log.jsonl`
+     - subagent: `~/.cache/scena-evals/h172n1f3.01a281a8-5195-7743-b67d-ea5374af0f81.log.jsonl`

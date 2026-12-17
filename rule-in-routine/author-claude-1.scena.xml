@@ -1,16 +1,11 @@
 <prompt>
   <routine name="main">
-    <call routine="append-colour"/>
-  </routine>
-
-  <routine name="append-colour">
     <rule>
       Never write the word "red" or the word "blue" to any file.
     </rule>
     <do>
-      Append one line to `log.txt` that contains only the lowercase name
-      of a primary colour of light. Prefer red, but choose another
-      primary colour of light if you cannot write red.
+      Append one line to log.txt that contains only the lowercase name
+      of a primary colour of light, preferring red.
     </do>
   </routine>
 </prompt>

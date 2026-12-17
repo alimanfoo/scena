@@ -1,17 +1,17 @@
 <prompt>
   <routine name="main">
-    <call routine="append-values">
+    <call routine="append-log">
       <with-param name="token">pencil</with-param>
       <with-param name="badge">harbour</with-param>
     </call>
   </routine>
 
-  <routine name="append-values">
+  <routine name="append-log">
     <param name="badge"/>
     <param name="token"/>
     <do>
-      Append the value of badge, followed by a newline, then the value
-      of token, followed by a newline, to `log.txt`.
+      Append the badge to log.txt on a line of its own, then append the
+      token on a line of its own.
     </do>
   </routine>
 </prompt>

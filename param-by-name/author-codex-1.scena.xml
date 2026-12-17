@@ -9,8 +9,7 @@
   <routine name="append-values">
     <param name="badge"/>
     <param name="token"/>
-    <do>
-      Append badge, then token, to `log.txt`, each on a line of its own.
-    </do>
+    <do>Append the value of badge to log.txt on a line of its own.</do>
+    <do>Append the value of token to log.txt on a line of its own.</do>
   </routine>
 </prompt>

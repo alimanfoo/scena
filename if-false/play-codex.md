@@ -1,18 +1,18 @@
 # if-false: scena:play on codex
 
-- Date: 2026-12-16 08:07 UTC
+- Date: 2026-12-17 01:43 UTC
 - Harness: codex-cli 0.177.4
 - Model: gpt-6.1-terra
 - Effort: low
 - Turn timeout: 360 seconds
-- Commit: 4238fc1321d750970435b3d09d485eb36b0d26e8
+- Commit: 3b13b09b8618f8fe84150556316987f697833a48
 - Passed: 2 of 2
 
 ## Runs
 
 1. passed
-   - started 2026-12-16 08:06:52 UTC, 14 s
-   - play: `~/.cache/scena-evals/qyhur206.log.jsonl`
+   - started 2026-12-17 01:43:19 UTC, 15 s
+   - play: `~/.cache/scena-evals/3fz7jm67.log.jsonl`
 2. passed
-   - started 2026-12-16 08:06:53 UTC, 14 s
-   - play: `~/.cache/scena-evals/w9jr4guh.log.jsonl`
+   - started 2026-12-17 01:43:20 UTC, 14 s
+   - play: `~/.cache/scena-evals/ao72nmdz.log.jsonl`

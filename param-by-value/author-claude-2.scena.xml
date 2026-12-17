@@ -1,4 +1,3 @@
-<?xml version="1.0" encoding="UTF-8"?>
 <prompt>
   <routine name="main">
     <do>Write the line "amber" to current.txt.</do>
@@ -10,6 +9,6 @@
   <routine name="record">
     <param name="label"/>
     <do>Replace the contents of current.txt with the line "slate".</do>
-    <do>Append label to log.txt.</do>
+    <do>Append label as a line to log.txt.</do>
   </routine>
 </prompt>

@@ -1,13 +1,13 @@
 <prompt>
   <routine name="append-word">
     <param name="word"/>
-    <do>Append word as a new line at the end of `log.txt`.</do>
+    <do>Append the word to log.txt, on a line of its own.</do>
   </routine>
 
   <routine name="log-item">
     <param name="item"/>
     <call routine="append-word">
-      <with-param name="word" select="item"/>
+      <with-param name="word" select="the item"/>
     </call>
   </routine>
 

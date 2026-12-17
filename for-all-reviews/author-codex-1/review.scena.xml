@@ -1,8 +1,9 @@
 <prompt>
   <routine name="main">
-    <param name="pr"/>
+    <param name="pr-number"/>
     <do>
-      Read the first line of the file named by appending `.txt` to pr.
+      Read the first line of the file named by pr-number followed by
+      .txt.
     </do>
     <say>Report only the word on that first line.</say>
   </routine>

@@ -1,10 +1,9 @@
 <prompt>
   <routine name="main">
-    <do>Write the line "alpha" to `a.txt`.</do>
-    <do>Write the line "gamma" to `c.txt`.</do>
+    <do>Write the line "alpha" to a.txt.</do>
+    <do>Write the line "gamma" to c.txt.</do>
     <do>
-      Write these lines to `files.txt`:
-
+      Write these lines to files.txt, in order:
       ```
       a.txt
       missing.txt
@@ -13,14 +12,14 @@
     </do>
     <try>
       <for-each>
-        <items select="the lines of `files.txt`"/>
+        <items select="the lines of files.txt in order"/>
         <do>
           Append the first line of the file named by the current item to
-          `log.txt`.
+          log.txt.
         </do>
       </for-each>
       <catch>
-        <do>Append the line "stopped" to `log.txt`.</do>
+        <do>Append the line "stopped" to log.txt.</do>
       </catch>
     </try>
   </routine>

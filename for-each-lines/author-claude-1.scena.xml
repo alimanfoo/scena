@@ -2,12 +2,12 @@
   <routine name="main">
     <do>
       Write the lines "red", "green" and "blue", in that order, to
-      `colours.txt`.
+      colours.txt.
     </do>
     <for-each>
-      <items select="the lines of `colours.txt`, in order"/>
-      <do>Append the line to `log.txt`.</do>
+      <items select="the lines of colours.txt, in order"/>
+      <do>Append the line to log.txt.</do>
     </for-each>
-    <do>Append the line "end" to `log.txt`.</do>
+    <do>Append the line "end" to log.txt.</do>
   </routine>
 </prompt>

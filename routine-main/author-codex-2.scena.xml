@@ -1,9 +1,9 @@
 <prompt>
   <routine name="main">
     <do>
-      Append the following lines to `log.txt`, in order:
+      Append the following lines to log.txt in order:
 
-      ```
+      ```text
       A
       B
       C

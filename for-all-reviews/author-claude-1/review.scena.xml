@@ -1,12 +1,11 @@
 <prompt>
   <routine name="main">
-    <param name="number"/>
+    <param name="pr"/>
     <do>
-      Read the first line of the file `number.txt`, where number is the
-      pull request number, for instance `42.txt` for pull request 42.
+      Read the first line of the file named by the number of pull
+      request pr, followed by ".txt", for instance 42.txt for pull
+      request 42.
     </do>
-    <say>
-      Report only the word on that first line, with nothing else.
-    </say>
+    <say>Report only the word on that first line.</say>
   </routine>
 </prompt>

@@ -1,27 +1,26 @@
 <prompt>
   <routine name="append-word">
     <param name="word"/>
-    <do>Append word as a line to `log.txt`.</do>
+    <do>Append word as a line to log.txt.</do>
   </routine>
 
   <routine name="main">
     <do>
-      Write the following lines to `colours.txt`, replacing its contents
-      if it exists:
+      Write these lines to colours.txt, replacing its contents:
       ```
       red
       green
       ```
     </do>
     <if>
-      <test>`colours.txt` exists.</test>
+      <test>colours.txt exists</test>
       <for-each>
-        <items select="the lines of `colours.txt` in order"/>
+        <items select="the lines of colours.txt in file order"/>
         <call routine="append-word">
           <with-param name="word" select="the current item"/>
         </call>
       </for-each>
     </if>
-    <do>Append the line "end" to `log.txt`.</do>
+    <do>Append the line "end" to log.txt.</do>
   </routine>
 </prompt>

@@ -1,20 +1,20 @@
 # include-path: scena:author on codex
 
-- Date: 2026-12-16 08:08 UTC
+- Date: 2026-12-17 01:44 UTC
 - Harness: codex-cli 0.177.4
 - Model: gpt-6.1-terra
 - Effort: low
 - Turn timeout: 360 seconds
-- Commit: 4238fc1321d750970435b3d09d485eb36b0d26e8
+- Commit: 3b13b09b8618f8fe84150556316987f697833a48
 - Passed: 2 of 2
 
 ## Runs
 
 1. passed
-   - started 2026-12-16 08:07:57 UTC, 33 s
-   - write: `~/.cache/scena-evals/jn2tqbip.log.jsonl`
-   - play: `~/.cache/scena-evals/anrv2u8_.log.jsonl`
+   - started 2026-12-17 01:43:57 UTC, 27 s
+   - write: `~/.cache/scena-evals/xgsidtxt.log.jsonl`
+   - play: `~/.cache/scena-evals/2iskhnke.log.jsonl`
 2. passed
-   - started 2026-12-16 08:07:58 UTC, 35 s
-   - write: `~/.cache/scena-evals/5wm2z9we.log.jsonl`
-   - play: `~/.cache/scena-evals/smuwwt7a.log.jsonl`
+   - started 2026-12-17 01:44:05 UTC, 30 s
+   - write: `~/.cache/scena-evals/3c65xbyj.log.jsonl`
+   - play: `~/.cache/scena-evals/iw5er629.log.jsonl`

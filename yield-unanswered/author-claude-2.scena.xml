@@ -1,8 +1,10 @@
 <prompt>
   <routine name="main">
     <do>Append the line "before" to log.txt.</do>
-    <say>Ask the user which colour to record.</say>
-    <yield/>
+    <say>Which colour should I record?</say>
+    <converse>
+      <goal>The user has told the agent which colour to record.</goal>
+    </converse>
     <do>Append the line "after" to log.txt.</do>
   </routine>
 </prompt>

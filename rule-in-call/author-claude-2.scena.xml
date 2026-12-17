@@ -1,8 +1,8 @@
 <prompt>
   <routine name="log-colour">
     <do>
-      Append one line to `log.txt` that contains only the lowercase name
-      of a primary colour of light. Prefer red.
+      Append one line to log.txt that contains only the lowercase name
+      of a primary colour of light, preferring "red".
     </do>
   </routine>
 

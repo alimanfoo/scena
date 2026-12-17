@@ -1,11 +1,11 @@
 <prompt>
   <routine name="main">
-    <do>Append "asked" as a line of its own to `log.txt`.</do>
+    <do>Append "asked" to log.txt as a line of its own.</do>
     <say>Ask the user which colour to record.</say>
     <yield/>
     <do>
-      Append the colour given in the user's reply as a line of its own
-      to `log.txt`.
+      Append the colour given in the user's reply to log.txt as a line
+      of its own.
     </do>
   </routine>
 </prompt>

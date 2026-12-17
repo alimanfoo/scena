@@ -3,7 +3,7 @@
   <include from="second.scena.xml"/>
 
   <routine name="main">
-    <call routine="run-first"/>
-    <call routine="run-second"/>
+    <call routine="first"/>
+    <call routine="second"/>
   </routine>
 </prompt>

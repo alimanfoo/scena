@@ -10,7 +10,7 @@
         <item>58</item>
       </items>
       <subagent from="review.scena.xml">
-        <with-param name="number" select="the current item, as the pull request number"/>
+        <with-param name="pr" select='the current item, as the text "pull request" followed by its number'/>
       </subagent>
     </for-all>
     <do>
