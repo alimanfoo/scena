@@ -1,4 +1,4 @@
-purpose = "Serial local children retain the original list, including duplicates. An empty list performs no work."
+purpose = "Serial local children use the list established once, including duplicates. An empty list performs no work."
 
 [expect]
 subagents = 0

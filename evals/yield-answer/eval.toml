@@ -1,4 +1,4 @@
-purpose = """The reply to a yield resumes the run after the yield, and the instructions after it can refer to the reply."""
+purpose = """The reply to a yield resumes the task after the yield, and the instructions after it can refer to the reply."""
 description = """a prompt that appends the line "asked" to log.txt, then asks the user which colour to record and waits for the reply, then appends the colour that the user replied with to log.txt, as a line of its own"""
 replies = ["teal"]
 

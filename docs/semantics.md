@@ -145,8 +145,8 @@ element's text.
 
 The static semantics of a prompt is the properties that the
 specification requires of it, such as that no two routines have the same
-name, that no routine calls itself, and that no prompt runs itself as a
-subagent. A subagent's prompt must be
+name, that no routine calls itself, and that no prompt executes itself
+as a subagent. A subagent's prompt must be
 [non-interactive](spec.md#subagent). A prompt that meets all these
 requirements is **valid**, and the checker decides validity.
 
