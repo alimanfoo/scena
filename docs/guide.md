@@ -269,9 +269,10 @@ reports their failures together.
 
 In Lewis Carroll's _The Hunting of the Snark_, the Bellman puts to sea
 with a crew whose qualifications have little obvious bearing on the
-capture of a Snark. Here he calls three recruits by profession and asks
-them to supply the missing connection. The Bellman calls the roll aloud.
-Each recruit writes an application in private. There are two pencils.
+capture of a Snark. Here he records three recruits by profession and
+asks them to supply the missing connection. The Bellman writes the roll
+to `muster.txt`. Each recruit writes an application in private. There
+are two pencils.
 
 Save the muster and the form in the same directory, then play the
 muster.
@@ -291,9 +292,8 @@ muster.
 ### [`<for-each>`](spec.md#for-each)
 
 `<items>` gives the list as written, one `<item>` per recruit, and the
-Bellman reads it once. He calls the Barrister and marks that recruit
-present before calling the Broker. Each item's iteration finishes before
-the next begins.
+Bellman reads it once. He writes the Barrister as present before writing
+the Broker. Each item's iteration finishes before the next begins.
 
 ### [`<subagent>`](spec.md#subagent)
 

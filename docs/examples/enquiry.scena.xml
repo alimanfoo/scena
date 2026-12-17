@@ -15,8 +15,6 @@
       <test>The reply supplies the requested particulars.</test>
       <return/>
     </if>
-    <say>
-      Record the subject as a promising field for further enquiry.
-    </say>
+    <do>Add the subject to further-enquiries.txt.</do>
   </routine>
 </prompt>
