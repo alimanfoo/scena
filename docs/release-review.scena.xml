@@ -3,10 +3,11 @@
     <param name="checkout"/>
     <param name="revision"/>
     <do>
-      Measure every criterion of docs/standard.md at revision in
-      checkout, by the method in docs/measurement.md at that revision,
-      reading the enduring documents against the repository and the open
-      issues against Current tracker.
+      Measure each criterion of docs/standard.md other than Conforming
+      executions at revision in checkout, by the method in
+      docs/measurement.md at that revision, reading the enduring
+      documents against the repository and the open issues against
+      Current tracker.
     </do>
     <say>
       Report the results in the form that docs/measurement.md gives.

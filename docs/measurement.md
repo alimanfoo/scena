@@ -187,7 +187,7 @@ scope.
   diagnosis that finds the eval at fault is also a shortfall of Fair
   evals.
 
-  After recording all failed runs, review every open issue that owns the
+  After publishing the release, review every open issue that owns the
   cause of a failed eval run. Close it if the evals for this release and
   the previous minor or major release both ran after its latest recorded
   occurrence and show no recurrence. Name both releases and link their

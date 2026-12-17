@@ -126,24 +126,11 @@
           record.
         </do>
       </for-each>
-      <for-each>
-        <items select="The open issues that own the cause of a failed eval run."/>
-        <if>
-          <test>
-            The evals for this release and the previous minor or major
-            release both ran after the issue's latest recorded
-            occurrence and show that the failure did not recur.
-          </test>
-          <do>
-            Close the issue with a comment naming both releases and
-            linking their eval results as evidence.
-          </do>
-        </if>
-      </for-each>
       <do>
         Add the eval results to the Results section of
-        docs/measurement.md, by the method for Conforming executions,
-        with the cause and the issue of each failing run.
+        docs/measurement.md. Include the report's count of unusable
+        records and run totals, and the cause and owning issue of each
+        failed run.
       </do>
       <say>
         Give the maintainer the link and summarise the results,
@@ -190,6 +177,23 @@
       Publish the GitHub release from the pushed tag, using the tag as
       the title and the new changelog section in a file as its notes.
     </do>
+    <if>
+      <test>The chosen version is a minor or major release.</test>
+      <for-each>
+        <items select="The open issues that own the cause of a failed eval run."/>
+        <if>
+          <test>
+            The evals for this release and the previous minor or major
+            release both ran after the issue's latest recorded
+            occurrence and show that the failure did not recur.
+          </test>
+          <do>
+            Close the issue with a comment naming both releases and
+            linking their eval results as evidence.
+          </do>
+        </if>
+      </for-each>
+    </if>
     <say>Give the maintainer the published release link.</say>
   </routine>
 
