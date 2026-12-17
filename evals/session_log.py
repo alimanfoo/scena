@@ -140,8 +140,8 @@ def split_message_lines(
     ]
 
 
-def format_tool_result(*, content: object) -> str:
-    """Read text from a tool result, with a placeholder for other content."""
+def format_tool_content(*, content: object) -> str:
+    """Format tool input or output as text, with placeholders for content parts."""
     if isinstance(content, str):
         return content
     if isinstance(content, list):
@@ -158,7 +158,7 @@ def read_claude_quota_message(*, entry: dict) -> str | None:
     if entry.get("error") != "rate_limit" or not entry.get("isApiErrorMessage"):
         return None
     message = read_json_object(value=entry.get("message"))
-    text = format_tool_result(content=message.get("content"))
+    text = format_tool_content(content=message.get("content"))
     if re.match(
         r"^You['\u2019](?:ve hit your [\w -]+ limit|re out of extra usage)\b", text
     ):
@@ -278,7 +278,7 @@ def read_claude_tool_results(
         found.append(
             SessionEvent(
                 kind="result",
-                text=format_tool_result(content=block.get("content", "")),
+                text=format_tool_content(content=block.get("content", "")),
                 response=entry.get("uuid", ""),
                 subagent=subagent,
                 call_id=child,
@@ -394,7 +394,7 @@ def read_codex_tool_call(
             response=response,
             tool=item.get("name", item["type"]),
             call_id=item.get("call_id"),
-            tool_input=format_tool_result(content=tool_input),
+            tool_input=format_tool_content(content=tool_input),
         )
     ]
     if item.get("name") == "spawn_agent":
@@ -436,7 +436,7 @@ def read_codex_tool_result(
     return [
         SessionEvent(
             kind="result",
-            text=format_tool_result(content=output),
+            text=format_tool_content(content=output),
             response=response,
             call_id=call_id,
         )
@@ -492,7 +492,7 @@ def read_codex_cli_events(*, entry: dict, response: str) -> list[SessionEvent]:
         return [
             SessionEvent(
                 kind="call",
-                text=format_tool_result(
+                text=format_tool_content(
                     content=tool_input if tool_input is not None else item
                 ),
                 response=response,
@@ -504,7 +504,7 @@ def read_codex_cli_events(*, entry: dict, response: str) -> list[SessionEvent]:
     return [
         SessionEvent(
             kind="result",
-            text=format_tool_result(content=result),
+            text=format_tool_content(content=result),
             response=response,
             call_id=call_id,
         )
@@ -515,10 +515,10 @@ def read_session_log(
     *,
     stream: Path,
     offset: int = 0,
-    include_codex_cli: bool = False,
+    should_include_codex_cli: bool = False,
     prompt_paths: re.Pattern[str] | None = None,
 ) -> SessionLog:
-    """Read the events and launch requests recorded in a session session log."""
+    """Read a session log's events and launch requests."""
     log = SessionLog(prompt_paths=prompt_paths)
     for number, entry in enumerate(iter_json_entries(stream=stream, offset=offset)):
         kind = entry.get("type")
@@ -534,7 +534,7 @@ def read_session_log(
                 else event
                 for event in response
             )
-        elif kind in {"item.started", "item.completed"} and include_codex_cli:
+        elif kind in {"item.started", "item.completed"} and should_include_codex_cli:
             log.events += read_codex_cli_events(entry=entry, response=str(number))
         else:
             log.events += read_claude_events(entry=entry, log=log)
@@ -587,7 +587,7 @@ def shorten_log_text(*, text: str) -> str:
 def show_session_log(*, stream: Path) -> None:
     """Print the conversation with complete tool inputs and shortened results."""
     calls = {}
-    for event in read_session_log(stream=stream, include_codex_cli=True).events:
+    for event in read_session_log(stream=stream, should_include_codex_cli=True).events:
         speaker = f"Subagent {event.subagent}" if event.subagent else "Agent"
         if event.kind == "say":
             print(f"{speaker}: {event.text}")

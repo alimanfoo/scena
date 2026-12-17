@@ -765,7 +765,7 @@ def find_codex_log_offset(
 def describe_turn_timeout(*, timeout: int, stream: Path, offset: int) -> str:
     """Describe the timeout and the timed-out turn's last tool call."""
     problem = f"the turn did not end within {timeout} seconds"
-    log = read_session_log(stream=stream, offset=offset, include_codex_cli=True)
+    log = read_session_log(stream=stream, offset=offset, should_include_codex_cli=True)
     for event in reversed(log.events):
         if event.kind == "call" and event.subagent is None:
             return f"{problem}; last call: {event.tool}"

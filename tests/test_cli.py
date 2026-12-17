@@ -234,13 +234,13 @@ def test_check_reports_an_unreadable_named_path_and_continues(
     (tmp_path / "broken.xml").write_bytes(b"<prompt>")
     is_dir = Path.is_dir
 
-    def check_directory_readability(*args):
+    def is_directory_or_raise(*args):
         (path,) = args
         if path == unreadable:
             raise PermissionError(errno.EACCES, "Permission denied", path)
         return is_dir(path)
 
-    monkeypatch.setattr(Path, "is_dir", check_directory_readability)
+    monkeypatch.setattr(Path, "is_dir", is_directory_or_raise)
     assert cli.main(argv=["check", str(unreadable), "broken.xml"]) == 1
     captured = capsys.readouterr()
     assert captured.out.startswith(f"{unreadable}: Permission denied\nbroken.xml:1:")
