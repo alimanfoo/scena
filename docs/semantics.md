@@ -21,8 +21,8 @@ The semantics has five components:
    branches on a test, repeats a list of instructions for each item of a
    list or while a test holds, catches a failure, ends its routine or
    the run, suspends its task until the next user turn, converses with
-   the user towards a goal, delegates prompts to subagents or groups
-   independent work for parallel execution.
+   the user towards a condition, delegates prompts to subagents or
+   groups independent work for parallel execution.
 2. **Dynamic semantics**: the run of a task is the sequence of
    occurrences that its control flow gives, given the values of its
    arguments and the outcome of each occurrence that takes one: a truth
@@ -96,7 +96,7 @@ Every instruction is one of these elements:
 - a `do`, a `say`, a `think` or an `assert` element, which holds text;
 - a `return`, an `exit` or a `yield` element, which holds nothing;
 - a `converse` element, which holds a list of contexts, a list of rules
-  and a `goal` element that holds text stating a condition;
+  and an `until` element that holds text stating a condition;
 - a `call` element, which names a routine and holds a `with-param`
   element for each argument it supplies;
 - a `subagent` element, which names another prompt's file and holds a
@@ -178,11 +178,11 @@ takes an **outcome**:
 - an occurrence of a `yield` element takes an **input**: the input that
   resumes the task after it, or **none** if no input does. The agent
   does not determine whether the input arrives;
-- an occurrence of a `converse` element takes **success** when the goal
-  holds, a **failure** as the [specification](spec.md#converse)
-  describes, or **none** if it is still suspended at the end of the
-  trace. Its outcome also records the inputs that resumed the task, in
-  order.
+- an occurrence of a `converse` element takes **success** when its
+  condition holds, a **failure** as the
+  [specification](spec.md#converse) describes, or **none** if it is
+  still suspended at the end of the trace. Its outcome also records the
+  inputs that resumed the task, in order.
 
 ### Expansion
 
@@ -313,7 +313,7 @@ Each occurrence requests something of the agent:
 - an occurrence of a `yield` element requests that the agent suspend
   this task until the next user turn;
 - an occurrence of a `converse` element requests conversation with the
-  user and work towards the condition in its `goal`;
+  user and work towards the condition in its `until`;
 - an occurrence of a `subagent` with a callback requests the launch with
   its arguments and association of the callback with that launch;
 - an occurrence of a synchronous `subagent` requests that the caller
@@ -583,11 +583,11 @@ A trace **conforms** to a prompt when it has a witness under which:
    thinking, no observable behaviour distinguishes carrying out the
    occurrence from omitting it. The realizations of `think` and `yield`
    occurrences are empty. A `converse` realization may span turns. Any
-   message or tool call in the conversation that works towards the goal
-   realizes the occurrence. This lets a prompt move between structured
-   and freeform work. The unmatched-events condition constrains little
-   during a conversation because its goal and the contexts and rules in
-   force govern what the agent does.
+   message or tool call in the conversation that works towards the
+   condition realizes the occurrence. This lets a prompt move between
+   structured and freeform work. The unmatched-events condition
+   constrains little during a conversation because its condition and the
+   contexts and rules in force govern what the agent does.
 2. **Ordering**: for occurrences `o` before `o′` in program order, each
    event that realizes `o` precedes each event that realizes `o′`,
    except that a tool call that realizes both does the part of `o`
@@ -616,7 +616,7 @@ A trace **conforms** to a prompt when it has a witness under which:
    subagent's report can start a callback without resuming a suspended
    task. A `converse` first waits for a reply, then suspends again after
    each reply that leaves the conversation open. It takes success only
-   when the goal holds.
+   when the condition holds.
 8. **Subagents**: the caller attempts a fresh launch each time it
    executes a `subagent` element, including a child of a group. After a
    successful launch it waits for the subagent's execution to end,

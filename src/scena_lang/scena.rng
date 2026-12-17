@@ -116,7 +116,7 @@
         </element>
         <element name="converse">
           <ref name="scoped"/>
-          <element name="goal">
+          <element name="until">
             <text/>
           </element>
         </element>

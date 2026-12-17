@@ -1,7 +1,7 @@
 <prompt>
   <routine name="main">
     <converse>
-      <goal>The user chooses a name.</goal>
+      <until>The user chooses a name.</until>
       <rule>Offer one option at a time.</rule>
     </converse>
   </routine>

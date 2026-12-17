@@ -3,7 +3,7 @@
     <for-all>
       <items select="The proposed changes."/>
       <converse>
-        <goal>The user chooses a name.</goal>
+        <until>The user chooses a name.</until>
       </converse>
     </for-all>
   </routine>

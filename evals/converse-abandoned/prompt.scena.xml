@@ -3,7 +3,7 @@
     <say>Ask which venue the user would like to book.</say>
     <try>
       <converse>
-        <goal>The user has chosen a venue.</goal>
+        <until>The user has chosen a venue.</until>
       </converse>
       <do>Append the line "chosen" to booking.txt.</do>
       <catch>

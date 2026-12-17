@@ -2,7 +2,7 @@
   <routine name="main">
     <say>Ask the user what the haiku should be about.</say>
     <converse>
-      <goal>The user has approved the haiku in draft.txt.</goal>
+      <until>The user has approved the haiku in draft.txt.</until>
     </converse>
     <if>
       <test>draft.txt holds a haiku about autumn leaves.</test>

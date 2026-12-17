@@ -9,9 +9,9 @@
       <rule>
         Give a fresh, courteous excuse for each unavailable cheese.
       </rule>
-      <goal>
+      <until>
         The customer indicates that they are done asking for cheese.
-      </goal>
+      </until>
     </converse>
     <say>Thank the customer for their visit.</say>
   </routine>

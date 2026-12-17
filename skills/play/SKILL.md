@@ -183,11 +183,12 @@ task stays suspended.
 ## converse
 
 At `converse`, first suspend as at `yield`. On each reply, continue
-after `converse` if its `goal` holds. If the user ends the conversation
-early or you both conclude the goal cannot be achieved, fail the
-`converse`. Otherwise respond and do the work needed to move towards the
-goal, then suspend again. Keep the conversation's contexts and rules in
-force for its work. A missing reply leaves the task suspended.
+after `converse` if its `until` condition holds. If the user ends the
+conversation early or you both conclude the condition cannot be
+achieved, fail the `converse`. Otherwise respond and do the work needed
+to move towards the condition, then suspend again. Keep the
+conversation's contexts and rules in force for its work. A missing reply
+leaves the task suspended.
 
 ## failure
 
