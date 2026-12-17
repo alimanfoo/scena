@@ -1,4 +1,4 @@
-purpose = "The caller continues after its helper launches a child asynchronously. The callback uses the child's report."
+purpose = "The caller continues after its helper launches a subagent asynchronously. The callback uses the subagent's report."
 description = 'a prompt whose main calls a helper, writes the line "continued" to continuation.txt, and exits. The helper launches word.scena.xml asynchronously with the word "wren" and returns immediately. The child reports only the word. On receipt of that report the parent appends the reported word to log.txt in lower case on its own line.'
 
 [expect]

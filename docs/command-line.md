@@ -105,5 +105,5 @@ on stderr as `FILE: MESSAGE`.
 | 1           | Prompt or file errors     | Changes found in `--check` or `--diff` mode |
 | 2           | Usage or internal failure | Usage, internal or file formatting failure  |
 
-If a search finds no prompts, both subcommands report
-`No prompts found under …` on stderr and exit 0.
+If the paths hold no prompts and none of them is in error, both
+subcommands report `No prompts found under …` on stderr and exit 0.

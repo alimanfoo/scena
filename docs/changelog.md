@@ -3,6 +3,56 @@
 Each release of Scena, newest first, with what it changed for a user.
 [Releasing](releasing.md) gives the rules for versions.
 
+## 0.15.0 (2026-12-17)
+
+This release adds four things to the language. A `think` element asks
+the agent to think something through without a tool call or a message,
+and it does not fail; by convention, a `do` states work whose result can
+be seen, and deliberation goes in a `think`.
+([#245](https://github.com/alimanfoo/scena/pull/245)) A `converse`
+element holds a conversation with the user towards a `goal`, over as
+many turns as it takes, with its own contexts and rules in force; it
+fails if the user ends it, or the user and the agent conclude that the
+goal cannot be achieved, before the goal holds.
+([#254](https://github.com/alimanfoo/scena/pull/254)) A `context` or a
+`rule` can take its text from a UTF-8 text file named by its `from`
+attribute, resolved as an include's path is and read when the agent
+reads the prompt, and the checker reports a file that it cannot use.
+([#247](https://github.com/alimanfoo/scena/pull/247)) A `param` can give
+a default value, as a literal or with `select`, so a request, a `call`
+or a `subagent` can leave that parameter out.
+([#249](https://github.com/alimanfoo/scena/pull/249))
+
+This release also changes the language so that some prompts that were
+valid are not: the prompt that a `subagent` executes, the files that it
+includes and the prompts of its own subagents hold no `yield`,
+`converse`, `whenever` or `callback`, since a subagent receives no input
+after its first. The checker reports each one at the `subagent` element.
+([#243](https://github.com/alimanfoo/scena/pull/243),
+[#254](https://github.com/alimanfoo/scena/pull/254)) By convention, a
+path in a prompt's text no longer needs to be a code span.
+([#239](https://github.com/alimanfoo/scena/pull/239))
+
+Under Codex, `scena:play` now closes each subagent once it has finished,
+so a prompt can launch more subagents in turn than Codex allows open at
+once. ([#240](https://github.com/alimanfoo/scena/pull/240)) It says
+plainly that a quoted value keeps its line breaks and that `\"` and `\\`
+are its only escapes, and that an `exit` in a called routine ends the
+whole task. ([#242](https://github.com/alimanfoo/scena/pull/242),
+[#235](https://github.com/alimanfoo/scena/pull/235)) Its guidance is
+shorter, and the specification and `scena:play` use one term for each
+thing. ([#252](https://github.com/alimanfoo/scena/pull/252),
+[#234](https://github.com/alimanfoo/scena/pull/234),
+[#235](https://github.com/alimanfoo/scena/pull/235))
+
+The documentation site has a page for the command line and the
+pre-commit hooks, which the README now points to.
+([#256](https://github.com/alimanfoo/scena/pull/256)) The tutorial
+teaches `think` with Holmes and Watson, and `converse` on another visit
+to the cheese shop, and its examples use `do` for work.
+([#228](https://github.com/alimanfoo/scena/pull/228),
+[#255](https://github.com/alimanfoo/scena/pull/255))
+
 ## 0.14.0 (2026-12-16)
 
 Scena's checker and formatter are now a Python package, `scena-lang`,

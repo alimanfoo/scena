@@ -916,8 +916,8 @@ def create_run_folder(*, parent: Path) -> Path:
     return Path(tempfile.mkdtemp(dir=parent, prefix=""))
 
 
-def create_text_input_directories(*, path: Path, source: Path, folder: Path) -> None:
-    """Stage directories a text reference traverses before taking `..`."""
+def create_text_input_folders(*, path: Path, source: Path, folder: Path) -> None:
+    """Stage the folders a text reference passes through before a `..`."""
     for parent in (step.parent for step in path.parents if step.name == ".."):
         directory = Path(os.path.normpath(parent))
         if directory.is_relative_to(source):
@@ -945,9 +945,7 @@ def copy_prompt_inputs(*, source: Path, folder: Path) -> list[Path]:
                 and text_file.is_file()
             ):
                 inputs[declared.relative_to(source)] = resolved
-                create_text_input_directories(
-                    path=text_file, source=source, folder=folder
-                )
+                create_text_input_folders(path=text_file, source=source, folder=folder)
     for relative, file in inputs.items():
         target = folder / relative
         target.parent.mkdir(parents=True, exist_ok=True)
