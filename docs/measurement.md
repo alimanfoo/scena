@@ -187,6 +187,13 @@ scope.
   diagnosis that finds the eval at fault is also a shortfall of Fair
   evals.
 
+  After recording all failed runs, review every open issue that owns the
+  cause of a failed eval run. Close it if the evals for this release and
+  the previous minor or major release both ran after its latest recorded
+  occurrence and show no recurrence. Name both releases and link their
+  eval results in a comment on the issue. If a fix lands first, its pull
+  request closes the issue as usual.
+
 The results give, for each criterion, what was measured, with the
 previous measurement's figure in brackets, and whether it meets its bar.
 Each shortfall follows, with its evidence and the issue that owns it.

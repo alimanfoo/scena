@@ -126,6 +126,20 @@
           record.
         </do>
       </for-each>
+      <for-each>
+        <items select="The open issues that own the cause of a failed eval run."/>
+        <if>
+          <test>
+            The evals for this release and the previous minor or major
+            release both ran after the issue's latest recorded
+            occurrence and show that the failure did not recur.
+          </test>
+          <do>
+            Close the issue with a comment naming both releases and
+            linking their eval results as evidence.
+          </do>
+        </if>
+      </for-each>
       <do>
         Add the eval results to the Results section of
         docs/measurement.md, by the method for Conforming executions,
