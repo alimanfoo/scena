@@ -6,7 +6,7 @@ from dataclasses import replace
 
 import pytest
 import run
-from session_log import read_session, read_sessions
+from session_log import read_session_log, read_session_logs
 
 
 def claude_request(*, child, caller=None, tool="Agent", **arguments):
@@ -85,9 +85,9 @@ def trace_file(*, stream, records):
 
 
 def launches_from(*, stream, records):
-    [log] = read_sessions(
+    [log] = read_session_logs(
         stream=trace_file(stream=stream, records=records),
-        child_streams=[],
+        subagent_log_paths=[],
         folder=stream.parent,
         prompts=[stream.with_name("review.scena.xml")],
     )
@@ -110,10 +110,10 @@ def test_peak_counts_each_active_direct_child(*, tmp_path, lifetime, schedule, p
     for event in schedule.split():
         action, child = event.split(":")
         records.extend(lifetime(action=action, child=child))
-    launches = launches_from(stream=tmp_path / "trace.jsonl", records=records)
-    assert not run.peak_problems(expected=peak, launches=launches)
-    assert not run.peak_problems(expected=peak + 1, launches=launches)
-    assert run.peak_problems(expected=peak - 1, launches=launches)
+    launches = launches_from(stream=tmp_path / "session.jsonl", records=records)
+    assert not run.check_peak_children(expected=peak, launches=launches)
+    assert not run.check_peak_children(expected=peak + 1, launches=launches)
+    assert run.check_peak_children(expected=peak - 1, launches=launches)
 
 
 def claude_result(*, child, details=None, is_error=False, caller=None):
@@ -147,14 +147,14 @@ def test_unconfirmed_launch_uses_no_slot_and_does_not_count(
         request = claude_request(child="refused")
         result = claude_result(child="refused", is_error=True)
     launches = launches_from(
-        stream=tmp_path / "trace.jsonl",
+        stream=tmp_path / "session.jsonl",
         records=[request, result] if with_error else [request],
     )
-    assert not run.peak_problems(expected=0, launches=launches)
-    assert not run.launch_problems(launches=launches, expected=0, background=0)
-    assert run.launch_problems(launches=launches, expected=1, background=None) == [
-        "the session launched 0 subagents, not 1"
-    ]
+    assert not run.check_peak_children(expected=0, launches=launches)
+    assert not run.check_subagent_launches(launches=launches, expected=0, background=0)
+    assert run.check_subagent_launches(
+        launches=launches, expected=1, background=None
+    ) == ["subagent launch count across all sessions was 0, expected 1"]
 
 
 @pytest.mark.parametrize(
@@ -195,44 +195,49 @@ def test_wrong_mode_launch_counts_even_when_zero_expected(
         )
         return []
 
-    monkeypatch.setattr(run, "session", session)
+    monkeypatch.setattr(run, "run_session", session)
     evaluation = replace(
-        run.load(folder=run.EVALS / "parallel-do-review"),
+        run.load_eval(folder=run.EVALS / "parallel-do-review"),
         files={},
         order=[],
         subagents=0,
         peak_children=None,
         work=None,
     )
-    _, problems = run.prompt_once(
+    _, problems = run.check_or_play_prompt(
         source=evaluation.folder,
         evaluation=evaluation,
         out=tmp_path,
         args=argparse.Namespace(harness=harness),
         env={},
     )
-    assert problems == [mode, "the session launched 1 subagents, not 0"]
-
-    launches = launches_from(stream=tmp_path / "trace.jsonl", records=records)
-    assert run.launch_problems(launches=launches, expected=1, background=None) == [mode]
-    assert run.launch_problems(launches=launches, expected=None, background=None) == [
-        mode
+    assert problems == [
+        mode,
+        "subagent launch count across all sessions was 1, expected 0",
     ]
+
+    launches = launches_from(stream=tmp_path / "session.jsonl", records=records)
+    assert run.check_subagent_launches(
+        launches=launches, expected=1, background=None
+    ) == [mode]
+    assert run.check_subagent_launches(
+        launches=launches, expected=None, background=None
+    ) == [mode]
 
 
 @pytest.mark.parametrize(
-    ("lifetime", "task_key", "mode"),
+    ("lifetime", "input_key", "mode"),
     [
         (claude_lifetime, "prompt", {"subagent_type": "fork"}),
         (codex_lifetime, "message", {"fork_turns": "all"}),
     ],
 )
 def test_only_launches_naming_copied_prompts_count(
-    *, tmp_path, lifetime, task_key, mode
+    *, tmp_path, lifetime, input_key, mode
 ):
     nested = tmp_path / "helpers" / "review.scena.xml"
     records = []
-    for child, task, arguments in [
+    for child, initial_input, arguments in [
         ("summary", "Summarize the scena:play skill.", mode),
         ("other-file", "Run other/review.scena.xml.", mode),
         ("longer-name", "Run helpers/review.scena.xml.backup.", mode),
@@ -241,29 +246,31 @@ def test_only_launches_naming_copied_prompts_count(
         ("absolute", f"Please execute `{nested}`.", {}),
     ]:
         records.extend(
-            lifetime(action="start", child=child, **{task_key: task, **arguments})
+            lifetime(
+                action="start", child=child, **{input_key: initial_input, **arguments}
+            )
         )
         records.extend(lifetime(action="end", child=child))
-    [log] = read_sessions(
-        stream=trace_file(stream=tmp_path / "trace.jsonl", records=records),
-        child_streams=[],
+    [log] = read_session_logs(
+        stream=trace_file(stream=tmp_path / "session.jsonl", records=records),
+        subagent_log_paths=[],
         folder=tmp_path,
         prompts=[nested],
     )
     launches = list(log.launches.values())
-    assert not run.launch_problems(launches=launches, expected=2, background=0)
-    assert not run.peak_problems(expected=1, launches=launches)
+    assert not run.check_subagent_launches(launches=launches, expected=2, background=0)
+    assert not run.check_peak_children(expected=1, launches=launches)
     assert [event.text for event in log.events if event.kind == "child"] == [
-        "submit",
+        "launch",
         "end",
-        "submit",
+        "launch",
         "end",
     ]
 
 
-def test_claude_task_is_a_launch(*, tmp_path):
+def test_claude_task_tool_launches_a_subagent(*, tmp_path):
     launches = launches_from(
-        stream=tmp_path / "trace.jsonl",
+        stream=tmp_path / "session.jsonl",
         records=[
             *claude_lifetime(
                 action="start",
@@ -274,26 +281,26 @@ def test_claude_task_is_a_launch(*, tmp_path):
             *claude_lifetime(action="end", child="child"),
         ],
     )
-    assert not run.launch_problems(launches=launches, expected=1, background=0)
+    assert not run.check_subagent_launches(launches=launches, expected=1, background=0)
 
 
 def test_codex_measures_encrypted_launches(*, tmp_path):
-    task = "gAAAA" + "A" * 93 + "=="
+    initial_input = "gAAAA" + "A" * 93 + "=="
     launches = launches_from(
-        stream=tmp_path / "trace.jsonl",
+        stream=tmp_path / "session.jsonl",
         records=[
-            *codex_lifetime(action="start", child="fresh", message=task),
+            *codex_lifetime(action="start", child="fresh", message=initial_input),
             *codex_lifetime(action="end", child="fresh"),
             *codex_lifetime(
-                action="start", child="fork", message=task, fork_turns="all"
+                action="start", child="fork", message=initial_input, fork_turns="all"
             ),
             *codex_lifetime(action="end", child="fork"),
         ],
     )
-    assert run.launch_problems(launches=launches, expected=2, background=None) == [
-        "subagent launch fork: used fork_turns='all'"
-    ]
-    assert not run.peak_problems(expected=1, launches=launches)
+    assert run.check_subagent_launches(
+        launches=launches, expected=2, background=None
+    ) == ["subagent launch fork: used fork_turns='all'"]
+    assert not run.check_peak_children(expected=1, launches=launches)
 
 
 def test_codex_completion_matches_the_launch_that_used_the_path(*, tmp_path):
@@ -313,24 +320,24 @@ def test_codex_completion_matches_the_launch_that_used_the_path(*, tmp_path):
         ),
         *codex_lifetime(action="end", child=child_path),
     ]
-    [log] = read_sessions(
-        stream=trace_file(stream=tmp_path / "trace.jsonl", records=records),
-        child_streams=[],
+    [log] = read_session_logs(
+        stream=trace_file(stream=tmp_path / "session.jsonl", records=records),
+        subagent_log_paths=[],
         folder=tmp_path,
         prompts=[tmp_path / "review.scena.xml"],
     )
-    assert not run.disorder(
-        order=[{"call": "cat result"}, {"child": "end"}], trace_events=log.events
+    assert not run.check_event_order(
+        order=[{"call": "cat result"}, {"child": "end"}], session_events=log.events
     )
-    assert run.disorder(
-        order=[{"child": "end"}, {"call": "cat result"}], trace_events=log.events
+    assert run.check_event_order(
+        order=[{"child": "end"}, {"call": "cat result"}], session_events=log.events
     )
 
 
 def test_claude_duplicate_terminal_notice_emits_one_order_event(*, tmp_path):
     notice = claude_lifetime(action="end", child="child")[0]
     stream = trace_file(
-        stream=tmp_path / "trace.jsonl",
+        stream=tmp_path / "session.jsonl",
         records=[
             *claude_lifetime(action="start", child="child"),
             claude_result(
@@ -341,9 +348,9 @@ def test_claude_duplicate_terminal_notice_emits_one_order_event(*, tmp_path):
         ],
     )
     order = [{"child": "end"}]
-    events = read_session(stream=stream).events
-    assert not run.disorder(order=order, trace_events=events)
-    assert run.disorder(order=order * 2, trace_events=events)
+    events = read_session_log(stream=stream).events
+    assert not run.check_event_order(order=order, session_events=events)
+    assert run.check_event_order(order=order * 2, session_events=events)
 
 
 def test_claude_counts_nested_background_launch_without_inflating_peak(*, tmp_path):
@@ -358,12 +365,12 @@ def test_claude_counts_nested_background_launch_without_inflating_peak(*, tmp_pa
         *claude_lifetime(action="end", child="nested"),
         *claude_lifetime(action="end", child="parent"),
     ]
-    launches = launches_from(stream=tmp_path / "trace.jsonl", records=records)
-    assert not run.peak_problems(expected=1, launches=launches)
-    assert not run.launch_problems(launches=launches, expected=2, background=1)
-    assert run.launch_problems(launches=launches, expected=None, background=0) == [
-        "background subagent count was 1, not 0"
-    ]
+    launches = launches_from(stream=tmp_path / "session.jsonl", records=records)
+    assert not run.check_peak_children(expected=1, launches=launches)
+    assert not run.check_subagent_launches(launches=launches, expected=2, background=1)
+    assert run.check_subagent_launches(
+        launches=launches, expected=None, background=0
+    ) == ["background subagent count was 1, not 0"]
 
 
 def codex_header(*, thread, caller=None, path=None):
@@ -411,14 +418,16 @@ def test_codex_counts_nested_launch_and_reconciles_retained_child_logs(*, tmp_pa
             )
         ],
     )
-    parent, *children = read_sessions(
+    parent, *children = read_session_logs(
         stream=root,
-        child_streams=[child, grandchild],
+        subagent_log_paths=[child, grandchild],
         folder=tmp_path,
         prompts=[tmp_path / "review.scena.xml"],
     )
-    assert not run.peak_problems(expected=1, launches=list(parent.launches.values()))
-    assert not run.launch_problems(
+    assert not run.check_peak_children(
+        expected=1, launches=list(parent.launches.values())
+    )
+    assert not run.check_subagent_launches(
         launches=[
             launch for log in (parent, *children) for launch in log.launches.values()
         ],
@@ -428,47 +437,53 @@ def test_codex_counts_nested_launch_and_reconciles_retained_child_logs(*, tmp_pa
 
 
 @pytest.mark.parametrize(
-    "task", ["Play review.scena.xml.", "Summarize the skill.", None]
+    "initial_input", ["Play review.scena.xml.", "Summarize the skill.", None]
 )
-def test_codex_child_without_spawn_result_needs_a_matching_request(*, tmp_path, task):
+def test_codex_child_without_spawn_result_needs_a_matching_request(
+    *, tmp_path, initial_input
+):
     records = [codex_header(thread="root")]
-    if task is not None:
-        records.append(codex_request(child="child", message=task))
+    if initial_input is not None:
+        records.append(codex_request(child="child", message=initial_input))
     records.extend(codex_lifetime(action="end", child="/root/child"))
     root = trace_file(stream=tmp_path / "root.log.jsonl", records=records)
     child = trace_file(
         stream=tmp_path / "child.log.jsonl",
         records=[codex_header(thread="child", caller="root", path="/root/child")],
     )
-    parent, _ = read_sessions(
+    parent, _ = read_session_logs(
         stream=root,
-        child_streams=[child],
+        subagent_log_paths=[child],
         folder=tmp_path,
         prompts=[tmp_path / "review.scena.xml"],
     )
     launches = list(parent.launches.values())
-    if task == "Play review.scena.xml.":
-        assert not run.launch_problems(launches=launches, expected=1, background=None)
-        assert run.peak_problems(expected=1, launches=launches) == [
+    if initial_input == "Play review.scena.xml.":
+        assert not run.check_subagent_launches(
+            launches=launches, expected=1, background=None
+        )
+        assert run.check_peak_children(expected=1, launches=launches) == [
             "children with no recorded start time: /root/child"
         ]
     else:
-        assert not run.launch_problems(launches=launches, expected=0, background=None)
-        assert not run.peak_problems(expected=0, launches=launches)
+        assert not run.check_subagent_launches(
+            launches=launches, expected=0, background=None
+        )
+        assert not run.check_peak_children(expected=0, launches=launches)
 
 
-def test_codex_without_a_native_log_has_no_background_count(*, tmp_path, monkeypatch):
+def test_codex_without_a_session_log_has_no_background_count(*, tmp_path, monkeypatch):
     def session(*, folder, **_):
         folder.with_suffix(".jsonl").touch()
         return []
 
-    monkeypatch.setattr(run, "session", session)
+    monkeypatch.setattr(run, "run_session", session)
     evaluation = replace(
-        run.load(folder=run.EVALS / "routine-main"),
+        run.load_eval(folder=run.EVALS / "routine-main"),
         files={},
         background_subagents=1,
     )
-    _, problems = run.prompt_once(
+    _, problems = run.check_or_play_prompt(
         source=evaluation.folder,
         evaluation=evaluation,
         out=tmp_path,

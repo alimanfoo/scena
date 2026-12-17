@@ -9,7 +9,7 @@ from contextlib import contextmanager, nullcontext
 
 import pytest
 import run
-from session_log import quota_rejection
+from session_log import read_quota_rejection
 
 
 @pytest.fixture
@@ -17,10 +17,10 @@ def batch(*, tmp_path, monkeypatch):
     records = tmp_path / "records"
     records.mkdir()
     output = tmp_path / "sessions"
-    monkeypatch.setattr(run, "records", lambda **_: records)
-    monkeypatch.setattr(run, "version", lambda **_: "test harness")
+    monkeypatch.setattr(run, "find_eval_records", lambda **_: records)
+    monkeypatch.setattr(run, "read_harness_version", lambda **_: "test harness")
     monkeypatch.setattr(run, "limit_file_size", lambda: None)
-    monkeypatch.setattr(run, "codex_home", lambda **_: nullcontext({}))
+    monkeypatch.setattr(run, "install_codex_plugin", lambda **_: nullcontext({}))
 
     def execute(*, cases, jobs, commands, options=(), replies=None):
         paths = []
@@ -40,8 +40,8 @@ def batch(*, tmp_path, monkeypatch):
             "name = Path('prompt.scena.xml').read_text(encoding='utf-8')\n" + commands
         )
         command = [sys.executable, "-c", script, str(records)]
-        monkeypatch.setattr(run, "command", lambda **_: command)
-        monkeypatch.setattr(run, "resume_command", lambda **_: command)
+        monkeypatch.setattr(run, "build_harness_command", lambda **_: command)
+        monkeypatch.setattr(run, "build_resume_command", lambda **_: command)
         monkeypatch.setattr(
             sys,
             "argv",
@@ -89,7 +89,7 @@ sys.exit(0 if record.is_file() else 8)
     assert lines[1] == "  the harness exited with status 7"
     assert lines[2].startswith("[2/2: 1 passed, 1 failed] PASS slow ")
     slow = run.EvalRecord.read(path=records / "slow" / "play-claude.md")
-    assert slow.passed == 1
+    assert slow.passed_count == 1
 
 
 @pytest.mark.parametrize(
@@ -133,7 +133,7 @@ import os, signal, sys
 from pathlib import Path
 import run
 with run.handle_interrupts():
-    problems = run.turn(
+    problems = run.run_session_turn(
         command=[sys.executable, '-c', {harness!r}],
         folder=Path.cwd(),
         env=dict(os.environ),
@@ -165,7 +165,7 @@ def test_termination_during_environment_cleanup_exits_nonzero(*, batch, monkeypa
         finally:
             os.kill(os.getpid(), signal.SIGTERM)
 
-    monkeypatch.setattr(run, "harness_env", environment)
+    monkeypatch.setattr(run, "prepare_harness_environment", environment)
     with pytest.raises(SystemExit) as stopped:
         execute(cases=["finished"], jobs=1, commands="")
 
@@ -256,7 +256,7 @@ if name == 'rejected':
         )
 
     active = run.EvalRecord.read(path=records / "active" / "play-claude.md")
-    assert active.passed == 1
+    assert active.passed_count == 1
     assert list(records.glob("*/play-claude.md")) == [
         records / "active" / "play-claude.md"
     ]
@@ -332,5 +332,6 @@ def test_quota_detection_uses_the_current_turn(*, tmp_path, harness, events, exp
     )
 
     assert (
-        quota_rejection(stream=stream, offset=len(earlier), harness=harness) == expected
+        read_quota_rejection(stream=stream, offset=len(earlier), harness=harness)
+        == expected
     )

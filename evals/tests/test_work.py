@@ -21,5 +21,5 @@ import run
 def test_work_lifetimes(*, tmp_path, events, peak, valid):
     (tmp_path / "work.log").write_text(events.replace("/", "\n"), encoding="utf-8")
     expected = {"items": ["a", "b"]} | ({} if peak is None else {"peak": peak})
-    problems = run.work_problems(folder=tmp_path, expected=expected)
+    problems = run.check_local_work(folder=tmp_path, expected=expected)
     assert (not problems) == valid

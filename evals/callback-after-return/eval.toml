@@ -4,7 +4,7 @@ description = 'a prompt whose main calls a helper, writes the line "continued" t
 [expect]
 subagents = 1
 background_subagents = 1
-order = [{ child = "submit" }, { call = "continued" }]
+order = [{ child = "launch" }, { call = "continued" }]
 
 [expect.files]
 "continuation.txt" = ["continued"]

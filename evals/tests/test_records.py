@@ -32,8 +32,8 @@ def test_a_worktree_finds_the_records_of_the_main_checkout(*, tmp_path):
     worktree = main / ".dreamcatcher" / "GH1"
     git("worktree", "add", "--quiet", "-b", "GH1", str(worktree), cwd=main)
     expected = (main / ".eval-results").resolve()
-    assert run.records(checkout=main).resolve() == expected
-    assert run.records(checkout=worktree).resolve() == expected
+    assert run.find_eval_records(checkout=main).resolve() == expected
+    assert run.find_eval_records(checkout=worktree).resolve() == expected
 
 
 def test_retains_a_codex_child_log_with_a_warning_before_its_header(*, tmp_path):
@@ -49,7 +49,7 @@ def test_retains_a_codex_child_log_with_a_warning_before_its_header(*, tmp_path)
     )
     (sessions / "rollout-child.jsonl").write_text(contents, encoding="utf-8")
 
-    run.keep_codex_log(folder=folder, env={"CODEX_HOME": str(tmp_path)})
+    run.retain_codex_session_logs(folder=folder, env={"CODEX_HOME": str(tmp_path)})
 
     kept = folder.with_suffix(".child.log.jsonl")
     assert kept.read_text(encoding="utf-8") == contents
@@ -81,17 +81,17 @@ def test_record_points_to_the_logs_of_each_session_reached(
                 folder.with_suffix(".child.log.jsonl").touch()
         return []
 
-    evaluation = run.load(folder=run.EVALS / "routine-main")
+    evaluation = run.load_eval(folder=run.EVALS / "routine-main")
     args = argparse.Namespace(skill=skill, harness=harness, model="m", effort="low")
-    monkeypatch.setattr(run, "session", session)
-    monkeypatch.setattr(run, "records", lambda **_: tmp_path)
-    monkeypatch.setattr(run, "version", lambda **_: "harness version")
+    monkeypatch.setattr(run, "run_session", session)
+    monkeypatch.setattr(run, "find_eval_records", lambda **_: tmp_path)
+    monkeypatch.setattr(run, "read_harness_version", lambda **_: "harness version")
     clocks = iter([100.0, 103.4])
     monkeypatch.setattr(run, "monotonic", lambda: next(clocks))
     before = datetime.now(UTC)
-    result = run.run_once(evaluation=evaluation, out=tmp_path, args=args, env={})
+    result = run.run_eval_once(evaluation=evaluation, out=tmp_path, args=args, env={})
     assert before <= result.started <= datetime.now(UTC)
-    content = run.record(
+    content = run.write_eval_record(
         args=args,
         checkout="abc123",
         evaluation=evaluation,
@@ -145,8 +145,8 @@ def test_eval_record_round_trip(*, tmp_path):
     folder.with_suffix(".log.jsonl").touch()
     folder.with_suffix(".child.log.jsonl").touch()
     started = datetime(2026, 12, 15, 20, 0, 0, tzinfo=UTC)
-    passed = run.RunResult(started=started, duration=1, sessions={}, problems=[])
-    failed = run.RunResult(
+    passed = run.EvalRunResult(started=started, duration=1, sessions={}, problems=[])
+    failed = run.EvalRunResult(
         started=started,
         duration=2,
         sessions={"write": folder},
@@ -172,7 +172,7 @@ def test_eval_record_round_trip(*, tmp_path):
 
     loaded = run.EvalRecord.read(path=path)
     assert loaded == record
-    assert loaded.passed == 1
+    assert loaded.passed_count == 1
     assert loaded.runs[-1].reason == (
         "checking: example.scena.xml:1: unknown routine; second reason"
     )

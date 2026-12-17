@@ -36,7 +36,7 @@ def test_turn_that_exceeds_its_limit_kills_what_it_started(*, tmp_path):
         "time.sleep(60)"
     )
     with pytest.raises(subprocess.TimeoutExpired):
-        run.turn(
+        run.run_session_turn(
             command=[sys.executable, "-c", harness],
             folder=folder,
             env=dict(os.environ),
@@ -63,5 +63,5 @@ def test_no_process_that_the_runner_starts_writes_beyond_the_limit(*, tmp_path):
 
 def test_claude_code_does_not_update_itself():
     args = argparse.Namespace(harness="claude", skill="play")
-    with run.harness_env(args=args) as env:
+    with run.prepare_harness_environment(args=args) as env:
         assert env["DISABLE_AUTOUPDATER"] == "1"
