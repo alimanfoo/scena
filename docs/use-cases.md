@@ -114,6 +114,11 @@ or Scena plugin.
 2. The formatter applies Scena's layout convention, or the checker
    checks the prompts and the files they depend on.
 
+**Extensions:**
+
+- **2a. Git cannot list a directory to search.** The command reports
+  Git's error and exits 2.
+
 **Success guarantee:** the user receives the check or format result.
 Checking preserves the files, and formatting preserves their
 instructions and literal values.
