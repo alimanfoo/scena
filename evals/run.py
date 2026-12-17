@@ -1534,7 +1534,7 @@ def run_evals(
             outcome = error
         completed.put((evaluation, number, outcome))
 
-    def try_schedule_run(*, pool: ThreadPoolExecutor) -> bool:
+    def did_schedule_run(*, pool: ThreadPoolExecutor) -> bool:
         if not can_start_run() or (pending_run := next(pending, None)) is None:
             return False
         evaluation, number = pending_run
@@ -1542,7 +1542,7 @@ def run_evals(
         return True
 
     with ThreadPoolExecutor(max_workers=args.jobs) as pool:
-        active = sum(try_schedule_run(pool=pool) for _ in range(args.jobs))
+        active = sum(did_schedule_run(pool=pool) for _ in range(args.jobs))
         while active:
             evaluation, number, outcome = completed.get()
             active -= 1
@@ -1550,7 +1550,7 @@ def run_evals(
                 yield evaluation, number, outcome
             elif not isinstance(outcome, RunCancelledError):
                 raise outcome
-            active += try_schedule_run(pool=pool)
+            active += did_schedule_run(pool=pool)
 
 
 def record_runs(

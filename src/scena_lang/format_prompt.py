@@ -36,7 +36,7 @@ XML_MARKUP = re.compile(r"<!--.*?-->|<!\[CDATA\[.*?\]\]>|<\?.*?\?>|<[^<>]+>", re
 QUOTED_SELECT = re.compile(r'\sselect="([^"]*&quot;[^"]*)"')
 
 
-def try_consume_backticks(*, state: StateInline, is_silent: bool) -> bool:
+def did_consume_backticks(*, state: StateInline, is_silent: bool) -> bool:
     """Consume backticks and record the source range of any code span produced."""
     start = state.pos
     previous_count = len(state.tokens)
@@ -49,7 +49,7 @@ def try_consume_backticks(*, state: StateInline, is_silent: bool) -> bool:
 MARKDOWN = MarkdownIt()
 MARKDOWN.inline.ruler.at(
     "backticks",
-    lambda state, is_silent: try_consume_backticks(state=state, is_silent=is_silent),
+    lambda state, is_silent: did_consume_backticks(state=state, is_silent=is_silent),
 )
 
 
