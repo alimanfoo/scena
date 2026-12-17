@@ -5,6 +5,10 @@
   </context>
 
   <routine name="main">
+    <think>
+      Consider what the whale and the bowl of petunias each know about
+      their situation.
+    </think>
     <parallel>
       <do>Compose the whale's list of questions for the ground.</do>
       <do>Write the petunias' one-word review of this return trip.</do>

@@ -29,18 +29,14 @@ or format prompts from a terminal or on commit, see the
 ## The cheese shop
 
 You are the customer in Monty Python's cheese shop. The agent is the
-proprietor. Ask for any cheese you like. The proprietor gives an excuse
-for each unavailable cheese and says farewell when you are done.
+proprietor. Ask for any cheese you like. The proprietor will give up to
+five excuses before saying farewell.
 
 ```xml
 --8<-- "cheese-shop.scena.xml"
 ```
 
 ### Play the cheese shop
-
-This example requires Scena 0.15 or later for `converse`. For Scena
-0.14, use the
-[cheese shop from v0.14.0](https://github.com/alimanfoo/scena/blob/v0.14.0/docs/examples/cheese-shop.scena.xml).
 
 [Download the cheese shop](examples/cheese-shop.scena.xml){download="cheese-shop.scena.xml"}
 into your working directory, then open your agent there.
@@ -57,8 +53,8 @@ In **Codex**, enter:
 $scena:play cheese-shop.scena.xml
 ```
 
-Try “Wensleydale?”, then “Stilton?”, then “That's all, thank you.” On
-one visit, Claude Code explained the shortage of Wensleydale like this:
+Try “Wensleydale?”, then “Stilton?”, then “Good afternoon.” On one
+visit, Claude Code explained the shortage of Wensleydale like this:
 
 > A coach party from Yorkshire cleared the whole wheel.
 
@@ -84,31 +80,33 @@ starts the one named `main`. To see what the sequence does, imagine a
 shop with just its first and last instructions:
 
 ```xml
---8<-- "cheese-shop.scena.xml:4:7,16:17"
+--8<-- "cheese-shop.scena.xml:4:7,14:15"
 ```
 
 This proprietor welcomes you and immediately thanks you for your visit.
 The intervening lines in the full prompt give you time to be a customer.
 
-### [`<say>`](spec.md#say)
+### [`<say>`](spec.md#say) and [`<yield>`](spec.md#yield)
 
 ```xml
---8<-- "cheese-shop.scena.xml:5:7"
+--8<-- "cheese-shop.scena.xml:5:8"
 ```
 
 The `<say>` element tells the proprietor what to say and leaves the
-wording to them. Here it opens the conversation.
+wording to them. At the `<yield/>`, the task waits for your next
+message, then resumes on the following line with your reply available to
+it.
 
-### [`<converse>`](spec.md#converse)
+### [`<while>`](spec.md#while)
 
 ```xml
---8<-- "cheese-shop.scena.xml:8:15"
+--8<-- "cheese-shop.scena.xml:9:13"
 ```
 
-The task first waits for your reply. “Stilton?” prompts another excuse
-under the conversation's rule. “That's all, thank you” indicates that
-you are done, so the goal holds and the proprietor moves on to the
-farewell.
+“Stilton?” satisfies the `<test>`, so the proprietor gives an excuse and
+waits again. “Good afternoon” takes you past the loop to the farewell.
+The test is decided before each iteration. After the fifth excuse, the
+proprietor waits for your next reply and then thanks you.
 
 To have the agent write a variation for you, try:
 
@@ -260,6 +258,16 @@ scene gives the agent the job of taking the minutes.
 --8<-- "magrathea.scena.xml"
 ```
 
+### [`<think>`](spec.md#think)
+
+```xml
+--8<-- "magrathea.scena.xml:8:11"
+```
+
+Before drafting either contribution, the agent considers what each
+character knows about the situation. This deliberation uses no tool
+calls or messages. The work that follows can draw on it.
+
 ### [`<parallel>`](spec.md#parallel)
 
 Both `<do>` instructions belong to the same agent. It can begin the
@@ -362,3 +370,22 @@ one unlikely fact.
 and mention tea. Then talk about the weather. Three turns later you can
 bring up tea again and the Dormouse will still have something to say on
 the subject.
+
+## Another visit to the cheese shop
+
+The first cheese-shop prompt gives the proprietor up to five excuses.
+This version keeps the conversation going until you say you're done.
+
+[Play the open-ended cheese shop](examples/cheese-shop-converse.scena.xml){download="cheese-shop-converse.scena.xml"}.
+
+```xml
+--8<-- "cheese-shop-converse.scena.xml"
+```
+
+### [`<converse>`](spec.md#converse)
+
+The opening `<say>` still asks which cheese you would like. At
+`<converse>`, the task waits for your next turn. The conversation's
+`<rule>` guides each excuse, and its `<goal>` says when the conversation
+ends. Ask for any number of cheeses, then say “That's all, thank you.”
+The goal holds, so the agent continues to the farewell.

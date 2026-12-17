@@ -135,12 +135,12 @@ even across a branch, are expressed as one `say` element.
 
 ### Think
 
-A `think` element is an instruction that holds text stating something to
-think about. Its text must contain more than white space. When it is
-executed, the agent thinks about what its text states without making a
-tool call or sending a message. Scena gives no guarantee about how the
-agent uses or retains its conclusion. A following `assert` can fail if a
-required conclusion does not hold.
+A `think` element is an instruction that holds text other than white
+space, stating something to think about. When it is executed, the agent
+thinks about what its text states without making a tool call or sending
+a message. Scena gives no guarantee about how the agent uses or retains
+its conclusion. A following `assert` can fail if a required conclusion
+does not hold.
 
 ### Call
 
@@ -360,8 +360,8 @@ scheduling. A reply resumes the task within the conversation.
 ### Converse
 
 A `converse` element holds zero or more contexts, then zero or more
-rules, then one `goal` element. The `goal` holds text stating a
-condition, with more than white space.
+rules, then one `goal` element. The `goal` states a condition. It holds
+text other than white space.
 
 A preceding `say` can open the conversation. At `converse` the task
 first suspends as at a `yield`. After each reply, if the goal holds, the
@@ -436,11 +436,11 @@ reports which element failed and why.
 ## Contexts and rules
 
 A `context` or `rule` either holds text or has a `from` attribute and no
-content. Its text must contain more than white space. A `from` attribute
-names a UTF-8 text file with a path resolved as for an include. The file
-supplies the element's text, including any markup as written. The agent
-reads it when reading the prompt, using the text at the start of the
-execution throughout.
+content. A `from` attribute names a UTF-8 text file with a path resolved
+as for an include. The content or file holds text other than white
+space. The file supplies the element's text, including any markup as
+written. The agent reads it when reading the prompt, using the text at
+the start of the execution throughout.
 
 A context or a rule is in force while the element that holds it is
 executed: one of the prompt throughout the execution of the prompt, and

@@ -23,9 +23,9 @@ uvx scena-lang check my-prompt.scena.xml
 ```
 
 The checker prints diagnostics for errors and is silent if it finds
-none. It follows includes and subagent references. Scena 0.15 and later
-also check the text files named by contexts and rules. Write prompts in
-UTF-8 without a byte order mark.
+none. It follows includes and subagent references and checks the text
+files named by contexts and rules. Write prompts in UTF-8 without a byte
+order mark.
 
 ## Format a prompt
 
