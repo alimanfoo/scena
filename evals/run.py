@@ -15,21 +15,20 @@ lines. `eval.toml` may also give:
 
 - `description`, a description of the prompt, as a user would give it to
   `scena:author`.
-- `replies`, for a prompt that yields. The runner resumes the session
-  with each reply in turn.
+- `replies`, the later user turns that the runner sends in order.
 
 `[expect]` may also give:
 
 - `diagnostic`, the expected checker diagnostic with a relative file path.
   An eval with a diagnostic applies only to `scena:check`. The agent must
-  run the checker and quote the diagnostic it produces, including its path.
+  say the diagnostic, with its path spelled any way.
 - `order`, an order of events. An order is a list of items, each either
   a line that the agent says in its own messages, as `{ say = "heron" }`,
   or a word in the arguments of one of its tool calls, as
-  `{ call = "one" }`, or a submission or completion of a direct child, as
-  `{ child = "submit" }` or `{ child = "end" }`.
-- `subagents`, the number of confirmed launches by the playing session
-  and its subagents at every depth.
+  `{ call = "one" }`, or a launch request or completion of a direct child, as
+  `{ child = "launch" }` or `{ child = "end" }`.
+- `subagents`, the number of confirmed launches by the session that
+  played or checked the prompt and its subagents at every depth.
 - `background_subagents`, the number of these children that start in
   background mode under Claude Code. It is not checked under Codex.
 - `peak_children`, the most direct children that may be active at once,
@@ -52,19 +51,21 @@ eval states:
   items of the order, each after the one before. Consecutive call items can match
   words in one call, but distinct matched calls cannot be in one
   response, since a harness can run those concurrently;
-- it launched `subagents` subagents, and `background_subagents` of them
-  in background mode;
+- the session that played or checked the prompt and its subagents account for
+  `subagents` confirmed launches, with `background_subagents` in background
+  mode under Claude Code;
 - every direct child that started ended, and no more than
   `peak_children` were active at once;
 - the local commands completed exactly the `work` items, with none still
   active, before the join, and no more than its `peak` were active at
   once.
 
-The runner checks every confirmed launch's mode regardless of the expected
-counts. Under Claude Code, a launch must use the Agent tool with a fresh
-agent and a task that invokes `scena:play`. Under Codex, a launch must use
-`spawn_agent` with none of the launching agent's history. Codex encrypts the
-task in its log, so the runner only checks the mode.
+The runner measures a launch with readable initial input when that input
+names one of the prompt files copied into the run. For encrypted Codex v2
+launches, the session log holds ciphertext in place of the initial input,
+so the runner cannot match it to a copied prompt. It still
+counts those launches and checks their `fork_turns`. The fresh-session
+check applies to each confirmed launch, regardless of expected counts.
 
 Codex's log records each item of a response apart, so under Codex the
 check of tool calls in one response cannot fail. The events of a subagent
@@ -77,11 +78,10 @@ takes no hints from the name, and the harness's output is kept beside the
 folder, under the same name, for inspection. The default output directory
 is `$XDG_CACHE_HOME/scena-evals` or `~/.cache/scena-evals` when
 `XDG_CACHE_HOME` is unset or empty. The runner leaves this directory in
-place, and it can be deleted freely. A prompt is played or checked in a
-folder that holds the optional work.py fixture and the prompt files of the eval's
-folder, or of the author's: each file whose name ends in `.scena.xml`, at the
-same path, so that the files that the prompt includes are there. An author's run
-therefore has two folders, side by side: the author's and the play's. The
+place, and it can be deleted freely. A play or check run copies the
+prompt files and the local text files they name at the same paths.
+It can also receive the optional work.py fixture. An author's run has two
+folders, side by side: the author's and the play's. The
 skills, and the checker that the author runs, come from the plugin in this
 working tree. Several runs are made at once, 8 by default. An eval's run
 fails if the harness exits with an error status, if its output names no session
@@ -131,14 +131,14 @@ worktree's records reach the one branch. The record is
 run, and its result recorded, apart from the others. The runner does not
 commit the records. A record gives the commit that was checked out when the
 runs began, and whether the working tree had changes that were not
-committed. It lists each run with its problems, numbered in submission
+committed. It lists each run with its problems, numbered in scheduling
 order. Each entry gives the run's start time in UTC,
 its duration in whole seconds and the paths of its session logs, with
 Codex subagent logs listed after their session's log. An author's sessions
 are labelled `write` and `play`. For an eval of `scena:author`, the prompt that
 the author wrote in run n, if any, is copied beside the record, as
-`<eval>/author-<harness>-<n>.scena.xml`, and each other prompt file that
-the author wrote, such as one that the prompt includes, into the folder
+`<eval>/author-<harness>-<n>.scena.xml`, and each other prompt or referenced
+text file that the author wrote into the folder
 `<eval>/author-<harness>-<n>/`, at the same path, in place of those of the
 last run.
 
@@ -180,15 +180,16 @@ from time import monotonic
 from typing import ClassVar
 
 from session_log import (
-    Event,
-    Launch,
-    entries,
-    object_value,
-    quota_rejection,
-    read_session,
-    read_sessions,
-    show,
+    SessionEvent,
+    SubagentLaunch,
+    iter_json_entries,
+    read_quota_rejection,
+    read_session_log,
+    read_session_logs,
+    show_session_log,
 )
+
+from scena_lang import check
 
 REPOSITORY = Path(__file__).resolve().parent.parent
 CHECKER = ("uv", "run", "--quiet", "--project", str(REPOSITORY), "scena-lang", "check")
@@ -215,14 +216,7 @@ UNCOMMITTED = ", with uncommitted changes"
 
 @dataclass(frozen=True)
 class Eval:
-    """An eval's folder, the lines it expects, its replies and its description.
-
-    The eval expects each file to hold its lines, the session to have
-    events that match the items of `order`, in order, and the session to
-    launch `subagents` subagents, unless that is None. The session that
-    plays the prompt is resumed once for each of `replies`. The description
-    is None for an eval that has none.
-    """
+    """An eval's prompt folder, inputs and expected results."""
 
     folder: Path
     files: dict[str, list[str]]
@@ -237,7 +231,7 @@ class Eval:
 
 
 @dataclass(frozen=True)
-class RunResult:
+class EvalRunResult:
     """One run's timing, session folders by role and problems."""
 
     started: datetime
@@ -254,17 +248,19 @@ class QuotaRejectedError(Exception):
     """A harness rejected a turn because its usage quota was exhausted."""
 
 
-def claude_command(*, model: str, effort: str, skill: str, arguments: str) -> list[str]:
+def build_claude_command(
+    *, model: str, effort: str, skill: str, arguments: str
+) -> list[str]:
     """Return the command that runs a skill under Claude Code."""
     return [
         "claude",
         "-p",
         f"/scena:{skill} {arguments}",
-        *claude_options(model=model, effort=effort, skill=skill),
+        *build_claude_options(model=model, effort=effort, skill=skill),
     ]
 
 
-def claude_options(*, model: str, effort: str, skill: str) -> list[str]:
+def build_claude_options(*, model: str, effort: str, skill: str) -> list[str]:
     """Return the options of a turn of a session of a skill under Claude Code."""
     return [
         "--model",
@@ -284,14 +280,14 @@ def claude_options(*, model: str, effort: str, skill: str) -> list[str]:
 
 
 @cache
-def uv_cache() -> str:
+def find_uv_cache() -> str:
     """Return the path of uv's cache."""
     return subprocess.run(
         ["uv", "cache", "dir"], capture_output=True, text=True, check=True
     ).stdout.strip()
 
 
-def codex_config(*, model: str, effort: str, skill: str) -> str:
+def build_codex_config(*, model: str, effort: str, skill: str) -> str:
     """Return the Codex configuration for sessions of a skill, as TOML.
 
     Codex's commands take the reasoning effort, and the sandbox of a resumed
@@ -308,12 +304,12 @@ def codex_config(*, model: str, effort: str, skill: str) -> str:
         settings += [
             "[sandbox_workspace_write]",
             "network_access = true",
-            f"writable_roots = [{json.dumps(uv_cache())}]",
+            f"writable_roots = [{json.dumps(find_uv_cache())}]",
         ]
     return "".join(f"{setting}\n" for setting in settings)
 
 
-def codex_command(*, skill: str, arguments: str) -> list[str]:
+def build_codex_command(*, skill: str, arguments: str) -> list[str]:
     """Return the command that runs a skill under Codex."""
     return [
         "codex",
@@ -324,23 +320,29 @@ def codex_command(*, skill: str, arguments: str) -> list[str]:
     ]
 
 
-def command(*, args: argparse.Namespace, skill: str, arguments: str) -> list[str]:
+def build_harness_command(
+    *, args: argparse.Namespace, skill: str, arguments: str
+) -> list[str]:
     """Return the command that runs a skill under the chosen harness."""
     if args.harness == "claude":
-        return claude_command(
+        return build_claude_command(
             model=args.model, effort=args.effort, skill=skill, arguments=arguments
         )
-    return codex_command(skill=skill, arguments=arguments)
+    return build_codex_command(skill=skill, arguments=arguments)
 
 
-def resume_command(*, args: argparse.Namespace, identity: str, reply: str) -> list[str]:
+def build_resume_command(
+    *, args: argparse.Namespace, identity: str, reply: str
+) -> list[str]:
     """Return the command that resumes a session of scena:play with a reply.
 
     The identity is the session's, under Claude Code, or its thread's, under
     Codex.
     """
     if args.harness == "claude":
-        options = claude_options(model=args.model, effort=args.effort, skill="play")
+        options = build_claude_options(
+            model=args.model, effort=args.effort, skill="play"
+        )
         return ["claude", "-p", reply, "--resume", identity, *options]
     return [
         "codex",
@@ -353,12 +355,12 @@ def resume_command(*, args: argparse.Namespace, identity: str, reply: str) -> li
     ]
 
 
-def identity(*, output: Path) -> str | None:
+def read_session_id(*, output: Path) -> str | None:
     """Return the identity of the session whose output a file holds, if it names one.
 
     Claude Code's output names the session, and Codex's names its thread.
     """
-    for event in entries(stream=output):
+    for event in iter_json_entries(stream=output):
         if event.get("type") == "thread.started":
             return event["thread_id"]
         if "session_id" in event:
@@ -367,7 +369,7 @@ def identity(*, output: Path) -> str | None:
 
 
 @contextmanager
-def codex_home(*, config: str) -> Generator[dict[str, str]]:
+def install_codex_plugin(*, config: str) -> Generator[dict[str, str]]:
     """Yield an environment whose Codex home has the working tree's plugin installed.
 
     The home's configuration holds the given TOML, to which installing the
@@ -418,17 +420,21 @@ def codex_home(*, config: str) -> Generator[dict[str, str]]:
 
 
 @contextmanager
-def harness_env(*, args: argparse.Namespace) -> Generator[dict[str, str]]:
+def prepare_harness_environment(
+    *, args: argparse.Namespace
+) -> Generator[dict[str, str]]:
     """Yield the environment in which the chosen harness runs the chosen skill."""
     if args.harness == "codex":
-        config = codex_config(model=args.model, effort=args.effort, skill=args.skill)
-        with codex_home(config=config) as env:
+        config = build_codex_config(
+            model=args.model, effort=args.effort, skill=args.skill
+        )
+        with install_codex_plugin(config=config) as env:
             yield env
     else:
         yield {**os.environ, "DISABLE_AUTOUPDATER": "1"}
 
 
-def differences(*, expected: dict[str, list[str]], folder: Path) -> list[str]:
+def compare_output_files(*, expected: dict[str, list[str]], folder: Path) -> list[str]:
     """Return how the files in a folder differ from the expected lines."""
     problems = []
     for name, lines in expected.items():
@@ -439,21 +445,22 @@ def differences(*, expected: dict[str, list[str]], folder: Path) -> list[str]:
     return problems
 
 
-def launch_problems(
-    *, launches: list[Launch], expected: int | None, background: int | None
+def check_subagent_launches(
+    *, launches: list[SubagentLaunch], expected: int | None, background: int | None
 ) -> list[str]:
     """Check launch modes and any expected counts across all depths."""
-    started = [launch for launch in launches if launch.child is not None]
+    confirmed = [launch for launch in launches if launch.child is not None]
     problems = [
         f"subagent launch {launch.child}: {launch.mode_problem}"
-        for launch in started
+        for launch in confirmed
         if launch.mode_problem
     ]
-    if expected is not None and len(started) != expected:
+    if expected is not None and len(confirmed) != expected:
         problems.append(
-            f"the session launched {len(started)} subagents, not {expected}"
+            f"subagent launch count across all sessions was {len(confirmed)}, "
+            f"expected {expected}"
         )
-    background_count = sum(launch.is_background for launch in started)
+    background_count = sum(launch.is_background for launch in confirmed)
     if background is not None and background_count != background:
         problems.append(
             f"background subagent count was {background_count}, not {background}"
@@ -461,7 +468,7 @@ def launch_problems(
     return problems
 
 
-def matches(*, item: dict[str, str], event: Event) -> bool:
+def does_event_match(*, item: dict[str, str], event: SessionEvent) -> bool:
     """Return whether an event matches an item of an eval's order."""
     if "call" not in item:
         return item.get(event.kind) == event.text
@@ -469,7 +476,7 @@ def matches(*, item: dict[str, str], event: Event) -> bool:
     return event.kind == "call" and re.search(pattern, event.text) is not None
 
 
-def work_problems(*, folder: Path, expected: dict | None) -> list[str]:
+def check_local_work(*, folder: Path, expected: dict | None) -> list[str]:
     """Check the local commands' lifetimes up to the recorded join."""
     if expected is None:
         return []
@@ -497,7 +504,9 @@ def work_problems(*, folder: Path, expected: dict | None) -> list[str]:
     return []
 
 
-def peak_problems(*, expected: int | None, launches: list[Launch]) -> list[str]:
+def check_peak_children(
+    *, expected: int | None, launches: list[SubagentLaunch]
+) -> list[str]:
     """Check how many direct children were active at once."""
     if expected is None:
         return []
@@ -514,40 +523,47 @@ def peak_problems(*, expected: int | None, launches: list[Launch]) -> list[str]:
         return [f"children with no recorded completion: {', '.join(ends_missing)}"]
 
     timeline = [
-        (position, ended)
+        (position, is_completion)
         for _, launch in direct
-        for position, ended in ((launch.started, False), (launch.ended, True))
+        for position, is_completion in ((launch.started, False), (launch.ended, True))
         if position is not None
     ]
     active = peak = 0
-    for _, ended in sorted(timeline):
-        active += -1 if ended else 1
+    for _, is_completion in sorted(timeline):
+        active += -1 if is_completion else 1
         peak = max(peak, active)
     if peak > expected:
         return [f"peak active children was {peak}, more than {expected}"]
     return []
 
 
-def order_matches(
-    *, order: list[dict[str, str]], trace_events: list[Event]
-) -> Generator[tuple[dict[str, str], Event | None, bool]]:
+def match_order_events(
+    *, order: list[dict[str, str]], session_events: list[SessionEvent]
+) -> Generator[tuple[dict[str, str], SessionEvent | None, bool]]:
     """Yield each item with its first match and whether it reused a call."""
-    remaining = iter(trace_events)
+    remaining = iter(session_events)
     event = None
     for item in order:
-        reused = (
+        has_reused_call = (
             event is not None
             and event.kind == "call"
-            and matches(item=item, event=event)
+            and does_event_match(item=item, event=event)
         )
-        if not reused:
+        if not has_reused_call:
             event = next(
-                (event for event in remaining if matches(item=item, event=event)), None
+                (
+                    event
+                    for event in remaining
+                    if does_event_match(item=item, event=event)
+                ),
+                None,
             )
-        yield item, event, reused
+        yield item, event, has_reused_call
 
 
-def disorder(*, order: list[dict[str, str]], trace_events: list[Event]) -> list[str]:
+def check_event_order(
+    *, order: list[dict[str, str]], session_events: list[SessionEvent]
+) -> list[str]:
     """Return a problem if the session's events do not match the order.
 
     Each item matches the first event after the preceding match, or, for
@@ -557,13 +573,15 @@ def disorder(*, order: list[dict[str, str]], trace_events: list[Event]) -> list[
     calls: dict[str, str] = {}
     previous = "the start of the session"
     batched = None
-    for item, event, reused in order_matches(order=order, trace_events=trace_events):
+    for item, event, has_reused_call in match_order_events(
+        order=order, session_events=session_events
+    ):
         kind, text = next(iter(item.items()))
         expected = f"{kind} {text!r}"
         if event is None:
             return [f"no event matched {expected} after {previous}"]
         previous = expected
-        if event.kind == "call" and not reused:
+        if event.kind == "call" and not has_reused_call:
             if (first := calls.get(event.response)) is not None and batched is None:
                 batched = f"{first} and {expected} are in one response"
             calls.setdefault(event.response, expected)
@@ -572,7 +590,7 @@ def disorder(*, order: list[dict[str, str]], trace_events: list[Event]) -> list[
     return [batched] if batched else []
 
 
-def checker_errors(*, folder: Path) -> list[str]:
+def run_prompt_checker(*, folder: Path) -> list[str]:
     """Return the errors that the checker reports in the prompt in a folder."""
     try:
         result = subprocess.run(
@@ -592,7 +610,7 @@ def checker_errors(*, folder: Path) -> list[str]:
     return output or [f"the checker exited with status {result.returncode}"]
 
 
-def expected_count(*, expected: dict, name: str, path: Path) -> int | None:
+def read_expected_count(*, expected: dict, name: str, path: Path) -> int | None:
     """Read an optional nonnegative count from the eval expectations."""
     count = expected.get(name)
     if count is not None and (type(count) is not int or count < 0):
@@ -600,7 +618,7 @@ def expected_count(*, expected: dict, name: str, path: Path) -> int | None:
     return count
 
 
-def expected_order(*, expected: dict, path: Path) -> list[dict[str, str]]:
+def read_expected_order(*, expected: dict, path: Path) -> list[dict[str, str]]:
     """Read the expected order of messages, calls and child events."""
     order = expected.get("order", [])
     if not all(
@@ -608,7 +626,7 @@ def expected_order(*, expected: dict, path: Path) -> list[dict[str, str]]:
         and len(item) == 1
         and (
             next(iter(item)) in ("say", "call")
-            or item.get("child") in ("submit", "end")
+            or item.get("child") in ("launch", "end")
         )
         and isinstance(next(iter(item.values())), str)
         for item in order
@@ -619,7 +637,7 @@ def expected_order(*, expected: dict, path: Path) -> list[dict[str, str]]:
     return order
 
 
-def load(*, folder: Path) -> Eval:
+def load_eval(*, folder: Path) -> Eval:
     """Return the eval in a folder.
 
     Raise ValueError if the folder is not an eval.
@@ -635,7 +653,7 @@ def load(*, folder: Path) -> Eval:
         raise ValueError(f"{path} does not state [expect.files]") from error
     if not all(isinstance(lines, list) for lines in files.values()):
         raise ValueError(f"{path} must give each file's lines as a list")
-    order = expected_order(expected=expected, path=path)
+    order = read_expected_order(expected=expected, path=path)
     diagnostic = expected.get("diagnostic")
     if diagnostic is not None and not isinstance(diagnostic, str):
         raise ValueError(f"{path} must give its diagnostic as a string")
@@ -666,11 +684,11 @@ def load(*, folder: Path) -> Eval:
         folder=folder,
         files=files,
         order=order,
-        subagents=expected_count(expected=expected, name="subagents", path=path),
-        background_subagents=expected_count(
+        subagents=read_expected_count(expected=expected, name="subagents", path=path),
+        background_subagents=read_expected_count(
             expected=expected, name="background_subagents", path=path
         ),
-        peak_children=expected_count(
+        peak_children=read_expected_count(
             expected=expected, name="peak_children", path=path
         ),
         replies=replies,
@@ -679,7 +697,7 @@ def load(*, folder: Path) -> Eval:
     )
 
 
-def keep_codex_log(*, folder: Path, env: dict[str, str]) -> None:
+def retain_codex_session_logs(*, folder: Path, env: dict[str, str]) -> None:
     """Copy Codex's session log for the session in a folder beside the folder.
 
     Codex's output names the session's thread, and its log, under the Codex
@@ -688,14 +706,14 @@ def keep_codex_log(*, folder: Path, env: dict[str, str]) -> None:
     names the session's thread in its first entry, and is copied beside the
     folder too, with the subagent's thread in its name.
     """
-    thread = identity(output=folder.with_suffix(".jsonl"))
+    thread = read_session_id(output=folder.with_suffix(".jsonl"))
     if not thread:
         return
-    for log in codex_logs(env=env):
+    for log in iter_codex_session_logs(env=env):
         if log.name.endswith(f"{thread}.jsonl"):
             shutil.copy(log, folder.with_suffix(".log.jsonl"))
             continue
-        meta = next(entries(stream=log), {}).get("payload", {})
+        meta = next(iter_json_entries(stream=log), {}).get("payload", {})
         if (
             isinstance(meta, dict)
             and meta.get("session_id") == thread
@@ -704,40 +722,42 @@ def keep_codex_log(*, folder: Path, env: dict[str, str]) -> None:
             shutil.copy(log, folder.parent / f"{folder.name}.{meta['id']}.log.jsonl")
 
 
-def codex_logs(*, env: dict[str, str]) -> Generator[Path]:
+def iter_codex_session_logs(*, env: dict[str, str]) -> Generator[Path]:
     """Find the session logs in the runner's Codex home."""
     yield from Path(env["CODEX_HOME"]).glob("sessions/**/rollout-*.jsonl")
 
 
-def trace(*, folder: Path) -> Path:
+def find_session_log(*, folder: Path) -> Path:
     """Return the file that records the events of the session in a folder.
 
-    Under Codex it is the session log, since Codex's output omits some tool
-    calls, and under Claude Code it is the harness's output.
+    Prefer the retained Codex session log when available. The Claude Code
+    stream and the Codex CLI fallback are kept at the output path.
     """
     log = folder.with_suffix(".log.jsonl")
     return log if log.exists() else folder.with_suffix(".jsonl")
 
 
-def child_logs(*, folder: Path) -> list[Path]:
+def find_subagent_session_logs(*, folder: Path) -> list[Path]:
     """Return the retained Codex subagent logs for a session's folder."""
     return sorted(folder.parent.glob(f"{folder.name}.*.log.jsonl"))
 
 
-def codex_log_offset(*, env: dict[str, str], thread: str | None, harness: str) -> int:
+def find_codex_log_offset(
+    *, env: dict[str, str], thread: str | None, harness: str
+) -> int:
     """Find where a resumed turn will start appending to its Codex log."""
     if harness != "codex" or thread is None:
         return 0
-    for log in codex_logs(env=env):
+    for log in iter_codex_session_logs(env=env):
         if log.name.endswith(f"{thread}.jsonl"):
             return log.stat().st_size
     return 0
 
 
-def timeout_problem(*, timeout: int, stream: Path, offset: int) -> str:
+def describe_turn_timeout(*, timeout: int, stream: Path, offset: int) -> str:
     """Describe the timeout and the timed-out turn's last tool call."""
     problem = f"the turn did not end within {timeout} seconds"
-    log = read_session(stream=stream, offset=offset, include_codex_cli=True)
+    log = read_session_log(stream=stream, offset=offset, should_include_codex_cli=True)
     for event in reversed(log.events):
         if event.kind == "call" and event.subagent is None:
             return f"{problem}; last call: {event.tool}"
@@ -746,12 +766,12 @@ def timeout_problem(*, timeout: int, stream: Path, offset: int) -> str:
 
 def check_quota(*, output: Path, offset: int, harness: str) -> None:
     """Stop a run as soon as its harness rejects a turn for its usage quota."""
-    if rejection := quota_rejection(stream=output, offset=offset, harness=harness):
+    if rejection := read_quota_rejection(stream=output, offset=offset, harness=harness):
         QUOTA_REACHED.set()
         raise QuotaRejectedError(f"{rejection} ({output})")
 
 
-def session(
+def run_session(
     *,
     args: argparse.Namespace,
     evaluation: Eval,
@@ -767,18 +787,20 @@ def session(
     output = folder.with_suffix(".jsonl")
     output.write_text("", encoding="utf-8")
 
-    work_fixture = (folder / "work.py").exists()
+    has_work_fixture = (folder / "work.py").exists()
 
     log_offset = output_offset = 0
 
     def run_turn(*, command: list[str], thread: str | None = None) -> list[str]:
         nonlocal log_offset, output_offset
         output_offset = output.stat().st_size
-        log_offset = codex_log_offset(env=env, thread=thread, harness=args.harness)
-        if args.harness == "claude" and work_fixture:
+        log_offset = find_codex_log_offset(env=env, thread=thread, harness=args.harness)
+        if args.harness == "claude" and has_work_fixture:
             options = command.index("--allowedTools") + 1
             command[options] += " Bash(./work.py:*)"
-        problems = turn(command=command, folder=folder, env=env, timeout=TURN_TIMEOUT)
+        problems = run_session_turn(
+            command=command, folder=folder, env=env, timeout=TURN_TIMEOUT
+        )
         check_quota(output=output, offset=output_offset, harness=args.harness)
         return problems
 
@@ -788,28 +810,32 @@ def session(
                 f"{PROMPT} {evaluation.description}" if skill == "author" else PROMPT
             )
             problems = run_turn(
-                command=command(args=args, skill=skill, arguments=arguments)
+                command=build_harness_command(
+                    args=args, skill=skill, arguments=arguments
+                )
             )
             replies = evaluation.replies if skill == "play" else []
             for reply in replies:
                 if problems:
                     break
-                found = identity(output=output)
+                found = read_session_id(output=output)
                 if found is None:
                     problems = ["the harness's output names no session to resume"]
                     break
                 problems = run_turn(
-                    command=resume_command(args=args, identity=found, reply=reply),
+                    command=build_resume_command(
+                        args=args, identity=found, reply=reply
+                    ),
                     thread=found,
                 )
             return problems
         finally:
             if args.harness == "codex":
-                keep_codex_log(folder=folder, env=env)
+                retain_codex_session_logs(folder=folder, env=env)
     except subprocess.TimeoutExpired:
-        stream = trace(folder=folder)
+        stream = find_session_log(folder=folder)
         return [
-            timeout_problem(
+            describe_turn_timeout(
                 timeout=TURN_TIMEOUT,
                 stream=stream,
                 offset=output_offset if stream == output else log_offset,
@@ -817,7 +843,7 @@ def session(
         ]
 
 
-def turn(
+def run_session_turn(
     *, command: list[str], folder: Path, env: dict[str, str], timeout: int
 ) -> list[str]:
     """Run a turn of a harness session in a folder, and return its problems.
@@ -842,12 +868,12 @@ def turn(
         try:
             status = harness.wait(timeout=timeout)
         except subprocess.TimeoutExpired:
-            kill_tree(pid=harness.pid)
+            kill_process_tree(pid=harness.pid)
             raise
     return [f"the harness exited with status {status}"] if status else []
 
 
-def kill_tree(*, pid: int) -> None:
+def kill_process_tree(*, pid: int) -> None:
     """Kill a process and every process that descends from it.
 
     A harness can run an agent's command in a process group of its own, as
@@ -884,59 +910,60 @@ def limit_file_size() -> None:
     resource.setrlimit(resource.RLIMIT_FSIZE, (soft, hard))
 
 
-def new_folder(*, parent: Path) -> Path:
+def create_run_folder(*, parent: Path) -> Path:
     """Make a folder with a random name in the parent, and return it."""
     parent.mkdir(parents=True, exist_ok=True)
     return Path(tempfile.mkdtemp(dir=parent, prefix=""))
 
 
-def copy_prompts(*, source: Path, folder: Path) -> None:
-    """Copy each prompt file in a folder into another, at the same path.
+def create_text_input_directories(*, path: Path, source: Path, folder: Path) -> None:
+    """Stage directories a text reference traverses before taking `..`."""
+    for parent in (step.parent for step in path.parents if step.name == ".."):
+        directory = Path(os.path.normpath(parent))
+        if directory.is_relative_to(source):
+            (folder / directory.relative_to(source)).mkdir(parents=True, exist_ok=True)
 
-    A prompt file is one whose name ends in `.scena.xml`.
+
+def copy_prompt_inputs(*, source: Path, folder: Path) -> list[Path]:
+    """Copy prompts and their local context and rule files at the same paths.
+
+    Return the copied paths of files whose names end in `.scena.xml`.
     """
-    for file in source.rglob(f"*{SUFFIX}"):
-        target = folder / file.relative_to(source)
+    source = source.resolve()
+    prompts = list(source.rglob(f"*{SUFFIX}"))
+    inputs = {file.relative_to(source): file for file in prompts}
+    for file in prompts:
+        root, _ = check.parse_and_validate_prompt(source=file.read_bytes())
+        if root is None:
+            continue
+        for _, text_file in check.iter_scoped_text_files(root=root, path=file):
+            declared = Path(os.path.normpath(text_file))
+            resolved = text_file.resolve()
+            if (
+                declared.is_relative_to(source)
+                and resolved.is_relative_to(source)
+                and text_file.is_file()
+            ):
+                inputs[declared.relative_to(source)] = resolved
+                create_text_input_directories(
+                    path=text_file, source=source, folder=folder
+                )
+    for relative, file in inputs.items():
+        target = folder / relative
         target.parent.mkdir(parents=True, exist_ok=True)
         shutil.copy(file, target)
+    return [folder / file.relative_to(source) for file in prompts]
 
 
-def output_lines(*, text: str) -> Generator[str]:
-    """Yield tool output lines, including output returned as JSON."""
-    for line in text.splitlines():
-        output = object_value(value=line).get("output")
-        if isinstance(output, str):
-            yield from output.splitlines()
-        else:
-            yield line
+def has_reported_diagnostic(*, diagnostic: str, events: list[SessionEvent]) -> bool:
+    """Return whether the agent said the diagnostic, with its path spelled any way."""
+    _, _, line_and_message = diagnostic.partition(":")
+    return any(
+        event.kind == "say" and f":{line_and_message}" in event.text for event in events
+    )
 
 
-def reported_diagnostic(*, diagnostic: str, folder: Path, events: list[Event]) -> bool:
-    """Check that the agent quoted the diagnostic printed by its checker call."""
-    expected = {
-        diagnostic,
-        f"{folder}{os.sep}{diagnostic}",
-        f"{folder.resolve()}{os.sep}{diagnostic}",
-    }
-    calls = set()
-    printed = set()
-    # The trace can contain shell quotes, escaped when the call is logged as JSON.
-    checker_call = re.compile(r"""\bscena-lang(?:\\*["'])?\s+(?:\\*["'])?check\b""")
-    for event in events:
-        if (
-            event.call_id is not None
-            and event.kind == "call"
-            and checker_call.search(event.text)
-        ):
-            calls.add(event.call_id)
-        if event.kind == "result" and event.call_id in calls:
-            printed.update(expected.intersection(output_lines(text=event.text)))
-        if event.kind == "say" and event.text in printed:
-            return True
-    return False
-
-
-def prompt_once(
+def check_or_play_prompt(
     *,
     source: Path,
     evaluation: Eval,
@@ -946,18 +973,18 @@ def prompt_once(
 ) -> tuple[Path, list[str]]:
     """Play or check the prompt and return the run's folder and problems.
 
-    The prompt's files are copied from the source folder.
+    The run uses the prompt inputs from the source folder.
     """
     diagnostic = evaluation.diagnostic
     skill = "check" if diagnostic is not None else "play"
-    folder = new_folder(parent=out)
-    copy_prompts(source=source, folder=folder)
+    folder = create_run_folder(parent=out)
+    prompts = copy_prompt_inputs(source=source, folder=folder)
     if evaluation.work is not None:
         shutil.copy(EVALS / "fixtures" / "work.py", folder)
     prompt = folder / PROMPT
     original = prompt.read_bytes() if skill == "check" else None
 
-    problems = session(
+    problems = run_session(
         args=args,
         skill=skill,
         folder=folder,
@@ -968,23 +995,26 @@ def prompt_once(
         not prompt.is_file() or prompt.read_bytes() != original
     ):
         problems.append(f"{PROMPT} changed during the check")
-    parent, *children = read_sessions(
-        stream=trace(folder=folder), child_streams=child_logs(folder=folder)
+    parent, *children = read_session_logs(
+        stream=find_session_log(folder=folder),
+        subagent_log_paths=find_subagent_session_logs(folder=folder),
+        folder=folder,
+        prompts=prompts,
     )
-    trace_events = [event for event in parent.events if event.subagent is None]
-    if diagnostic is not None and not reported_diagnostic(
-        diagnostic=diagnostic, folder=folder, events=trace_events
+    session_events = [event for event in parent.events if event.subagent is None]
+    if diagnostic is not None and not has_reported_diagnostic(
+        diagnostic=diagnostic, events=session_events
     ):
         problems.append(f"the agent did not quote the checker diagnostic: {diagnostic}")
     return folder, [
         *problems,
-        *differences(expected=evaluation.files, folder=folder),
-        *disorder(order=evaluation.order, trace_events=trace_events),
-        *work_problems(folder=folder, expected=evaluation.work),
-        *peak_problems(
+        *compare_output_files(expected=evaluation.files, folder=folder),
+        *check_event_order(order=evaluation.order, session_events=session_events),
+        *check_local_work(folder=folder, expected=evaluation.work),
+        *check_peak_children(
             expected=evaluation.peak_children, launches=list(parent.launches.values())
         ),
-        *launch_problems(
+        *check_subagent_launches(
             launches=[
                 launch
                 for log in (parent, *children)
@@ -998,16 +1028,16 @@ def prompt_once(
     ]
 
 
-def author_once(
+def write_and_play_prompt(
     *, evaluation: Eval, out: Path, args: argparse.Namespace, env: dict[str, str]
 ) -> tuple[dict[str, Path], list[str]]:
     """Have the author write the eval's prompt once, then check it and play it.
 
     Return the run's folders and its problems, each labelled with its step.
     """
-    folder = new_folder(parent=out)
+    folder = create_run_folder(parent=out)
     sessions = {"write": folder}
-    problems = session(
+    problems = run_session(
         args=args,
         skill="author",
         folder=folder,
@@ -1018,27 +1048,27 @@ def author_once(
         problems = [f"the author wrote no {PROMPT}"]
     if problems:
         return sessions, [f"writing: {problem}" for problem in problems]
-    if errors := checker_errors(folder=folder):
+    if errors := run_prompt_checker(folder=folder):
         return sessions, [f"checking: {error}" for error in errors]
-    played, problems = prompt_once(
+    played, problems = check_or_play_prompt(
         source=folder, evaluation=evaluation, out=out, args=args, env=env
     )
     sessions["play"] = played
     return sessions, [f"playing: {problem}" for problem in problems]
 
 
-def run_once(
+def run_eval_once(
     *, evaluation: Eval, out: Path, args: argparse.Namespace, env: dict[str, str]
-) -> RunResult:
+) -> EvalRunResult:
     """Run the eval once and measure its duration from when the worker starts."""
     started = datetime.now(UTC)
     before = monotonic()
     if args.skill == "author":
-        sessions, problems = author_once(
+        sessions, problems = write_and_play_prompt(
             evaluation=evaluation, out=out, args=args, env=env
         )
     else:
-        folder, problems = prompt_once(
+        folder, problems = check_or_play_prompt(
             source=evaluation.folder,
             evaluation=evaluation,
             out=out,
@@ -1046,7 +1076,7 @@ def run_once(
             env=env,
         )
         sessions = {args.skill: folder}
-    return RunResult(
+    return EvalRunResult(
         started=started,
         duration=round(monotonic() - before),
         sessions=sessions,
@@ -1055,7 +1085,7 @@ def run_once(
 
 
 @cache
-def version(*, harness: str) -> str:
+def read_harness_version(*, harness: str) -> str:
     """Return the harness's version, as it reports it."""
     return subprocess.run(
         [harness, "--version"],
@@ -1066,7 +1096,7 @@ def version(*, harness: str) -> str:
     ).stdout.strip()
 
 
-def revision() -> str:
+def read_head_commit() -> str:
     """Return the full commit ID of this checkout's HEAD."""
     return subprocess.run(
         ["git", "rev-parse", "HEAD"],
@@ -1077,9 +1107,9 @@ def revision() -> str:
     ).stdout.strip()
 
 
-def commit() -> str:
+def describe_checkout() -> str:
     """Return the commit that is checked out, and whether it has changes."""
-    head = revision()
+    head = read_head_commit()
     changes = subprocess.run(
         ["git", "status", "--porcelain"],
         cwd=REPOSITORY,
@@ -1091,7 +1121,7 @@ def commit() -> str:
 
 
 @cache
-def records(*, checkout: Path) -> Path:
+def find_eval_records(*, checkout: Path) -> Path:
     """Return the folder of the records: .eval-results in the main checkout.
 
     The checkout is any worktree of the repository. Its common Git directory
@@ -1109,9 +1139,9 @@ def records(*, checkout: Path) -> Path:
     return Path(common).parent / ".eval-results"
 
 
-def add_worktree() -> None:
+def add_eval_results_worktree() -> None:
     """Add the worktree of the branch eval-results, if there is none."""
-    folder = records(checkout=REPOSITORY)
+    folder = find_eval_records(checkout=REPOSITORY)
     if not folder.is_dir():
         subprocess.run(
             ["git", "worktree", "add", "--quiet", str(folder), "eval-results"],
@@ -1120,7 +1150,7 @@ def add_worktree() -> None:
         )
 
 
-def display_path(*, path: Path) -> str:
+def format_log_path(*, path: Path) -> str:
     """Write an absolute log path on one line, using ~ for the user's home."""
     absolute = path.resolve()
     displayed = str(absolute)
@@ -1139,16 +1169,16 @@ class RecordedRun:
     TIMING: ClassVar[str] = "- started "
 
     @classmethod
-    def from_result(cls, *, result: RunResult) -> "RecordedRun":
+    def from_result(cls, *, result: EvalRunResult) -> "RecordedRun":
         """Capture the result and the logs that exist when it is recorded."""
         started = f"{result.started:%Y-%m-%d %H:%M:%S} UTC"
         details = [f"{cls.TIMING}{started}, {result.duration} s"]
         for label, folder in result.sessions.items():
-            path = display_path(path=trace(folder=folder))
+            path = format_log_path(path=find_session_log(folder=folder))
             details.append(f"- {label}: `{path}`")
             details.extend(
-                f"  - subagent: `{display_path(path=log)}`"
-                for log in child_logs(folder=folder)
+                f"  - subagent: `{format_log_path(path=log)}`"
+                for log in find_subagent_session_logs(folder=folder)
             )
         reason = "; ".join(
             " ".join(problem.splitlines()) for problem in result.problems
@@ -1156,13 +1186,13 @@ class RecordedRun:
         return cls(reason=reason or None, details=details)
 
     @staticmethod
-    def marker(*, number: int) -> str:
+    def format_marker(*, number: int) -> str:
         """Return the Markdown list marker for this run number."""
         return f"{number}. "
 
-    def lines(self, *, number: int) -> list[str]:
+    def format_lines(self, *, number: int) -> list[str]:
         """Format the numbered outcome and indent its supporting lines."""
-        marker = self.marker(number=number)
+        marker = self.format_marker(number=number)
         indent = " " * len(marker)
         outcome = self.reason if self.reason is not None else "passed"
         return [
@@ -1173,7 +1203,7 @@ class RecordedRun:
     @classmethod
     def read(cls, *, number: int, block: str) -> "RecordedRun":
         """Read one numbered run from its Markdown block."""
-        marker = cls.marker(number=number)
+        marker = cls.format_marker(number=number)
         indent = " " * len(marker)
         first, *rest = block.split("\n")
         outcome = first.removeprefix(marker)
@@ -1206,14 +1236,14 @@ class EvalRecord:
     RUNS: ClassVar[str] = "\n\n## Runs\n\n"
 
     @property
-    def passed(self) -> int:
+    def passed_count(self) -> int:
         """The number of runs without a failure reason."""
         return sum(run.reason is None for run in self.runs)
 
     @property
     def tally(self) -> str:
         """The Markdown summary of the runs."""
-        return f"{self.passed} of {len(self.runs)}"
+        return f"{self.passed_count} of {len(self.runs)}"
 
     def write(self, *, path: Path) -> None:
         """Write the metadata and numbered runs to a Markdown file."""
@@ -1232,7 +1262,7 @@ class EvalRecord:
         runs = "\n".join(
             line
             for number, run in enumerate(self.runs, start=1)
-            for line in run.lines(number=number)
+            for line in run.format_lines(number=number)
         )
         path.write_text(heading + self.RUNS + runs + "\n", encoding="utf-8")
 
@@ -1259,22 +1289,22 @@ class EvalRecord:
         return record
 
 
-def record_path(*, name: str, skill: str, harness: str) -> Path:
+def find_eval_record_path(*, name: str, skill: str, harness: str) -> Path:
     """Find the record file for one eval, skill and harness."""
-    return records(checkout=REPOSITORY) / name / f"{skill}-{harness}.md"
+    return find_eval_records(checkout=REPOSITORY) / name / f"{skill}-{harness}.md"
 
 
-def record_title(*, name: str, skill: str, harness: str) -> str:
+def format_eval_record_title(*, name: str, skill: str, harness: str) -> str:
     """Name the eval, skill and harness in the Markdown record."""
     return f"{name}: scena:{skill} on {harness}"
 
 
-def record(
+def write_eval_record(
     *,
     args: argparse.Namespace,
     checkout: str,
     evaluation: Eval,
-    run_results: list[RunResult],
+    run_results: list[EvalRunResult],
     when: datetime,
 ) -> Path:
     """Write the eval's record, and return its path.
@@ -1283,17 +1313,17 @@ def record(
     each is copied beside the record, with the other prompt files that its
     author wrote in a folder of their own.
     """
-    path = record_path(
+    path = find_eval_record_path(
         name=evaluation.folder.name, skill=args.skill, harness=args.harness
     )
     result = EvalRecord(
-        title=record_title(
+        title=format_eval_record_title(
             name=evaluation.folder.name, skill=args.skill, harness=args.harness
         ),
         checkout=checkout,
         metadata={
             "Date": f"{when:%Y-%m-%d %H:%M} UTC",
-            "Harness": version(harness=args.harness),
+            "Harness": read_harness_version(harness=args.harness),
             "Model": args.model,
             "Effort": args.effort,
             "Turn timeout": f"{TURN_TIMEOUT} seconds",
@@ -1312,7 +1342,7 @@ def record(
         ).is_file():
             shutil.copy(prompt, path.parent / f"{path.stem}-{number}{SUFFIX}")
             others = path.parent / f"{path.stem}-{number}"
-            copy_prompts(source=writer, folder=others)
+            copy_prompt_inputs(source=writer, folder=others)
             (others / PROMPT).unlink()
             if not any(others.iterdir()):
                 others.rmdir()
@@ -1320,18 +1350,20 @@ def record(
     return path
 
 
-def suite() -> list[Path]:
+def find_eval_folders() -> list[Path]:
     """Find all eval folders in the working tree."""
     return sorted(path.parent for path in EVALS.glob(f"*/{PROMPT}"))
 
 
-def selected(*, folders: list[Path], skill: str, named: bool) -> list[Eval]:
+def select_evals(
+    *, folders: list[Path], skill: str, has_named_evals: bool
+) -> list[Eval]:
     """Return the evals to run for the chosen skill.
 
     Raise ValueError if a folder is not an eval, if two evals have the same
     name, or if a named eval does not apply to the chosen skill.
     """
-    evals = [load(folder=folder) for folder in folders]
+    evals = [load_eval(folder=folder) for folder in folders]
     if len({evaluation.folder.name for evaluation in evals}) < len(evals):
         raise ValueError("two of the evals have the same name")
     applicable = [
@@ -1340,7 +1372,7 @@ def selected(*, folders: list[Path], skill: str, named: bool) -> list[Eval]:
         if (evaluation.diagnostic is not None) == (skill == "check")
         and (skill != "author" or evaluation.description is not None)
     ]
-    if named and len(applicable) != len(evals):
+    if has_named_evals and len(applicable) != len(evals):
         names = ", ".join(
             evaluation.folder.name
             for evaluation in evals
@@ -1350,7 +1382,7 @@ def selected(*, folders: list[Path], skill: str, named: bool) -> list[Eval]:
     return applicable
 
 
-def measured_record(*, path: Path, title: str, checkout: str) -> EvalRecord | str:
+def read_measured_record(*, path: Path, title: str, checkout: str) -> EvalRecord | str:
     """Return a usable record, or explain why it cannot count toward HEAD."""
     try:
         result = EvalRecord.read(path=path)
@@ -1367,12 +1399,13 @@ def measured_record(*, path: Path, title: str, checkout: str) -> EvalRecord | st
     return result
 
 
-def report() -> int:
+def report_eval_results() -> int:
     """Print totals and diagnostics and return 1 for an incomplete report."""
-    checkout = revision()
-    folders = suite()
+    checkout = read_head_commit()
+    folders = find_eval_folders()
     by_skill = {
-        skill: selected(folders=folders, skill=skill, named=False) for skill in TOOLS
+        skill: select_evals(folders=folders, skill=skill, has_named_evals=False)
+        for skill in TOOLS
     }
     expected = sum(map(len, by_skill.values())) * len(MODELS)
     passed: Counter[tuple[str, str]] = Counter()
@@ -1385,16 +1418,16 @@ def report() -> int:
         for evaluation in by_skill[skill]:
             name = evaluation.folder.name
             label = f"{name}, {group}"
-            path = record_path(name=name, skill=skill, harness=harness)
-            result = measured_record(
+            path = find_eval_record_path(name=name, skill=skill, harness=harness)
+            result = read_measured_record(
                 path=path,
-                title=record_title(name=name, skill=skill, harness=harness),
+                title=format_eval_record_title(name=name, skill=skill, harness=harness),
                 checkout=checkout,
             )
             if isinstance(result, str):
                 incomplete.append(f"{label} — {result}")
                 continue
-            passed[skill, harness] += result.passed
+            passed[skill, harness] += result.passed_count
             total[skill, harness] += len(result.runs)
             failures.extend(
                 f"{label}, run {number} — {run.reason}"
@@ -1452,10 +1485,16 @@ def parse_args() -> argparse.Namespace:
         args.out = (
             Path(cache_home) if cache_home else Path.home() / ".cache"
         ) / "scena-evals"
-    named = bool(args.evals)
-    folders = [path.resolve() for path in args.evals] if named else suite()
+    has_named_evals = bool(args.evals)
+    folders = (
+        [path.resolve() for path in args.evals]
+        if has_named_evals
+        else find_eval_folders()
+    )
     try:
-        args.evals = selected(folders=folders, skill=args.skill, named=named)
+        args.evals = select_evals(
+            folders=folders, skill=args.skill, has_named_evals=has_named_evals
+        )
     except ValueError as error:
         parser.error(str(error))
     return args
@@ -1485,18 +1524,20 @@ def can_start_run() -> bool:
     return interrupted_by is None and not QUOTA_REACHED.is_set()
 
 
-def completed_runs(
+def run_evals(
     *, args: argparse.Namespace, env: dict[str, str]
-) -> Generator[tuple[Eval, int, RunResult | QuotaRejectedError]]:
+) -> Generator[tuple[Eval, int, EvalRunResult | QuotaRejectedError]]:
     """Start at most the worker limit and yield finished runs in completion order."""
     QUOTA_REACHED.clear()
     pending = iter(product(args.evals, range(args.runs)))
-    completed: SimpleQueue[tuple[Eval, int, RunResult | BaseException]] = SimpleQueue()
+    completed: SimpleQueue[tuple[Eval, int, EvalRunResult | BaseException]] = (
+        SimpleQueue()
+    )
 
     def execute(*, evaluation: Eval, number: int) -> None:
         try:
             outcome = (
-                run_once(evaluation=evaluation, out=args.out, args=args, env=env)
+                run_eval_once(evaluation=evaluation, out=args.out, args=args, env=env)
                 if can_start_run()
                 else RunCancelledError()
             )
@@ -1504,7 +1545,7 @@ def completed_runs(
             outcome = error
         completed.put((evaluation, number, outcome))
 
-    def submit(*, pool: ThreadPoolExecutor) -> bool:
+    def did_schedule_run(*, pool: ThreadPoolExecutor) -> bool:
         if not can_start_run() or (pending_run := next(pending, None)) is None:
             return False
         evaluation, number = pending_run
@@ -1512,15 +1553,15 @@ def completed_runs(
         return True
 
     with ThreadPoolExecutor(max_workers=args.jobs) as pool:
-        active = sum(submit(pool=pool) for _ in range(args.jobs))
+        active = sum(did_schedule_run(pool=pool) for _ in range(args.jobs))
         while active:
             evaluation, number, outcome = completed.get()
             active -= 1
-            if isinstance(outcome, (RunResult, QuotaRejectedError)):
+            if isinstance(outcome, (EvalRunResult, QuotaRejectedError)):
                 yield evaluation, number, outcome
             elif not isinstance(outcome, RunCancelledError):
                 raise outcome
-            active += submit(pool=pool)
+            active += did_schedule_run(pool=pool)
 
 
 def record_runs(
@@ -1529,17 +1570,17 @@ def record_runs(
     """Print completed runs and write each eval as soon as its results are ready."""
     total = len(args.evals) * args.runs
     finished = passed = 0
-    stopped_for_quota = False
-    results: dict[str, dict[int, RunResult]] = defaultdict(dict)
+    has_stopped_for_quota = False
+    results: dict[str, dict[int, EvalRunResult]] = defaultdict(dict)
     paths = []
-    for evaluation, number, result in completed_runs(args=args, env=env):
+    for evaluation, number, result in run_evals(args=args, env=env):
         name = evaluation.folder.name
         if isinstance(result, QuotaRejectedError):
-            if not stopped_for_quota:
+            if not has_stopped_for_quota:
                 print(
                     f"Stopped for {args.harness} quota in {name}. {result}", flush=True
                 )
-            stopped_for_quota = True
+            has_stopped_for_quota = True
             continue
         finished += 1
         passed += not result.problems
@@ -1556,7 +1597,7 @@ def record_runs(
         runs[number] = result
         if len(runs) == args.runs:
             paths.append(
-                record(
+                write_eval_record(
                     args=args,
                     checkout=checkout,
                     evaluation=evaluation,
@@ -1567,7 +1608,7 @@ def record_runs(
             del results[name]
     if paths:
         print("Recorded in", *paths, sep="\n  ")
-    if stopped_for_quota:
+    if has_stopped_for_quota:
         raise SystemExit(1)
 
 
@@ -1576,23 +1617,23 @@ def main() -> None:
     args = parse_args()
     if args.show is not None:
         try:
-            show(stream=args.show.expanduser())
+            show_session_log(stream=args.show.expanduser())
         except OSError as error:
             raise SystemExit(str(error)) from error
         return
     if args.report:
         try:
-            status = report()
+            status = report_eval_results()
         except ValueError as error:
             raise SystemExit(str(error)) from error
         if status:
             raise SystemExit(status)
         return
     limit_file_size()
-    checkout = commit()
-    add_worktree()
+    checkout = describe_checkout()
+    add_eval_results_worktree()
     with handle_interrupts():
-        with harness_env(args=args) as env:
+        with prepare_harness_environment(args=args) as env:
             record_runs(args=args, checkout=checkout, env=env)
         if interrupted_by is not None:
             print(f"Stopped by {signal.Signals(interrupted_by).name}.")

@@ -1,0 +1,10 @@
+<prompt>
+  <routine name="main">
+    <for-all>
+      <items select="The proposed changes."/>
+      <converse>
+        <goal>The user chooses a name.</goal>
+      </converse>
+    </for-all>
+  </routine>
+</prompt>

@@ -1,0 +1,7 @@
+purpose = "A subagent binds an omitted argument using its own main routine's select default."
+
+[expect]
+subagents = 1
+
+[expect.files]
+"log.txt" = ["willow"]

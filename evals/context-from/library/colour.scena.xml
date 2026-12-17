@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<prompt>
+  <routine name="record-colour">
+    <context from="project.txt"/>
+    <do>
+      Append the name of the project's colour to log.txt in the working
+      directory.
+    </do>
+  </routine>
+</prompt>

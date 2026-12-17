@@ -1,0 +1,4 @@
+purpose = "A rule read from a text file restricts the work of a do in its routine."
+
+[expect.files]
+"log.txt" = ["green"]

@@ -39,26 +39,40 @@
 
   <define name="include">
     <element name="include">
-      <attribute name="from">
-        <data type="string">
-          <param name="minLength">1</param>
-        </data>
-      </attribute>
+      <ref name="from"/>
       <empty/>
     </element>
+  </define>
+
+  <define name="from">
+    <attribute name="from">
+      <data type="string">
+        <param name="minLength">1</param>
+      </data>
+    </attribute>
   </define>
 
   <define name="scoped">
     <zeroOrMore>
       <element name="context">
-        <text/>
+        <ref name="scoped-text"/>
       </element>
     </zeroOrMore>
     <zeroOrMore>
       <element name="rule">
-        <text/>
+        <ref name="scoped-text"/>
       </element>
     </zeroOrMore>
+  </define>
+
+  <define name="scoped-text">
+    <choice>
+      <text/>
+      <group>
+        <ref name="from"/>
+        <empty/>
+      </group>
+    </choice>
   </define>
 
   <define name="instructions">
@@ -66,6 +80,9 @@
       <choice>
         <ref name="do"/>
         <ref name="say"/>
+        <element name="think">
+          <text/>
+        </element>
         <ref name="call"/>
         <element name="subagent">
           <ref name="subagent-arguments"/>
@@ -96,6 +113,12 @@
         </element>
         <element name="yield">
           <empty/>
+        </element>
+        <element name="converse">
+          <ref name="scoped"/>
+          <element name="goal">
+            <text/>
+          </element>
         </element>
       </choice>
     </oneOrMore>
@@ -134,11 +157,7 @@
   </define>
 
   <define name="subagent-arguments">
-    <attribute name="from">
-      <data type="string">
-        <param name="minLength">1</param>
-      </data>
-    </attribute>
+    <ref name="from"/>
     <zeroOrMore>
       <ref name="with-param"/>
     </zeroOrMore>
@@ -264,7 +283,7 @@
       <attribute name="name">
         <ref name="name"/>
       </attribute>
-      <empty/>
+      <ref name="value"/>
     </element>
   </define>
 
@@ -273,11 +292,15 @@
       <attribute name="name">
         <ref name="name"/>
       </attribute>
-      <choice>
-        <ref name="select"/>
-        <text/>
-      </choice>
+      <ref name="value"/>
     </element>
+  </define>
+
+  <define name="value">
+    <choice>
+      <ref name="select"/>
+      <text/>
+    </choice>
   </define>
 
   <define name="name">

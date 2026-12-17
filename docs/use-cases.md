@@ -26,22 +26,20 @@ need network access.
 
 1. The user runs `scena:author`, names the prompt's file and describes
    the prompt.
-2. The author writes the prompt to the file, and any file that it
-   includes or that its subagents execute, and runs the checker on it,
-   fixing each error that the checker reports until it reports none.
-3. The author reviews the prompt against the specification and against
-   the user's description, fixes each error it finds and checks its
-   changes. After a successful check and review, the author formats the
-   files it wrote or changed.
-4. The user reads the prompt's file, and the files that it includes or
-   that its subagents execute, to confirm that it matches their intent.
+2. The author writes the prompt to the named file and writes any other
+   files it needs. The author checks the prompt and fixes each error
+   that the checker reports until it reports none.
+3. The author reviews the prompt against the specification and the
+   user's description, fixes and checks any changes, then formats the
+   prompt files it wrote or changed.
+4. The user reviews the prompt and the files it depends on to confirm
+   that it matches their intent.
 5. The user asks for changes, and steps 2 to 4 repeat until the user
    accepts the prompt.
 
 **Success guarantee:** the user has accepted the prompt, which is in the
-file that they named and the files that it includes or that its
-subagents execute. The checker finds no error, and the files the author
-wrote or changed follow the layout convention.
+file that they named and any other files it needs. The checker finds no
+error, and the author's prompt files follow the layout convention.
 
 ## Check a prompt
 
@@ -57,8 +55,7 @@ access.
    checker found no errors.
 
 **Success guarantee:** the user receives the check result, and the
-prompt and the files that it includes or that its subagents execute are
-unchanged.
+prompt and the files it depends on are unchanged.
 
 ## Format a prompt
 
@@ -90,8 +87,8 @@ first hook run may need network access to install the hook environment.
    release tag and installs the pre-commit hook in their repository.
 2. The user stages changes to `.scena.xml` files and attempts a commit.
 3. `scena-format` formats the staged prompts in place. `scena-check`
-   checks the prompts and the files that they include or that their
-   subagents execute.
+   checks the prompts, including their includes, subagent prompts and
+   files that supply context and rule text.
 4. The commit proceeds when the files need no formatting and the checker
    reports no errors.
 
@@ -115,8 +112,12 @@ or Scena plugin.
 1. The user runs `scena-lang format` or `scena-lang check` with the
    paths to process, or omits the paths to search the working directory.
 2. The formatter applies Scena's layout convention, or the checker
-   checks the prompts and the files that they include or that their
-   subagents execute.
+   checks the prompts and the files they depend on.
+
+**Extensions:**
+
+- **2a. Git cannot list a directory to search.** The command reports
+  Git's error and exits 2.
 
 **Success guarantee:** the user receives the check or format result.
 Checking preserves the files, and formatting preserves their
@@ -130,9 +131,10 @@ instructions and literal values.
 Codex, and the checker finds no error in the prompt.
 
 1. The user runs `scena:play` on the prompt's file, with an argument for
-   each parameter of its routine named `main`.
-2. The player reads the file in full, and each file that it includes,
-   and executes the prompt.
+   each parameter of its routine named `main` that has no default. The
+   user can also supply arguments for parameters with defaults.
+2. The player reads the prompt file, its includes and the text files
+   named by their contexts and rules in full, then executes the prompt.
 
 **Extensions:**
 
@@ -145,13 +147,13 @@ Codex, and the checker finds no error in the prompt.
   carries on after the `yield`, and the instructions that follow can
   refer to the reply. If the user does not reply, the player has
   executed the prompt as far as the `yield`.
-- **2d. The player reaches a synchronous `subagent`.** The player
-  launches a subagent, which starts with none of the player's
-  conversation, to play the prompt that the `subagent` names, with the
-  arguments that it gives, and waits until the subagent has finished.
-  The instructions that follow can refer to the subagent's report.
-- **2e. An argument is missing for a parameter of `main`, or names
-  none.** The player says so, and executes nothing.
+- **2d. The player reaches a synchronous `subagent` outside a group.**
+  The player launches a fresh subagent with the named non-interactive
+  prompt and arguments, sharing none of its conversation, and waits for
+  it to finish. Later instructions can refer to the subagent's report.
+- **2e. A parameter of `main` with no default lacks an argument, or an
+  argument name is unknown or repeated.** The player says so, and
+  executes nothing.
 - **2f. The player reaches a `parallel`.** It establishes the arguments
   of all subagents before starting any work. It performs each `do`
   itself and launches each subagent as capacity permits, waiting for all
@@ -159,18 +161,25 @@ Codex, and the checker finds no error in the prompt.
   document order. If one or more children fail, the group reports their
   failures together after the others end.
 - **2g. The player reaches a `for-all`.** It establishes the list once
-  and gives one child per entry. The current item means that entry in
-  the `do` or in the `select` of each subagent argument. It starts
-  children as capacity permits, respecting `max-concurrent` if it is
-  given, and waits for all that started. Reports follow list order and
-  failures identify the affected children and their items.
-- **2h. The subagent has a callback.** After launch the player carries
-  on. It runs that launch's callback once when the child finishes, even
-  after the initial task has ended.
+  and gives one child for each item, including repeated items. The
+  current item means that item in the `do` or in the `select` of each
+  subagent argument. It starts children as capacity permits, respecting
+  `max-concurrent` if it is given, and waits for all that started.
+  Reports follow list order and failures identify the affected children
+  and their items.
+- **2h. The player launches a subagent with a callback.** The player
+  carries on. It executes that launch's callback once when the subagent
+  finishes, even after the initial task has ended.
 - **2i. A user message begins a later turn.** The player tests the
   installed handlers in order and starts a task for each match. It then
   resumes the tasks already waiting for this input, each in its own
-  calls. A handler can itself yield and resume on a later turn.
+  calls. A handler can itself suspend and resume on a later turn.
+- **2j. The player reaches a `converse`.** The player waits for the
+  user's reply, then converses and does work towards the goal, with the
+  conversation's contexts and rules in force. The player continues after
+  the instruction when the goal holds. If the user ends the conversation
+  before that, or both conclude the goal cannot be achieved, the
+  instruction fails.
 
 **Success guarantee:** the player has executed the prompt, as the
 specification defines, which includes reporting each uncaught task

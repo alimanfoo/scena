@@ -12,13 +12,14 @@ A name is one of the letters `a` to `z` or `A` to `Z`, followed by any
 number of those letters, the digits `0` to `9` and hyphens, in any
 order. No two routines of a prompt have the same name. By convention, a
 prompt's file name ends in `.scena.xml`, and the prompt has the layout
-that `scena:format` gives it.
+that `scena-lang format` gives it.
 
 Executing a prompt installs its handlers and executes its routine named
 `main` if it has one. Any other routine is executed only when called. A
-request to execute a prompt gives an argument for each parameter of its
-routine named `main`: the parameter's value. A request that lacks one of
-them, or gives any other argument, cannot be executed as it states.
+request to execute a prompt gives arguments by parameter name for its
+routine named `main`. A request cannot be executed as it states if it
+omits a parameter with no default or uses a name that is undeclared or
+repeated.
 
 ## Includes
 
@@ -39,23 +40,24 @@ that it includes, directly or through other files.
 A handler is a top-level `whenever` element holding a test followed by
 one or more instructions. Its test concerns the user message starting a
 new turn in the same session. The invocation itself, inputs within a
-turn, tool results, agent messages and child reports do not trigger
+turn, tool results, agent messages and subagent reports do not trigger
 handlers. Handlers remain installed after `main` finishes. An installed
 handler alone does not keep a turn open.
 
 For each subsequent user turn, the agent considers the handlers once in
 declaration order, as if each included file appeared in place of the
 first include that names it. When the test holds, the handler's
-instructions run as a new cooperative task with the message as its
+instructions execute as a new cooperative task with the message as its
 input. An identical message on another turn is a new event, even if an
 earlier firing of this handler is still suspended.
 
-The agent runs each matching handler until it finishes or yields before
-resuming the tasks already waiting at the start of the turn. Each of
-those tasks receives the same input, in its own place in its own calls.
-A task reaching a new yield during this turn waits for the next user
-turn. An uncaught failure in one handler is reported as a task failure
-and the other handlers and waiting tasks can still run.
+The agent executes each matching handler until it finishes or suspends
+at a `yield` or `converse` before resuming the tasks already waiting at
+the start of the turn. Each of those tasks receives the same input, in
+its own place in its own calls. A task that suspends during this turn
+waits for the next user turn. An uncaught failure in one handler is
+reported as a task failure and the other handlers and waiting tasks can
+still execute.
 
 ## Routines
 
@@ -65,20 +67,29 @@ one or more instructions. Each time a routine is executed, its sequence
 of instructions is executed. When a sequence of instructions is
 executed, its instructions are executed in order, each one once, unless
 one fails, as the section on failure describes; a `return` or an `exit`
-element ends the execution early; or the execution is suspended at a
-`yield` element and not resumed. No instruction follows a `return` or an
-`exit` element in the same sequence of instructions.
+element ends the sequence early; or the task suspends at a `yield` or
+`converse` element and no input resumes it. No instruction follows a
+`return` or an `exit` element in the same sequence of instructions.
 
 ## Parameters
 
-A parameter is a `param` element, which holds no content, and whose
-`name` attribute is a name, as a routine's is. No two parameters of a
-routine have the same name. Each time a routine is executed, each of its
-parameters has a value, which, for the routine named `main`, is the
-parameter's argument, and the parameter's name, in the text of the
-routine's instructions, contexts and rules, means that value, including
-while one of those contexts or rules is in force in a routine that it
-calls.
+A parameter is a `param` element whose `name` attribute is a name, as a
+routine's is. No two parameters of a routine have the same name. A
+parameter may give a default value in either form that a `with-param`
+uses. A parameter with no text other than white space and no `select`
+attribute has no default.
+
+Each time a routine is executed, an explicitly supplied value takes
+precedence over the parameter's default. After the supplied values are
+established, the agent establishes the omitted parameters' defaults in
+declaration order, before the routine's first instruction. The routine's
+contexts and rules are in force. A default with a `select` can fail as a
+`with-param` with a `select` can, and its failure propagates from the
+routine.
+
+A parameter's name in the text of its routine's instructions, contexts
+and rules means its bound value, including while one of those contexts
+or rules is in force in a routine that it calls.
 
 ## Instructions
 
@@ -94,12 +105,12 @@ the truth value of a test, the list that the `items` element of a
 By convention, text that the agent must write or say exactly, on one
 line, is in double quotes, so that it cannot be read as part of the
 sentence: `Add the heading "Release notes" to README.md.`, for instance.
-Code, such as a command or a path, is a Markdown code span, in
-backticks. Text whose line breaks and indentation must be kept, such as
-several lines of code, or several lines that the agent must write
-exactly, is a Markdown fenced code block. A literal value is not in
-quotes, since it is the value itself. A `select` attribute whose text
-holds double quotes is delimited with single quotes:
+Code, such as a command, is a Markdown code span, in backticks. Text
+whose line breaks and indentation must be kept, such as several lines of
+code, or several lines that the agent must write exactly, is a Markdown
+fenced code block. A literal value is not in quotes, since it is the
+value itself. A `select` attribute whose text holds double quotes is
+delimited with single quotes:
 `select='the line after "start" in log.txt'`.
 
 ### Do
@@ -109,6 +120,9 @@ work. When a `do` element is executed, the agent does the work, and uses
 its judgement as to how. If the work is not achieved, the `do` element
 fails, as the section on failure describes.
 
+By convention, a `do` element states work whose result can be seen, and
+deliberation is expressed in a `think` element.
+
 ### Say
 
 A `say` element is an instruction that holds text describing something
@@ -116,55 +130,68 @@ to say. When a `say` element is executed, the agent says what the text
 describes in the text of the response that it is generating, not in its
 thinking or in a tool call.
 
-By convention, a `say` element is not followed in the run by another
-`say` element, even across a branch. One `say` element describes both
-messages instead.
+By convention, consecutive `say` instructions in a task's execution,
+even across a branch, are expressed as one `say` element.
+
+### Think
+
+A `think` element is an instruction that holds text other than white
+space, stating something to think about. When it is executed, the agent
+thinks about what its text states without making a tool call or sending
+a message. Scena gives no guarantee about how the agent uses or retains
+its conclusion. A following `assert` can fail if a required conclusion
+does not hold.
 
 ### Call
 
 A `call` element is an instruction whose `routine` attribute names a
-routine of the prompt, and which holds one `with-param` element for each
-parameter of that routine, and nothing else. A `with-param` element's
-`name` attribute names one of the routine's parameters, and the element
-gives the parameter's value, as the section on values describes, when
-the call is executed, before any of the routine's instructions are. When
-a `call` element is executed, the instructions of the routine that it
-names are executed in place of the call, with those values. No routine
-calls itself, either directly or through the routines that it calls.
+routine of the prompt and whose only children are `with-param` elements.
+Each names one of the routine's parameters in its `name` attribute and
+gives that parameter's value as the section on values describes. The
+names are distinct and cover every parameter with no default. The agent
+establishes the supplied values in document order in the caller's scope.
+Then it executes the named routine in place of the call, binding its
+parameters as above. No routine calls itself, either directly or through
+the routines that it calls.
 
 ### Subagent
 
 A `subagent` element is an instruction whose `from` attribute is the
 path of another prompt's file, relative to the directory of the file
 that holds the `subagent` element if it is not absolute. That prompt has
-a routine named `main`, and the `subagent` element holds one
-`with-param` element for each parameter of that routine, optionally
-followed by one `callback`. A `with-param` element gives the parameter's
-value as it does in a `call` element, and the agent passes that value as
-the argument: a literal value exactly, and a value that a `select`
-attribute describes in text that the subagent can read without the
-agent's context, "pull request 42", for instance, rather than "this pull
+a routine named `main`, and the `subagent` element supplies its
+`with-param` elements as a call would, optionally followed by one
+`callback`. The agent that executes the `subagent` element is its
+caller. The caller establishes each supplied value and passes it as the
+argument: a literal value exactly, and a value that a `select` attribute
+describes in text that the subagent can read without the caller's
+context, "pull request 42", for instance, rather than "this pull
 request".
 
-When a `subagent` element is executed, the agent has another agent, a
-subagent, which starts with nothing of the agent's conversation, execute
-that prompt with those values as its arguments. For a single subagent
-without a callback, the agent waits until the subagent's execution has
-ended. The subagent's last message is its report, which is what the
-`subagent` element produced. The text of later instructions can refer to
-that report. Nothing else of the subagent's conversation reaches the
-agent, so, by convention, a prompt that a subagent executes ends with a
-`say` element that states what its caller needs. What the subagent
-changes, such as files, stays changed.
+A prompt executed by a subagent is non-interactive. Its file and every
+file it includes, directly or through other files, must be free of
+`yield`, `converse`, `whenever` and `callback` elements. The same rule
+applies to every nested subagent's prompt.
+
+The caller launches a subagent to execute that prompt with those values
+as its arguments. The subagent establishes the defaults for omitted
+parameters when it enters `main`. It starts with nothing of the caller's
+conversation. A subagent without a callback is synchronous. Outside a
+group, the caller waits for a synchronous subagent's execution to end.
+The subagent's last message is its report, which is what the `subagent`
+element produced. The text of later instructions can refer to that
+report. Nothing else of the subagent's conversation reaches the caller,
+so, by convention, a prompt that a subagent executes ends with a `say`
+element that states what its caller needs. What the subagent changes,
+such as files, stays changed.
 
 Only the values of the `with-param` elements pass to the subagent. The
 routines of the prompt that holds the `subagent` element are not part of
 the prompt that the subagent executes, its contexts and rules are not in
 force in the subagent's execution, and its rules do not restrict what
-the subagent does. The agent gives the subagent no further user input,
-so a yielded child task cannot resume on a reply from its caller. No
-prompt runs itself as a subagent, directly or through the prompts that
-its subagents run.
+the subagent does. A prompt is invalid if a `subagent` element names a
+prompt that holds the same element or reaches it through `include` or
+`subagent` elements.
 
 ### Callback
 
@@ -172,23 +199,23 @@ A `callback` holds one or more instructions. A child of a `parallel` or
 `for-all` has no callback.
 
 A subagent with a callback is asynchronous. Once the launch succeeds,
-the caller continues its work. When the report arrives, the calling
-agent executes the callback once as a separate task in the same session,
-even if the launching work has ended. Its input is that launch's report,
-including a report of failure. If a launched child ends without a
-report, the callback receives notice of the missing report. Failure to
-establish an argument or launch the child propagates at the launch site
-and starts no callback.
+the caller continues its work. When the report arrives, the caller
+executes the associated callback once as a separate task in the same
+session, even if the launching task has ended. Its input is that
+launch's report, including a report of failure. If the subagent ends
+without a report, the callback receives notice of the missing report.
+Failure to establish an argument or launch the subagent propagates at
+the launch site and starts no callback.
 
 Each task has its own sequence of instructions and routine calls. The
 instructions that a task starts with are its body: those of `main`, of a
 handler after its test, or of a callback. The callback starts with the
-prompt's contexts and rules in force and no bindings or routine scope
-from the launch. It may call routines of the prompt. Its scheduling
-relative to other ready work is unspecified. A `return` from the task's
-outermost body, an `exit`, or an uncaught failure ends that task alone.
-The agent reports an uncaught failure in the task that incurred it.
-Pending callbacks still run.
+prompt's contexts and rules in force and no parameter values or routine
+calls from the launching task. It may call routines of the prompt. Its
+scheduling relative to other ready work is unspecified. A `return` from
+the task's outermost body, an `exit`, or an uncaught failure ends that
+task alone. The agent reports an uncaught failure in the task that
+incurred it. Pending callbacks still execute.
 
 ### Parallel
 
@@ -199,10 +226,10 @@ failure propagates at that point.
 
 The agent starts the children in document order, together when possible.
 It starts the next child before waiting whenever capacity permits. A
-`do` requests its ordinary work from the calling agent, with the same
-parameters, contexts and rules in force. A `subagent` runs in a fresh
-session as usual. Children share external state. Their effects and
-completions can occur in any order.
+`do` requests its ordinary work from the agent executing the group, with
+the same parameters, contexts and rules in force. A subagent executes
+its prompt in a fresh session as usual. Children share external state.
+Their effects and completions can occur in any order.
 
 The agent attempts every child, even after a failure, and waits for all
 started work to finish. If any child failed, the group fails once,
@@ -247,12 +274,12 @@ A `for-all` element holds an `items` element followed by one `do` or
 `subagent`. Its optional `max-concurrent` attribute is a positive
 integer written as for the `limit` of a `while`.
 
-The agent establishes the list once. Each entry gives one child,
-including repeated entries. In its `do` text or the `select` attributes
-of its `with-param` elements the current item means that entry. The
-agent establishes subagent arguments in list order and, within each
-entry, in document order. Failure to establish the list or an argument
-propagates before any child starts.
+The agent establishes the list once. It gives one child for each item,
+including repeated items. In the child's `do` text or the `select`
+attributes of its `with-param` elements, the current item means that
+item. The agent establishes subagent arguments in list order and, within
+each item, in document order. Failure to establish the list or an
+argument propagates before any child starts.
 
 The children execute as for `parallel`, in list order. At most
 `max-concurrent` children may be active at once if the attribute is
@@ -301,7 +328,7 @@ failure in its own `catch` elements.
 ### Return
 
 A `return` element holds no content. It ends the innermost routine call
-in the current task. Execution resumes after the corresponding `call`.
+in the current task. The task continues after the corresponding `call`.
 If there is no such call, it ends the current task, whether that task
 started in `main`, a handler or a callback. No `try` catches a `return`.
 
@@ -321,11 +348,29 @@ Other ready tasks can continue. The new turn's input resumes the task
 after the `yield`, and the text of the elements executed after it can
 refer to the input, as it can to what an instruction produced. A `say`
 element before a `yield` can ask a question, and a test after it can
-decide whether the input answers it. If no input follows, the execution
-is not resumed, and nothing fails. Where the input requires the agent to
-do other than what the prompt states, such as to skip an instruction,
-the prompt cannot be executed as it states, as where the user requires
-what a rule forbids.
+decide whether the input answers it. If no input follows, the task stays
+suspended, and nothing fails. Where the input requires the agent to do
+other than what the prompt states, such as to skip an instruction, the
+prompt cannot be executed as it states, as where the user requires what
+a rule forbids.
+
+The suspensions of a [`converse`](#converse) follow the same turn
+scheduling. A reply resumes the task within the conversation.
+
+### Converse
+
+A `converse` element holds zero or more contexts, then zero or more
+rules, then one `goal` element. The `goal` states a condition. It holds
+text other than white space.
+
+A preceding `say` can open the conversation. At `converse` the task
+first suspends as at a `yield`. After each reply, if the goal holds, the
+task continues after `converse`. Otherwise the agent uses its judgement
+to respond and do work towards the goal, then suspends again. There is
+no limit on turns. If no reply arrives, the task stays suspended.
+
+If the user ends the conversation before the goal holds, or the user and
+agent conclude that the goal cannot be achieved, the `converse` fails.
 
 ## Tests
 
@@ -336,13 +381,14 @@ make the condition hold, or not hold.
 
 ## Values
 
-A `with-param` element gives a value, and an `items` element gives a
-list of values, which are its items.
+A `param` with a default and a `with-param` each give a value. An
+`items` element gives a list of values, which are its items.
 
-A `with-param` element either holds a literal value as its content, or
-has a `select` attribute and no content. An `items` element either holds
-one or more `item` elements, each of which holds a literal value as its
-content, or has a `select` attribute and no content.
+A `param` with a default or a `with-param` either holds a literal value
+as its content or has a `select` attribute and no content. An `items`
+element either holds one or more `item` elements, each of which holds a
+literal value as its content, or has a `select` attribute and no
+content.
 
 A literal value is the content of its element exactly as written, except
 that white space at the start of its first line is removed, as is the
@@ -358,24 +404,25 @@ as for a test, and that is the element's value or list.
 
 ## Failure
 
-A `do`, a test, an `items`, a `with-param`, an `assert` or a `subagent`
-element fails when what it asks of the agent is not achieved, judged
-against that element alone:
+A `do`, a `converse`, a test, an `items`, a `with-param`, a `param`, an
+`assert` or a `subagent` element fails when what it asks of the agent is
+not achieved, judged against that element alone:
 
 - a `do` element, when its work is not achieved: when the state that it
   asks for does not hold after it, whatever a command reported;
-- a test, or an `items` or a `with-param` element with a `select`
+- a `converse` element, as [Converse](#converse) describes;
+- a test, or an `items`, `with-param` or `param` element with a `select`
   attribute, when the agent cannot establish what it asks for;
 - an `assert` element, when its condition does not hold, or cannot be
   established;
-- a `subagent` element without a callback, when the subagent's execution
-  is terminated by a failure that no `try` element catches, when the
-  agent cannot have a subagent execute the prompt, or when the
-  subagent's execution ends without a report.
+- a synchronous `subagent` element, when the subagent's execution is
+  terminated by a failure that no `try` element catches, when the caller
+  cannot have a subagent execute the prompt, or when the subagent's
+  execution ends without a report.
 
-A `say` element does not fail. Nor does a `do` element whose work the
-agent does not attempt because a rule in force forbids it: such a prompt
-cannot be executed as it states, as the section on rules says.
+A `say` or `think` element does not fail. Nor does a `do` element whose
+work the agent does not attempt because a rule in force forbids it: such
+a prompt cannot be executed as it states, as the section on rules says.
 
 When an element fails, what is left of the innermost sequence of
 instructions that holds it is not executed, and the failure propagates
@@ -388,26 +435,33 @@ reports which element failed and why.
 
 ## Contexts and rules
 
+A `context` or `rule` either holds text or has a `from` attribute and no
+content. A `from` attribute names a UTF-8 text file with a path resolved
+as for an include. The content or file holds text other than white
+space. The file supplies the element's text, including any markup as
+written. The agent reads it when reading the prompt, using the text at
+the start of the execution throughout.
+
 A context or a rule is in force while the element that holds it is
 executed: one of the prompt throughout the execution of the prompt, and
 one of a routine while the routine is executed, including while the
-routines that it calls are executed.
+routines that it calls are executed. Those of a `converse` are in force
+for the conversation's work.
 
 ### Context
 
-A context is a `context` element, which holds text that states
-information. A context is not an instruction, and requests nothing:
-while it is in force, the agent reads the text of the prompt in the
-light of it, and while it is not, the context does not change what that
-text means.
+A context is a `context` element whose text states information. A
+context is not an instruction, and requests nothing: while it is in
+force, the agent reads the text of the prompt in the light of it, and
+while it is not, the context does not change what that text means.
 
 ### Rule
 
-A rule is a `rule` element, which holds text that states a constraint. A
-rule is not an instruction: it restricts everything that the agent does
-while the rule is in force, including what no instruction requests. A
-rule permits nothing that would otherwise be forbidden, and it does not
-prevail over the harness, or over what the user or the project's
-instructions require. Where one of them requires what a rule forbids,
-the prompt cannot be executed as it states. So too where a rule forbids
-the work of an instruction executed while the rule is in force.
+A rule is a `rule` element whose text states a constraint. A rule is not
+an instruction: it restricts everything that the agent does while the
+rule is in force, including what no instruction requests. A rule permits
+nothing that would otherwise be forbidden, and it does not prevail over
+the harness, or over what the user or the project's instructions
+require. Where one of them requires what a rule forbids, the prompt
+cannot be executed as it states. So too where a rule forbids the work of
+an instruction executed while the rule is in force.

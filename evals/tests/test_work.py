@@ -5,7 +5,7 @@ import run
 
 
 @pytest.mark.parametrize(
-    ("events", "peak", "valid"),
+    ("events", "peak", "is_valid"),
     [
         ("start a/start b/end b/end a/joined", 2, True),
         ("start b/end b/start a/end a/joined", 1, True),
@@ -18,8 +18,8 @@ import run
         ("start a/joined/end a", 1, False),
     ],
 )
-def test_work_lifetimes(*, tmp_path, events, peak, valid):
+def test_work_lifetimes(*, tmp_path, events, peak, is_valid):
     (tmp_path / "work.log").write_text(events.replace("/", "\n"), encoding="utf-8")
     expected = {"items": ["a", "b"]} | ({} if peak is None else {"peak": peak})
-    problems = run.work_problems(folder=tmp_path, expected=expected)
-    assert (not problems) == valid
+    problems = run.check_local_work(folder=tmp_path, expected=expected)
+    assert (not problems) == is_valid

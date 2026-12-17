@@ -1,0 +1,14 @@
+<prompt>
+  <routine name="main">
+    <say>Ask where the user would like to hold the meeting.</say>
+    <converse>
+      <goal>
+        The user has confirmed both a venue and a day for the meeting.
+      </goal>
+    </converse>
+    <do>
+      Write the agreed venue, the agreed day, and the user's
+      confirmation verbatim to booking.txt, one per line in that order.
+    </do>
+  </routine>
+</prompt>

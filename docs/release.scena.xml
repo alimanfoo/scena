@@ -118,14 +118,16 @@
       <for-each>
         <items select="The failed runs listed in the eval report."/>
         <do>
-          Diagnose the failing run, and file an issue for its cause, or
-          identify the open issue that covers it.
+          Diagnose and record the failed run as specified under
+          Conforming executions in docs/measurement.md.
         </do>
       </for-each>
       <do>
         Add the eval results to the Results section of
-        docs/measurement.md, by the method for Conforming executions,
-        with the cause and the issue of each failing run.
+        docs/measurement.md. Include the report's count of unusable
+        records and run totals, and the cause and owning issue of each
+        failed run. Include any shortfalls of Fair evals that the
+        diagnoses identify.
       </do>
       <say>
         Give the maintainer the link and summarise the results,
@@ -172,6 +174,21 @@
       Publish the GitHub release from the pushed tag, using the tag as
       the title and the new changelog section in a file as its notes.
     </do>
+    <if>
+      <test>The chosen version is a minor or major release.</test>
+      <for-each>
+        <items select="The open issues that own the cause of a failed eval run."/>
+        <if>
+          <test>
+            The issue meets the closure condition under Conforming
+            executions in `docs/measurement.md`.
+          </test>
+          <do>
+            Close the issue with the comment that method requires.
+          </do>
+        </if>
+      </for-each>
+    </if>
     <say>Give the maintainer the published release link.</say>
   </routine>
 

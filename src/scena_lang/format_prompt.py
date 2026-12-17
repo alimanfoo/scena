@@ -3,7 +3,7 @@
 Indent XML by two spaces and separate routines and handlers with a blank
 line. Keep prose that fits within 72 columns on one line. Otherwise put
 the tags on separate lines and wrap Markdown paragraphs at 72 columns
-including the prose indentation. Preserve Markdown blocks, inline code,
+including the prose indentation. Preserve Markdown blocks, code spans,
 quoted text, literal values, attribute values, and XML comments.
 """
 
@@ -27,8 +27,8 @@ if TYPE_CHECKING:
     from markdown_it.token import Token
 
 WIDTH = 72
-PROSE = {"context", "rule", "do", "say", "assert", "test"}
-SECTION = {"routine", "whenever"}
+PROSE = {"context", "rule", "do", "say", "think", "assert", "test", "goal"}
+ROUTINE_AND_HANDLER_TAGS = {"routine", "whenever"}
 DECLARATION = re.compile(r"\A<\?xml\s.*?\?>", re.DOTALL)
 EXACT_TEXT = re.compile(r'"[^"\n]*"|[<>&]')
 HARD_BREAK = re.compile(r"((?<!\\)(?:\\\\)*\\\n| {2,}\n)")
@@ -36,19 +36,20 @@ XML_MARKUP = re.compile(r"<!--.*?-->|<!\[CDATA\[.*?\]\]>|<\?.*?\?>|<[^<>]+>", re
 QUOTED_SELECT = re.compile(r'\sselect="([^"]*&quot;[^"]*)"')
 
 
-def code_span(*, state: StateInline, silent: bool) -> bool:
-    """Record the source range of an inline code span."""
+def did_consume_backticks(*, state: StateInline, is_silent: bool) -> bool:
+    """Consume backticks and record the source range of any code span produced."""
     start = state.pos
     previous_count = len(state.tokens)
-    consumed = backtick(state, silent)
+    has_consumed_backticks = backtick(state, is_silent)
     if len(state.tokens) > previous_count:
         state.tokens[-1].meta["source_range"] = (start, state.pos)
-    return consumed
+    return has_consumed_backticks
 
 
 MARKDOWN = MarkdownIt()
 MARKDOWN.inline.ruler.at(
-    "backticks", lambda state, silent: code_span(state=state, silent=silent)
+    "backticks",
+    lambda state, is_silent: did_consume_backticks(state=state, is_silent=is_silent),
 )
 
 
@@ -63,7 +64,7 @@ class ProtectedText:
     def mask(self, *, text: str) -> str:
         """Save a string and give mdformat an opaque token in its place."""
         self.saved.append(text)
-        # XML character data cannot contain these non-whitespace controls.
+        # These control characters are forbidden in XML character data.
         return self.marker + "\x02" * (len(escape(text)) - 1)
 
     def restore(self, *, text: str) -> str:
@@ -73,7 +74,7 @@ class ProtectedText:
 
 
 def unindent(*, prose: str) -> str:
-    """Remove common XML indentation without stripping whitespace inside code."""
+    """Remove common XML indentation without stripping white space inside code."""
     prose = re.sub(r"\n[ \t]*\Z", "", prose).lstrip("\n")
     lines = prose.split("\n")
     indents = re.findall(r"(?m)^([ \t]*)(?=[^ \t\n])", prose)
@@ -107,7 +108,7 @@ def wrap_paragraph(*, inline: Token, width: int) -> str:
     return code.restore(text=exact.restore(text="".join(segments)))
 
 
-def wrap(*, prose: str, width: int) -> str:
+def wrap_markdown_paragraphs(*, prose: str, width: int) -> str:
     """Wrap Markdown paragraphs and keep other blocks as written."""
     lines = prose.split("\n")
     tokens = MARKDOWN.parse(prose)
@@ -130,7 +131,7 @@ def wrap(*, prose: str, width: int) -> str:
     return "\n".join(lines)
 
 
-def prose_signature(*, prose: str) -> list[tuple]:
+def describe_prose_structure(*, prose: str) -> list[tuple]:
     """Identify Markdown blocks and their words independently of wrapping."""
     return [
         (
@@ -149,23 +150,25 @@ def lay_out_prose(*, element: etree._Element, indent: str, original: str) -> Non
     """Choose inline or block layout and verify the words before writing."""
     prose = unindent(prose=original)
     margin = indent + "  "
-    formatted = wrap(prose=prose, width=max(1, WIDTH - len(margin)))
+    formatted = wrap_markdown_paragraphs(prose=prose, width=max(1, WIDTH - len(margin)))
     element.text = formatted
     inline = etree.tostring(element, encoding="unicode", with_tail=False)
     if "\n" in formatted or len(indent) + len(inline) > WIDTH:
         lines = [margin + line if line else line for line in formatted.split("\n")]
         element.text = "\n" + "\n".join(lines) + "\n" + indent
-    if prose_signature(prose=prose) != prose_signature(prose=formatted):
+    if describe_prose_structure(prose=prose) != describe_prose_structure(
+        prose=formatted
+    ):
         raise ValueError(
             f"line {element.sourceline}: formatting <{element.tag}> changed its words"
         )
 
 
-def lay_out(*, element: etree._Element, depth: int) -> None:
+def lay_out_element(*, element: etree._Element, depth: int) -> None:
     """Lay out XML while keeping literal and mixed character content."""
     indent = "  " * depth
     if not len(element):
-        if element.tag in PROSE and element.text:
+        if element.tag in PROSE and element.text and "from" not in element.attrib:
             lay_out_prose(element=element, indent=indent, original=element.text)
         return
     if (element.text or "").strip() or any(
@@ -176,24 +179,28 @@ def lay_out(*, element: etree._Element, depth: int) -> None:
 
 
 def lay_out_children(*, element: etree._Element, depth: int, indent: str) -> None:
-    """Indent structural children and add space before a following section."""
+    """Indent children and separate routines and handlers with a blank line."""
     child_indent = "\n" + indent + "  "
     element.text = child_indent
     for child in element:
         if isinstance(child.tag, str):
-            lay_out(element=child, depth=depth + 1)
+            lay_out_element(element=child, depth=depth + 1)
         following = child.getnext()
         if following is None:
             child.tail = "\n" + indent
         else:
-            child.tail = ("\n" if following.tag in SECTION else "") + child_indent
+            child.tail = (
+                "\n" if following.tag in ROUTINE_AND_HANDLER_TAGS else ""
+            ) + child_indent
 
 
 def format_prompt(*, source: bytes) -> bytes:
     """Return a UTF-8 prompt in canonical layout."""
-    root, text = prompt_xml.parse(source=source, xml_parser=prompt_xml.parser())
+    root, text = prompt_xml.parse_prompt_xml(
+        source=source, xml_parser=prompt_xml.create_prompt_xml_parser()
+    )
     document = root.getroottree()
-    lay_out(element=root, depth=0)
+    lay_out_element(element=root, depth=0)
     declaration = DECLARATION.match(text)
     xml = XML_MARKUP.sub(
         lambda match: quote_select(match=match),

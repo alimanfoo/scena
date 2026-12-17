@@ -16,15 +16,19 @@ from scena_lang.check import SCHEMA
 TESTS = Path(__file__).resolve().parent
 
 
-def prompts(*, kind):
+def find_schema_test_prompts(*, kind):
     return sorted((TESTS / "schema" / kind).glob("*.scena.xml"))
 
 
-@pytest.mark.parametrize("path", prompts(kind="valid"), ids=attrgetter("name"))
+@pytest.mark.parametrize(
+    "path", find_schema_test_prompts(kind="valid"), ids=attrgetter("name")
+)
 def test_schema_accepts_a_valid_prompt(*, path):
     assert SCHEMA.validate(etree.parse(path))
 
 
-@pytest.mark.parametrize("path", prompts(kind="invalid"), ids=attrgetter("name"))
+@pytest.mark.parametrize(
+    "path", find_schema_test_prompts(kind="invalid"), ids=attrgetter("name")
+)
 def test_schema_rejects_an_invalid_prompt(*, path):
     assert not SCHEMA.validate(etree.parse(path))

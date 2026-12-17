@@ -78,6 +78,16 @@ tokens of each skill that has been invoked.
   an issue is filed to reduce it.
 - **Check:** review.
 
+#### Small specification
+
+The specification is small enough for an agent to read whole in one
+read. Claude Code and Codex can each read 32,000 bytes in one call.
+
+- **Measure:** the size in bytes of `docs/spec.md`.
+- **Bar:** at most 32,000 bytes. A specification that is larger is
+  flagged, and an issue is filed to reduce it.
+- **Check:** review.
+
 #### No suppressions
 
 Nothing is suppressed.
@@ -109,6 +119,22 @@ The enduring documents are true.
   document or the repository contradicts.
 - **Bar:** zero. A change that makes a statement false corrects it in
   the same change.
+- **Check:** review.
+
+#### True names
+
+- Name a function or method with a verb for what it does, such as
+  `find_included_prompts`. Apply this to test helpers too.
+- Name a test helper that builds data with `compose_`, and one that
+  builds an object with behaviour of its own with `create_`.
+- Name a Boolean value or a function that returns one for the question
+  it answers, such as `is_active`, `has_errors` or `can_read`.
+- Name a fixture with a noun phrase for what the test receives.
+- Name an exported class or function so that its name says what it is
+  when imported bare. A method's receiver supplies that context.
+
+- **Measure:** names in the code that break these conventions.
+- **Bar:** zero.
 - **Check:** review.
 
 ### Consistency
@@ -186,7 +212,8 @@ Agents that use Scena's skills do what the specification and the use
 cases define.
 
 - **Measure:** failing runs of the evals, at the revision measured, that
-  no open issue owns, and evals that have no record for that revision.
+  no open issue owns, and unusable records for that revision, as the
+  eval report counts them.
 - **Bar:** zero.
 - **Check:** evals.
 

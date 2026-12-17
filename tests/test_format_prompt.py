@@ -9,25 +9,42 @@ from lxml import etree
 from scena_lang import check, cli, format_prompt
 
 
-def formatted(*, text):
+def format_prompt_text(*, text):
     source = text.encode()
     result = format_prompt.format_prompt(source=source)
     assert format_prompt.format_prompt(source=result) == result
     return result.decode()
 
 
-def test_nesting_short_instructions_and_prompt_sections(*, tmp_path):
-    result = formatted(
+def test_file_backed_context_keeps_its_empty_element():
+    assert (
+        format_prompt_text(text='<prompt><context from="project.md"/></prompt>\n')
+        == '<prompt>\n  <context from="project.md"/>\n</prompt>\n'
+    )
+
+
+def test_file_backed_rule_keeps_its_xml_white_space():
+    assert (
+        format_prompt_text(text='<prompt><rule from="rules.md"> </rule></prompt>\n')
+        == '<prompt>\n  <rule from="rules.md"> </rule>\n</prompt>\n'
+    )
+
+
+def test_lays_out_nested_instructions_routines_and_handlers(*, tmp_path):
+    result = format_prompt_text(
         text='<prompt><routine name="main"><if><test>The file exists.</test>'
+        "<think>Consider   whether the file is still needed.</think>"
         "<do>Delete the file.</do></if></routine>"
         '<whenever><test>The user agrees.</test><call routine="retry"/></whenever>'
-        '<routine name="retry"><yield/></routine></prompt>'
+        '<routine name="retry"><converse>'
+        "<goal>The user   chooses a name.</goal></converse></routine></prompt>"
     )
     assert result == dedent("""\
         <prompt>
           <routine name="main">
             <if>
               <test>The file exists.</test>
+              <think>Consider whether the file is still needed.</think>
               <do>Delete the file.</do>
             </if>
           </routine>
@@ -38,20 +55,22 @@ def test_nesting_short_instructions_and_prompt_sections(*, tmp_path):
           </whenever>
 
           <routine name="retry">
-            <yield/>
+            <converse>
+              <goal>The user chooses a name.</goal>
+            </converse>
           </routine>
         </prompt>
         """)
     path = tmp_path / "prompt.scena.xml"
     path.write_text(result, encoding="utf-8")
-    assert not any(check.check(path=path).values())
+    assert not any(check.check_prompt(path=path).values())
 
 
 def test_paragraphs_wrap_to_the_width_available_inside_the_element():
     original = (
         "Run `uv run pytest -q --tb=short`, then record any failures that it reports."
     )
-    result = formatted(
+    result = format_prompt_text(
         text=f"<prompt><routine name='main'><do>{original}\n\n"
         "Repeat only the failed tests if a maintainer requests it."
         "</do></routine></prompt>"
@@ -75,7 +94,7 @@ def test_paragraphs_wrap_to_the_width_available_inside_the_element():
 def test_long_code_span_and_exact_quote_stay_on_one_line():
     command = "`tool " + " ".join(f"--option-{index}" for index in range(12)) + "`"
     quote = '"ready  to\tcontinue"'
-    result = formatted(
+    result = format_prompt_text(
         text=f"<prompt><context>Run {command}, then say {quote}.</context></prompt>"
     )
     assert f"\n    {command},\n" in result
@@ -84,7 +103,7 @@ def test_long_code_span_and_exact_quote_stay_on_one_line():
 
 def test_quote_in_code_does_not_match_a_quote_in_prose():
     text = '<prompt><say>Run ``echo "one``,\nthen say "hello  world".</say></prompt>'
-    result = formatted(text=text)
+    result = format_prompt_text(text=text)
     assert '<say>Run ``echo "one``, then say "hello  world".</say>' in result
 
 
@@ -92,19 +111,19 @@ def test_hard_breaks_keep_their_source_spelling():
     text = (
         "<prompt><say>Send a message  \nThen check.\\\nAfter that, stop.</say></prompt>"
     )
-    result = formatted(text=text)
+    result = format_prompt_text(text=text)
     assert "Send a message  \n    Then check.\\\n    After that, stop." in result
 
 
 def test_width_counts_escaped_xml_characters():
     text = "<prompt><context>" + "one &amp; two " * 10 + "finished.</context></prompt>"
-    result = formatted(text=text)
+    result = format_prompt_text(text=text)
     assert max(map(len, result.splitlines())) <= 72
 
 
 def test_nested_markdown_paragraphs_wrap_with_their_prefixes():
     sentence = "Perform the action and check the result. " * 4 + "Stop."
-    result = formatted(
+    result = format_prompt_text(
         text=f"<prompt><say>- {sentence}\n\n&gt; {sentence}</say></prompt>"
     )
     assert "    - Perform the action" in result
@@ -115,7 +134,7 @@ def test_nested_markdown_paragraphs_wrap_with_their_prefixes():
 
 
 def test_fenced_code_keeps_indentation_tabs_and_blank_lines():
-    result = formatted(
+    result = format_prompt_text(
         text="<prompt><routine name='main'><do>Save the following as example.py:\n"
         "~~~~python\ndef greet(name):\n\n\treturn f'Hello, {name}!'\n\n~~~~\n"
         "Then run the file.</do></routine></prompt>"
@@ -137,10 +156,11 @@ def test_literals_mixed_content_and_attributes_keep_their_xml_text():
         b"select='The path containing &quot;this&quot; "
         b"that the user named in their latest message.'/></call>"
         b"</routine><routine name='work'>"
-        b"<param name='literal'/><param name='selected'/>"
+        b"<param name='literal'><![CDATA[ default\n\tvalue ]]></param>"
+        b"<param name='selected' select='the &quot;backup&quot; file'/>"
         b"<do>Read both files.</do></routine></prompt>"
     )
-    result = formatted(text=source.decode())
+    result = format_prompt_text(text=source.decode())
     assert "\n    <!-- inside the routine -->\n" in result
     assert "<do>Read<!-- a comment --> the item.</do>" in result
     assert "<![CDATA[ <path>\n\tx ]]>" in result
@@ -151,10 +171,12 @@ def test_literals_mixed_content_and_attributes_keep_their_xml_text():
     ] == [node.attrib for node in etree.fromstring(source).findall(nodes)]
     assert """select='The path containing "this" """ in result
     assert "that the user named in their latest message.'/>" in result
+    assert "<![CDATA[ default\n\tvalue ]]>" in result
+    assert """select='the "backup" file'""" in result
 
 
 def test_reflows_prose_with_inconsistent_indentation():
-    result = formatted(
+    result = format_prompt_text(
         text="<prompt><context>\n  The file\n\tstill exists.\n</context></prompt>"
     )
     assert "  <context>The file still exists.</context>" in result
@@ -216,10 +238,10 @@ def test_keeps_original_if_replacement_fails(*, tmp_path, monkeypatch, capsys):
     original = b"<prompt/>"
     path.write_bytes(original)
 
-    def failed_replace(*args, **kwargs):
+    def raise_replacement_error(*args, **kwargs):
         raise OSError("replacement failed")
 
-    monkeypatch.setattr(type(path), "replace", failed_replace)
+    monkeypatch.setattr(type(path), "replace", raise_replacement_error)
     assert cli.main(argv=["format", str(path)]) == 2
     assert "replacement failed" in capsys.readouterr().err
     assert path.read_bytes() == original

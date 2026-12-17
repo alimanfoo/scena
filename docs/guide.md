@@ -22,7 +22,9 @@ codex plugin add scena@scena
 To check a prompt you wrote or edited, enter
 `/scena:check my-prompt.scena.xml` in Claude Code or
 `$scena:check my-prompt.scena.xml` in Codex. The skill reports the
-checker's diagnostics verbatim and leaves the files unchanged.
+checker's diagnostics verbatim and leaves the files unchanged. To check
+or format prompts from a terminal or on commit, see the
+[command line and pre-commit hooks](command-line.md).
 
 ## The cheese shop
 
@@ -245,6 +247,26 @@ about income:
   `<exit/>` ends the whole task from inside the call. Nobody asks about
   your parents. The handbag can remain in the cloakroom.
 
+## Holmes meets Watson
+
+Sherlock Holmes first meets Dr Watson in Arthur Conan Doyle's
+[_A Study in Scarlet_](https://www.gutenberg.org/ebooks/244) (1887). You
+play Watson. Introduce yourself and give Holmes something to infer from
+your account.
+
+```xml
+--8<-- "holmes-watson.scena.xml"
+```
+
+### [`<think>`](spec.md#think)
+
+[Play Holmes meets Watson](examples/holmes-watson.scena.xml){download="holmes-watson.scena.xml"}
+and reply “I'm an army doctor, just back in London. My left shoulder is
+stiff, and my face is tanned, though my wrists are pale.” Holmes uses
+`<think>` to work out where you served from the account alone. The
+deliberation uses no tool calls or messages. The following `<say>` gives
+the deduction and explains the clues.
+
 ## The meeting above Magrathea
 
 In Douglas Adams's _The Hitchhiker's Guide to the Galaxy_, a whale and a
@@ -271,9 +293,10 @@ reports their failures together.
 
 In Lewis Carroll's _The Hunting of the Snark_, the Bellman puts to sea
 with a crew whose qualifications have little obvious bearing on the
-capture of a Snark. Here he calls three recruits by profession and asks
-them to supply the missing connection. The Bellman calls the roll aloud.
-Each recruit writes an application in private. There are two pencils.
+capture of a Snark. Here he records three recruits by profession and
+asks them to supply the missing connection. The Bellman writes the roll
+to `muster.txt`. Each recruit writes an application in private. There
+are two pencils.
 
 Save the muster and the form in the same directory, then play the
 muster.
@@ -293,9 +316,8 @@ muster.
 ### [`<for-each>`](spec.md#for-each)
 
 `<items>` gives the list as written, one `<item>` per recruit, and the
-Bellman reads it once. He calls the Barrister and marks that recruit
-present before calling the Broker. Each entry gets a turn and each turn
-finishes before the next begins.
+Bellman reads it once. He writes the Barrister as present before writing
+the Broker. Each item's iteration finishes before the next begins.
 
 ### [`<subagent>`](spec.md#subagent)
 
@@ -310,7 +332,7 @@ receives its report. To audition for one part on its own, give
 ### [`<for-all>`](spec.md#for-all)
 
 Here `<items>` describes the same crew list with `select`. The
-`<for-all>` starts one child per entry. `max-concurrent="2"` lets at
+`<for-all>` starts one child for each item. `max-concurrent="2"` lets at
 most two recruits write at once. The Bellman waits for all the started
 work and gets the reports back in muster order, whoever finishes first.
 A `<for-all>` can also hold a single `<do>` when the current agent can
@@ -330,11 +352,11 @@ beside it and play the orders.
 
 #### [`<callback>`](spec.md#callback)
 
-A single `<subagent>` ordinarily waits for the report. Adding a callback
-lets the Bellman carry on once the Barrister has been sent for. When the
-report arrives, the callback runs once with that report as its input. It
-can put the opinion on record even if `main` has finished and the ship
-has sailed.
+A [synchronous subagent](spec.md#subagent) makes the Bellman wait for
+the report. Adding a callback lets him carry on once the Barrister has
+been sent for. When the report arrives, the callback runs once with that
+report as its input. It can put the opinion on record even if `main` has
+finished and the ship has sailed.
 
 ## Tea with the Dormouse
 
@@ -358,3 +380,22 @@ one unlikely fact.
 and mention tea. Then talk about the weather. Three turns later you can
 bring up tea again and the Dormouse will still have something to say on
 the subject.
+
+## Another visit to the cheese shop
+
+The first cheese-shop prompt gives the proprietor up to five excuses.
+This version keeps the conversation going until you say you're done.
+
+[Play the open-ended cheese shop](examples/cheese-shop-converse.scena.xml){download="cheese-shop-converse.scena.xml"}.
+
+```xml
+--8<-- "cheese-shop-converse.scena.xml"
+```
+
+### [`<converse>`](spec.md#converse)
+
+The opening `<say>` still asks which cheese you would like. At
+`<converse>`, the task waits for your next turn. The conversation's
+`<rule>` guides each excuse, and its `<goal>` says when the conversation
+ends. Ask for any number of cheeses, then say “That's all, thank you.”
+The goal holds, so the agent continues to the farewell.
