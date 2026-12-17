@@ -10,7 +10,7 @@ import pytest
 import run
 
 
-def running(*, pid):
+def is_process_running(*, pid):
     deadline = time.monotonic() + 5
     while time.monotonic() < deadline:
         state = subprocess.run(
@@ -42,7 +42,7 @@ def test_turn_that_exceeds_its_limit_kills_what_it_started(*, tmp_path):
             env=dict(os.environ),
             timeout=2,
         )
-    assert not running(pid=int((folder / "command").read_text()))
+    assert not is_process_running(pid=int((folder / "command").read_text()))
 
 
 def test_no_process_that_the_runner_starts_writes_beyond_the_limit(*, tmp_path):

@@ -9,15 +9,15 @@ import pytest
 import run
 
 
-def bash(*, command, response):
+def compose_bash_call(*, command, response):
     return run.SessionEvent(kind="call", text=command, response=response, tool="Bash")
 
 
 def test_order_names_the_first_missing_item_after_its_predecessor():
     order = [{"call": "one"}, {"say": "heron"}, {"call": "two"}]
     events = [
-        bash(command="echo one", response="1"),
-        bash(command="echo two", response="2"),
+        compose_bash_call(command="echo one", response="1"),
+        compose_bash_call(command="echo two", response="2"),
     ]
     assert run.check_event_order(order=order, session_events=events) == [
         "no event matched say 'heron' after call 'one' (Bash)"
@@ -30,8 +30,8 @@ def test_order_names_the_first_missing_item_after_its_predecessor():
 def test_order_names_both_calls_from_the_same_response():
     order = [{"call": "one"}, {"call": "two"}]
     events = [
-        bash(command="echo one", response="1"),
-        bash(command="echo two", response="1"),
+        compose_bash_call(command="echo one", response="1"),
+        compose_bash_call(command="echo two", response="1"),
     ]
     assert run.check_event_order(order=order, session_events=events) == [
         "call 'one' and call 'two' are in one response"
@@ -51,27 +51,29 @@ def test_order_matches_consecutive_words_in_one_call():
     order = [{"call": "two"}, {"call": "end"}]
     assert (
         run.check_event_order(
-            order=order, session_events=[bash(command="two end", response="1")]
+            order=order,
+            session_events=[compose_bash_call(command="two end", response="1")],
         )
         == []
     )
     assert (
         run.check_event_order(
-            order=order, session_events=[bash(command="end two", response="1")]
+            order=order,
+            session_events=[compose_bash_call(command="end two", response="1")],
         )
         == []
     )
     assert run.check_event_order(
         order=[order[0], {"say": "heron"}, order[1]],
         session_events=[
-            bash(command="two end", response="1"),
+            compose_bash_call(command="two end", response="1"),
             run.SessionEvent(kind="say", text="heron", response="2"),
         ],
     ) == ["no event matched call 'end' after say 'heron'"]
 
 
 @pytest.mark.parametrize(
-    ("reported", "matches"),
+    ("reported", "does_match"),
     [
         ('prompt.scena.xml:3: no routine named "missing"', True),
         ('../prompt.scena.xml:3: no routine named "missing"', True),
@@ -80,16 +82,18 @@ def test_order_matches_consecutive_words_in_one_call():
         ('prompt.scena.xml:4: no routine named "missing"', False),
     ],
 )
-def test_check_eval_matches_diagnostic_with_any_path(*, reported, matches):
+def test_check_eval_matches_diagnostic_with_any_path(*, reported, does_match):
     diagnostic = 'prompt.scena.xml:3: no routine named "missing"'
     say = run.SessionEvent(kind="say", text=reported, response="1")
-    assert run.has_reported_diagnostic(diagnostic=diagnostic, events=[say]) is matches
+    assert (
+        run.has_reported_diagnostic(diagnostic=diagnostic, events=[say]) is does_match
+    )
     assert not run.has_reported_diagnostic(
         diagnostic=diagnostic, events=[replace(say, kind="result")]
     )
 
 
-def claude_call(*, tool):
+def compose_claude_call(*, tool):
     return {
         "type": "assistant",
         "session_id": "test",
@@ -100,11 +104,11 @@ def claude_call(*, tool):
     }
 
 
-def codex_call(*, tool):
+def compose_codex_call(*, tool):
     return {"type": "response_item", "payload": {"type": "function_call", "name": tool}}
 
 
-def codex_cli_call(*, tool):
+def compose_codex_cli_call(*, tool):
     return {
         "type": "item.started",
         "item": {"type": "mcp_tool_call", "id": tool, "tool": tool},
@@ -113,7 +117,11 @@ def codex_cli_call(*, tool):
 
 @pytest.mark.parametrize(
     ("harness", "call"),
-    [("claude", claude_call), ("codex", codex_call), ("codex", codex_cli_call)],
+    [
+        ("claude", compose_claude_call),
+        ("codex", compose_codex_call),
+        ("codex", compose_codex_cli_call),
+    ],
 )
 @pytest.mark.parametrize("last_call", ["ScheduleWakeup", None])
 def test_timed_out_turn_names_its_last_call(
@@ -123,11 +131,11 @@ def test_timed_out_turn_names_its_last_call(
     folder = tmp_path / "eval"
     folder.mkdir()
     stream = folder.with_suffix(".jsonl")
-    if call is codex_call:
+    if call is compose_codex_call:
         stream = tmp_path / "sessions" / "rollout-test.jsonl"
         stream.parent.mkdir()
 
-    def turn(*, command, timeout, **_):
+    def simulate_session_turn(*, command, timeout, **_):
         assert timeout == 360
         if command == ["begin"]:
             if harness == "codex":
@@ -145,7 +153,7 @@ def test_timed_out_turn_names_its_last_call(
 
     monkeypatch.setattr(run, "build_harness_command", lambda **_: ["begin"])
     monkeypatch.setattr(run, "build_resume_command", lambda **_: ["resume"])
-    monkeypatch.setattr(run, "run_session_turn", turn)
+    monkeypatch.setattr(run, "run_session_turn", simulate_session_turn)
     problems = run.run_session(
         args=argparse.Namespace(harness=harness),
         evaluation=evaluation,

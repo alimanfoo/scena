@@ -13,7 +13,7 @@ from session_log import read_quota_rejection
 
 
 @pytest.fixture
-def batch(*, tmp_path, monkeypatch):
+def batch_runner_and_paths(*, tmp_path, monkeypatch):
     records = tmp_path / "records"
     records.mkdir()
     output = tmp_path / "sessions"
@@ -22,7 +22,7 @@ def batch(*, tmp_path, monkeypatch):
     monkeypatch.setattr(run, "limit_file_size", lambda: None)
     monkeypatch.setattr(run, "install_codex_plugin", lambda **_: nullcontext({}))
 
-    def execute(*, cases, jobs, commands, options=(), replies=None):
+    def run_eval_batch(*, cases, jobs, commands, options=(), replies=None):
         paths = []
         for name in cases:
             folder = tmp_path / name
@@ -63,14 +63,14 @@ def batch(*, tmp_path, monkeypatch):
         )
         run.main()
 
-    return execute, records, output
+    return run_eval_batch, records, output
 
 
 def test_results_print_as_they_finish_and_records_are_written_immediately(
-    *, batch, capsys
+    *, batch_runner_and_paths, capsys
 ):
-    execute, records, _ = batch
-    execute(
+    run_eval_batch, records, _ = batch_runner_and_paths
+    run_eval_batch(
         cases=["slow", "fast"],
         jobs=2,
         commands="""
@@ -101,11 +101,11 @@ sys.exit(0 if record.is_file() else 8)
     ],
 )
 def test_interrupt_keeps_completed_evals_and_skips_later_runs(
-    *, batch, signum, replies, saved, capsys
+    *, batch_runner_and_paths, signum, replies, saved, capsys
 ):
-    execute, records, output = batch
+    run_eval_batch, records, output = batch_runner_and_paths
     with pytest.raises(SystemExit) as stopped:
-        execute(
+        run_eval_batch(
             cases=["finished", "interrupt", "queued"],
             jobs=1,
             replies={"interrupt": replies},
@@ -155,19 +155,21 @@ with run.handle_interrupts():
     assert folder.with_suffix(".jsonl").read_text(encoding="utf-8") == "finished\n"
 
 
-def test_termination_during_environment_cleanup_exits_nonzero(*, batch, monkeypatch):
-    execute, records, _ = batch
+def test_termination_during_environment_cleanup_exits_nonzero(
+    *, batch_runner_and_paths, monkeypatch
+):
+    run_eval_batch, records, _ = batch_runner_and_paths
 
     @contextmanager
-    def environment(**_):
+    def prepare_test_environment(**_):
         try:
             yield {}
         finally:
             os.kill(os.getpid(), signal.SIGTERM)
 
-    monkeypatch.setattr(run, "prepare_harness_environment", environment)
+    monkeypatch.setattr(run, "prepare_harness_environment", prepare_test_environment)
     with pytest.raises(SystemExit) as stopped:
-        execute(cases=["finished"], jobs=1, commands="")
+        run_eval_batch(cases=["finished"], jobs=1, commands="")
 
     assert stopped.value.code == 128 + signal.SIGTERM
     assert (records / "finished" / "play-claude.md").is_file()
@@ -195,11 +197,11 @@ CLAUDE_MESSAGE = "You've hit your 5-hour limit · resets 5:10am (Europe/London)"
     ],
 )
 def test_quota_stops_the_batch_and_leaves_partial_evals_unrecorded(
-    *, batch, harness, rejection, diagnostic, capsys
+    *, batch_runner_and_paths, harness, rejection, diagnostic, capsys
 ):
-    execute, records, output = batch
+    run_eval_batch, records, output = batch_runner_and_paths
     with pytest.raises(SystemExit) as stopped:
-        execute(
+        run_eval_batch(
             cases=["finished", "partial", "queued"],
             jobs=1,
             options=["--harness", harness, "--runs", "2"],
@@ -225,8 +227,8 @@ if name == 'partial':
     assert len(list(output.glob("*.jsonl"))) == 4
 
 
-def test_quota_lets_the_other_active_run_finish(*, batch, monkeypatch):
-    execute, records, output = batch
+def test_quota_lets_the_other_active_run_finish(*, batch_runner_and_paths, monkeypatch):
+    run_eval_batch, records, output = batch_runner_and_paths
     announced = records / "announced"
 
     def announce(*values, **options):
@@ -236,7 +238,7 @@ def test_quota_lets_the_other_active_run_finish(*, batch, monkeypatch):
 
     monkeypatch.setattr(run, "print", announce, raising=False)
     with pytest.raises(SystemExit):
-        execute(
+        run_eval_batch(
             cases=["rejected", "active", "queued"],
             jobs=2,
             commands=f"""

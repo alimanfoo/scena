@@ -19,7 +19,7 @@ CHANGELOG = Path("docs/changelog.md")
 PROJECT = Path("pyproject.toml")
 
 
-def errors() -> list[str]:
+def find_version_disagreements() -> list[str]:
     """Return each disagreement with the plugin version."""
     version = json.loads(PLUGIN.read_text(encoding="utf-8"))["version"]
     plugins = json.loads(MARKETPLACE.read_text(encoding="utf-8"))["plugins"]
@@ -43,7 +43,7 @@ def errors() -> list[str]:
 
 def main() -> int:
     """Report each disagreement, and fail if there is any."""
-    found = errors()
+    found = find_version_disagreements()
     for error in found:
         print(error, file=sys.stderr)
     return 1 if found else 0

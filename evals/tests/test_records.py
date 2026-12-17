@@ -9,15 +9,15 @@ import pytest
 import run
 
 
-def git(*args, cwd):
+def run_git(*args, cwd):
     subprocess.run(["git", *args], cwd=cwd, check=True, capture_output=True)
 
 
 def test_a_worktree_finds_the_records_of_the_main_checkout(*, tmp_path):
     main = tmp_path / "main"
     main.mkdir()
-    git("init", "--quiet", cwd=main)
-    git(
+    run_git("init", "--quiet", cwd=main)
+    run_git(
         "-c",
         "user.name=Test",
         "-c",
@@ -30,7 +30,7 @@ def test_a_worktree_finds_the_records_of_the_main_checkout(*, tmp_path):
         cwd=main,
     )
     worktree = main / ".dreamcatcher" / "GH1"
-    git("worktree", "add", "--quiet", "-b", "GH1", str(worktree), cwd=main)
+    run_git("worktree", "add", "--quiet", "-b", "GH1", str(worktree), cwd=main)
     expected = (main / ".eval-results").resolve()
     assert run.find_eval_records(checkout=main).resolve() == expected
     assert run.find_eval_records(checkout=worktree).resolve() == expected
@@ -66,7 +66,7 @@ def test_retains_a_codex_child_log_with_a_warning_before_its_header(*, tmp_path)
 def test_record_points_to_the_logs_of_each_session_reached(
     *, tmp_path, monkeypatch, skill, harness, labels
 ):
-    def session(*, folder, skill, **_):
+    def write_session_output(*, folder, skill, **_):
         folder.with_suffix(".jsonl").touch()
         if skill == "author":
             if labels == ["write"]:
@@ -83,7 +83,7 @@ def test_record_points_to_the_logs_of_each_session_reached(
 
     evaluation = run.load_eval(folder=run.EVALS / "routine-main")
     args = argparse.Namespace(skill=skill, harness=harness, model="m", effort="low")
-    monkeypatch.setattr(run, "run_session", session)
+    monkeypatch.setattr(run, "run_session", write_session_output)
     monkeypatch.setattr(run, "find_eval_records", lambda **_: tmp_path)
     monkeypatch.setattr(run, "read_harness_version", lambda **_: "harness version")
     clocks = iter([100.0, 103.4])
@@ -145,8 +145,10 @@ def test_eval_record_round_trip(*, tmp_path):
     folder.with_suffix(".log.jsonl").touch()
     folder.with_suffix(".child.log.jsonl").touch()
     started = datetime(2026, 12, 15, 20, 0, 0, tzinfo=UTC)
-    passed = run.EvalRunResult(started=started, duration=1, sessions={}, problems=[])
-    failed = run.EvalRunResult(
+    passing_run = run.EvalRunResult(
+        started=started, duration=1, sessions={}, problems=[]
+    )
+    failing_run = run.EvalRunResult(
         started=started,
         duration=2,
         sessions={"write": folder},
@@ -164,7 +166,7 @@ def test_eval_record_round_trip(*, tmp_path):
         },
         runs=[
             run.RecordedRun.from_result(result=result)
-            for result in [passed, *([failed] * 9)]
+            for result in [passing_run, *([failing_run] * 9)]
         ],
     )
 
@@ -180,7 +182,7 @@ def test_eval_record_round_trip(*, tmp_path):
 
 
 @pytest.fixture
-def report_records(*, tmp_path, monkeypatch):
+def report_checkout_and_records(*, tmp_path, monkeypatch):
     evals = tmp_path / "evals"
     for name in ("described", "play-only", "check-only"):
         folder = evals / name
@@ -195,9 +197,9 @@ def report_records(*, tmp_path, monkeypatch):
         (folder / run.TOML).write_text(
             description + diagnostic + "[expect.files]\n", encoding="utf-8"
         )
-    git("init", "--quiet", cwd=tmp_path)
-    git("add", "evals", cwd=tmp_path)
-    git(
+    run_git("init", "--quiet", cwd=tmp_path)
+    run_git("add", "evals", cwd=tmp_path)
+    run_git(
         "-c",
         "user.name=Test",
         "-c",
@@ -221,15 +223,17 @@ def report_records(*, tmp_path, monkeypatch):
         (records / name).mkdir(parents=True)
         for combination in combinations:
             skill, harness = combination.split("-")
-            failed = combination == "author-claude"
+            has_failed = combination == "author-claude"
             outcome = (
-                "playing: log.txt holds ['amber'], not ['blue']" if failed else "passed"
+                "playing: log.txt holds ['amber'], not ['blue']"
+                if has_failed
+                else "passed"
             )
             content = (
                 f"# {name}: scena:{skill} on {harness}\n\n"
                 f"- Date: 2026-12-15 20:00 UTC\n"
                 f"- Commit: {checkout}\n"
-                f"- Passed: {1 if failed else 2} of 2\n\n"
+                f"- Passed: {1 if has_failed else 2} of 2\n\n"
                 "## Runs\n\n1. passed\n   - started 2026-12-15 20:00:00 UTC, 1 s\n"
                 f"2. {outcome}\n   - started 2026-12-15 20:00:02 UTC, 1 s\n"
             )
@@ -240,8 +244,10 @@ def report_records(*, tmp_path, monkeypatch):
     return checkout, records
 
 
-def test_report_summarizes_every_applicable_record(*, report_records, capsys):
-    checkout, _ = report_records
+def test_report_summarizes_every_applicable_record(
+    *, report_checkout_and_records, capsys
+):
+    checkout, _ = report_checkout_and_records
 
     run.main()
 
@@ -271,8 +277,10 @@ def test_report_summarizes_every_applicable_record(*, report_records, capsys):
         ("misfiled", "record identifies described: scena:play on claude"),
     ],
 )
-def test_report_flags_an_unusable_record(*, case, diagnostic, report_records, capsys):
-    checkout, records = report_records
+def test_report_flags_an_unusable_record(
+    *, case, diagnostic, report_checkout_and_records, capsys
+):
+    checkout, records = report_checkout_and_records
     path = records / "play-only" / "play-codex.md"
     content = path.read_text(encoding="utf-8")
     if case == "missing":
