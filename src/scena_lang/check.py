@@ -17,6 +17,7 @@ from dataclasses import dataclass
 from itertools import chain
 from operator import attrgetter
 from pathlib import Path
+from stat import S_ISREG
 
 from lxml import etree
 
@@ -499,15 +500,14 @@ def get_file_id(*, path: Path) -> FileId:
 
 
 def describe_unreadable_reference(
-    *, element: etree._Element, failure: OSError
+    *, element: etree._Element, reason: str | None
 ) -> CheckError:
     """Report a read failure where the file is named."""
     given = element.attrib["from"]
     return CheckError(
         line=element.sourceline,
         message=(
-            f"<{element.tag}> names a file that cannot be read, "
-            f'"{given}": {failure.strerror}'
+            f'<{element.tag}> names a file that cannot be read, "{given}": {reason}'
         ),
     )
 
@@ -527,9 +527,15 @@ def check_scoped_text_file(
     """Check the text file that a context or a rule names."""
     given = element.attrib["from"]
     try:
+        if not S_ISREG(target.stat().st_mode):
+            return [
+                describe_unreadable_reference(
+                    element=element, reason="Not a regular file"
+                )
+            ]
         text = target.read_text(encoding="utf-8")
     except OSError as failure:
-        return [describe_unreadable_reference(element=element, failure=failure)]
+        return [describe_unreadable_reference(element=element, reason=failure.strerror)]
     except UnicodeDecodeError:
         message = f'<{element.tag}> names a file that is not UTF-8, "{given}"'
     else:
@@ -635,7 +641,7 @@ class PromptReader:
             source = target_path.read_bytes()
         except OSError as failure:
             self.errors[str(path)].append(
-                describe_unreadable_reference(element=element, failure=failure)
+                describe_unreadable_reference(element=element, reason=failure.strerror)
             )
             return None
         self.visit(file=target, path=target_path, source=source, stack=stack or [])

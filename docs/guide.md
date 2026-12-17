@@ -38,6 +38,10 @@ for each unavailable cheese and says farewell when you are done.
 
 ### Play the cheese shop
 
+This example requires Scena 0.15 or later for `converse`. For Scena
+0.14, use the
+[cheese shop from v0.14.0](https://github.com/alimanfoo/scena/blob/v0.14.0/docs/examples/cheese-shop.scena.xml).
+
 [Download the cheese shop](examples/cheese-shop.scena.xml){download="cheese-shop.scena.xml"}
 into your working directory, then open your agent there.
 

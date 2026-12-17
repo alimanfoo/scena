@@ -163,10 +163,12 @@ def test_check_reports_scoped_file_errors_in_reached_prompts(
         encoding="utf-8",
     )
     (tmp_path / "blank.txt").write_text("\u2003\n\t", encoding="utf-8")
+    (tmp_path / "text-directory").mkdir()
     (tmp_path / "main.scena.xml").write_text(
         compose_prompt_text(
             body='  <include from="library.scena.xml"/>\n'
             '  <context from="missing.txt"/>\n'
+            '  <context from="text-directory"/>\n'
             '  <routine name="main">\n'
             '    <subagent from="child.scena.xml"/>\n'
             '    <call routine="undefined"/>\n'
@@ -181,7 +183,9 @@ def test_check_reports_scoped_file_errors_in_reached_prompts(
     assert capsys.readouterr().out.splitlines() == [
         "main.scena.xml:4: <context> names a file that cannot be read, "
         f'"missing.txt": {missing.value.strerror}',
-        "main.scena.xml:7: <call> names no routine of its file or of the files "
+        "main.scena.xml:5: <context> names a file that cannot be read, "
+        '"text-directory": Not a regular file',
+        "main.scena.xml:8: <call> names no routine of its file or of the files "
         'that it includes, "undefined"',
         "library.scena.xml:3: <context> names a file that is not UTF-8, "
         '"undecodable.txt"',

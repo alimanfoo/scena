@@ -112,7 +112,9 @@ def test_record_points_to_the_logs_of_each_session_reached(
         assert result.sessions["write"].with_suffix(".jsonl").name not in content
 
 
-@pytest.mark.parametrize("reference", ["colour.txt", "alias.txt"])
+@pytest.mark.parametrize(
+    "reference", ["colour.txt", "alias.txt", "unused/../colour.txt"]
+)
 def test_copies_authored_text_inputs_beside_their_prompts(*, tmp_path, reference):
     source = tmp_path / "author"
     library = source / "library"
@@ -127,6 +129,8 @@ def test_copies_authored_text_inputs_beside_their_prompts(*, tmp_path, reference
     (library / "colour.txt").write_text("green\n", encoding="utf-8")
     if reference == "alias.txt":
         (library / reference).symlink_to("colour.txt")
+    elif reference == "unused/../colour.txt":
+        (library / "unused").mkdir()
     (source / "log.txt").write_text("output\n", encoding="utf-8")
 
     playback = tmp_path / "play"

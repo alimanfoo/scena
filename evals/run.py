@@ -916,6 +916,16 @@ def create_run_folder(*, parent: Path) -> Path:
     return Path(tempfile.mkdtemp(dir=parent, prefix=""))
 
 
+def create_text_input_directories(*, path: Path, source: Path, folder: Path) -> None:
+    """Stage directories a text reference traverses before taking `..`."""
+    if ".." not in path.parts:
+        return
+    for parent in path.parents:
+        directory = Path(os.path.normpath(parent))
+        if directory.is_relative_to(source):
+            (folder / directory.relative_to(source)).mkdir(parents=True, exist_ok=True)
+
+
 def copy_prompt_inputs(*, source: Path, folder: Path) -> list[Path]:
     """Copy prompts and their local context and rule files at the same paths.
 
@@ -934,9 +944,12 @@ def copy_prompt_inputs(*, source: Path, folder: Path) -> list[Path]:
             if (
                 declared.is_relative_to(source)
                 and resolved.is_relative_to(source)
-                and resolved.is_file()
+                and text_file.is_file()
             ):
                 inputs[declared.relative_to(source)] = resolved
+                create_text_input_directories(
+                    path=text_file, source=source, folder=folder
+                )
     for relative, file in inputs.items():
         target = folder / relative
         target.parent.mkdir(parents=True, exist_ok=True)
