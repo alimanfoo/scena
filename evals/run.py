@@ -918,9 +918,7 @@ def create_run_folder(*, parent: Path) -> Path:
 
 def create_text_input_directories(*, path: Path, source: Path, folder: Path) -> None:
     """Stage directories a text reference traverses before taking `..`."""
-    if ".." not in path.parts:
-        return
-    for parent in path.parents:
+    for parent in (step.parent for step in path.parents if step.name == ".."):
         directory = Path(os.path.normpath(parent))
         if directory.is_relative_to(source):
             (folder / directory.relative_to(source)).mkdir(parents=True, exist_ok=True)

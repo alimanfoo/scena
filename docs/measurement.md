@@ -183,9 +183,11 @@ scope.
   measured. Take the count of unusable records and the run totals from
   the report. Diagnose each failed run from its record. Record the run
   on the open issue that owns its cause, or file an issue with that
-  evidence if none owns it. Name the owning issue in the results. A
-  diagnosis that finds the eval at fault is also a shortfall of Fair
-  evals.
+  evidence if none owns it. Include the eval name, run number, skill,
+  harness, measured revision, a link to the record's commit on
+  `eval-results` and the session logs named in the record. Name the
+  owning issue in the results. A diagnosis that finds the eval at fault
+  is also a shortfall of Fair evals.
 
   After publishing the release, review every open issue that owns the
   cause of a failed eval run. Close it if the evals for this release and
