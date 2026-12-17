@@ -140,6 +140,10 @@ scope.
     ':!docs/standard.md' ':!docs/measurement.md'
   ```
 
+  Read each waiver in `[tool.ruff.lint.per-file-ignores]` in
+  `pyproject.toml`, `.markdownlint-cli2.yaml`, `.prettierrc` and
+  `.remarkrc.json`. Count those whose reason a reader cannot find.
+
 - **True documents.** Read each enduring document that `AGENTS.md` lists
   against the repository, and count the statements that the repository
   contradicts.
