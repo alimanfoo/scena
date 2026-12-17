@@ -138,9 +138,12 @@ def test_a_git_failure_exits_two(*, tmp_path, monkeypatch, capsys):
     assert "ls-files" in captured.err
 
 
-def test_display_path_normalises_an_absolute_path_on_another_drive(*, monkeypatch):
+def test_diagnostic_path_normalises_an_absolute_path_on_another_drive(*, monkeypatch):
     monkeypatch.setattr(cli.os, "path", ntpath)
-    assert cli.display_path(path=r"Z:\directory\..\example.xml") == r"Z:\example.xml"
+    assert (
+        cli.format_display_path(path=r"Z:\directory\..\example.xml")
+        == r"Z:\example.xml"
+    )
 
 
 def test_check_follows_ignored_includes_and_reports_one_normalised_path(

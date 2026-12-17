@@ -134,7 +134,7 @@ def test_copies_authored_text_inputs_beside_their_prompts(*, tmp_path, reference
         playback / run.PROMPT,
         playback / "library/colour.scena.xml",
     }
-    assert not any(run.check.check(path=playback / run.PROMPT).values())
+    assert not any(run.check.check_prompt(path=playback / run.PROMPT).values())
     assert (playback / "library" / reference).read_text(encoding="utf-8") == "green\n"
     assert not (playback / "log.txt").exists()
 

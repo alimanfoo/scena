@@ -899,10 +899,10 @@ def copy_prompt_inputs(*, source: Path, folder: Path) -> list[Path]:
     prompts = list(source.rglob(f"*{SUFFIX}"))
     inputs = {file.relative_to(source): file for file in prompts}
     for file in prompts:
-        root, _ = check.parse(source=file.read_bytes())
+        root, _ = check.parse_and_validate_prompt(source=file.read_bytes())
         if root is None:
             continue
-        for _, text_file in check.scoped_files(root=root, path=file):
+        for _, text_file in check.iter_scoped_text_files(root=root, path=file):
             declared = Path(os.path.normpath(text_file))
             resolved = text_file.resolve()
             if (

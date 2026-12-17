@@ -23,14 +23,14 @@ def test_file_backed_context_keeps_its_empty_element():
     )
 
 
-def test_file_backed_rule_keeps_its_xml_whitespace():
+def test_file_backed_rule_keeps_its_xml_white_space():
     assert (
         formatted(text='<prompt><rule from="rules.md"> </rule></prompt>\n')
         == '<prompt>\n  <rule from="rules.md"> </rule>\n</prompt>\n'
     )
 
 
-def test_nesting_short_instructions_and_prompt_sections(*, tmp_path):
+def test_lays_out_nested_instructions_routines_and_handlers(*, tmp_path):
     result = formatted(
         text='<prompt><routine name="main"><if><test>The file exists.</test>'
         "<think>Consider   whether the file is still needed.</think>"
@@ -63,7 +63,7 @@ def test_nesting_short_instructions_and_prompt_sections(*, tmp_path):
         """)
     path = tmp_path / "prompt.scena.xml"
     path.write_text(result, encoding="utf-8")
-    assert not any(check.check(path=path).values())
+    assert not any(check.check_prompt(path=path).values())
 
 
 def test_paragraphs_wrap_to_the_width_available_inside_the_element():

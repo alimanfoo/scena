@@ -4,7 +4,7 @@ import os
 from pathlib import Path
 
 
-def display_path(*, path: str | Path) -> str:
+def format_display_path(*, path: str | Path) -> str:
     """Show a normalised path relative to the working directory when possible."""
     try:
         return os.path.relpath(path)
