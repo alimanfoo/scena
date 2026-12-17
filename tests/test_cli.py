@@ -65,7 +65,7 @@ def test_default_directory_search_outside_a_repository(
     assert captured.err == ""
 
 
-def git(*, directory, arguments):
+def run_git(*, directory, arguments):
     executable = which("git")
     assert executable is not None
     subprocess.run([executable, *arguments], cwd=directory, check=True)
@@ -74,7 +74,7 @@ def git(*, directory, arguments):
 def test_search_uses_git_ignore_rules_but_accepts_named_files(
     *, tmp_path, monkeypatch, capsys
 ):
-    git(directory=tmp_path, arguments=["init", "-q"])
+    run_git(directory=tmp_path, arguments=["init", "-q"])
     directory = tmp_path / "prompts"
     directory.mkdir()
     (tmp_path / ".gitignore").write_text("root-ignored.scena.xml\n", encoding="utf-8")
@@ -92,7 +92,7 @@ def test_search_uses_git_ignore_rules_but_accepts_named_files(
         "plain.xml",
     ):
         (directory / name).write_bytes(b"<prompt/>")
-    git(
+    run_git(
         directory=tmp_path,
         arguments=[
             "add",
@@ -129,7 +129,7 @@ def test_search_uses_git_ignore_rules_but_accepts_named_files(
 
 
 def test_a_git_failure_exits_two(*, tmp_path, monkeypatch, capsys):
-    git(directory=tmp_path, arguments=["init", "-q"])
+    run_git(directory=tmp_path, arguments=["init", "-q"])
     (tmp_path / ".git" / "index").write_bytes(b"invalid")
     monkeypatch.chdir(tmp_path)
     assert cli.main(argv=["check"]) == 2
@@ -138,15 +138,18 @@ def test_a_git_failure_exits_two(*, tmp_path, monkeypatch, capsys):
     assert "ls-files" in captured.err
 
 
-def test_display_path_normalises_an_absolute_path_on_another_drive(*, monkeypatch):
+def test_diagnostic_path_normalises_an_absolute_path_on_another_drive(*, monkeypatch):
     monkeypatch.setattr(cli.os, "path", ntpath)
-    assert cli.display_path(path=r"Z:\directory\..\example.xml") == r"Z:\example.xml"
+    assert (
+        cli.format_display_path(path=r"Z:\directory\..\example.xml")
+        == r"Z:\example.xml"
+    )
 
 
 def test_check_follows_ignored_includes_and_reports_one_normalised_path(
     *, tmp_path, monkeypatch, capsys
 ):
-    git(directory=tmp_path, arguments=["init", "-q"])
+    run_git(directory=tmp_path, arguments=["init", "-q"])
     (tmp_path / ".gitignore").write_text("lib/\n", encoding="utf-8")
     (tmp_path / "lib").mkdir()
     library = tmp_path / "lib" / "broken.scena.xml"
@@ -209,7 +212,7 @@ def test_check_rejects_a_non_utf8_included_file(*, tmp_path, monkeypatch, capsys
 
 
 def test_invalid_git_configuration_stops_search(*, tmp_path, monkeypatch, capsys):
-    git(directory=tmp_path, arguments=["init", "-q"])
+    run_git(directory=tmp_path, arguments=["init", "-q"])
     path = tmp_path / "ignored.scena.xml"
     path.write_bytes(b"<prompt/>")
     (tmp_path / ".gitignore").write_text(f"{path.name}\n", encoding="utf-8")
@@ -231,13 +234,13 @@ def test_check_reports_an_unreadable_named_path_and_continues(
     (tmp_path / "broken.xml").write_bytes(b"<prompt>")
     is_dir = Path.is_dir
 
-    def checked_directory(*args):
+    def is_directory_or_raise(*args):
         (path,) = args
         if path == unreadable:
             raise PermissionError(errno.EACCES, "Permission denied", path)
         return is_dir(path)
 
-    monkeypatch.setattr(Path, "is_dir", checked_directory)
+    monkeypatch.setattr(Path, "is_dir", is_directory_or_raise)
     assert cli.main(argv=["check", str(unreadable), "broken.xml"]) == 1
     captured = capsys.readouterr()
     assert captured.out.startswith(f"{unreadable}: Permission denied\nbroken.xml:1:")

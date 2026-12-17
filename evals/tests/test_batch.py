@@ -9,20 +9,20 @@ from contextlib import contextmanager, nullcontext
 
 import pytest
 import run
-from session_log import quota_rejection
+from session_log import read_quota_rejection
 
 
 @pytest.fixture
-def batch(*, tmp_path, monkeypatch):
+def batch_runner_and_paths(*, tmp_path, monkeypatch):
     records = tmp_path / "records"
     records.mkdir()
     output = tmp_path / "sessions"
-    monkeypatch.setattr(run, "records", lambda **_: records)
-    monkeypatch.setattr(run, "version", lambda **_: "test harness")
+    monkeypatch.setattr(run, "find_eval_records", lambda **_: records)
+    monkeypatch.setattr(run, "read_harness_version", lambda **_: "test harness")
     monkeypatch.setattr(run, "limit_file_size", lambda: None)
-    monkeypatch.setattr(run, "codex_home", lambda **_: nullcontext({}))
+    monkeypatch.setattr(run, "install_codex_plugin", lambda **_: nullcontext({}))
 
-    def execute(*, cases, jobs, commands, options=(), replies=None):
+    def run_eval_batch(*, cases, jobs, commands, options=(), replies=None):
         paths = []
         for name in cases:
             folder = tmp_path / name
@@ -40,8 +40,8 @@ def batch(*, tmp_path, monkeypatch):
             "name = Path('prompt.scena.xml').read_text(encoding='utf-8')\n" + commands
         )
         command = [sys.executable, "-c", script, str(records)]
-        monkeypatch.setattr(run, "command", lambda **_: command)
-        monkeypatch.setattr(run, "resume_command", lambda **_: command)
+        monkeypatch.setattr(run, "build_harness_command", lambda **_: command)
+        monkeypatch.setattr(run, "build_resume_command", lambda **_: command)
         monkeypatch.setattr(
             sys,
             "argv",
@@ -63,14 +63,14 @@ def batch(*, tmp_path, monkeypatch):
         )
         run.main()
 
-    return execute, records, output
+    return run_eval_batch, records, output
 
 
 def test_results_print_as_they_finish_and_records_are_written_immediately(
-    *, batch, capsys
+    *, batch_runner_and_paths, capsys
 ):
-    execute, records, _ = batch
-    execute(
+    run_eval_batch, records, _ = batch_runner_and_paths
+    run_eval_batch(
         cases=["slow", "fast"],
         jobs=2,
         commands="""
@@ -89,7 +89,7 @@ sys.exit(0 if record.is_file() else 8)
     assert lines[1] == "  the harness exited with status 7"
     assert lines[2].startswith("[2/2: 1 passed, 1 failed] PASS slow ")
     slow = run.EvalRecord.read(path=records / "slow" / "play-claude.md")
-    assert slow.passed == 1
+    assert slow.passed_count == 1
 
 
 @pytest.mark.parametrize(
@@ -101,11 +101,11 @@ sys.exit(0 if record.is_file() else 8)
     ],
 )
 def test_interrupt_keeps_completed_evals_and_skips_later_runs(
-    *, batch, signum, replies, saved, capsys
+    *, batch_runner_and_paths, signum, replies, saved, capsys
 ):
-    execute, records, output = batch
+    run_eval_batch, records, output = batch_runner_and_paths
     with pytest.raises(SystemExit) as stopped:
-        execute(
+        run_eval_batch(
             cases=["finished", "interrupt", "queued"],
             jobs=1,
             replies={"interrupt": replies},
@@ -133,7 +133,7 @@ import os, signal, sys
 from pathlib import Path
 import run
 with run.handle_interrupts():
-    problems = run.turn(
+    problems = run.run_session_turn(
         command=[sys.executable, '-c', {harness!r}],
         folder=Path.cwd(),
         env=dict(os.environ),
@@ -155,19 +155,21 @@ with run.handle_interrupts():
     assert folder.with_suffix(".jsonl").read_text(encoding="utf-8") == "finished\n"
 
 
-def test_termination_during_environment_cleanup_exits_nonzero(*, batch, monkeypatch):
-    execute, records, _ = batch
+def test_termination_during_environment_cleanup_exits_nonzero(
+    *, batch_runner_and_paths, monkeypatch
+):
+    run_eval_batch, records, _ = batch_runner_and_paths
 
     @contextmanager
-    def environment(**_):
+    def prepare_test_environment(**_):
         try:
             yield {}
         finally:
             os.kill(os.getpid(), signal.SIGTERM)
 
-    monkeypatch.setattr(run, "harness_env", environment)
+    monkeypatch.setattr(run, "prepare_harness_environment", prepare_test_environment)
     with pytest.raises(SystemExit) as stopped:
-        execute(cases=["finished"], jobs=1, commands="")
+        run_eval_batch(cases=["finished"], jobs=1, commands="")
 
     assert stopped.value.code == 128 + signal.SIGTERM
     assert (records / "finished" / "play-claude.md").is_file()
@@ -195,11 +197,11 @@ CLAUDE_MESSAGE = "You've hit your 5-hour limit · resets 5:10am (Europe/London)"
     ],
 )
 def test_quota_stops_the_batch_and_leaves_partial_evals_unrecorded(
-    *, batch, harness, rejection, diagnostic, capsys
+    *, batch_runner_and_paths, harness, rejection, diagnostic, capsys
 ):
-    execute, records, output = batch
+    run_eval_batch, records, output = batch_runner_and_paths
     with pytest.raises(SystemExit) as stopped:
-        execute(
+        run_eval_batch(
             cases=["finished", "partial", "queued"],
             jobs=1,
             options=["--harness", harness, "--runs", "2"],
@@ -225,8 +227,8 @@ if name == 'partial':
     assert len(list(output.glob("*.jsonl"))) == 4
 
 
-def test_quota_lets_the_other_active_run_finish(*, batch, monkeypatch):
-    execute, records, output = batch
+def test_quota_lets_the_other_active_run_finish(*, batch_runner_and_paths, monkeypatch):
+    run_eval_batch, records, output = batch_runner_and_paths
     announced = records / "announced"
 
     def announce(*values, **options):
@@ -236,7 +238,7 @@ def test_quota_lets_the_other_active_run_finish(*, batch, monkeypatch):
 
     monkeypatch.setattr(run, "print", announce, raising=False)
     with pytest.raises(SystemExit):
-        execute(
+        run_eval_batch(
             cases=["rejected", "active", "queued"],
             jobs=2,
             commands=f"""
@@ -256,7 +258,7 @@ if name == 'rejected':
         )
 
     active = run.EvalRecord.read(path=records / "active" / "play-claude.md")
-    assert active.passed == 1
+    assert active.passed_count == 1
     assert list(records.glob("*/play-claude.md")) == [
         records / "active" / "play-claude.md"
     ]
@@ -332,5 +334,6 @@ def test_quota_detection_uses_the_current_turn(*, tmp_path, harness, events, exp
     )
 
     assert (
-        quota_rejection(stream=stream, offset=len(earlier), harness=harness) == expected
+        read_quota_rejection(stream=stream, offset=len(earlier), harness=harness)
+        == expected
     )

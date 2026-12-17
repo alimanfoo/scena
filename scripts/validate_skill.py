@@ -38,7 +38,7 @@ CLAUDE_CODE_FIELDS = {
 NAME = re.compile(r"[a-z0-9]+(-[a-z0-9]+)*")
 
 
-def front_matter(*, path: Path) -> dict:
+def read_skill_front_matter(*, path: Path) -> dict:
     """Return the front matter of a SKILL.md, or raise ValueError."""
     text = path.read_text(encoding="utf-8")
     match = re.match(r"---\n(.*?)\n---\n", text, re.DOTALL)
@@ -56,7 +56,7 @@ def front_matter(*, path: Path) -> dict:
     return fields
 
 
-def name_errors(*, name: object, directory: str) -> list[str]:
+def check_skill_name(*, name: object, directory: str) -> list[str]:
     """Return the errors in a skill's name."""
     if name is None:
         return ["name is missing"]
@@ -67,7 +67,7 @@ def name_errors(*, name: object, directory: str) -> list[str]:
     return []
 
 
-def description_errors(*, description: object) -> list[str]:
+def check_skill_description(*, description: object) -> list[str]:
     """Return the errors in a skill's description."""
     if description is None:
         return ["description is missing"]
@@ -78,25 +78,27 @@ def description_errors(*, description: object) -> list[str]:
     return []
 
 
-def errors(*, path: Path) -> list[str]:
+def check_skill_front_matter(*, path: Path) -> list[str]:
     """Return the errors in the front matter of a SKILL.md."""
     try:
-        fields = front_matter(path=path)
+        fields = read_skill_front_matter(path=path)
     except ValueError as error:
         return [str(error)]
     found = []
     unknown = set(fields) - SPECIFICATION_FIELDS - CLAUDE_CODE_FIELDS
     if unknown:
         found.append(f"unknown fields: {', '.join(sorted(unknown))}")
-    found += name_errors(name=fields.get("name"), directory=path.parent.name)
-    found += description_errors(description=fields.get("description"))
+    found += check_skill_name(name=fields.get("name"), directory=path.parent.name)
+    found += check_skill_description(description=fields.get("description"))
     return found
 
 
 def main() -> int:
     """Report the errors in each SKILL.md, and fail if there are any."""
     found = [
-        f"{path}: {error}" for path in sys.argv[1:] for error in errors(path=Path(path))
+        f"{path}: {error}"
+        for path in sys.argv[1:]
+        for error in check_skill_front_matter(path=Path(path))
     ]
     for line in found:
         print(line, file=sys.stderr)

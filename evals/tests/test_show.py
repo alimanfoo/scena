@@ -82,6 +82,6 @@ def test_show_reads_through_incomplete_claude_user_entry(*, tmp_path, capsys):
     log = tmp_path / "log.jsonl"
     log.write_text(f'{first}\n{{"type":"user"}}\n{rest}', encoding="utf-8")
 
-    run.show(stream=log)
+    run.show_session_log(stream=log)
 
     assert "Agent | Bash result: before during after\n" in capsys.readouterr().out

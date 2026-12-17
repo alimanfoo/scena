@@ -5,12 +5,14 @@ from lxml import etree
 UTF8_REQUIRED = "Prompt must be encoded in UTF-8 without a byte order mark"
 
 
-def parser() -> etree.XMLParser:
+def create_prompt_xml_parser() -> etree.XMLParser:
     """Keep literal XML and prevent entity expansion and network reads."""
     return etree.XMLParser(resolve_entities=False, no_network=True, strip_cdata=False)
 
 
-def parse(*, source: bytes, xml_parser: etree.XMLParser) -> tuple[etree._Element, str]:
+def parse_prompt_xml(
+    *, source: bytes, xml_parser: etree.XMLParser
+) -> tuple[etree._Element, str]:
     """Return the root and original text of a Scena XML document."""
     try:
         text = source.decode("utf-8")
