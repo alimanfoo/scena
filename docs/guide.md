@@ -247,6 +247,25 @@ about income:
   `<exit/>` ends the whole task from inside the call. Nobody asks about
   your parents. The handbag can remain in the cloakroom.
 
+## Holmes meets Watson
+
+Sherlock Holmes first meets Dr Watson in Arthur Conan Doyle's
+[_A Study in Scarlet_](https://www.gutenberg.org/ebooks/244) (1887). You
+play Watson. Introduce yourself and give Holmes something to infer from
+your account.
+
+```xml
+--8<-- "holmes-watson.scena.xml"
+```
+
+### [`<think>`](spec.md#think)
+
+[Play Holmes meets Watson](examples/holmes-watson.scena.xml){download="holmes-watson.scena.xml"}
+and reply “I'm an army surgeon, back in England after being wounded at
+Maiwand.” Holmes uses `<think>` to work out where you served from the
+account alone. The deliberation uses no tool calls or messages. The
+following `<say>` gives the deduction and explains the clues.
+
 ## The meeting above Magrathea
 
 In Douglas Adams's _The Hitchhiker's Guide to the Galaxy_, a whale and a
@@ -257,16 +276,6 @@ scene gives the agent the job of taking the minutes.
 ```xml
 --8<-- "magrathea.scena.xml"
 ```
-
-### [`<think>`](spec.md#think)
-
-```xml
---8<-- "magrathea.scena.xml:8:11"
-```
-
-Before drafting either contribution, the agent considers what each
-character knows about the situation. This deliberation uses no tool
-calls or messages. The work that follows can draw on it.
 
 ### [`<parallel>`](spec.md#parallel)
 
