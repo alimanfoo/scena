@@ -121,6 +121,22 @@ The enduring documents are true.
   the same change.
 - **Check:** review.
 
+#### True names
+
+- Name a function or method with a verb for what it does, such as
+  `find_included_prompts`. Apply this to test helpers too.
+- Name a test helper that builds data with `compose_`, and one that
+  builds an object with behaviour of its own with `create_`.
+- Name a boolean or predicate for the question it answers, such as
+  `is_active`, `has_errors` or `can_read`.
+- Name a fixture with a noun phrase for what the test receives.
+- Name an exported class or function so that its name says what it is
+  when imported bare. A method's receiver supplies that context.
+
+- **Measure:** names in the code that break these conventions.
+- **Bar:** zero.
+- **Check:** review.
+
 ### Consistency
 
 #### One vocabulary
