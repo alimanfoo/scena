@@ -3,6 +3,33 @@
 Each release of Scena, newest first, with what it changed for a user.
 [Releasing](releasing.md) gives the rules for versions.
 
+## 0.15.1 (2026-12-18)
+
+Scena is now installed from the `alimanfoo` marketplace in
+[alimanfoo/marketplace](https://github.com/alimanfoo/marketplace), which
+also lists dream and be, and its install ID is `scena@alimanfoo`.
+Scena's own marketplace, `scena`, is gone, so `scena@scena` receives no
+further releases. To move, remove the old marketplace, then add the new
+one and install from it:
+
+```sh
+claude plugin marketplace remove scena
+claude plugin marketplace add alimanfoo/marketplace
+claude plugin install scena@alimanfoo
+```
+
+Under Codex, remove the plugin before its marketplace:
+
+```sh
+codex plugin remove scena@scena
+codex plugin marketplace remove scena
+codex plugin marketplace add alimanfoo/marketplace
+codex plugin add scena@alimanfoo
+```
+
+The language, the skills and `scena-lang` are unchanged.
+([#267](https://github.com/alimanfoo/scena/pull/267))
+
 ## 0.15.0 (2026-12-17)
 
 This release adds four things to the language. A `think` element asks
