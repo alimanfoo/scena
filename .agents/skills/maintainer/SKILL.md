@@ -84,9 +84,6 @@ commit once its checks pass:
 - **Claude models.** The Claude recipes name aliases, such as `opus` and
   `sonnet`, which follow the newest models by themselves. Change them
   only when Claude Code drops or renames an alias.
-- **Local install.** Run `uv tool upgrade dreamcatcher`, and tell me
-  when it moves to a new version, because a running daemon keeps the old
-  one until I restart it.
 
 ### Cut a release
 
