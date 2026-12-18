@@ -127,7 +127,7 @@ repos:
       # Claude Code's validator checks each manifest, but passes a skill whose
       # front matter does not parse, so validate-skills checks the skills.
       - id: validate-plugin
-        name: validate the plugin and marketplace manifests
+        name: validate the plugin manifest
         entry: claude plugin validate .
         language: node
         additional_dependencies: ["@anthropic-ai/claude-code@2.1.336"]
@@ -140,8 +140,8 @@ repos:
         additional_dependencies: ["pyyaml==6.0.4"]
         files: (^|/)SKILL\.md$
       - id: check-release
-        name: check that the plugin, marketplace, changelog and package versions agree
+        name: check that the plugin, changelog and package versions agree
         entry: python scripts/check_release.py
         language: python
-        files: ^(\.claude-plugin/(plugin|marketplace)\.json|docs/changelog\.md|pyproject\.toml|uv\.lock)$
+        files: ^(\.claude-plugin/plugin\.json|docs/changelog\.md|pyproject\.toml|uv\.lock)$
         pass_filenames: false
