@@ -31,8 +31,7 @@
       Add the newest section to docs/changelog.md with the version and
       date. Describe the changes for users, name each language change,
       and link each change to its PR. Set the plugin and package
-      versions and the marketplace ref, and run `uv lock`, as specified
-      in `docs/releasing.md`.
+      versions, and run `uv lock`, as specified in `docs/releasing.md`.
     </do>
     <if>
       <test>The chosen version is a minor or major release.</test>
@@ -174,6 +173,16 @@
       Publish the GitHub release from the pushed tag, using the tag as
       the title and the new changelog section in a file as its notes.
     </do>
+    <do>
+      Clone alimanfoo/marketplace into a temporary directory. As the
+      section "Pinning a release" in its README describes, open a pull
+      request there that sets scena's `sha` to the commit of the pushed
+      tag, and wait for its checks to finish.
+    </do>
+    <assert>
+      The checks passed for the head of the hub pull request.
+    </assert>
+    <do>Merge the hub pull request with a merge commit.</do>
     <if>
       <test>The chosen version is a minor or major release.</test>
       <for-each>
@@ -189,7 +198,10 @@
         </if>
       </for-each>
     </if>
-    <say>Give the maintainer the published release link.</say>
+    <say>
+      Give the maintainer the links to the published release and the
+      merged hub pull request.
+    </say>
   </routine>
 
   <routine name="ask">

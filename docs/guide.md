@@ -8,15 +8,15 @@ agent.
 For **Claude Code**, run:
 
 ```sh
-claude plugin marketplace add alimanfoo/scena
-claude plugin install scena@scena
+claude plugin marketplace add alimanfoo/marketplace
+claude plugin install scena@alimanfoo
 ```
 
 For **Codex**, run:
 
 ```sh
-codex plugin marketplace add alimanfoo/scena
-codex plugin add scena@scena
+codex plugin marketplace add alimanfoo/marketplace
+codex plugin add scena@alimanfoo
 ```
 
 To check a prompt you wrote or edited, enter

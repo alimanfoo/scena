@@ -93,9 +93,10 @@ writable cache in a sandbox without access to the persistent tool
 directory. Package metadata in `pyproject.toml` pins the build and
 runtime dependencies.
 
-`.claude-plugin/marketplace.json` lists the plugin, so that it can be
-installed from this repository, and names the tag of its latest release,
-as [releasing](releasing.md) describes.
+The `alimanfoo` marketplace in
+[alimanfoo/marketplace](https://github.com/alimanfoo/marketplace) lists
+the plugin, pinned to the commit of its latest release, as
+[releasing](releasing.md) describes.
 
 ## Tests and evals
 

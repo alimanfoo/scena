@@ -103,8 +103,9 @@ skills may use Bash under Claude Code. Under Codex their sandbox allows
 network access and writes to uv's cache.
 
 Under Codex, the plugin is installed in a temporary Codex home, from a
-marketplace that holds a copy of the plugin in this working tree, since
-the repository's marketplace names a release. The home holds a copy of
+marketplace named `scena` that the runner writes there, since Codex
+installs a plugin only from a marketplace. The marketplace holds a copy
+of the plugin in this working tree. The home holds a copy of
 the user's `auth.json`, and a configuration that sets the model, the
 reasoning effort and the sandbox, and is deleted after the evals. Codex's
 output omits some tool calls, so each session's log, from the home, is
@@ -396,13 +397,8 @@ def install_codex_plugin(*, config: str) -> Generator[dict[str, str]]:
                 marketplace / relative,
                 ignore=shutil.ignore_patterns("__pycache__"),
             )
-        marketplace_manifest = Path(".claude-plugin/marketplace.json")
-        manifest = json.loads(
-            (REPOSITORY / marketplace_manifest).read_text(encoding="utf-8")
-        )
-        for entry in manifest["plugins"]:
-            entry["source"] = "./"
-        (marketplace / marketplace_manifest).write_text(
+        manifest = {"name": "scena", "plugins": [{"name": "scena", "source": "./"}]}
+        (marketplace / ".claude-plugin/marketplace.json").write_text(
             json.dumps(manifest), encoding="utf-8"
         )
         env = {**os.environ, "CODEX_HOME": home}
