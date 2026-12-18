@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "scena-lang"
-version = "0.15.0"
+version = "0.15.1"
 description = "Check and format Scena prompts"
 readme = "README.md"
 license = "MIT"
