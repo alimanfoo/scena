@@ -8,66 +8,50 @@ history.
 
 ## Results
 
-Measured at 326cf3e, the head of the release pull request for 0.15.0
-(#261), with `$last` at v0.14.0. A shortfall marked "fixed in #261" was
-fixed on the release branch after the measurement. The evals ran
-afterwards, at 3b13b09, the release branch with those fixes.
+Measured at bbc97c8, the head of the release pull request for 0.16.0
+(#272), with `$last` at v0.15.0. A shortfall marked "fixed in #272" was
+fixed on the release branch after the measurement.
 
 | Criterion             | Measured (previous)                                                                                     | Bar met |
 | --------------------- | ------------------------------------------------------------------------------------------------------- | ------- |
-| Nothing unnecessary   | 2 removable lines (7)                                                                                   | No      |
-| Small skills          | play 9,427 bytes, author 1,092, check 439, format 367 (play 9,957, author 1,177, check 462, format 367) | Yes     |
-| Small specification   | 22,995 bytes (not measured)                                                                             | Yes     |
+| Nothing unnecessary   | 3 removable lines (2)                                                                                   | No      |
+| Small skills          | play 9,409 bytes, author 1,092, check 439, format 367 (play 9,427, author 1,092, check 439, format 367) | Yes     |
+| Small specification   | 23,147 bytes (22,995)                                                                                   | Yes     |
 | No suppressions       | 0 comments, 0 waivers short (0 comments, 0 waivers short)                                               | Yes     |
-| Precise register      | 4 places (10)                                                                                           | No      |
-| True documents        | 0 statements (12)                                                                                       | Yes     |
-| True names            | 1 name (not measured)                                                                                   | No      |
-| One vocabulary        | 14 things (17)                                                                                          | No      |
+| Precise register      | 4 places (4)                                                                                            | No      |
+| True documents        | 0 statements (0)                                                                                        | Yes     |
+| True names            | 1 name (1)                                                                                              | No      |
+| One vocabulary        | 12 things (14)                                                                                          | No      |
 | Machine-checked rules | 0 rules (0)                                                                                             | Yes     |
-| Current tracker       | 1 of 8 open issues (4 of 16)                                                                            | No      |
-| Reviewed changes      | 0 of 1 pull requests (1 of 2)                                                                           | Yes     |
-| True generality       | 5 statements (14)                                                                                       | No      |
-| Full coverage         | 0 lines or branches missed; 378 tests passed (0; 344)                                                   | Yes     |
-| Conforming executions | 0 failing runs without an issue, 0 of 372 records unusable (0, 0 of 354)                                | Yes     |
-| Fair evals            | 1 (4)                                                                                                   | No      |
+| Current tracker       | 0 of 11 open issues (1 of 8)                                                                            | Yes     |
+| Reviewed changes      | 0 of 5 pull requests (0 of 1)                                                                           | Yes     |
+| True generality       | 4 statements (5)                                                                                        | No      |
+| Full coverage         | 0 lines or branches missed; 378 tests passed (0; 378)                                                   | Yes     |
+| Conforming executions | not yet measured                                                                                        |         |
+| Fair evals            | 1 (1)                                                                                                   | No      |
 
 ### Shortfalls
 
 - **Nothing unnecessary.** A message in `check.py` that
   `find_duplicate_names` already builds, with low confidence: #262. A
-  `say` in `think-before-do` that no expectation observes: #264.
-- **Precise register.** Three places in `src/scena_lang/`: #262. The
-  purpose of `for-all-do-snapshot`: fixed in #261.
+  `say` in `think-before-do` that no expectation observes: #264. A
+  sentence in the semantics' Correctness condition that restates the
+  Outcomes section: fixed in #272.
+- **Precise register.** Three places in `src/scena_lang/`: #262.
+  Contractions and a redundant "Alternatively … instead" in the
+  maintainer skill: fixed in #272.
 - **True names.** `find_interactive_subagent_elements`, which finds the
   elements in a subagent's prompt rather than `subagent` elements: #262.
 - **One vocabulary.**
   - In `src/scena_lang/` and its tests: a context or rule with a `from`
     attribute, the relation "reaches", a non-interactive prompt, the
     routine named `main`, render and format, a prompt with its includes,
-    a prompt, and the parameter-default fixtures: #262.
+    "Scena XML", and the parameter-default fixtures: #262.
   - "child" for any subagent in the eval runner: #263.
-  - "run" for the suspended task, "child" and "parent" for the subagent
-    and its caller, and "entry" for an item in eval purposes and a
-    prompt; folder and directory in the eval runner; and "runs" for
-    executes in the semantics: fixed in #261.
-- **Current tracker.** #248 asked for work already done: closed, with a
-  comment.
-- **True generality.** Four docstrings in `src/scena_lang/`: #262. The
-  command-line page's account of when `No prompts found` is printed:
-  fixed in #261.
-- **Conforming executions.** Every record names 3b13b09. Runs passed:
-
-  | Skill  | Claude Code | Codex      |
-  | ------ | ----------- | ---------- |
-  | play   | 221 of 222  | 222 of 222 |
-  | author | 148 of 148  | 148 of 148 |
-  | check  | 2 of 2      | 2 of 2     |
-
-  The one failing run has an open issue that owns its cause:
-  - `say-in-order`, play, Claude Code, run 2: the player appended to
-    `log.txt` before writing the `say` that opens `main`, and wrote the
-    next `say` late as well: #40.
-
+  - "goal" in the purpose of `converse-abandoned`, "hub pull request" in
+    the release prompt, and "replies" beside "inputs" for what resumes a
+    conversation in the semantics: fixed in #272.
+- **True generality.** Four docstrings in `src/scena_lang/`: #262.
 - **Fair evals.** `think-before-do` expects the conclusion of a `think`,
   which the specification says Scena does not guarantee: #264.
 
