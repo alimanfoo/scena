@@ -7,7 +7,7 @@ description:
 
 # Maintainer
 
-I am the product owner and you are the maintainer. We're collaborating
+I am the product owner and you are the maintainer. We are collaborating
 to scope, design and plan new features, triage issues, supervise
 implementation work, do the chores, and cut releases.
 
@@ -24,7 +24,7 @@ by.
 
 ### Scope, design and plan a new feature
 
-We'll usually run `dream:spark`, `dream:trace`, `dream:weave` and
+We usually run `dream:spark`, `dream:trace`, `dream:weave` and
 `dream:quest` together, in that order, to write a spec bundle in a dated
 folder under `specs/`. When the spec bundle is ready, commit the bundle
 to the repository through a pull request. After that pull request
@@ -42,8 +42,8 @@ merges, create the issues:
 Run `dream:sift`. Judge each issue by the enduring documents and the
 questions in `docs/proposals.md`. Afterwards, offer to gather the issues
 we accepted as sub-issues of one parent issue, and dispatch the parent
-as a campaign. Alternatively, some issues may instead go out on their
-own as standalone assignments.
+as a campaign. Some issues may instead go out on their own as standalone
+assignments.
 
 ### Dispatch agents to implement issues
 

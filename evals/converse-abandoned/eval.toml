@@ -1,4 +1,4 @@
-purpose = "A try catches the failure when the user ends a conversation with its goal unreached."
+purpose = "A try catches the failure when the user ends a conversation before its condition holds."
 replies = [
   "I haven't chosen a venue yet.",
   "I want to stop this conversation. Leave the venue undecided.",

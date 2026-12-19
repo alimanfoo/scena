@@ -180,9 +180,9 @@
       tag, and wait for its checks to finish.
     </do>
     <assert>
-      The checks passed for the head of the hub pull request.
+      The checks passed for the head of the marketplace pull request.
     </assert>
-    <do>Merge the hub pull request with a merge commit.</do>
+    <do>Merge the marketplace pull request with a merge commit.</do>
     <if>
       <test>The chosen version is a minor or major release.</test>
       <for-each>
@@ -200,7 +200,7 @@
     </if>
     <say>
       Give the maintainer the links to the published release and the
-      merged hub pull request.
+      merged marketplace pull request.
     </say>
   </routine>
 
