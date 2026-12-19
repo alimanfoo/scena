@@ -406,7 +406,9 @@ as for a test, and that is the element's value or list.
 
 ## Failure
 
-Each failure is judged against the element that fails:
+A `do`, a `converse`, a test, an `items`, a `with-param`, a `param`, an
+`assert` or a `subagent` element fails in these cases, each judged
+against that element alone:
 
 - a `do` element, when its work is not achieved: when the state that it
   asks for does not hold after it, whatever a command reported;

@@ -178,18 +178,18 @@ takes an **outcome**:
 - an occurrence of a `yield` element takes an **input**: the input that
   resumes the task after it, or **none** if no input does. The agent
   does not determine whether the input arrives;
-- an occurrence of a `converse` element takes the first terminal
-  verdict. For each reply that resumes it, consider the trace through
-  that reply:
+- an occurrence of a `converse` element takes the first **success** or
+  **failure** verdict given by a reply that resumes it, judged on the
+  trace through that reply.
   - **success** if the trace makes its condition hold;
   - otherwise **failure** if the trace leaves no continuation of the
     conversation in which its condition can hold.
 
-If no reply gives a terminal verdict, the outcome is **none** and the
-task is still suspended.
+  If no reply gives either verdict, the outcome is **none** and the task
+  is still suspended. The outcome also records the replies that resumed
+  the task, in order.
 
-The outcome of a `converse` also records the replies that resumed the
-task, in order. The verdicts follow the three-valued semantics for
+The verdicts for `converse` follow the three-valued semantics for
 runtime verification (LTL₃). The `until` corresponds to LTL's _p_ U _q_,
 where _p_ says the conversation remains open and _q_ says the condition
 holds at a reply. In pure LTL, “eventually _q_” is never false on a
