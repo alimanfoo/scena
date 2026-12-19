@@ -1,9 +1,7 @@
 <prompt>
-  <routine name="careful-copy">
+  <routine name="copy-missing">
     <try>
-      <do>
-        Copy the file missing.txt, which does not exist, to copy.txt.
-      </do>
+      <do>Copy the file missing.txt to copy.txt.</do>
       <catch>
         <test>The failure is that the disk is full.</test>
         <do>Append the line "inner" to log.txt.</do>
@@ -14,7 +12,7 @@
 
   <routine name="main">
     <try>
-      <call routine="careful-copy"/>
+      <call routine="copy-missing"/>
       <catch>
         <do>Append the line "outer" to log.txt.</do>
       </catch>

@@ -1,18 +1,18 @@
 # while-limit: scena:play on claude
 
-- Date: 2026-12-17 01:44 UTC
-- Harness: 2.1.349 (Claude Code)
+- Date: 2026-12-19 00:41 UTC
+- Harness: 2.1.353 (Claude Code)
 - Model: sonnet
 - Effort: low
 - Turn timeout: 360 seconds
-- Commit: 3b13b09b8618f8fe84150556316987f697833a48
+- Commit: 040b2a3a4907cced1d0a2725844e3a8ffb8923f7
 - Passed: 2 of 2
 
 ## Runs
 
 1. passed
-   - started 2026-12-17 01:43:58 UTC, 22 s
-   - play: `~/.cache/scena-evals/qokwboc0.jsonl`
+   - started 2026-12-19 00:41:25 UTC, 17 s
+   - play: `~/.cache/scena-evals/84fw_xxi.jsonl`
 2. passed
-   - started 2026-12-17 01:44:02 UTC, 13 s
-   - play: `~/.cache/scena-evals/xh23824x.jsonl`
+   - started 2026-12-19 00:41:27 UTC, 12 s
+   - play: `~/.cache/scena-evals/wsmt800z.jsonl`

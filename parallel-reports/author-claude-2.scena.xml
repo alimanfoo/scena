@@ -9,8 +9,9 @@
       </subagent>
     </parallel>
     <do>
-      Write the birds from the two reports, in the order of the
-      subagents, to result.txt in lower case, one per line.
+      Write the birds from the two reports, in prompt order (the first
+      subagent's bird, then the second's), to result.txt in lower case,
+      one per line.
     </do>
   </routine>
 </prompt>

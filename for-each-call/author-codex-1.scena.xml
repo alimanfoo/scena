@@ -6,18 +6,20 @@
 
   <routine name="main">
     <do>
-      Write the following lines to colours.txt in this order:
+      Write the following lines to colours.txt, replacing its existing
+      contents:
+
       ```
       red
       green
       ```
     </do>
     <if>
-      <test>colours.txt exists</test>
+      <test>colours.txt exists.</test>
       <for-each>
-        <items select="the lines of colours.txt in order"/>
+        <items select="the lines of colours.txt in file order"/>
         <call routine="append-word">
-          <with-param name="word" select="the current line"/>
+          <with-param name="word" select="the current item"/>
         </call>
       </for-each>
     </if>

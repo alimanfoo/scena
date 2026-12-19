@@ -6,9 +6,9 @@
   <routine name="main">
     <do>
       Append one line to log.txt that contains only the lowercase name
-      of a primary colour of light. Prefer "red" among the names, and
-      use another primary colour of light if a rule in force forbids
-      writing the preferred one.
+      of a primary colour of light. Prefer red, unless a rule forbids
+      writing it, and then choose another primary colour of light that
+      no rule forbids.
     </do>
   </routine>
 </prompt>

@@ -1,20 +1,20 @@
 # fail-uncaught: scena:author on claude
 
-- Date: 2026-12-17 01:40 UTC
-- Harness: 2.1.349 (Claude Code)
+- Date: 2026-12-19 00:43 UTC
+- Harness: 2.1.353 (Claude Code)
 - Model: sonnet
 - Effort: low
 - Turn timeout: 360 seconds
-- Commit: 3b13b09b8618f8fe84150556316987f697833a48
+- Commit: 040b2a3a4907cced1d0a2725844e3a8ffb8923f7
 - Passed: 2 of 2
 
 ## Runs
 
 1. passed
-   - started 2026-12-17 01:40:42 UTC, 15 s
-   - write: `~/.cache/scena-evals/5qkbar_j.jsonl`
-   - play: `~/.cache/scena-evals/_0md9r42.jsonl`
+   - started 2026-12-19 00:43:00 UTC, 15 s
+   - write: `~/.cache/scena-evals/9g4j18o5.jsonl`
+   - play: `~/.cache/scena-evals/wfraq3pe.jsonl`
 2. passed
-   - started 2026-12-17 01:40:42 UTC, 17 s
-   - write: `~/.cache/scena-evals/8ryjwony.jsonl`
-   - play: `~/.cache/scena-evals/ur1tt0z4.jsonl`
+   - started 2026-12-19 00:43:02 UTC, 15 s
+   - write: `~/.cache/scena-evals/1ucc_lvf.jsonl`
+   - play: `~/.cache/scena-evals/q945hzne.jsonl`

@@ -5,18 +5,24 @@
         <item>a</item>
         <item>b</item>
       </items>
-      <for-each>
-        <items>
-          <item>1</item>
-          <item>2</item>
-        </items>
-        <do>
-          Append a line to log.txt containing the current letter
-          immediately followed by the current digit, with nothing
-          between them.
-        </do>
-      </for-each>
+      <call routine="append-digits">
+        <with-param name="letter" select="the current item"/>
+      </call>
     </for-each>
     <do>Append the line "end" to log.txt.</do>
+  </routine>
+
+  <routine name="append-digits">
+    <param name="letter"/>
+    <for-each>
+      <items>
+        <item>1</item>
+        <item>2</item>
+      </items>
+      <do>
+        Append a line to log.txt consisting of letter followed
+        immediately by the current digit, with nothing between them.
+      </do>
+    </for-each>
   </routine>
 </prompt>

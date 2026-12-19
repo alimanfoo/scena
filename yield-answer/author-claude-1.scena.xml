@@ -2,9 +2,7 @@
   <routine name="main">
     <do>Append the line "asked" to log.txt.</do>
     <say>Ask the user which colour to record.</say>
-    <converse>
-      <goal>The user has replied with a colour.</goal>
-    </converse>
+    <yield/>
     <do>
       Append the colour that the user replied with to log.txt, as a line
       of its own.

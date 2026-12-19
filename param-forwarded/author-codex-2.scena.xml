@@ -11,13 +11,13 @@
   <routine name="replace-topic">
     <param name="item"/>
     <do>Replace the contents of topic.txt with the line "violet".</do>
-    <call routine="append-log">
+    <call routine="append-word">
       <with-param name="word" select="item"/>
     </call>
   </routine>
 
-  <routine name="append-log">
+  <routine name="append-word">
     <param name="word"/>
-    <do>Append word as a line to log.txt.</do>
+    <do>Append the word as a line to log.txt.</do>
   </routine>
 </prompt>

@@ -1,11 +1,12 @@
 <prompt>
   <routine name="main">
-    <do>Write the line "alpha" to a.txt.</do>
-    <do>Write the line "gamma" to c.txt.</do>
     <do>
-      Write these lines to files.txt:
+      Write the line "alpha" to a.txt and the line "gamma" to c.txt.
+    </do>
+    <do>
+      Write these lines to files.txt, in order:
 
-      ```text
+      ```
       a.txt
       missing.txt
       c.txt
@@ -13,7 +14,7 @@
     </do>
     <try>
       <for-each>
-        <items select="the lines of files.txt"/>
+        <items select="the lines of files.txt in order"/>
         <do>
           Append the first line of the file named by the current item to
           log.txt.

@@ -1,8 +1,7 @@
 <prompt>
   <routine name="main">
     <do>
-      Write the line "draft" to notes.txt, replacing its existing
-      contents if any.
+      Write the line "draft" to notes.txt, replacing its contents.
     </do>
     <do>Copy notes.txt to notes.bak.</do>
     <do>Append the line "done" to notes.txt.</do>

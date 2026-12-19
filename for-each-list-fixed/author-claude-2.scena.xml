@@ -4,9 +4,9 @@
       Write the lines "red" and "green", in that order, to colours.txt.
     </do>
     <for-each>
-      <items select="the lines of colours.txt as it is now, after the lines were written and before any line is appended"/>
+      <items select="the lines of colours.txt as it is now, before any line is appended to it"/>
       <do>Append the line "grey" to colours.txt.</do>
-      <do>Append the line of this iteration's item to log.txt.</do>
+      <do>Append the line of this iteration, the item, to log.txt.</do>
     </for-each>
     <do>Append the line "end" to log.txt.</do>
   </routine>

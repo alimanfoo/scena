@@ -4,7 +4,7 @@
       Write the line "amber" to colour.txt, replacing its contents.
     </do>
     <if>
-      <test>colour.txt holds the word "slate"</test>
+      <test>colour.txt holds the word "slate".</test>
       <do>Append the line "match" to log.txt.</do>
     </if>
     <do>Append the line "end" to log.txt.</do>

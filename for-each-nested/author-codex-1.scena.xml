@@ -5,14 +5,14 @@
         <item>a</item>
         <item>b</item>
       </items>
-      <call routine="digits">
+      <call routine="append-digits">
         <with-param name="letter" select="the current item"/>
       </call>
     </for-each>
     <do>Append the line "end" to log.txt.</do>
   </routine>
 
-  <routine name="digits">
+  <routine name="append-digits">
     <param name="letter"/>
     <for-each>
       <items>
@@ -20,8 +20,9 @@
         <item>2</item>
       </items>
       <do>
-        Append a line to log.txt containing letter followed immediately
-        by the current item, with nothing between them.
+        Append a line to log.txt containing the letter parameter
+        immediately followed by the current item, with nothing between
+        them.
       </do>
     </for-each>
   </routine>

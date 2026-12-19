@@ -10,12 +10,12 @@
         <item>58</item>
       </items>
       <subagent from="review.scena.xml">
-        <with-param name="number" select="the current item"/>
+        <with-param name="pr" select="the current item"/>
       </subagent>
     </for-all>
     <do>
       Write the words that the reviews reported to result.txt, in the
-      order of the list 42, 17, 58, one lowercase word per line.
+      order of the list 42, 17, 58, as lowercase words, one per line.
     </do>
   </routine>
 </prompt>

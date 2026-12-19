@@ -1,13 +1,7 @@
 <prompt>
   <routine name="main">
     <do>
-      Write the following lines to colours.txt, replacing its existing
-      contents:
-
-      ```
-      red
-      green
-      ```
+      Write the lines "red" and "green", in that order, to colours.txt.
     </do>
     <for-each>
       <items select="the lines of colours.txt in order"/>

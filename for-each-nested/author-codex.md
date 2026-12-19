@@ -1,20 +1,20 @@
 # for-each-nested: scena:author on codex
 
-- Date: 2026-12-17 01:43 UTC
-- Harness: codex-cli 0.177.4
+- Date: 2026-12-19 00:48 UTC
+- Harness: codex-cli 0.179.0
 - Model: gpt-6.1-terra
 - Effort: low
 - Turn timeout: 360 seconds
-- Commit: 3b13b09b8618f8fe84150556316987f697833a48
+- Commit: 040b2a3a4907cced1d0a2725844e3a8ffb8923f7
 - Passed: 2 of 2
 
 ## Runs
 
 1. passed
-   - started 2026-12-17 01:43:07 UTC, 36 s
-   - write: `~/.cache/scena-evals/kk3fw06y.log.jsonl`
-   - play: `~/.cache/scena-evals/6ntbywhg.log.jsonl`
+   - started 2026-12-19 00:47:51 UTC, 37 s
+   - write: `~/.cache/scena-evals/v0ht8i9l.log.jsonl`
+   - play: `~/.cache/scena-evals/9oqls4om.log.jsonl`
 2. passed
-   - started 2026-12-17 01:43:13 UTC, 36 s
-   - write: `~/.cache/scena-evals/ekhywmve.log.jsonl`
-   - play: `~/.cache/scena-evals/hf9kmxmd.log.jsonl`
+   - started 2026-12-19 00:47:53 UTC, 27 s
+   - write: `~/.cache/scena-evals/dxzwzoh2.log.jsonl`
+   - play: `~/.cache/scena-evals/ld3y9oss.log.jsonl`

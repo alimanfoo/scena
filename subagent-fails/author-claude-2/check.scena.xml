@@ -4,7 +4,8 @@
     <assert>The file ready.txt exists.</assert>
     <do>Append the line "ready" to log.txt.</do>
     <say>
-      That the checks passed and "ready" was appended to log.txt.
+      Report that check completed and that "ready" was appended to
+      log.txt.
     </say>
   </routine>
 </prompt>

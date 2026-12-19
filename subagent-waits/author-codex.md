@@ -1,22 +1,22 @@
 # subagent-waits: scena:author on codex
 
-- Date: 2026-12-17 01:48 UTC
-- Harness: codex-cli 0.177.4
+- Date: 2026-12-19 00:52 UTC
+- Harness: codex-cli 0.179.0
 - Model: gpt-6.1-terra
 - Effort: low
 - Turn timeout: 360 seconds
-- Commit: 3b13b09b8618f8fe84150556316987f697833a48
+- Commit: 040b2a3a4907cced1d0a2725844e3a8ffb8923f7
 - Passed: 2 of 2
 
 ## Runs
 
 1. passed
-   - started 2026-12-17 01:47:43 UTC, 39 s
-   - write: `~/.cache/scena-evals/kqnmkorx.log.jsonl`
-   - play: `~/.cache/scena-evals/uazv6zt8.log.jsonl`
-     - subagent: `~/.cache/scena-evals/uazv6zt8.01a281af-75a2-7e62-b24a-cd263ee84588.log.jsonl`
+   - started 2026-12-19 00:51:23 UTC, 42 s
+   - write: `~/.cache/scena-evals/pd_e4iee.log.jsonl`
+   - play: `~/.cache/scena-evals/fxrmjojj.log.jsonl`
+     - subagent: `~/.cache/scena-evals/fxrmjojj.01a28bc8-9685-7390-8ade-95a0aa045511.log.jsonl`
 2. passed
-   - started 2026-12-17 01:47:46 UTC, 41 s
-   - write: `~/.cache/scena-evals/pt579mpk.log.jsonl`
-   - play: `~/.cache/scena-evals/hdhz16_1.log.jsonl`
-     - subagent: `~/.cache/scena-evals/hdhz16_1.01a281af-892e-7932-bbe6-0814ac1c0344.log.jsonl`
+   - started 2026-12-19 00:51:25 UTC, 34 s
+   - write: `~/.cache/scena-evals/it5bdidz.log.jsonl`
+   - play: `~/.cache/scena-evals/k8mnapyj.log.jsonl`
+     - subagent: `~/.cache/scena-evals/k8mnapyj.01a28bc8-8fd8-7380-b078-61d01e643677.log.jsonl`

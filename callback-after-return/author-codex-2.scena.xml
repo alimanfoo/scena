@@ -1,17 +1,17 @@
 <prompt>
   <routine name="main">
-    <call routine="launch-word"/>
+    <call routine="helper"/>
     <do>Write the line "continued" to continuation.txt.</do>
     <exit/>
   </routine>
 
-  <routine name="launch-word">
+  <routine name="helper">
     <subagent from="word.scena.xml">
       <with-param name="word">wren</with-param>
       <callback>
         <do>
-          Append the reported word in lower case on its own line to
-          log.txt.
+          Append the reported word in lower case to log.txt on its own
+          line.
         </do>
       </callback>
     </subagent>

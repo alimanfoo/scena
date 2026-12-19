@@ -4,11 +4,11 @@
     <yield/>
     <choose>
       <when>
-        <test>The user's reply was teal.</test>
+        <test>The user's reply is teal.</test>
         <do>Append the line "teal" to log.txt.</do>
       </when>
       <when>
-        <test>The user's reply was amber.</test>
+        <test>The user's reply is amber.</test>
         <do>Append the line "amber" to log.txt.</do>
       </when>
       <otherwise>

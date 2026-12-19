@@ -2,7 +2,7 @@
   <routine name="main">
     <do>
       Write the line "amber" to 42.txt, the line "blue" to 17.txt, and
-      the line "coral" to 58.txt, replacing any existing contents.
+      the line "coral" to 58.txt, replacing their contents.
     </do>
     <for-all max-concurrent="2">
       <items>
@@ -11,13 +11,12 @@
         <item>58</item>
       </items>
       <subagent from="review.scena.xml">
-        <with-param name="pr" select="the current item"/>
+        <with-param name="number" select="the current item"/>
       </subagent>
     </for-all>
     <do>
-      Write the words reported by the for-all to result.txt in the
-      reports' list order, one lowercase word per line, replacing any
-      existing contents.
+      Write the words reported by the preceding for-all to result.txt in
+      report order, one lowercase word per line, replacing its contents.
     </do>
   </routine>
 </prompt>

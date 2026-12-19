@@ -2,8 +2,8 @@
   <routine name="main">
     <subagent from="spot.scena.xml"/>
     <do>
-      Append the bird named in the subagent's report to log.txt in
-      lowercase, on a line of its own.
+      Append the bird named in the subagent's report to log.txt in lower
+      case, as a line of its own.
     </do>
   </routine>
 </prompt>

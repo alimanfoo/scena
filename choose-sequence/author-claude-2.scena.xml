@@ -5,34 +5,19 @@
       <when>
         <test>colour.txt holds the word "slate"</test>
         <do>
-          Append these lines to log.txt:
-
-          ```
-          slate
-          grey
-          ```
+          Append the line "slate" then the line "grey" to log.txt.
         </do>
       </when>
       <when>
         <test>colour.txt holds the word "amber"</test>
         <do>
-          Append these lines to log.txt:
-
-          ```
-          amber
-          gold
-          honey
-          ```
+          Append the line "amber", then the line "gold", then the line
+          "honey" to log.txt.
         </do>
       </when>
       <otherwise>
         <do>
-          Append these lines to log.txt:
-
-          ```
-          other
-          none
-          ```
+          Append the line "other" then the line "none" to log.txt.
         </do>
       </otherwise>
     </choose>

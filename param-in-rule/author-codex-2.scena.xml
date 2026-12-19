@@ -1,9 +1,9 @@
 <prompt>
   <routine name="append-colour">
     <do>
-      Append one line to log.txt containing only the lowercase name of a
-      primary colour of light. Prefer "red", then "blue", over other
-      choices.
+      Append one line containing only the lowercase name of a primary
+      colour of light to log.txt. Prefer "red", then "blue", among
+      colours permitted by the rules in force.
     </do>
   </routine>
 

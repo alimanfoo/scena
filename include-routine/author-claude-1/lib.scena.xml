@@ -2,7 +2,8 @@
   <routine name="append-word">
     <param name="word"/>
     <do>
-      Append the word in `word` on a new line at the end of log.txt.
+      Append the word in the parameter word, on a line of its own, to
+      log.txt.
     </do>
   </routine>
 </prompt>

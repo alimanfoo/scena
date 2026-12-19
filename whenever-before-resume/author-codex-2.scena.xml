@@ -6,8 +6,6 @@
 
   <routine name="main">
     <yield/>
-    <do>
-      Append the reply received at the yield as a line to log.txt.
-    </do>
+    <do>Append the reply as a line to log.txt.</do>
   </routine>
 </prompt>

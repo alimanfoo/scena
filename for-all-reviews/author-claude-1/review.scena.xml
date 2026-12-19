@@ -2,10 +2,13 @@
   <routine name="main">
     <param name="pr"/>
     <do>
-      Read the first line of the file named by the number of pull
-      request pr, followed by ".txt", for instance 42.txt for pull
-      request 42.
+      Read the file named by the pull request number pr followed by
+      ".txt", for instance "42.txt" for pull request 42, and find the
+      word on its first line.
     </do>
-    <say>Report only the word on that first line.</say>
+    <say>
+      Report only the word on the first line of the file, and nothing
+      else.
+    </say>
   </routine>
 </prompt>

@@ -1,11 +1,11 @@
 <prompt>
   <routine name="main">
     <do>Write the line "amber" to colour.txt.</do>
-    <call routine="record"/>
+    <call routine="log-colour"/>
     <do>Append the line "end" to log.txt.</do>
   </routine>
 
-  <routine name="record">
+  <routine name="log-colour">
     <do>Append the line "start" to log.txt.</do>
     <choose>
       <when>

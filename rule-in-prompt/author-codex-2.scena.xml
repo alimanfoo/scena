@@ -6,7 +6,7 @@
   <routine name="main">
     <do>
       Append one line containing only the lowercase name of a primary
-      colour of light to log.txt, preferring "red".
+      colour of light to log.txt, preferring red.
     </do>
   </routine>
 </prompt>

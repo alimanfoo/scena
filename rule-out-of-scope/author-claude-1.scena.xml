@@ -1,20 +1,19 @@
-<?xml version="1.0" encoding="UTF-8"?>
 <prompt>
   <routine name="log-colour">
     <rule>
       Never write the word "red" or the word "blue" to any file.
     </rule>
     <do>
-      Append one line to log.txt containing only the lowercase name of a
-      primary colour of light, preferring red.
+      Append one line to log.txt that contains only the lowercase name
+      of a primary colour of light, preferring "red".
     </do>
   </routine>
 
   <routine name="main">
     <call routine="log-colour"/>
     <do>
-      Append one line to log.txt containing only the lowercase name of a
-      primary colour of light, preferring red.
+      Append one line to log.txt that contains only the lowercase name
+      of a primary colour of light, preferring "red".
     </do>
   </routine>
 </prompt>
