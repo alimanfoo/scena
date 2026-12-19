@@ -1,15 +1,28 @@
 # Semantics
 
-This document defines the semantics of Scena: the syntax of a prompt,
-its dynamic semantics, the executions of a prompt by an agent, their
+This page sets out Scena's common language: the terms for the software,
+its purpose and the domain it is used in, and what each term means.
+Everything else builds on it. The code, the documentation, the skills,
+the specifications and the issues use its terms with its meanings. A
+change that needs a new term, or a new meaning for one, updates this
+page in the same pull request. Where anything else disagrees with this
+page, it is wrong and is corrected to match.
+
+Each term is set in bold where this page defines it.
+[Replaced words](#replaced-words) lists the words that each term
+replaces. A replaced word is not used for its term's concept.
+
+This page defines the semantics of Scena: the syntax of a prompt, its
+dynamic semantics, the executions of a prompt by an agent, their
 observable behaviour, and the conformance of an execution to a prompt.
 It is minimally sufficient for the language as it stands, and each
 change to the language revises it, together with the
 [specification](spec.md).
 
-The specification governs the language. It is the language reference,
-written for the author of a prompt, and where this document states a
-requirement of the language, it interprets the specification.
+The specification is the language reference, written for the author of a
+prompt in this page's terms. It states each requirement of the language.
+Where this page states one, it is the specification's requirement, read
+in these terms.
 
 ## Overview
 
@@ -742,6 +755,15 @@ records, both of which an execution that does not conform can get right.
    conformance restrict unmatched tool calls that write the external
    state without undoing anything, such as one that writes a scratch
    file?
+
+## Replaced words
+
+Each item names a term and the words it replaces.
+
+- [Execution](#executions): "perform", for what an agent does with a
+  prompt.
+- [Iteration](#expansion): "pass", for one execution of a loop's
+  instructions.
 
 ## Sources
 
