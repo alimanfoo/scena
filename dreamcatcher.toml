@@ -10,7 +10,7 @@ effort = "high"
 prompt = "$dream:smith GH{issue}"
 model = "gpt-6.2-sol"
 effort = "high"
-config = { model_context_window = 1000000, model_auto_compact_token_limit = 900000 }
+config = { model_context_window = 872000, model_auto_compact_token_limit = 784800 }
 
 [[assignment]]
 label = "agent-assignment-easy"
@@ -37,7 +37,7 @@ effort = "high"
 prompt = "$dream:big GH{issue}"
 model = "gpt-6.2-sol"
 effort = "high"
-config = { model_context_window = 1000000, model_auto_compact_token_limit = 900000 }
+config = { model_context_window = 872000, model_auto_compact_token_limit = 784800 }
 
 [[conversation]]
 label = "agent-conversation"
