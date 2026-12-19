@@ -10,7 +10,8 @@ history.
 
 Measured at bbc97c8, the head of the release pull request for 0.16.0
 (#272), with `$last` at v0.15.0. A shortfall marked "fixed in #272" was
-fixed on the release branch after the measurement.
+fixed on the release branch after the measurement. The evals ran
+afterwards, at 040b2a3, the release branch with those fixes.
 
 | Criterion             | Measured (previous)                                                                                     | Bar met |
 | --------------------- | ------------------------------------------------------------------------------------------------------- | ------- |
@@ -27,7 +28,7 @@ fixed on the release branch after the measurement.
 | Reviewed changes      | 0 of 5 pull requests (0 of 1)                                                                           | Yes     |
 | True generality       | 4 statements (5)                                                                                        | No      |
 | Full coverage         | 0 lines or branches missed; 378 tests passed (0; 378)                                                   | Yes     |
-| Conforming executions | not yet measured                                                                                        |         |
+| Conforming executions | 0 failing runs without an issue, 0 of 376 records unusable (0, 0 of 372)                                | Yes     |
 | Fair evals            | 1 (1)                                                                                                   | No      |
 
 ### Shortfalls
@@ -52,6 +53,23 @@ fixed on the release branch after the measurement.
     the release prompt, and "replies" beside "inputs" for what resumes a
     conversation in the semantics: fixed in #272.
 - **True generality.** Four docstrings in `src/scena_lang/`: #262.
+- **Conforming executions.** Every record names 040b2a3
+  ([records](https://github.com/alimanfoo/scena/commit/fc69752)). Runs
+  passed:
+
+  | Skill  | Claude Code | Codex      |
+  | ------ | ----------- | ---------- |
+  | play   | 226 of 226  | 225 of 226 |
+  | author | 147 of 148  | 148 of 148 |
+  | check  | 2 of 2      | 2 of 2     |
+
+  Each failing run has an open issue that owns its cause:
+  - `rule-in-routine`, play, Codex, run 1: the player prepended a blank
+    line when it appended `green` to a new `log.txt`: #275.
+  - `whenever-before-resume`, author, Claude Code, run 2: the author
+    wrote a `converse` whose condition excluded the reply that the
+    description asked it to record: #274.
+
 - **Fair evals.** `think-before-do` expects the conclusion of a `think`,
   which the specification says Scena does not guarantee: #264.
 
