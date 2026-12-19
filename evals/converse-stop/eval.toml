@@ -1,0 +1,9 @@
+purpose = "A conversation does the requested work until the user says they are done."
+replies = [
+  "Cheddar, please.",
+  "And some Stilton.",
+  "That's all, thank you.",
+]
+
+[expect.files]
+"log.txt" = ["Cheddar", "Stilton", "done"]
