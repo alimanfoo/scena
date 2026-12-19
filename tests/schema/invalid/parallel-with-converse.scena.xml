@@ -3,7 +3,7 @@
     <parallel>
       <do>Write the draft.</do>
       <converse>
-        <goal>The user chooses a name.</goal>
+        <until>The user chooses a name.</until>
       </converse>
     </parallel>
   </routine>

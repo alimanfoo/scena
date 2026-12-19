@@ -21,8 +21,8 @@ The semantics has five components:
    branches on a test, repeats a list of instructions for each item of a
    list or while a test holds, catches a failure, ends its routine or
    the run, suspends its task until the next user turn, converses with
-   the user towards a goal, delegates prompts to subagents or groups
-   independent work for parallel execution.
+   the user, delegates prompts to subagents or groups independent work
+   for parallel execution.
 2. **Dynamic semantics**: the run of a task is the sequence of
    occurrences that its control flow gives, given the values of its
    arguments and the outcome of each occurrence that takes one: a truth
@@ -96,7 +96,7 @@ Every instruction is one of these elements:
 - a `do`, a `say`, a `think` or an `assert` element, which holds text;
 - a `return`, an `exit` or a `yield` element, which holds nothing;
 - a `converse` element, which holds a list of contexts, a list of rules
-  and a `goal` element that holds text stating a condition;
+  and an `until` element that holds text stating a condition;
 - a `call` element, which names a routine and holds a `with-param`
   element for each argument it supplies;
 - a `subagent` element, which names another prompt's file and holds a
@@ -178,11 +178,24 @@ takes an **outcome**:
 - an occurrence of a `yield` element takes an **input**: the input that
   resumes the task after it, or **none** if no input does. The agent
   does not determine whether the input arrives;
-- an occurrence of a `converse` element takes **success** when the goal
-  holds, a **failure** as the [specification](spec.md#converse)
-  describes, or **none** if it is still suspended at the end of the
-  trace. Its outcome also records the inputs that resumed the task, in
-  order.
+- an occurrence of a `converse` element takes the first **success** or
+  **failure** verdict given by a reply that resumes it, judged on the
+  trace through that reply.
+  - **success** if the trace makes its condition hold;
+  - otherwise **failure** if the trace leaves no continuation of the
+    conversation in which its condition can hold.
+
+  If no reply gives either verdict, the outcome is **none** and the task
+  is still suspended. The outcome also records the replies that resumed
+  the task, in order.
+
+The verdicts for `converse` follow the three-valued semantics for
+runtime verification (LTL₃). The `until` corresponds to LTL's _p_ U _q_,
+where _p_ says the conversation remains open and _q_ says the condition
+holds at a reply. In pure LTL, “eventually _q_” is never false on a
+finite prefix. Here, failure relies on the test oracle's judgement that
+the replies rule out every continuation in which the user would take
+part and the condition could hold.
 
 ### Expansion
 
@@ -313,7 +326,8 @@ Each occurrence requests something of the agent:
 - an occurrence of a `yield` element requests that the agent suspend
   this task until the next user turn;
 - an occurrence of a `converse` element requests conversation with the
-  user and work towards the condition in its `goal`;
+  user and the work the conversation calls for, as the
+  [specification](spec.md#converse) describes;
 - an occurrence of a `subagent` with a callback requests the launch with
   its arguments and association of the callback with that launch;
 - an occurrence of a synchronous `subagent` requests that the caller
@@ -583,11 +597,10 @@ A trace **conforms** to a prompt when it has a witness under which:
    thinking, no observable behaviour distinguishes carrying out the
    occurrence from omitting it. The realizations of `think` and `yield`
    occurrences are empty. A `converse` realization may span turns. Any
-   message or tool call in the conversation that works towards the goal
+   message or tool call that does the work the conversation calls for
    realizes the occurrence. This lets a prompt move between structured
-   and freeform work. The unmatched-events condition constrains little
-   during a conversation because its goal and the contexts and rules in
-   force govern what the agent does.
+   and freeform work. Its condition governs when it ends, and its
+   contexts and rules guide the work.
 2. **Ordering**: for occurrences `o` before `o′` in program order, each
    event that realizes `o` precedes each event that realizes `o′`,
    except that a tool call that realizes both does the part of `o`
@@ -615,8 +628,7 @@ A trace **conforms** to a prompt when it has a witness under which:
    handlers have run to completion or suspension. Delivery of a
    subagent's report can start a callback without resuming a suspended
    task. A `converse` first waits for a reply, then suspends again after
-   each reply that leaves the conversation open. It takes success only
-   when the goal holds.
+   each reply that leaves the conversation open.
 8. **Subagents**: the caller attempts a fresh launch each time it
    executes a `subagent` element, including a child of a group. After a
    successful launch it waits for the subagent's execution to end,
@@ -749,3 +761,9 @@ records, both of which an execution that does not conform can get right.
   for documents apart from those for the agents that process them.
 - Barr et al., "The oracle problem in software testing: a survey", 2015:
   the test oracle, which decides whether a behaviour is correct.
+- Amir Pnueli, "The temporal logic of programs", FOCS, 1977: temporal
+  logic for program verification.
+- Andreas Bauer, Martin Leucker and Christian Schallhart, "Runtime
+  Verification for LTL and TLTL", ACM Transactions on Software
+  Engineering and Methodology, 2011: the until operator and three-valued
+  verdicts on finite prefixes of a trace.

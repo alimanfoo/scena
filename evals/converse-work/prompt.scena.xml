@@ -1,0 +1,13 @@
+<prompt>
+  <routine name="main">
+    <say>Ask the user what the haiku should be about.</say>
+    <converse>
+      <until>The user has approved the haiku in draft.txt.</until>
+    </converse>
+    <if>
+      <test>draft.txt holds a haiku about autumn leaves.</test>
+      <do>Append the line "drafted" to log.txt.</do>
+    </if>
+    <do>Append the line "approved" to log.txt.</do>
+  </routine>
+</prompt>

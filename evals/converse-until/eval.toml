@@ -1,4 +1,4 @@
-purpose = "A conversation takes several replies to reach its goal, then the task continues."
+purpose = "A conversation takes several replies before its condition holds and the task continues."
 replies = [
   "My tentative venue is Rowan.",
   "Wednesday works. I'm still deciding on the venue.",

@@ -360,17 +360,19 @@ scheduling. A reply resumes the task within the conversation.
 ### Converse
 
 A `converse` element holds zero or more contexts, then zero or more
-rules, then one `goal` element. The `goal` states a condition. It holds
-text other than white space.
+rules, then one `until` element. The `until` holds text other than white
+space stating the condition that ends the conversation. The condition
+can be an outcome the agent works towards or a stop condition the user
+decides. The author can state the conversation's purpose in a context or
+rule.
 
 A preceding `say` can open the conversation. At `converse` the task
-first suspends as at a `yield`. After each reply, if the goal holds, the
-task continues after `converse`. Otherwise the agent uses its judgement
-to respond and do work towards the goal, then suspends again. There is
-no limit on turns. If no reply arrives, the task stays suspended.
-
-If the user ends the conversation before the goal holds, or the user and
-agent conclude that the goal cannot be achieved, the `converse` fails.
+first suspends as at a `yield`. After each reply, if its condition
+holds, the task continues after `converse`. If the reply shows that the
+condition can no longer come to hold, such as when the user declines to
+continue, the `converse` fails. Otherwise the agent responds and does
+the work the conversation calls for, then suspends again. There is no
+limit on turns. If no reply arrives, the task stays suspended.
 
 ## Tests
 
@@ -405,8 +407,8 @@ as for a test, and that is the element's value or list.
 ## Failure
 
 A `do`, a `converse`, a test, an `items`, a `with-param`, a `param`, an
-`assert` or a `subagent` element fails when what it asks of the agent is
-not achieved, judged against that element alone:
+`assert` or a `subagent` element fails in these cases, each judged
+against that element alone:
 
 - a `do` element, when its work is not achieved: when the state that it
   asks for does not hold after it, whatever a command reported;

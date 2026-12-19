@@ -1,8 +1,0 @@
-<prompt>
-  <routine name="main">
-    <converse>
-      <goal>The user chooses a name.</goal>
-      <goal>The user chooses a colour.</goal>
-    </converse>
-  </routine>
-</prompt>

@@ -27,7 +27,7 @@ if TYPE_CHECKING:
     from markdown_it.token import Token
 
 WIDTH = 72
-PROSE = {"context", "rule", "do", "say", "think", "assert", "test", "goal"}
+PROSE = {"context", "rule", "do", "say", "think", "assert", "test", "until"}
 ROUTINE_AND_HANDLER_TAGS = {"routine", "whenever"}
 DECLARATION = re.compile(r"\A<\?xml\s.*?\?>", re.DOTALL)
 EXACT_TEXT = re.compile(r'"[^"\n]*"|[<>&]')

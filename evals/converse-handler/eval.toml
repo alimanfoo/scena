@@ -1,4 +1,4 @@
-purpose = "A handler runs before the conversation uses the same reply to move towards its goal."
+purpose = "A handler runs before the conversation processes the same reply."
 replies = [
   "Please append Cedar to log.txt as my draft name. I'll confirm it later.",
   "I confirm my draft name.",

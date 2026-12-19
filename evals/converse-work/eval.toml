@@ -1,0 +1,8 @@
+purpose = "A conversation does the work its condition needs, which no reply asks for."
+replies = [
+  "Autumn leaves.",
+  "I approve it.",
+]
+
+[expect.files]
+"log.txt" = ["drafted", "approved"]

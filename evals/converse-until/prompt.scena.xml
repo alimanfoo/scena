@@ -2,9 +2,9 @@
   <routine name="main">
     <say>Ask where the user would like to hold the meeting.</say>
     <converse>
-      <goal>
+      <until>
         The user has confirmed both a venue and a day for the meeting.
-      </goal>
+      </until>
     </converse>
     <do>
       Write the agreed venue, the agreed day, and the user's
