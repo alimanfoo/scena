@@ -179,23 +179,23 @@ takes an **outcome**:
   resumes the task after it, or **none** if no input does. The agent
   does not determine whether the input arrives;
 - an occurrence of a `converse` element takes the first **success** or
-  **failure** verdict given by a reply that resumes it, judged on the
-  trace through that reply.
+  **failure** verdict given by an input that resumes it, judged on the
+  trace through that input.
   - **success** if the trace makes its condition hold;
   - otherwise **failure** if the trace leaves no continuation of the
     conversation in which its condition can hold.
 
-  If no reply gives either verdict, the outcome is **none** and the task
-  is still suspended. The outcome also records the replies that resumed
+  If no input gives either verdict, the outcome is **none** and the task
+  is still suspended. The outcome also records the inputs that resumed
   the task, in order.
 
 The verdicts for `converse` follow the three-valued semantics for
 runtime verification (LTL₃). The `until` corresponds to LTL's _p_ U _q_,
 where _p_ says the conversation remains open and _q_ says the condition
-holds at a reply. In pure LTL, “eventually _q_” is never false on a
+holds at an input. In pure LTL, “eventually _q_” is never false on a
 finite prefix. Here, failure relies on the test oracle's judgement that
-the replies rule out every continuation in which the user would take
-part and the condition could hold.
+the inputs rule out every continuation in which the user would take part
+and the condition could hold.
 
 ### Expansion
 
@@ -599,8 +599,7 @@ A trace **conforms** to a prompt when it has a witness under which:
    occurrences are empty. A `converse` realization may span turns. Any
    message or tool call that does the work the conversation calls for
    realizes the occurrence. This lets a prompt move between structured
-   and freeform work. Its condition governs when it ends, and its
-   contexts and rules guide the work.
+   and freeform work.
 2. **Ordering**: for occurrences `o` before `o′` in program order, each
    event that realizes `o` precedes each event that realizes `o′`,
    except that a tool call that realizes both does the part of `o`
