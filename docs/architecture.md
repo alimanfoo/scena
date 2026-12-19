@@ -121,8 +121,8 @@ and verifies the reported diagnostic and the prompt's bytes.
 or Codex, using the plugin from the working tree. Claude Code loads it
 from the repository root. Codex installs it from a temporary marketplace
 containing the manifests, skills, specification and package sources.
-Each eval run takes an agent session and its result can vary, so the
-evals run before each minor or major release and stay out of CI.
+Each eval run takes an agent session, and whether it passes can vary, so
+the evals run before each minor or major release and stay out of CI.
 
 The runner saves each eval's record and the author's prompt files and
 referenced text in the `eval-results` worktree. This keeps the records
