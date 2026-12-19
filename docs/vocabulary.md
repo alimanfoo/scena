@@ -7,42 +7,87 @@ the people who use them. Everything else uses these terms with these
 meanings. A change that needs a new term, or a new meaning for one,
 updates this page in the same pull request.
 
-Each term has one entry, and where a field has an established term, the
-entry uses it. Most of Scena's terms are defined elsewhere, mostly in
-[the specification](spec.md) or [the semantics](semantics.md). Each
-section's table lists those terms and links each to its definition,
-which is authoritative. Where the specification and the semantics both
-define a term, the specification governs, and the semantics interprets
-it formally. Each section then defines the terms that are defined
-nowhere else, using only terms that come before them. A term that only
-one file uses can be defined in that file alone, as the semantics
-defines a trace and a witness.
+Each term has one entry, under its own heading, and where a field has an
+established term, the entry uses it. An entry either defines its term or
+links to the definition elsewhere, which is authoritative. Most of
+Scena's terms are defined in [the specification](spec.md) or
+[the semantics](semantics.md). Where both define a term, the
+specification governs, and the semantics interprets it formally. An
+entry that defines its term uses only terms whose entries come before
+it. A term that only one file uses can be defined in that file alone, as
+the semantics defines a trace and a witness.
 
 [Replaced words](#replaced-words) lists the words that each term
 replaces. A replaced word is not used for its term's concept.
 
 ## The harness
 
-| Term           | Defined in                                                                                    |
-| -------------- | --------------------------------------------------------------------------------------------- |
-| agent          | [Execution environment](semantics.md#execution-environment)                                   |
-| model          | [Execution environment](semantics.md#execution-environment)                                   |
-| harness        | [Execution environment](semantics.md#execution-environment)                                   |
-| session        | [Execution environment](semantics.md#execution-environment)                                   |
-| turn           | [Execution environment](semantics.md#execution-environment)                                   |
-| input          | [Execution environment](semantics.md#execution-environment)                                   |
-| response       | [Execution environment](semantics.md#execution-environment)                                   |
-| message        | [Execution environment](semantics.md#execution-environment)                                   |
-| tool call      | [Execution environment](semantics.md#execution-environment)                                   |
-| result         | [Execution environment](semantics.md#execution-environment)                                   |
-| subagent       | [Execution environment](semantics.md#execution-environment)                                   |
-| caller         | [Subagent](spec.md#subagent), and [Execution environment](semantics.md#execution-environment) |
-| transcript     | [Execution environment](semantics.md#execution-environment)                                   |
-| context window | [Execution environment](semantics.md#execution-environment)                                   |
-| external state | [Execution environment](semantics.md#execution-environment)                                   |
-| user           | [Actors](use-cases.md#actors)                                                                 |
+### agent
 
-dream calls a harness an agent harness, and an agent a coding agent.
+Defined in [Execution environment](semantics.md#execution-environment).
+dream calls an agent a coding agent.
+
+### model
+
+Defined in [Execution environment](semantics.md#execution-environment).
+
+### harness
+
+Defined in [Execution environment](semantics.md#execution-environment).
+dream calls a harness an agent harness.
+
+### session
+
+Defined in [Execution environment](semantics.md#execution-environment).
+
+### turn
+
+Defined in [Execution environment](semantics.md#execution-environment).
+
+### input
+
+Defined in [Execution environment](semantics.md#execution-environment).
+
+### response
+
+Defined in [Execution environment](semantics.md#execution-environment).
+
+### message
+
+Defined in [Execution environment](semantics.md#execution-environment).
+
+### tool call
+
+Defined in [Execution environment](semantics.md#execution-environment).
+
+### result
+
+Defined in [Execution environment](semantics.md#execution-environment).
+
+### subagent
+
+Defined in [Execution environment](semantics.md#execution-environment).
+
+### caller
+
+Defined in [Subagent](spec.md#subagent), and formally in
+[Execution environment](semantics.md#execution-environment).
+
+### transcript
+
+Defined in [Execution environment](semantics.md#execution-environment).
+
+### context window
+
+Defined in [Execution environment](semantics.md#execution-environment).
+
+### external state
+
+Defined in [Execution environment](semantics.md#execution-environment).
+
+### user
+
+Defined in [Actors](use-cases.md#actors).
 
 ### user turn
 
@@ -68,52 +113,180 @@ together.
 The specification defines each element, such as `do` or `with-param`, in
 its own section. Prose writes an element's name as code.
 
-| Term                 | Defined in                                                                                                  |
-| -------------------- | ----------------------------------------------------------------------------------------------------------- |
-| prompt               | [Prompts](spec.md#prompts)                                                                                  |
-| prompt file          | [Prompts](spec.md#prompts)                                                                                  |
-| routine named `main` | [Prompts](spec.md#prompts)                                                                                  |
-| argument             | [Prompts](spec.md#prompts)                                                                                  |
-| include              | [Includes](spec.md#includes)                                                                                |
-| handler              | [Handlers](spec.md#handlers)                                                                                |
-| installed            | [Handlers](spec.md#handlers)                                                                                |
-| routine              | [Routines](spec.md#routines)                                                                                |
-| parameter            | [Parameters](spec.md#parameters)                                                                            |
-| default              | [Parameters](spec.md#parameters)                                                                            |
-| instruction          | [Instructions](spec.md#instructions)                                                                        |
-| test                 | [Tests](spec.md#tests)                                                                                      |
-| condition            | [Tests](spec.md#tests)                                                                                      |
-| decide               | [Tests](spec.md#tests)                                                                                      |
-| truth value          | [Outcomes](semantics.md#outcomes)                                                                           |
-| value                | [Values](spec.md#values), and [Run](semantics.md#run)                                                       |
-| literal value        | [Values](spec.md#values), and [Syntax](semantics.md#syntax)                                                 |
-| `select` attribute   | [Values](spec.md#values)                                                                                    |
-| list                 | [Values](spec.md#values), and [Outcomes](semantics.md#outcomes)                                             |
-| item                 | [Values](spec.md#values)                                                                                    |
-| current item         | [For-all](spec.md#for-all)                                                                                  |
-| active               | [For-all](spec.md#for-all)                                                                                  |
-| iteration            | [For-each](spec.md#for-each) and [While](spec.md#while), and [Expansion](semantics.md#expansion)            |
-| catch-all            | [Try](spec.md#try), and [Expansion](semantics.md#expansion)                                                 |
-| context              | [Context](spec.md#context)                                                                                  |
-| rule                 | [Rule](spec.md#rule)                                                                                        |
-| in force             | [Contexts and rules](spec.md#contexts-and-rules), and [Contexts and rules](semantics.md#contexts-and-rules) |
-| synchronous          | [Subagent](spec.md#subagent)                                                                                |
-| report               | [Subagent](spec.md#subagent), and [Outcomes](semantics.md#outcomes)                                         |
-| non-interactive      | [Subagent](spec.md#subagent)                                                                                |
-| callback             | [Callback](spec.md#callback)                                                                                |
-| asynchronous         | [Callback](spec.md#callback)                                                                                |
-| task                 | [Callback](spec.md#callback), and [Run](semantics.md#run)                                                   |
-| body                 | [Callback](spec.md#callback), and [Run](semantics.md#run)                                                   |
-| failure              | [Failure](spec.md#failure)                                                                                  |
-| fail                 | [Failure](spec.md#failure)                                                                                  |
-| propagate            | [Failure](spec.md#failure)                                                                                  |
-| uncaught             | [Failure](spec.md#failure)                                                                                  |
-| valid                | [Syntax](semantics.md#syntax)                                                                               |
+### prompt
 
-### context file and rule file
+Defined in [Prompts](spec.md#prompts).
 
-The text file that a context's or a rule's `from` attribute names, which
-supplies its text.
+### prompt file
+
+Defined in [Prompts](spec.md#prompts).
+
+### routine named `main`
+
+Defined in [Prompts](spec.md#prompts).
+
+### argument
+
+Defined in [Prompts](spec.md#prompts).
+
+### include
+
+Defined in [Includes](spec.md#includes).
+
+### handler
+
+Defined in [Handlers](spec.md#handlers).
+
+### installed
+
+Defined in [Handlers](spec.md#handlers).
+
+### routine
+
+Defined in [Routines](spec.md#routines).
+
+### parameter
+
+Defined in [Parameters](spec.md#parameters).
+
+### default
+
+Defined in [Parameters](spec.md#parameters).
+
+### instruction
+
+Defined in [Instructions](spec.md#instructions).
+
+### test
+
+Defined in [Tests](spec.md#tests).
+
+### condition
+
+Defined in [Tests](spec.md#tests).
+
+### decide
+
+Defined in [Tests](spec.md#tests).
+
+### truth value
+
+Defined in [Outcomes](semantics.md#outcomes).
+
+### value
+
+Defined in [Values](spec.md#values), and formally in
+[Run](semantics.md#run).
+
+### literal value
+
+Defined in [Values](spec.md#values), and formally in
+[Syntax](semantics.md#syntax).
+
+### `select` attribute
+
+Defined in [Values](spec.md#values).
+
+### list
+
+Defined in [Values](spec.md#values), and formally in
+[Outcomes](semantics.md#outcomes).
+
+### item
+
+Defined in [Values](spec.md#values).
+
+### current item
+
+Defined in [For-all](spec.md#for-all).
+
+### active
+
+Defined in [For-all](spec.md#for-all).
+
+### iteration
+
+Defined in [For-each](spec.md#for-each) and [While](spec.md#while), and
+formally in [Expansion](semantics.md#expansion).
+
+### catch-all
+
+Defined in [Try](spec.md#try), and formally in
+[Expansion](semantics.md#expansion).
+
+### context
+
+Defined in [Context](spec.md#context).
+
+### rule
+
+Defined in [Rule](spec.md#rule).
+
+### in force
+
+Defined in [Contexts and rules](spec.md#contexts-and-rules), and
+formally in [Contexts and rules](semantics.md#contexts-and-rules).
+
+### synchronous
+
+Defined in [Subagent](spec.md#subagent).
+
+### report
+
+Defined in [Subagent](spec.md#subagent), and formally in
+[Outcomes](semantics.md#outcomes).
+
+### non-interactive
+
+Defined in [Subagent](spec.md#subagent).
+
+### callback
+
+Defined in [Callback](spec.md#callback).
+
+### asynchronous
+
+Defined in [Callback](spec.md#callback).
+
+### task
+
+Defined in [Callback](spec.md#callback), and formally in
+[Run](semantics.md#run).
+
+### body
+
+Defined in [Callback](spec.md#callback), and formally in
+[Run](semantics.md#run).
+
+### failure
+
+Defined in [Failure](spec.md#failure).
+
+### fail
+
+Defined in [Failure](spec.md#failure).
+
+### propagate
+
+Defined in [Failure](spec.md#failure).
+
+### uncaught
+
+Defined in [Failure](spec.md#failure).
+
+### valid
+
+Defined in [Syntax](semantics.md#syntax).
+
+### context file
+
+The text file that a context's `from` attribute names, which supplies
+the context's text.
+
+### rule file
+
+The text file that a rule's `from` attribute names, which supplies the
+rule's text.
 
 ### document order
 
@@ -145,10 +318,15 @@ holds, or a `for-all`'s `do` or `subagent` for one item of its list.
 Prose about XML says what an element holds. Code that works on XML can
 say child, as lxml does.
 
-### suspend and resume
+### suspend
 
 A task suspends at a `yield` or `converse` element when it stops there
-until a later user turn, whose input resumes it where it stopped.
+until a later user turn.
+
+### resume
+
+The input of a user turn resumes a suspended task when the task
+continues from where it stopped.
 
 ### reply
 
@@ -166,19 +344,38 @@ conversation.
 
 ## Executions
 
-| Term                 | Defined in                            |
-| -------------------- | ------------------------------------- |
-| execution            | [Executions](semantics.md#executions) |
-| subagent's execution | [Executions](semantics.md#executions) |
-| run                  | [Run](semantics.md#run)               |
-| program order        | [Run](semantics.md#run)               |
-| outcome              | [Outcomes](semantics.md#outcomes)     |
-| success              | [Outcomes](semantics.md#outcomes)     |
-| none                 | [Outcomes](semantics.md#outcomes)     |
-| conforms             | [Conditions](semantics.md#conditions) |
+### execution
 
-Run on its own means the run of a task. One attempt at an eval is an
-[eval run](#eval-run).
+Defined in [Executions](semantics.md#executions).
+
+### subagent's execution
+
+Defined in [Executions](semantics.md#executions).
+
+### run
+
+Defined in [Run](semantics.md#run). Run on its own means the run of a
+task. One attempt at an eval is an [eval run](#eval-run).
+
+### program order
+
+Defined in [Run](semantics.md#run).
+
+### outcome
+
+Defined in [Outcomes](semantics.md#outcomes).
+
+### success
+
+Defined in [Outcomes](semantics.md#outcomes).
+
+### none
+
+Defined in [Outcomes](semantics.md#outcomes).
+
+### conforms
+
+Defined in [Conditions](semantics.md#conditions).
 
 ### invocation
 
@@ -191,30 +388,117 @@ The tool call by which a caller starts a subagent to execute a prompt.
 
 ## The tools
 
-| Term                                                         | Defined in                                                         |
-| ------------------------------------------------------------ | ------------------------------------------------------------------ |
-| specification                                                | [Specification](architecture.md#specification)                     |
-| semantics                                                    | [Specification](architecture.md#specification)                     |
-| schema                                                       | [Schema](architecture.md#schema)                                   |
-| checker                                                      | [Checker](architecture.md#checker)                                 |
-| check                                                        | [Checker](architecture.md#checker)                                 |
-| formatter                                                    | [Formatter](architecture.md#formatter)                             |
-| format                                                       | [Formatter](architecture.md#formatter)                             |
-| layout convention                                            | [Formatter](architecture.md#formatter)                             |
-| `scena-lang`                                                 | [Command line and pre-commit hooks](command-line.md)               |
-| the hooks `scena-format` and `scena-check`                   | [Set up pre-commit hooks](command-line.md#set-up-pre-commit-hooks) |
-| the plugin `scena`                                           | [Plugin](architecture.md#plugin)                                   |
-| `scena:author`, `scena:check`, `scena:format`, `scena:play`  | [Plugin](architecture.md#plugin)                                   |
-| eval                                                         | [Tests and evals](architecture.md#tests-and-evals)                 |
-| eval runner                                                  | [Tests and evals](architecture.md#tests-and-evals)                 |
-| eval record                                                  | [Tests and evals](architecture.md#tests-and-evals)                 |
-| release                                                      | [Releasing](releasing.md)                                          |
-| version                                                      | [Versions](releasing.md#versions)                                  |
-| interface                                                    | [Versions](releasing.md#versions)                                  |
-| the standard's terms: criterion, measure, bar, check, review | [Engineering standard](standard.md)                                |
+### specification
 
-In the standard, a check is how a criterion is decided, not what the
-checker does.
+Defined in [Specification](architecture.md#specification).
+
+### semantics
+
+Defined in [Specification](architecture.md#specification).
+
+### vocabulary
+
+This page.
+
+### schema
+
+Defined in [Schema](architecture.md#schema).
+
+### checker
+
+Defined in [Checker](architecture.md#checker).
+
+### check
+
+What the checker does to a prompt, as [Checker](architecture.md#checker)
+describes. In [the standard](standard.md), a check is instead how a
+criterion is decided.
+
+### formatter
+
+Defined in [Formatter](architecture.md#formatter).
+
+### format
+
+Defined in [Formatter](architecture.md#formatter).
+
+### layout convention
+
+Defined in [Formatter](architecture.md#formatter).
+
+### `scena-lang`
+
+Defined in [Command line and pre-commit hooks](command-line.md).
+
+### `scena-format`
+
+Defined in
+[Set up pre-commit hooks](command-line.md#set-up-pre-commit-hooks).
+
+### `scena-check`
+
+Defined in
+[Set up pre-commit hooks](command-line.md#set-up-pre-commit-hooks).
+
+### plugin `scena`
+
+Defined in [Plugin](architecture.md#plugin).
+
+### `scena:author`
+
+Defined in [Plugin](architecture.md#plugin).
+
+### `scena:check`
+
+Defined in [Plugin](architecture.md#plugin).
+
+### `scena:format`
+
+Defined in [Plugin](architecture.md#plugin).
+
+### `scena:play`
+
+Defined in [Plugin](architecture.md#plugin).
+
+### eval
+
+Defined in [Tests and evals](architecture.md#tests-and-evals).
+
+### eval runner
+
+Defined in [Tests and evals](architecture.md#tests-and-evals).
+
+### eval record
+
+Defined in [Tests and evals](architecture.md#tests-and-evals).
+
+### release
+
+Defined in [Releasing](releasing.md).
+
+### version
+
+Defined in [Versions](releasing.md#versions).
+
+### interface
+
+Defined in [Versions](releasing.md#versions).
+
+### criterion
+
+Defined in [the standard](standard.md).
+
+### measure
+
+Defined in [the standard](standard.md).
+
+### bar
+
+Defined in [the standard](standard.md).
+
+### review
+
+Defined in [the standard](standard.md).
 
 ### error
 
@@ -237,16 +521,19 @@ check the eval's prompt, then decides whether the eval passes.
 
 ## The people
 
-| Term                  | Defined in                    |
-| --------------------- | ----------------------------- |
-| developer             | [Actors](use-cases.md#actors) |
-| player                | [Actors](use-cases.md#actors) |
-| the use cases' Author | [Actors](use-cases.md#actors) |
+### developer
+
+Defined in [Actors](use-cases.md#actors).
+
+### player
+
+Defined in [Actors](use-cases.md#actors).
 
 ### author
 
 Whoever writes a prompt, whether a developer or an agent. The use cases'
-Author is an author that is an agent running `scena:author`.
+Author, defined in [Actors](use-cases.md#actors), is an author that is
+an agent running `scena:author`.
 
 ### maintainer
 
