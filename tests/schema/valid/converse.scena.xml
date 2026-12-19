@@ -2,14 +2,14 @@
 <prompt>
   <routine name="main">
     <converse>
-      <goal>The user chooses a name.</goal>
+      <until>The user chooses a name.</until>
     </converse>
     <converse>
       <context>The reader is new to Scena.</context>
       <context from="project.txt"/>
       <rule>Use examples from the reader's project.</rule>
       <rule>Give hints one at a time.</rule>
-      <goal>The reader can explain when a handler runs.</goal>
+      <until>The reader can explain when a handler runs.</until>
     </converse>
   </routine>
 </prompt>

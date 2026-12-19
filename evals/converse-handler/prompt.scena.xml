@@ -13,9 +13,9 @@
         Append the user's draft name to log.txt before responding to the
         reply that gives it.
       </rule>
-      <goal>
+      <until>
         The user has confirmed the draft name recorded in log.txt.
-      </goal>
+      </until>
     </converse>
     <do>Append the line "confirmed" to log.txt.</do>
   </routine>

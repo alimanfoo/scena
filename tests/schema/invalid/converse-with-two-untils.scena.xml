@@ -1,0 +1,8 @@
+<prompt>
+  <routine name="main">
+    <converse>
+      <until>The user chooses a name.</until>
+      <until>The user chooses a colour.</until>
+    </converse>
+  </routine>
+</prompt>

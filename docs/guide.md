@@ -396,6 +396,6 @@ This version keeps the conversation going until you say you're done.
 
 The opening `<say>` still asks which cheese you would like. At
 `<converse>`, the task waits for your next turn. The conversation's
-`<rule>` guides each excuse, and its `<goal>` says when the conversation
-ends. Ask for any number of cheeses, then say “That's all, thank you.”
-The goal holds, so the agent continues to the farewell.
+`<rule>` guides each excuse, and its `<until>` says when the
+conversation ends. Ask for any number of cheeses, then say “That's all,
+thank you.” The condition holds, so the agent continues to the farewell.

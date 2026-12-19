@@ -154,7 +154,7 @@ def find_missing_text(*, root: etree._Element) -> list[CheckError]:
             "think",
             "assert",
             "test",
-            "goal",
+            "until",
             "item",
             "with-param",
         )

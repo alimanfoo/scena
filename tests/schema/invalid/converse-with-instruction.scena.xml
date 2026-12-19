@@ -2,7 +2,7 @@
   <routine name="main">
     <converse>
       <say>Ask what the user wants.</say>
-      <goal>The user chooses a name.</goal>
+      <until>The user chooses a name.</until>
     </converse>
   </routine>
 </prompt>

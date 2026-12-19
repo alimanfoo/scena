@@ -37,7 +37,7 @@ def test_lays_out_nested_instructions_routines_and_handlers(*, tmp_path):
         "<do>Delete the file.</do></if></routine>"
         '<whenever><test>The user agrees.</test><call routine="retry"/></whenever>'
         '<routine name="retry"><converse>'
-        "<goal>The user   chooses a name.</goal></converse></routine></prompt>"
+        "<until>The user   chooses a name.</until></converse></routine></prompt>"
     )
     assert result == dedent("""\
         <prompt>
@@ -56,7 +56,7 @@ def test_lays_out_nested_instructions_routines_and_handlers(*, tmp_path):
 
           <routine name="retry">
             <converse>
-              <goal>The user chooses a name.</goal>
+              <until>The user chooses a name.</until>
             </converse>
           </routine>
         </prompt>

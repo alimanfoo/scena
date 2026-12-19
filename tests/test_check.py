@@ -232,7 +232,7 @@ def test_subagent_prompts_are_non_interactive(*, route, tmp_path, monkeypatch, c
         "interactive.scena.xml": (
             f'  <routine name="{routine}">\n'
             "    <yield/>\n"
-            "    <converse><goal>The user chooses a name.</goal></converse>\n"
+            "    <converse><until>The user chooses a name.</until></converse>\n"
             '    <subagent from="finish.scena.xml">\n'
             "      <callback><say>Report the result.</say></callback>\n"
             "    </subagent>\n"
