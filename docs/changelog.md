@@ -3,6 +3,26 @@
 Each release of Scena, newest first, with what it changed for a user.
 [Releasing](releasing.md) gives the rules for versions.
 
+## 0.16.0 (2026-12-19)
+
+The `goal` element of a `converse` is now `until`, and it states the
+condition that ends the conversation. The condition can be an outcome
+that the agent works towards, such as "The user has approved the haiku",
+or a stop condition that only the user decides, such as "The user
+indicates that they are done". After each reply, the conversation ends
+when its condition holds, and the `converse` fails when the reply shows
+that the condition can no longer come to hold, such as when the user
+declines to continue. Otherwise the agent responds and does the work
+that the conversation calls for. A conversation's purpose can go in a
+`context` or `rule` of the `converse`.
+([#271](https://github.com/alimanfoo/scena/pull/271))
+
+This breaks prompts that use `converse`: replace `<goal>` and `</goal>`
+with `<until>` and `</until>`. The dream plugin's `dream:sift` skill
+uses `converse`, so it needs dream's next release, which comes out
+together with this one. Under Codex, which updates each plugin
+separately, update dream alongside Scena.
+
 ## 0.15.1 (2026-12-18)
 
 Scena is now installed from the `alimanfoo` marketplace in
