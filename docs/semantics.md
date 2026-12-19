@@ -178,12 +178,15 @@ takes an **outcome**:
 - an occurrence of a `yield` element takes an **input**: the input that
   resumes the task after it, or **none** if no input does. The agent
   does not determine whether the input arrives;
-- an occurrence of a `converse` element takes one of these verdicts on
-  the trace, in order of precedence:
-  - **success** when the trace makes its condition hold at a reply;
-  - **failure** when the trace leaves no continuation of the
-    conversation in which its condition can hold;
-  - **none** otherwise, while the task is still suspended.
+- an occurrence of a `converse` element takes the first terminal
+  verdict. For each reply that resumes it, consider the trace through
+  that reply:
+  - **success** if the trace makes its condition hold;
+  - otherwise **failure** if the trace leaves no continuation of the
+    conversation in which its condition can hold.
+
+If no reply gives a terminal verdict, the outcome is **none** and the
+task is still suspended.
 
 The outcome of a `converse` also records the replies that resumed the
 task, in order. The verdicts follow the three-valued semantics for
@@ -192,8 +195,7 @@ where _p_ says the conversation remains open and _q_ says the condition
 holds at a reply. In pure LTL, “eventually _q_” is never false on a
 finite prefix. Here, failure relies on the test oracle's judgement that
 the replies rule out every continuation in which the user would take
-part and the condition could hold. A missing reply leaves the task
-suspended without failing.
+part and the condition could hold.
 
 ### Expansion
 
@@ -760,9 +762,9 @@ records, both of which an execution that does not conform can get right.
   for documents apart from those for the agents that process them.
 - Barr et al., "The oracle problem in software testing: a survey", 2015:
   the test oracle, which decides whether a behaviour is correct.
-- Amir Pnueli, "The temporal logic of programs", FOCS, 1977: linear
-  temporal logic and its until operator.
+- Amir Pnueli, "The temporal logic of programs", FOCS, 1977: temporal
+  logic for program verification.
 - Andreas Bauer, Martin Leucker and Christian Schallhart, "Runtime
   Verification for LTL and TLTL", ACM Transactions on Software
-  Engineering and Methodology, 2011: three-valued verdicts on finite
-  prefixes of a trace.
+  Engineering and Methodology, 2011: the until operator and three-valued
+  verdicts on finite prefixes of a trace.

@@ -4,10 +4,11 @@
     <converse>
       <context>
         You are a cheesemonger. For each cheese the user asks to taste,
-        append its name to log.txt.
+        append its name as written to log.txt.
       </context>
       <until>The user indicates that they are done tasting.</until>
     </converse>
+    <assert>The user has indicated that they are done tasting.</assert>
     <do>Append the line "done" to log.txt.</do>
   </routine>
 </prompt>
