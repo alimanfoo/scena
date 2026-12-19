@@ -141,11 +141,12 @@ The enduring documents are true.
 
 #### One vocabulary
 
-Each thing has one term, and that term is the established one where a
-field has one.
+Each thing has one term, the one that [the vocabulary](vocabulary.md)
+gives it, and that term is the established one where a field has one.
 
-- **Measure:** things named by more than one term, and terms used in
-  place of a field's established term.
+- **Measure:** things named by more than one term, uses of a word that
+  the vocabulary replaces, and terms used in place of a field's
+  established term.
 - **Bar:** zero.
 - **Check:** review.
 
@@ -254,9 +255,11 @@ answer yes to each of these questions.
    it relates to.
 2. **Checks pass.** The hooks and the tests pass, locally and in CI, and
    none is skipped or bypassed.
-3. **Documents still true.** Any enduring document it makes false, it
+3. **Defined words.** Every term it introduces is in the vocabulary, or
+   the vocabulary grew in the same change.
+4. **Documents still true.** Any enduring document it makes false, it
    corrects.
-4. **Replaced things removed.** It removes what it replaces.
+5. **Replaced things removed.** It removes what it replaces.
 
 The description answers each question under a "Definition of done"
 heading, starting with the question's title in bold, not its number, and

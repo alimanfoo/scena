@@ -10,6 +10,8 @@ change to the language revises it, together with the
 The specification governs the language. It is the language reference,
 written for the author of a prompt, and where this document states a
 requirement of the language, it interprets the specification.
+[The vocabulary](vocabulary.md) lists Scena's terms, and links each that
+this document defines to its definition here.
 
 ## Overview
 
@@ -49,10 +51,10 @@ follows:
 - An **agent** is a language model, the **model**, in a **harness**: a
   program, such as Claude Code or Codex, that invokes the model, runs
   the tool calls that the model makes, and returns their results.
-- A **session** is one conversation with an agent. It is a sequence of
-  **turns**, each of which begins with an **input**, such as a request
-  from the user, and ends when the model generates a response without a
-  tool call. A harness can also deliver an input within a turn.
+- A **session** is a sequence of **turns** with an agent, each of which
+  begins with an **input**, such as a request from the user, and ends
+  when the model generates a response without a tool call. A harness can
+  also deliver an input within a turn.
 - A **response** is what the model generates each time the harness
   invokes it. It can hold thinking, text and tool calls. The text of a
   response is a **message**.
@@ -172,7 +174,8 @@ takes an **outcome**:
   launch succeeds; one without a callback takes a **message**: the
   subagent's report;
 - an occurrence of a `parallel` or `for-all` element takes a **list of
-  messages**: the reports of the subagent children, in child order;
+  messages**: the reports of the subagent children, in document or list
+  order;
 - any of these occurrences takes a **failure** instead, when what it
   requests is not achieved;
 - an occurrence of a `yield` element takes an **input**: the input that

@@ -2,17 +2,17 @@
 
 ## Prompts
 
-A prompt is an XML file, which has no document type declaration, and
-whose root element is `prompt`. The file is encoded in UTF-8 without a
-byte order mark. An element that holds no content can hold white space,
-which means nothing. The `prompt` element holds zero or more includes,
-then zero or more contexts, then zero or more rules, then zero or more
-routines and handlers in any order. Each routine has a `name` attribute.
-A name is one of the letters `a` to `z` or `A` to `Z`, followed by any
-number of those letters, the digits `0` to `9` and hyphens, in any
-order. No two routines of a prompt have the same name. By convention, a
-prompt's file name ends in `.scena.xml`, and the prompt has the layout
-that `scena-lang format` gives it.
+A prompt is held in a prompt file: an XML file, which has no document
+type declaration, and whose root element is `prompt`. The file is
+encoded in UTF-8 without a byte order mark. An element that holds no
+content can hold white space, which means nothing. The `prompt` element
+holds zero or more includes, then zero or more contexts, then zero or
+more rules, then zero or more routines and handlers in any order. Each
+routine has a `name` attribute. A name is one of the letters `a` to `z`
+or `A` to `Z`, followed by any number of those letters, the digits `0`
+to `9` and hyphens, in any order. No two routines of a prompt have the
+same name. By convention, a prompt's file name ends in `.scena.xml`, and
+the prompt has the layout that `scena-lang format` gives it.
 
 Executing a prompt installs its handlers and executes its routine named
 `main` if it has one. Any other routine is executed only when called. A
@@ -145,10 +145,10 @@ does not hold.
 ### Call
 
 A `call` element is an instruction whose `routine` attribute names a
-routine of the prompt and whose only children are `with-param` elements.
-Each names one of the routine's parameters in its `name` attribute and
-gives that parameter's value as the section on values describes. The
-names are distinct and cover every parameter with no default. The agent
+routine of the prompt and which holds only `with-param` elements. Each
+names one of the routine's parameters in its `name` attribute and gives
+that parameter's value as the section on values describes. The names are
+distinct and cover every parameter with no default. The agent
 establishes the supplied values in document order in the caller's scope.
 Then it executes the named routine in place of the call, binding its
 parameters as above. No routine calls itself, either directly or through
@@ -176,12 +176,12 @@ applies to every nested subagent's prompt.
 The caller launches a subagent to execute that prompt with those values
 as its arguments. The subagent establishes the defaults for omitted
 parameters when it enters `main`. It starts with nothing of the caller's
-conversation. A subagent without a callback is synchronous. Outside a
-group, the caller waits for a synchronous subagent's execution to end.
-The subagent's last message is its report, which is what the `subagent`
+session. A subagent without a callback is synchronous. Outside a group,
+the caller waits for a synchronous subagent's execution to end. The
+subagent's last message is its report, which is what the `subagent`
 element produced. The text of later instructions can refer to that
-report. Nothing else of the subagent's conversation reaches the caller,
-so, by convention, a prompt that a subagent executes ends with a `say`
+report. Nothing else of the subagent's session reaches the caller, so,
+by convention, a prompt that a subagent executes ends with a `say`
 element that states what its caller needs. What the subagent changes,
 such as files, stays changed.
 

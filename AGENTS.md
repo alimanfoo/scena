@@ -14,12 +14,15 @@
 At the start of every session, read these documents in full:
 
 - [docs/goal.md](docs/goal.md)
+- [docs/vocabulary.md](docs/vocabulary.md)
 - [docs/use-cases.md](docs/use-cases.md)
 - [docs/standard.md](docs/standard.md)
 - [docs/proposals.md](docs/proposals.md)
 - [docs/architecture.md](docs/architecture.md)
 - [docs/semantics.md](docs/semantics.md)
 - [docs/spec.md](docs/spec.md)
+
+Use the vocabulary's terms, with its meanings, and no others.
 
 ## Checks
 

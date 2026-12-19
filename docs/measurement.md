@@ -98,6 +98,11 @@ scope.
   its findings forward from the previous measurement, once they are
   confirmed against the files that changed.
 
+- **One vocabulary.** Also search the files in scope for each word that
+  the vocabulary's [Replaced words](vocabulary.md#replaced-words) lists,
+  and read each hit. A hit is a finding only in the sense that the word
+  replaced.
+
 - **Small skills.** Take each skill's size in bytes:
 
   ```sh

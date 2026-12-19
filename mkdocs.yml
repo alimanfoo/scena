@@ -60,6 +60,7 @@ nav:
       - Changelog: changelog.md
   - Development:
       - Goal: goal.md
+      - Vocabulary: vocabulary.md
       - Use cases: use-cases.md
       - Architecture: architecture.md
       - Semantics: semantics.md
