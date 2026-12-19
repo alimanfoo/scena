@@ -21,8 +21,8 @@ The semantics has five components:
    branches on a test, repeats a list of instructions for each item of a
    list or while a test holds, catches a failure, ends its routine or
    the run, suspends its task until the next user turn, converses with
-   the user until a condition holds, delegates prompts to subagents or
-   groups independent work for parallel execution.
+   the user, delegates prompts to subagents or groups independent work
+   for parallel execution.
 2. **Dynamic semantics**: the run of a task is the sequence of
    occurrences that its control flow gives, given the values of its
    arguments and the outcome of each occurrence that takes one: a truth
@@ -628,8 +628,7 @@ A trace **conforms** to a prompt when it has a witness under which:
    handlers have run to completion or suspension. Delivery of a
    subagent's report can start a callback without resuming a suspended
    task. A `converse` first waits for a reply, then suspends again after
-   each reply that leaves the conversation open. Success and failure
-   both require a reply.
+   each reply that leaves the conversation open.
 8. **Subagents**: the caller attempts a fresh launch each time it
    executes a `subagent` element, including a child of a group. After a
    successful launch it waits for the subagent's execution to end,
