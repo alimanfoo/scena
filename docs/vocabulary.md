@@ -7,18 +7,27 @@ the people who use them. Everything else uses these terms with these
 meanings. A change that needs a new term, or a new meaning for one,
 updates this page in the same pull request.
 
-Each term has one entry, under its own heading, and where a field has an
-established term, the entry uses it. An entry either defines its term or
-links to the definition elsewhere, which is authoritative. Most of
-Scena's terms are defined in [the specification](spec.md) or
-[the semantics](semantics.md). Where both define a term, the
-specification governs, and the semantics interprets it formally. An
-entry that defines its term uses only terms whose entries come before
-it. A term that only one file uses can be defined in that file alone, as
-the semantics defines a trace and a witness.
+Each term has one entry, under its own heading. The entry's first
+sentence is the term's definition, or says where the term is defined,
+and any later sentences are notes. A definition says what kind of thing
+the term names and what distinguishes it, can replace the term in a
+sentence, and uses only terms whose entries come before it. Where a
+field has an established term, the entry uses it, and a definition taken
+from elsewhere names its source. A word with two senses has one entry,
+which numbers them. A term's plurals, verb forms and possessives are the
+same term, and there are no other admitted terms.
 
-[Replaced words](#replaced-words) lists the words that each term
-replaces. A replaced word is not used for its term's concept.
+Where an entry says that its term is defined elsewhere, that definition
+is authoritative. Most of these definitions are in
+[the specification](spec.md) or [the semantics](semantics.md). Where
+both define a term, the specification governs, and the semantics
+interprets it formally. A term that only one file uses can be defined in
+that file alone, as the semantics defines a trace and a witness.
+
+[Deprecated terms](#deprecated-terms) lists the words that are not used
+for a term's concept, each with the term to use instead.
+
+[Sources](#sources) names the standards that this page follows.
 
 ## The harness
 
@@ -290,7 +299,8 @@ rule's text.
 
 ### document order
 
-The order in which elements appear in a prompt file.
+The order in which elements appear in a prompt file. Source: XPath 1.0,
+document order.
 
 ### declaration order
 
@@ -313,20 +323,22 @@ A `parallel` or a `for-all` element.
 
 ### child
 
-A piece of work that a group executes: an element that a `parallel`
-holds, or a `for-all`'s `do` or `subagent` for one item of its list.
-Prose about XML says what an element holds. Code that works on XML can
-say child, as lxml does.
+1. A piece of work that a group executes: an element that a `parallel`
+   holds, or a `for-all`'s `do` or `subagent` for one item of its list.
+2. An element that another element holds directly. Source: XML 1.0,
+   child. Prose about a prompt says what an element holds, and keeps
+   child for the first sense. Code that works on XML can use the second,
+   as lxml does.
 
 ### suspend
 
-A task suspends at a `yield` or `converse` element when it stops there
-until a later user turn.
+To stop at a `yield` or `converse` element until a later user turn, as a
+task does.
 
 ### resume
 
-The input of a user turn resumes a suspended task when the task
-continues from where it stopped.
+To make a suspended task continue from where it stopped, as the input of
+a user turn does.
 
 ### reply
 
@@ -334,7 +346,7 @@ An input that resumes a suspended task.
 
 ### ready
 
-A task is ready when it has started and has neither ended nor suspended.
+Said of a task that has started and has neither ended nor suspended.
 
 ### conversation
 
@@ -410,9 +422,9 @@ Defined in [Checker](architecture.md#checker).
 
 ### check
 
-What the checker does to a prompt, as [Checker](architecture.md#checker)
-describes. In [the standard](standard.md), a check is instead how a
-criterion is decided.
+1. What the checker does to a prompt. Defined in
+   [Checker](architecture.md#checker).
+2. How a criterion is decided. Defined in [the standard](standard.md).
 
 ### formatter
 
@@ -540,32 +552,64 @@ an agent running `scena:author`.
 The person responsible for the repository, who decides what it accepts
 and when it is released.
 
-## Replaced words
+## Deprecated terms
 
-Each item names a word, the sense in which it is replaced, and the term
-that replaces it, with the release that replaced it where there was one.
+Each item names a word, the sense in which it is deprecated, and the
+term to use instead, with the release that deprecated it where there was
+one.
 
 - "perform", for what an agent does with a prompt or an instruction:
-  execute (0.2.0).
-- "pass", for one execution of a loop's instructions: iteration (0.8.0).
-- "goal", for what ends a `converse`: the condition that its `until`
-  states (0.16.0).
+  [execute](#execution) (0.2.0).
+- "pass", for one execution of a loop's instructions:
+  [iteration](#iteration) (0.8.0).
+- "goal", for what ends a `converse`: the [condition](#condition) that
+  its `until` states (0.16.0).
 - "hub pull request": marketplace pull request (0.16.0).
-- "conversation", for a session: session.
+- "conversation", for a session: [session](#session).
 - "scoped" and "file-backed", for a context or rule with a `from`
-  attribute: a context or rule with a `from` attribute, or its context
-  file or rule file.
+  attribute: a context or rule with a `from` attribute, or its
+  [context file](#context-file) or [rule file](#rule-file).
 - "leads to", for a prompt that an include or a `subagent` element
   reaches: reaches.
-- "unit", for a prompt and the prompts that it includes: prompt.
-- "Scena XML" and "Scena XML document": prompt file.
-- "render" and "show", for a diagnostic: format.
-- "entry point" and "initial routine": routine named `main`.
-- "child", for any subagent: subagent.
-- "child order": document order or list order.
-- "test", as a verb for what the agent does with a test: decide.
-- "evaluate", for a value or a list: establish.
-- "finding", for an error: error.
-- "canonical layout": layout convention.
-- "run" on its own, for an eval run: eval run.
-- "outcome", for an eval run: whether the eval passes.
+- "unit", for a prompt and the prompts that it includes:
+  [prompt](#prompt).
+- "Scena XML" and "Scena XML document": [prompt file](#prompt-file).
+- "render" and "show", for a diagnostic: [format](#format).
+- "entry point" and "initial routine":
+  [routine named `main`](#routine-named-main).
+- "child", for any subagent: [subagent](#subagent).
+- "child order": [document order](#document-order) or
+  [list order](#list-order).
+- "test", as a verb for what the agent does with a test:
+  [decide](#decide).
+- "evaluate", for a value or a list: [establish](#establish).
+- "finding", for an error: [error](#error).
+- "canonical layout": [layout convention](#layout-convention).
+- "run" on its own, for an eval run: [eval run](#eval-run).
+- "outcome", for an eval run: whether the [eval run](#eval-run) passes.
+
+## Sources
+
+- ISO 704:2022, _Terminology work — Principles and methods_: one term
+  for each concept and one concept for each term, definitions that give
+  a broader kind and what distinguishes the term from it, that can
+  replace the term, that are not circular, and that use only terms
+  defined before them.
+- ISO 10241-1:2011, _Terminological entries in standards — Part 1:
+  General requirements and examples of presentation_: an entry's parts,
+  which are its term, its definition, its notes and its source, and the
+  status of a term as preferred, admitted or deprecated.
+- ISO 1087:2019, _Terminology work and terminology science —
+  Vocabulary_: the terms that this page uses for itself, such as
+  deprecated term, admitted term and homonymy.
+- _Extensible Markup Language (XML) 1.0_, Fifth Edition, and _XML Path
+  Language (XPath) 1.0_: the established terms for XML, among them
+  element, attribute, child and document order.
+- ISO/IEC/IEEE 24765:2017, _Systems and software engineering —
+  Vocabulary_: the established terms of software engineering.
+- ASD-STE100, _Simplified Technical English_: one meaning for each word,
+  a list of the words not to use, each with the word to use instead, and
+  a search for those words.
+- Eric Evans, _Domain-Driven Design_, Addison-Wesley, 2003: a ubiquitous
+  language, which the code shares with the documents and the
+  conversations about them.

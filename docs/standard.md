@@ -144,8 +144,8 @@ The enduring documents are true.
 Each thing has one term, the one that [the vocabulary](vocabulary.md)
 gives it, and that term is the established one where a field has one.
 
-- **Measure:** things named by more than one term, uses of a word that
-  the vocabulary replaces, and terms used in place of a field's
+- **Measure:** things named by more than one term, uses of a term that
+  the vocabulary deprecates, and terms used in place of a field's
   established term.
 - **Bar:** zero.
 - **Check:** review.
