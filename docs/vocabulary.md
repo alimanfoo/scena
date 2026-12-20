@@ -24,6 +24,11 @@ both define a term, the specification governs, and the semantics
 interprets it formally. A term that only one file uses can be defined in
 that file alone, as the semantics defines a trace and a witness.
 
+A term has an entry if its meaning is particular to Scena, or if a term
+of Scena's could be mistaken for it. The terms of the engineering around
+Scena, which other projects share, such as criterion, release and
+maintainer, have no entry.
+
 [Deprecated terms](#deprecated-terms) lists the words that are not used
 for a term's concept, each with the term to use instead.
 
@@ -168,7 +173,8 @@ Defined in [Instructions](spec.md#instructions).
 
 ### test
 
-Defined in [Tests](spec.md#tests).
+Defined in [Tests](spec.md#tests). The repository's tests, which the
+engineering standard and `AGENTS.md` mention, are another sense.
 
 ### condition
 
@@ -422,9 +428,9 @@ Defined in [Checker](architecture.md#checker).
 
 ### check
 
-1. What the checker does to a prompt. Defined in
-   [Checker](architecture.md#checker).
-2. How a criterion is decided. Defined in [the standard](standard.md).
+Defined in [Checker](architecture.md#checker), as what the checker does
+to a prompt. The engineering standard also says check, for how a
+criterion is decided, which is another sense.
 
 ### formatter
 
@@ -484,33 +490,9 @@ Defined in [Tests and evals](architecture.md#tests-and-evals).
 
 Defined in [Tests and evals](architecture.md#tests-and-evals).
 
-### release
-
-Defined in [Releasing](releasing.md).
-
-### version
-
-Defined in [Versions](releasing.md#versions).
-
 ### interface
 
 Defined in [Versions](releasing.md#versions).
-
-### criterion
-
-Defined in [the standard](standard.md).
-
-### measure
-
-Defined in [the standard](standard.md).
-
-### bar
-
-Defined in [the standard](standard.md).
-
-### review
-
-Defined in [the standard](standard.md).
 
 ### error
 
@@ -547,11 +529,6 @@ Whoever writes a prompt, whether a developer or an agent. The use cases'
 Author, defined in [Actors](use-cases.md#actors), is an author that is
 an agent running `scena:author`.
 
-### maintainer
-
-The person responsible for the repository, who decides what it accepts
-and when it is released.
-
 ## Deprecated terms
 
 Each item names a word, the sense in which it is deprecated, and the
@@ -564,7 +541,6 @@ one.
   [iteration](#iteration) (0.8.0).
 - "goal", for what ends a `converse`: the [condition](#condition) that
   its `until` states (0.16.0).
-- "hub pull request": marketplace pull request (0.16.0).
 - "conversation", for a session: [session](#session).
 - "scoped" and "file-backed", for a context or rule with a `from`
   attribute: a context or rule with a `from` attribute, or its
