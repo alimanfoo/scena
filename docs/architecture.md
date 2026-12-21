@@ -21,11 +21,12 @@ is the only definition of the language: the schema and the checker
 implement its syntax and its requirements, and `scena:author` reads it
 rather than restating it.
 
-[`docs/semantics.md`](semantics.md) defines the semantics in whose terms
-the specification is written: the dynamic semantics of a prompt, its
-executions, and when an execution conforms to it. It is minimally
-sufficient for the language as it stands, so a change to the language
-revises the specification and the semantics together.
+[`docs/semantics.md`](semantics.md) defines the execution environment
+and the formal model that interprets the specification: the dynamic
+semantics of a prompt, its executions, and when an execution conforms to
+it. It is minimally sufficient for the language as it stands, so a
+change to the language revises the specification and the semantics
+together.
 
 The specification is a language reference for the author of a prompt.
 The player gets any instructions it needs beyond the prompt from

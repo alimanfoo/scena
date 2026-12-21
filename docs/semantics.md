@@ -9,9 +9,10 @@ change to the language revises it, together with the
 
 The specification governs the language. It is the language reference,
 written for the author of a prompt, and where this document states a
-requirement of the language, it interprets the specification.
-[The vocabulary](vocabulary.md) lists Scena's terms, and links each that
-this document defines to its definition here.
+requirement of the language, it interprets the specification. This
+document uses the terms of the language as the specification defines
+them. It defines, in bold, only the terms of the execution environment
+and of its formal model.
 
 ## Overview
 
@@ -61,9 +62,9 @@ follows:
 - A **tool call** requests that the harness run a tool, such as one that
   runs a command or edits a file, and the harness returns a **result**.
 - A **subagent** is an agent that the harness starts in a session of its
-  own at a tool call from another agent, its **caller**. The harness
-  returns the subagent's report to the caller's session as the result of
-  a tool call or as an input within or at the start of a turn.
+  own at a tool call from its caller, which is another agent. The
+  harness returns the subagent's report to the caller's session as the
+  result of a tool call or as an input within or at the start of a turn.
 - The **transcript** of a session is the harness's log of the session's
   inputs, the messages and tool calls of the model's responses, and the
   results of the tool calls.
@@ -90,8 +91,8 @@ The abstract syntax of a prompt is a list of contexts, a list of rules
 and lists of routines and handlers. A handler holds a test and a list of
 instructions. A routine has a name, a list of parameters, each with a
 name and an optional default, a list of contexts, a list of rules and a
-list of instructions. A context is a `context` element, and a rule a
-`rule` element, each of which holds text.
+list of instructions. A `context` element and a `rule` element each hold
+text.
 
 Every instruction is one of these elements:
 
@@ -120,7 +121,7 @@ Every instruction is one of these elements:
   `catch` elements, each with a list of instructions, of which all but
   the last have a test, and the last may.
 
-A test is a `test` element, which holds text.
+A `test` element holds text.
 
 A `with-param` element and a `param` element with a default each hold
 either a value, which is text, or a `select` attribute, which holds
@@ -149,8 +150,8 @@ The static semantics of a prompt is the properties that the
 specification requires of it, such as that no two routines have the same
 name, that no routine calls itself, and that no prompt executes itself
 as a subagent. A subagent's prompt must be
-[non-interactive](spec.md#subagent). A prompt that meets all these
-requirements is **valid**, and the checker decides validity.
+[non-interactive](spec.md#subagent). The checker decides whether a
+prompt meets all these requirements, and so whether it is valid.
 
 The dynamic semantics is defined only for valid prompts, and the
 semantics places no requirement on the execution of any other prompt.
@@ -166,31 +167,31 @@ takes an **outcome**:
 
 - an occurrence of a test takes a **truth value**: true if its condition
   holds, and false if it does not;
-- an occurrence of an `items` element takes a **list**: the finite
-  sequence of items that the text of its `select` attribute describes;
+- an occurrence of an `items` element takes a list: the finite sequence
+  of items that the text of its `select` attribute describes;
 - an occurrence of a `do`, a `with-param`, a `param` or an `assert`
   takes **success**: that what it requests is achieved;
 - an occurrence of a `subagent` with a callback takes success when the
-  launch succeeds; one without a callback takes a **message**: the
+  launch succeeds; one without a callback takes a message: the
   subagent's report;
-- an occurrence of a `parallel` or `for-all` element takes a **list of
-  messages**: the reports of the subagent children, in document or list
+- an occurrence of a `parallel` or `for-all` element takes a list of
+  messages: the reports of the subagent children, in document or list
   order;
-- any of these occurrences takes a **failure** instead, when what it
+- any of these occurrences takes a failure instead, when what it
   requests is not achieved;
-- an occurrence of a `yield` element takes an **input**: the input that
+- an occurrence of a `yield` element takes an input: the input that
   resumes the task after it, or **none** if no input does. The agent
   does not determine whether the input arrives;
-- an occurrence of a `converse` element takes the first **success** or
-  **failure** verdict given by an input that resumes it, judged on the
-  trace through that input.
-  - **success** if the trace makes its condition hold;
-  - otherwise **failure** if the trace leaves no continuation of the
+- an occurrence of a `converse` element takes the first success or
+  failure verdict given by an input that resumes it, judged on the trace
+  through that input.
+  - success if the trace makes its condition hold;
+  - otherwise failure if the trace leaves no continuation of the
     conversation in which its condition can hold.
 
-  If no input gives either verdict, the outcome is **none** and the task
-  is still suspended. The outcome also records the inputs that resumed
-  the task, in order.
+  If no input gives either verdict, the outcome is none and the task is
+  still suspended. The outcome also records the inputs that resumed the
+  task, in order.
 
 The verdicts for `converse` follow the three-valued semantics for
 runtime verification (LTL₃). The `until` corresponds to LTL's _p_ U _q_,
@@ -225,7 +226,7 @@ sequence of its instructions, in order, with:
   if there is one;
 - each `for-each` element replaced by its `items` element, then, for
   each item of its list, in order, the expansion of its instructions, an
-  **iteration** for that item;
+  iteration for that item;
 - each `while` element replaced by its test, then, if the test's truth
   value is true, the expansion of its instructions, an iteration,
   followed, if its limit is greater than 1, by the replacement of the
@@ -234,8 +235,7 @@ sequence of its instructions, in order, with:
   then, if that expansion fails, the tests of its `catch` elements, in
   order, up to and including the first whose truth value is true, then
   the expansion of the instructions of that `catch` element, or, if
-  there is none, of the `catch` element with no test, the **catch-all**,
-  if there is one;
+  there is none, of the catch-all, if there is one;
 - each literal `with-param` or `items` element replaced by nothing,
   since the prompt gives its value or its list;
 - each `return` or `exit` element replaced by nothing, the expansion
@@ -243,16 +243,16 @@ sequence of its instructions, in order, with:
 - each `yield` or `converse` element kept, and, if its outcome is none,
   the expansion ending after it, as below.
 
-An expansion **fails** where an occurrence in it takes a failure: it
-ends at that occurrence, and so does the expansion of each element and
-routine that holds it, which fails too. A `try` element is the
-exception: when the expansion of its instructions fails, its own
-expansion continues with its `catch` elements, as above. The `catch`
-element whose instructions are expanded is **selected**. The `try`
-element's expansion then fails if a test of its `catch` elements takes a
-failure, if no `catch` element is selected, or if the expansion of the
-selected one's instructions fails. A `try` element does not catch a
-failure in its own `catch` elements.
+An expansion fails where an occurrence in it takes a failure: it ends at
+that occurrence, and so does the expansion of each element and routine
+that holds it, which fails too. A `try` element is the exception: when
+the expansion of its instructions fails, its own expansion continues
+with its `catch` elements, as above. The `catch` element whose
+instructions are expanded is **selected**. The `try` element's expansion
+then fails if a test of its `catch` elements takes a failure, if no
+`catch` element is selected, or if the expansion of the selected one's
+instructions fails. A `try` element does not catch a failure in its own
+`catch` elements.
 
 A `return` ends the innermost routine call in this task, or its
 outermost body if there is no such call. An `exit`, or a `yield` or
@@ -275,16 +275,14 @@ finitely many outcomes.
 
 ### Run
 
-Program order is local to a **task**, which has its own expansion and
-call stack. The instructions that a task starts with are its body: those
-of `main`, of a handler after its test, or of a callback. The initial
-task starts in `main`. A successful launch with a callback associates
-the callback body with that launch. Delivery of the subagent's report
-starts a task whose run is the expansion of that body and whose input is
-that report. A subagent that ends without a report supplies notice of
-the missing report instead. A failed launch creates no task. Each
-callback starts once, after the subagent ends. There is no further
-ordering between its run and other ready tasks.
+Program order is local to a task, which has its own expansion and call
+stack. The initial task starts in `main`. A successful launch with a
+callback associates the callback body with that launch. Delivery of the
+subagent's report starts a task whose run is the expansion of that body
+and whose input is that report. A subagent that ends without a report
+supplies notice of the missing report instead. A failed launch creates
+no task. Each callback starts once, after the subagent ends. There is no
+further ordering between its run and other ready tasks.
 
 A subsequent user input beginning a turn requests one test occurrence
 per installed `whenever`, in declaration order. For each true outcome,
@@ -301,11 +299,11 @@ the turn needs a later turn to resume from that suspension.
 Given a request allowed by the specification and a sequence of outcomes,
 the **run** of the initial task is the expansion of the prompt's routine
 named `main`, or the empty sequence if it has no such routine. The run
-**fails** if that expansion fails, and its failing occurrence is then
-that expansion's. Each element of the run is an **occurrence** of a
-`do`, a `say`, a `think`, an `assert`, a `with-param`, a `param`, a
-`test`, an `items`, a `yield`, a `converse`, a `subagent`, a `parallel`
-or a `for-all` element. The order of the run is **program order**.
+fails if that expansion fails, and its failing occurrence is then that
+expansion's. Each element of the run is an **occurrence** of a `do`, a
+`say`, a `think`, an `assert`, a `with-param`, a `param`, a `test`, an
+`items`, a `yield`, a `converse`, a `subagent`, a `parallel` or a
+`for-all` element. The order of the run is **program order**.
 
 Each occurrence requests something of the agent:
 
@@ -346,8 +344,7 @@ Each occurrence requests something of the agent:
   empty list requests no work.
 
 A group attempts all children in document or list order, starting the
-next child before waiting whenever capacity permits. A child is active
-from the start of its work until it succeeds or fails. An explicit
+next child before waiting whenever capacity permits. An explicit
 `max-concurrent` bounds active children of that occurrence. Every child
 that starts must finish before the occurrence completes.
 
@@ -372,12 +369,12 @@ failed child's position and reason, and its item for a `for-all`. A
 failure of an argument, which precedes the group occurrence, propagates
 by the ordinary expansion rule.
 
-The **value** of a `with-param` element or a `param` default is the
-value that it holds, if it is literal, and otherwise what the text of
-its `select` attribute refers to when its occurrence is realized. The
-list of an `items` element is the list that it holds, if it is literal,
-and otherwise its occurrence's outcome. The outcome that an occurrence
-takes from the sequence is the occurrence's outcome.
+The value of a `with-param` element or a `param` default is the value
+that it holds, if it is literal, and otherwise what the text of its
+`select` attribute refers to when its occurrence is realized. The list
+of an `items` element is the list that it holds, if it is literal, and
+otherwise its occurrence's outcome. The outcome that an occurrence takes
+from the sequence is the occurrence's outcome.
 
 ### Parameters and items
 
@@ -404,7 +401,7 @@ parameter.
 ### Contexts and rules
 
 Contexts and rules add no occurrence to the run. The contexts and rules
-of a routine are **in force** for each occurrence in an expansion of the
+of a routine are in force for each occurrence in an expansion of the
 routine, including the expansions of the routines that it calls: for the
 **dynamic extent** of the routine's execution. Those of the prompt are
 in force for every occurrence. A `converse` adds its contexts and rules
@@ -435,8 +432,8 @@ place.
 
 ## Executions
 
-An **execution** begins with the input that requests the prompt and
-gives its arguments. With installed handlers the execution lasts for the
+An execution begins with the input that requests the prompt and gives
+its arguments. With installed handlers the execution lasts for the
 session. Otherwise it ends when all tasks and pending callbacks finish
 or the session ends, whichever comes first. A task may span turns. A
 subagent report can arrive in the current turn or start a later one.
