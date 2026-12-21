@@ -22,8 +22,6 @@ At the start of every session, read these documents in full:
 - [docs/semantics.md](docs/semantics.md)
 - [docs/spec.md](docs/spec.md)
 
-Use the vocabulary's terms, with its meanings, and no others.
-
 ## Checks
 
 At the start of every session, install the pre-commit hooks:
