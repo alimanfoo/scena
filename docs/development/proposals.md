@@ -6,8 +6,9 @@ conversation. Each proposal answers the questions below. A proposal
 whose answer to any of them counts against it needs a strong reason to
 go ahead.
 
-1. **Purpose.** How does it serve [Scena's goal](goal.md)? It is weighed
-   against the whole project, not only the issue at hand.
+1. **Purpose.** How does it serve [Scena's purpose](purpose.md), and
+   does it fit what [the product](product.md) is? It is weighed against
+   the whole project, not only the issue at hand.
 2. **Value.** What problem does it solve, and who has met it? A problem
    that nobody has met is not yet a reason.
 3. **Evidence.** What shows that the problem is real and that the change
