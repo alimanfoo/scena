@@ -40,8 +40,8 @@ towards the standard. Meeting the criteria is.
 ## Criteria
 
 The criteria are grouped by the [principle](principles.md) that they
-serve, with correctness as a group of its own. Naturalness guides
-choices, and no criterion measures it.
+serve, except those under Correctness, which is not a principle. No
+criterion measures naturalness.
 
 Each criterion opens with its statement, then gives its **measure**,
 what is read; its **bar**, what value passes; and its **check**, hooks,

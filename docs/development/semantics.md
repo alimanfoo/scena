@@ -725,7 +725,7 @@ that probability, through a proxy: they test what the external state
 holds after an execution, and some of the events that its harness
 records, both of which an execution that does not conform can get right.
 
-## Design rules
+## Designing the language
 
 1. **Define each construct in these terms**: its syntax and what makes
    it valid, what it contributes to the run, and what conformance
