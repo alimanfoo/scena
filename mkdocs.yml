@@ -58,6 +58,7 @@ nav:
       - Language reference: spec.md
       - Command line and hooks: command-line.md
       - Changelog: changelog.md
+      - Security policy: SECURITY.md
   - Development:
       - Practices: development/practices.md
       - Documentation guide: development/documentation.md
