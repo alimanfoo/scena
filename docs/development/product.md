@@ -22,8 +22,9 @@ A Scena prompt is:
 
 ## Users
 
-Scena's users are developers who want prompts for agents, and the agents
-that write and execute those prompts for them.
+Scena's users are developers who want prompts for agents. The agents
+that write and execute those prompts for them are the
+[author and the player](use-cases.md#actors).
 
 ## Parts
 
@@ -34,7 +35,8 @@ These parts of the repository make the product:
   `skills/`;
 - the `scena-lang` package, in `src/scena_lang/` and `pyproject.toml`;
 - the pre-commit hooks, in `.pre-commit-hooks.yaml`;
-- the user documentation.
+- the rest of the user documentation, in `docs/` outside
+  `docs/development/`;
+- the README and `LICENSE`, which the package includes.
 
-Everything else in the repository supports their development. The
-[architecture](architecture.md) says how the parts fit together.
+Everything else in the repository supports their development.
