@@ -6,7 +6,7 @@
       Measure each criterion of docs/development/standard.md other than
       Conforming executions at revision in checkout, by the method in
       docs/development/measurement.md at that revision, reading the
-      enduring documents against the repository and the open issues
+      maintained documents against the repository and the open issues
       against Current tracker.
     </do>
     <say>

@@ -113,12 +113,13 @@ metaphor.
 
 #### True documents
 
-The enduring documents are true.
+The [maintained documents](documentation.md#maintained-documents) are
+true.
 
-- **Measure:** statements in an enduring document that another enduring
-  document or the repository contradicts.
-- **Bar:** zero. A change that makes a statement false corrects it in
-  the same change.
+- **Measure:** statements in a maintained document that another
+  maintained document or the repository contradicts.
+- **Bar:** zero. A change that makes a maintained document inaccurate or
+  incomplete corrects it in the same change.
 - **Check:** review.
 
 #### True names
@@ -168,7 +169,7 @@ The open issues are consistent with the repository and its documents.
 
 - **Measure:** open issues that ask for work already done, concern
   something the repository no longer holds, ask for behaviour that a use
-  case excludes, or name a thing by a term that the enduring documents
+  case excludes, or name a thing by a term that the maintained documents
   do not use for it.
 - **Bar:** zero.
 - **Check:** review, in the measurement before each minor or major
@@ -241,11 +242,11 @@ can find is a violation.
 ## Measurement
 
 Before each minor or major release, every criterion is measured and the
-enduring documents are read against the repository. The results replace
-the previous ones in [the measurement](measurement.md), which records
-how each measure was taken, so that the next measurement can repeat it.
-Each shortfall is filed as an issue unless an open issue already covers
-it. A shortfall does not hold a release back.
+maintained documents are read against the repository. The results
+replace the previous ones in [the measurement](measurement.md), which
+records how each measure was taken, so that the next measurement can
+repeat it. Each shortfall is filed as an issue unless an open issue
+already covers it. A shortfall does not hold a release back.
 
 ## Definition of done
 
@@ -257,8 +258,8 @@ answer yes to each of these questions.
    it relates to.
 2. **Checks pass.** The hooks and the tests pass, locally and in CI, and
    none is skipped or bypassed.
-3. **Documents still true.** Any enduring document it makes false, it
-   corrects.
+3. **Documents still true.** Any maintained document it makes inaccurate
+   or incomplete, it corrects.
 4. **Replaced things removed.** It removes what it replaces.
 
 The description answers each question under a "Definition of done"

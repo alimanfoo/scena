@@ -9,7 +9,7 @@
 - Load the `uncoded-doc-navigation` skill once per session, before
   searching, reading or editing any docs.
 
-## Enduring documents
+## Documents to read
 
 At the start of every session, read these documents in full:
 

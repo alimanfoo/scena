@@ -123,8 +123,9 @@ scope.
   `pyproject.toml`, `.markdownlint-cli2.yaml`, `.prettierrc` and
   `.remarkrc.json`. Count those whose reason a reader cannot find.
 
-- **True documents.** Read each enduring document that `AGENTS.md` lists
-  against the repository, and count the statements that the repository
+- **True documents.** Read each
+  [maintained document](documentation.md#maintained-documents) against
+  the repository, and count the statements that the repository
   contradicts.
 
 - **Machine-checked rules.** Compare this measurement's findings with
