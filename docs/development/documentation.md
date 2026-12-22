@@ -14,8 +14,9 @@ maintained.
 - **Records of planned work** are for those who develop Scena. Each is
   kept in a dated folder in `specs/`.
 - **Entry points** are kept at the root of the repository, where their
-  readers look for them: the README and `AGENTS.md`, which `CLAUDE.md`
-  imports.
+  readers look for them: the README, which links to the start of each
+  kind of documentation, and `AGENTS.md`, which says what an agent reads
+  before it starts work. `CLAUDE.md` imports `AGENTS.md`.
 
 The documentation site publishes both kinds of documentation.
 `mkdocs.yml` lists each document in the section for its kind.

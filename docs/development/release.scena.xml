@@ -102,8 +102,8 @@
         <items select="each skill and harness pairing from the help"/>
         <do>
           Run every eval for this skill and harness as described in
-          AGENTS.md and wait for the runner to finish, whatever its exit
-          status.
+          docs/development/practices.md and wait for the runner to
+          finish, whatever its exit status.
         </do>
       </for-all>
       <do>
