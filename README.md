@@ -3,7 +3,8 @@
 Scena is a scripting language for agents. Instructions are written in
 prose, with XML for control flow.
 
-[Documentation](https://alimanfoo.github.io/scena/)
+- [User documentation](https://alimanfoo.github.io/scena/)
+- [Developer documentation](https://alimanfoo.github.io/scena/development/practices/)
 
 ## Command line and pre-commit hooks
 

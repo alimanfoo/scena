@@ -1,7 +1,8 @@
 # Changelog
 
 Each release of Scena, newest first, with what it changed for a user.
-[Releasing](releasing.md) gives the rules for versions.
+The [release document](development/release.md) gives the rules for
+versions.
 
 ## 0.16.0 (2026-12-19)
 

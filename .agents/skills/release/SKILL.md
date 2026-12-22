@@ -5,4 +5,4 @@ description:
 ---
 
 Run this checkout's [scena:play skill](../../../skills/play/SKILL.md)
-with [release.scena.xml](../../../docs/release.scena.xml).
+with [release.scena.xml](../../../docs/development/release.scena.xml).

@@ -116,22 +116,23 @@ scope.
   ```sh
   git grep -n -E 'noqa|pragma: no ?cover|markdownlint-disable|prettier-ignore|fmt: ?(off|skip)' -- \
     ':!specs' ':!uv.lock' ':!.agents/skills/uncoded-*' ':!.github' ':!.pre-commit-config.yaml' \
-    ':!docs/standard.md' ':!docs/measurement.md'
+    ':!docs/development/standard.md' ':!docs/development/measurement.md'
   ```
 
   Read each waiver in `[tool.ruff.lint.per-file-ignores]` in
   `pyproject.toml`, `.markdownlint-cli2.yaml`, `.prettierrc` and
   `.remarkrc.json`. Count those whose reason a reader cannot find.
 
-- **True documents.** Read each enduring document that `AGENTS.md` lists
-  against the repository, and count the statements that the repository
+- **True documents.** Read each
+  [maintained document](documentation.md#maintained-documents) against
+  the repository, and count the statements that the repository
   contradicts.
 
 - **Machine-checked rules.** Compare this measurement's findings with
   those of earlier measurements, which
-  `git log -p -- docs/measurement.md` shows, and with the issues opened
-  since `$last` that report a violation. A rule violated in more than
-  one of them has failed review more than once.
+  `git log --follow -p -- docs/development/measurement.md` shows, and
+  with the issues opened since `$last` that report a violation. A rule
+  violated in more than one of them has failed review more than once.
 
 - **Current tracker.** Read every open issue against the criterion's
   measure, a page of 100 at a time, from page 1 until a page is empty:

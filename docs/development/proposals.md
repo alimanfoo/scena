@@ -21,7 +21,7 @@ go ahead.
    statement of a fact, or instructions that every session of a skill
    reads?
 6. **Impact.** What does it change for the people who use Scena? Does it
-   change [the interface](releasing.md#versions), and does it break
+   change [the interface](release.md#versions), and does it break
    prompts already written?
 7. **Precedent.** What do comparable projects do, and does the reason
    behind their choice apply to Scena?

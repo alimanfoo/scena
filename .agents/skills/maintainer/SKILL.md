@@ -39,11 +39,11 @@ merges, create the issues:
 
 ### Triage issues
 
-Run `dream:sift`. Judge each issue by the enduring documents and the
-questions in `docs/proposals.md`. Afterwards, offer to gather the issues
-we accepted as sub-issues of one parent issue, and dispatch the parent
-as a campaign. Some issues may instead go out on their own as standalone
-assignments.
+Run `dream:sift`. Judge each issue by the maintained documents and the
+questions in `docs/development/proposals.md`. Afterwards, offer to
+gather the issues we accepted as sub-issues of one parent issue, and
+dispatch the parent as a campaign. Some issues may instead go out on
+their own as standalone assignments.
 
 ### Dispatch agents to implement issues
 
@@ -60,9 +60,9 @@ label.
 
 ### Review a standalone assignment
 
-Read its pull request against its issue, the enduring documents and
-`docs/standard.md`, with the review comments that the agent left.
-Recommend either merging or the changes to ask for.
+Read its pull request against its issue, the maintained documents and
+`docs/development/standard.md`, with the review comments that the agent
+left. Recommend either merging or the changes to ask for.
 
 ### Do the chores
 

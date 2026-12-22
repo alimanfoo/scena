@@ -1,0 +1,21 @@
+<prompt>
+  <routine name="main">
+    <param name="checkout"/>
+    <param name="revision"/>
+    <do>
+      Measure each criterion of docs/development/standard.md other than
+      Conforming executions at revision in checkout, by the method in
+      docs/development/measurement.md at that revision, reading the
+      maintained documents against the repository and the open issues
+      against Current tracker.
+    </do>
+    <say>
+      Report the results in the form that
+      docs/development/measurement.md gives. Then report each finding
+      with its file or issue, the criterion it falls short of, and the
+      evidence. For a proposed change to a Scena skill, identify any
+      existing requirement it violates and describe the incorrect
+      behaviour. If there are no findings, say so.
+    </say>
+  </routine>
+</prompt>
