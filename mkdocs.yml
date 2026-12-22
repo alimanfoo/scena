@@ -63,6 +63,7 @@ nav:
       - Practices: development/practices.md
       - Documentation guide: development/documentation.md
       - Goal: development/goal.md
+      - Principles: development/principles.md
       - Vocabulary: development/vocabulary.md
       - Use cases: development/use-cases.md
       - Architecture: development/architecture.md

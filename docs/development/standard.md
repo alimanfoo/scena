@@ -12,18 +12,6 @@ This standard covers every tracked file with five exceptions.
 The standard gives each criterion's measure and check. It ends with the
 definition of done that pull requests answer.
 
-## Qualities
-
-The criteria are grouped by the quality they serve:
-
-- **Simplicity**: the contents are no larger than their purpose needs.
-- **Clarity**: a reader can determine what each part says and means from
-  the text alone.
-- **Consistency**: the same idea is expressed the same way everywhere.
-- **Elegance**: each statement holds generally, not for a single case.
-- **Correctness**: the plugin and the package do what the documents say
-  they do.
-
 ## Checks
 
 Each criterion has one of four checks:
@@ -50,6 +38,10 @@ the check would be small and exact. Adding checks is not progress
 towards the standard. Meeting the criteria is.
 
 ## Criteria
+
+The criteria are grouped by the [principle](principles.md) that they
+serve, with correctness as a group of its own. Naturalness guides
+choices, and no criterion measures it.
 
 Each criterion opens with its statement, then gives its **measure**,
 what is read; its **bar**, what value passes; and its **check**, hooks,
@@ -199,6 +191,8 @@ example appears only where it makes the general statement clearer.
 - **Check:** review.
 
 ### Correctness
+
+The plugin and the package do what the documents say they do.
 
 #### Full coverage
 
