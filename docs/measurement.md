@@ -98,11 +98,6 @@ scope.
   its findings forward from the previous measurement, once they are
   confirmed against the files that changed.
 
-- **One vocabulary.** Also search the files in scope for each word that
-  the vocabulary's [Deprecated terms](vocabulary.md#deprecated-terms)
-  lists, and read each hit. A hit is a finding only in the sense in
-  which the word is deprecated.
-
 - **Small skills.** Take each skill's size in bytes:
 
   ```sh
