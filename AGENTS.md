@@ -18,7 +18,8 @@ them. The first states the practices that every change follows.
 
 - [docs/development/practices.md](docs/development/practices.md)
 - [docs/development/documentation.md](docs/development/documentation.md)
-- [docs/development/goal.md](docs/development/goal.md)
+- [docs/development/purpose.md](docs/development/purpose.md)
+- [docs/development/product.md](docs/development/product.md)
 - [docs/development/principles.md](docs/development/principles.md)
 - [docs/development/vocabulary.md](docs/development/vocabulary.md)
 - [docs/development/use-cases.md](docs/development/use-cases.md)
