@@ -21,9 +21,9 @@ section for its kind. The site does not build without it.
 
 ## Register
 
-Both kinds of documentation are written in the register that the
-standard's [Precise register](standard.md#precise-register) criterion
-describes.
+Both kinds of documentation are written in a precise technical register,
+as one experienced developer writes for another. Claims are stated
+plainly rather than through metaphor.
 
 ## Maintained documents
 

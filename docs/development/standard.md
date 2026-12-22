@@ -103,9 +103,8 @@ Nothing is suppressed.
 
 #### Precise register
 
-Writing is in a precise technical register, as one experienced developer
-writes for another, and states claims plainly rather than through
-metaphor.
+Writing is in the [register](documentation.md#register) that the
+documentation guide defines.
 
 - **Measure:** informal phrasing, and claims made through metaphor.
 - **Bar:** zero.
