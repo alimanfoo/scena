@@ -135,9 +135,9 @@ lead away from the Cat. Tea is available at either destination.
 The exchange begins just as it did in the shop. The Cat asks a question
 and waits. This time your reply chooses a path. Say “the March Hare” and
 the agent passes over the first `<when>` and executes the second. Only
-the first matching branch runs. Ask for the railway station and both
-tests evaluate to false. The Cat then offers the directions in
-`<otherwise>` with undiminished confidence.
+the first matching branch runs. Ask for the railway station and neither
+test holds. The Cat then offers the directions in `<otherwise>` with
+undiminished confidence.
 
 [Play the crossroads](examples/crossroads.scena.xml){download="crossroads.scena.xml"}
 by saving the file and giving its name to `scena:play`, as you did for

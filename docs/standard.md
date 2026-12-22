@@ -141,11 +141,14 @@ The enduring documents are true.
 
 #### One vocabulary
 
-Each thing has one term, and that term is the established one where a
-field has one.
+Each concept has one term, and that term is the established one where a
+field has one. The terms of [the vocabulary](vocabulary.md) are used as
+it says.
 
-- **Measure:** things named by more than one term, and terms used in
-  place of a field's established term.
+- **Measure:** concepts named by more than one term, terms defined more
+  than once, uses of a deprecated term, terms of the vocabulary used in
+  another sense where they could be misread, and terms used in place of
+  a field's established term.
 - **Bar:** zero.
 - **Check:** review.
 

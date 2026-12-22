@@ -2,31 +2,40 @@
 
 ## Prompts
 
-A prompt is an XML file, which has no document type declaration, and
-whose root element is `prompt`. The file is encoded in UTF-8 without a
-byte order mark. An element that holds no content can hold white space,
-which means nothing. The `prompt` element holds zero or more includes,
-then zero or more contexts, then zero or more rules, then zero or more
-routines and handlers in any order. Each routine has a `name` attribute.
-A name is one of the letters `a` to `z` or `A` to `Z`, followed by any
-number of those letters, the digits `0` to `9` and hyphens, in any
-order. No two routines of a prompt have the same name. By convention, a
-prompt's file name ends in `.scena.xml`, and the prompt has the layout
-that `scena-lang format` gives it.
+A **prompt** is what a **prompt file** holds, together with what the
+files that it includes hold. A prompt file is an XML file, which has no
+document type declaration, and whose root element is `prompt`. The file
+is encoded in UTF-8 without a byte order mark. An element that holds no
+content can hold white space, which means nothing. The `prompt` element
+holds zero or more includes, then zero or more contexts, then zero or
+more rules, then zero or more routines and handlers in any order. Each
+routine has a `name` attribute. A **name** is one of the letters `a` to
+`z` or `A` to `Z`, followed by any number of those letters, the digits
+`0` to `9` and hyphens, in any order. No two routines of a prompt have
+the same name. By convention, a prompt's file name ends in `.scena.xml`,
+and the prompt has the layout that `scena-lang format` gives it. A
+prompt is **valid** if it meets every requirement that this reference
+places on what it holds.
 
-Executing a prompt installs its handlers and executes its routine named
-`main` if it has one. Any other routine is executed only when called. A
-request to execute a prompt gives arguments by parameter name for its
-routine named `main`. A request cannot be executed as it states if it
-omits a parameter with no default or uses a name that is undeclared or
-repeated.
+**Executing** a prompt installs its handlers and executes its routine
+named `main` if it has one. Any other routine is executed only when
+called. A request to execute a prompt gives arguments by parameter name
+for its routine named `main`. A request cannot be executed as it states
+if it omits a parameter with no default or uses a name that is
+undeclared or repeated.
+
+A **task** is a part of a prompt's execution that starts in `main`, in a
+handler or in a callback, and has its own sequence of instructions and
+routine calls. The instructions that a task starts with are its
+**body**: those of `main`, of a handler after its test, or of a
+callback.
 
 ## Includes
 
-An include is an `include` element, which holds no content, and whose
-`from` attribute is the path of another prompt's file, relative to the
-directory of the file that holds the include if it is not absolute. The
-contexts, rules, routines and handlers of the prompt that an include
+An **include** is an `include` element, which holds no content, and
+whose `from` attribute is the path of another prompt's file, relative to
+the directory of the file that holds the include if it is not absolute.
+The contexts, rules, routines and handlers of the prompt that an include
 names, and of the prompts that it includes, are the including prompt's
 too. A file that more than one include names is included once.
 
@@ -37,9 +46,9 @@ that it includes, directly or through other files.
 
 ## Handlers
 
-A handler is a top-level `whenever` element holding a test followed by
-one or more instructions. Its test concerns the user message starting a
-new turn in the same session. The invocation itself, inputs within a
+A **handler** is a top-level `whenever` element holding a test followed
+by one or more instructions. Its test concerns the user message starting
+a new turn in the same session. The invocation itself, inputs within a
 turn, tool results, agent messages and subagent reports do not trigger
 handlers. Handlers remain installed after `main` finishes. An installed
 handler alone does not keep a turn open.
@@ -61,20 +70,21 @@ still execute.
 
 ## Routines
 
-A routine is a `routine` element, which holds zero or more parameters,
-then zero or more contexts, then zero or more rules, then a sequence of
-one or more instructions. Each time a routine is executed, its sequence
-of instructions is executed. When a sequence of instructions is
-executed, its instructions are executed in order, each one once, unless
-one fails, as the section on failure describes; a `return` or an `exit`
-element ends the sequence early; or the task suspends at a `yield` or
-`converse` element and no input resumes it. No instruction follows a
-`return` or an `exit` element in the same sequence of instructions.
+A **routine** is a `routine` element, which holds zero or more
+parameters, then zero or more contexts, then zero or more rules, then a
+sequence of one or more instructions. Each time a routine is executed,
+its sequence of instructions is executed. When a sequence of
+instructions is executed, its instructions are executed in order, each
+one once, unless one fails, as the section on failure describes; a
+`return` or an `exit` element ends the sequence early; or the task
+suspends at a `yield` or `converse` element and no input resumes it. No
+instruction follows a `return` or an `exit` element in the same sequence
+of instructions.
 
 ## Parameters
 
-A parameter is a `param` element whose `name` attribute is a name, as a
-routine's is. No two parameters of a routine have the same name. A
+A **parameter** is a `param` element whose `name` attribute is a name,
+as a routine's is. No two parameters of a routine have the same name. A
 parameter may give a default value in either form that a `with-param`
 uses. A parameter with no text other than white space and no `select`
 attribute has no default.
@@ -93,11 +103,11 @@ or rules is in force in a routine that it calls.
 
 ## Instructions
 
-An instruction is an element that states something for the agent to do.
-The agent reads the text of each element of the prompt in the light of
-the whole prompt, except the contexts that are not in force, so the text
-can refer to other instructions, and to what they produced. The text
-cannot cause an instruction to be executed, skipped or repeated, or
+An **instruction** is an element that states something for the agent to
+do. The agent reads the text of each element of the prompt in the light
+of the whole prompt, except the contexts that are not in force, so the
+text can refer to other instructions, and to what they produced. The
+text cannot cause an instruction to be executed, skipped or repeated, or
 change the order in which instructions are executed, other than through
 the truth value of a test, the list that the `items` element of a
 `for-each` or `for-all` element gives, or a failure.
@@ -145,10 +155,10 @@ does not hold.
 ### Call
 
 A `call` element is an instruction whose `routine` attribute names a
-routine of the prompt and whose only children are `with-param` elements.
-Each names one of the routine's parameters in its `name` attribute and
-gives that parameter's value as the section on values describes. The
-names are distinct and cover every parameter with no default. The agent
+routine of the prompt and which holds only `with-param` elements. Each
+names one of the routine's parameters in its `name` attribute and gives
+that parameter's value as the section on values describes. The names are
+distinct and cover every parameter with no default. The agent
 establishes the supplied values in document order in the caller's scope.
 Then it executes the named routine in place of the call, binding its
 parameters as above. No routine calls itself, either directly or through
@@ -162,28 +172,28 @@ that holds the `subagent` element if it is not absolute. That prompt has
 a routine named `main`, and the `subagent` element supplies its
 `with-param` elements as a call would, optionally followed by one
 `callback`. The agent that executes the `subagent` element is its
-caller. The caller establishes each supplied value and passes it as the
-argument: a literal value exactly, and a value that a `select` attribute
-describes in text that the subagent can read without the caller's
-context, "pull request 42", for instance, rather than "this pull
-request".
+**caller**. The caller establishes each supplied value and passes it as
+the argument: a literal value exactly, and a value that a `select`
+attribute describes in text that the subagent can read without the
+caller's context, "pull request 42", for instance, rather than "this
+pull request".
 
-A prompt executed by a subagent is non-interactive. Its file and every
-file it includes, directly or through other files, must be free of
+A prompt executed by a subagent is **non-interactive**. Its file and
+every file it includes, directly or through other files, must be free of
 `yield`, `converse`, `whenever` and `callback` elements. The same rule
 applies to every nested subagent's prompt.
 
 The caller launches a subagent to execute that prompt with those values
 as its arguments. The subagent establishes the defaults for omitted
 parameters when it enters `main`. It starts with nothing of the caller's
-conversation. A subagent without a callback is synchronous. Outside a
-group, the caller waits for a synchronous subagent's execution to end.
-The subagent's last message is its report, which is what the `subagent`
-element produced. The text of later instructions can refer to that
-report. Nothing else of the subagent's conversation reaches the caller,
-so, by convention, a prompt that a subagent executes ends with a `say`
-element that states what its caller needs. What the subagent changes,
-such as files, stays changed.
+session. A subagent without a callback is **synchronous**. Outside a
+[group](#parallel), the caller waits for a synchronous subagent's
+execution to end. The subagent's last message is its **report**, which
+is what the `subagent` element produced. The text of later instructions
+can refer to that report. Nothing else of the subagent's session reaches
+the caller, so, by convention, a prompt that a subagent executes ends
+with a `say` element that states what its caller needs. What the
+subagent changes, such as files, stays changed.
 
 Only the values of the `with-param` elements pass to the subagent. The
 routines of the prompt that holds the `subagent` element are not part of
@@ -198,31 +208,29 @@ prompt that holds the same element or reaches it through `include` or
 A `callback` holds one or more instructions. A child of a `parallel` or
 `for-all` has no callback.
 
-A subagent with a callback is asynchronous. Once the launch succeeds,
-the caller continues its work. When the report arrives, the caller
-executes the associated callback once as a separate task in the same
-session, even if the launching task has ended. Its input is that
+A subagent with a callback is **asynchronous**. Once the launch
+succeeds, the caller continues its work. When the report arrives, the
+caller executes the associated callback once as a separate task in the
+same session, even if the launching task has ended. Its input is that
 launch's report, including a report of failure. If the subagent ends
 without a report, the callback receives notice of the missing report.
 Failure to establish an argument or launch the subagent propagates at
 the launch site and starts no callback.
 
-Each task has its own sequence of instructions and routine calls. The
-instructions that a task starts with are its body: those of `main`, of a
-handler after its test, or of a callback. The callback starts with the
-prompt's contexts and rules in force and no parameter values or routine
-calls from the launching task. It may call routines of the prompt. Its
-scheduling relative to other ready work is unspecified. A `return` from
-the task's outermost body, an `exit`, or an uncaught failure ends that
-task alone. The agent reports an uncaught failure in the task that
-incurred it. Pending callbacks still execute.
+The callback starts with the prompt's contexts and rules in force and no
+parameter values or routine calls from the launching task. It may call
+routines of the prompt. Its scheduling relative to other ready work is
+unspecified. A `return` from the task's outermost body, an `exit`, or an
+uncaught failure ends that task alone. The agent reports an uncaught
+failure in the task that incurred it. Pending callbacks still execute.
 
 ### Parallel
 
 A `parallel` element holds two or more children, each a `do` or a
-`subagent`. The agent establishes all subagent arguments in document
-order before starting any child's work. If an argument fails, its
-failure propagates at that point.
+`subagent`. A `parallel` or a `for-all` element is a **group**. The
+agent establishes all subagent arguments in document order before
+starting any child's work. If an argument fails, its failure propagates
+at that point.
 
 The agent starts the children in document order, together when possible.
 It starts the next child before waiting whenever capacity permits. A
@@ -261,8 +269,9 @@ then a sequence of one or more instructions. The `items` element gives a
 list, as the section on values describes. When a `for-each` element is
 executed, the agent establishes the list at that point, and the sequence
 of instructions is executed once for each item of the list, in the
-list's order. Each of these executions is an iteration. In an iteration,
-a reference to an item of the list, in the text of the elements that the
+list's order. Each execution of the sequence of instructions of a
+`for-each` or `while` element is an **iteration**. In an iteration, a
+reference to an item of the list, in the text of the elements that the
 `for-each` element holds, means the item of that iteration, and where
 `for-each` elements are nested, a reference that could mean the item of
 more than one of them means the item of the innermost. What the
@@ -276,18 +285,18 @@ integer written as for the `limit` of a `while`.
 
 The agent establishes the list once. It gives one child for each item,
 including repeated items. In the child's `do` text or the `select`
-attributes of its `with-param` elements, the current item means that
+attributes of its `with-param` elements, the **current item** means that
 item. The agent establishes subagent arguments in list order and, within
 each item, in document order. Failure to establish the list or an
 argument propagates before any child starts.
 
 The children execute as for `parallel`, in list order. At most
 `max-concurrent` children may be active at once if the attribute is
-present. A child is active from the start of its work until that work
-succeeds or fails, including while a background command is running to
-achieve it. A group failure gives each failed child's position, item and
-reason. On success the reports are in list order. An empty list requests
-no work and produces an empty list of reports.
+present. A child is **active** from the start of its work until that
+work succeeds or fails, including while a background command is running
+to achieve it. A group failure gives each failed child's position, item
+and reason. On success the reports are in list order. An empty list
+requests no work and produces an empty list of reports.
 
 ### While
 
@@ -295,10 +304,10 @@ A `while` element is an instruction that holds a test, then a sequence
 of one or more instructions, and whose `limit` attribute is a positive
 integer, written in the digits `0` to `9` with no leading `0`. When a
 `while` element is executed, its sequence of instructions is executed
-repeatedly, and each of these executions is an iteration. Before each
-iteration, the test is decided, and if it does not hold, the execution
-of the `while` element ends. It also ends after as many iterations as
-its limit, without deciding the test again.
+repeatedly. Before each [iteration](#for-each), the test is decided, and
+if it does not hold, the execution of the `while` element ends. It also
+ends after as many iterations as its limit, without deciding the test
+again.
 
 ### Assert
 
@@ -312,8 +321,8 @@ condition does not hold.
 A `try` element is an instruction that holds a sequence of one or more
 instructions, then one or more `catch` elements. A `catch` element holds
 a test or none, then a sequence of one or more instructions. The `catch`
-elements with a test come first, and at most one has none, a catch-all,
-which comes last.
+elements with a test come first, and at most one has none, a
+**catch-all**, which comes last.
 
 When a `try` element is executed, its sequence of instructions is
 executed. If a failure reaches the `try` element from that sequence, the
@@ -360,13 +369,14 @@ scheduling. A reply resumes the task within the conversation.
 ### Converse
 
 A `converse` element holds zero or more contexts, then zero or more
-rules, then one `until` element. The `until` holds text other than white
-space stating the condition that ends the conversation. The condition
-can be an outcome the agent works towards or a stop condition the user
-decides. The author can state the conversation's purpose in a context or
-rule.
+rules, then one `until` element. The exchange between the agent and the
+user that a `converse` element requests is its **conversation**. The
+`until` holds text other than white space stating the condition that
+ends the conversation. The condition can be an outcome the agent works
+towards or a stop condition the user decides. The author can state the
+conversation's purpose in a context or rule.
 
-A preceding `say` can open the conversation. At `converse` the task
+A preceding `say` can introduce the conversation. At `converse` the task
 first suspends as at a `yield`. After each reply, if its condition
 holds, the task continues after `converse`. If the reply shows that the
 condition can no longer come to hold, such as when the user declines to
@@ -376,15 +386,15 @@ limit on turns. If no reply arrives, the task stays suspended.
 
 ## Tests
 
-A test is a `test` element, which holds text that describes a condition.
-When a test is decided, the agent finds out whether the condition holds
-at that point, and uses its judgement as to how, but does nothing to
-make the condition hold, or not hold.
+A **test** is a `test` element, which holds text that describes a
+condition. When a test is **decided**, the agent finds out whether the
+condition holds at that point, and uses its judgement as to how, but
+does nothing to make the condition hold, or not hold.
 
 ## Values
 
-A `param` with a default and a `with-param` each give a value. An
-`items` element gives a list of values, which are its items.
+A `param` with a default and a `with-param` each give a **value**. An
+`items` element gives a **list** of values, which are its **items**.
 
 A `param` with a default or a `with-param` either holds a literal value
 as its content or has a `select` attribute and no content. An `items`
@@ -392,12 +402,13 @@ element either holds one or more `item` elements, each of which holds a
 literal value as its content, or has a `select` attribute and no
 content.
 
-A literal value is the content of its element exactly as written, except
-that white space at the start of its first line is removed, as is the
-indentation that its later lines share, other than blank lines, and so
-are blank lines at its start and end. It can hold several lines, and it
-holds text other than white space. It means only itself: a parameter's
-name or a reference to an item in it is part of the value as written.
+A **literal value** is the content of its element exactly as written,
+except that white space at the start of its first line is removed, as is
+the indentation that its later lines share, other than blank lines, and
+so are blank lines at its start and end. It can hold several lines, and
+it holds text other than white space. It means only itself: a
+parameter's name or a reference to an item in it is part of the value as
+written.
 
 A `select` attribute holds text other than white space, which describes
 the value or the list. The agent finds out what value the text refers
@@ -407,8 +418,8 @@ as for a test, and that is the element's value or list.
 ## Failure
 
 A `do`, a `converse`, a test, an `items`, a `with-param`, a `param`, an
-`assert` or a `subagent` element fails in these cases, each judged
-against that element alone:
+`assert`, a `subagent`, a `parallel` or a `for-all` element **fails** in
+these cases, each judged against that element alone:
 
 - a `do` element, when its work is not achieved: when the state that it
   asks for does not hold after it, whatever a command reported;
@@ -420,17 +431,19 @@ against that element alone:
 - a synchronous `subagent` element, when the subagent's execution is
   terminated by a failure that no `try` element catches, when the caller
   cannot have a subagent execute the prompt, or when the subagent's
-  execution ends without a report.
+  execution ends without a report;
+- a `subagent` element with a callback, when the launch fails;
+- a `parallel` or a `for-all` element, when any of its children fails.
 
 A `say` or `think` element does not fail. Nor does a `do` element whose
 work the agent does not attempt because a rule in force forbids it: such
 a prompt cannot be executed as it states, as the section on rules says.
 
 When an element fails, what is left of the innermost sequence of
-instructions that holds it is not executed, and the failure propagates
-to the element that holds the sequence, and so on outward, through the
-elements that hold it and the routines that called its routine, each of
-which fails too, until a `try` element catches it.
+instructions that holds it is not executed, and the failure
+**propagates** to the element that holds the sequence, and so on
+outward, through the elements that hold it and the routines that called
+its routine, each of which fails too, until a `try` element catches it.
 
 A failure that no `try` element catches ends the current task. The agent
 reports which element failed and why.
@@ -444,7 +457,7 @@ space. The file supplies the element's text, including any markup as
 written. The agent reads it when reading the prompt, using the text at
 the start of the execution throughout.
 
-A context or a rule is in force while the element that holds it is
+A context or a rule is **in force** while the element that holds it is
 executed: one of the prompt throughout the execution of the prompt, and
 one of a routine while the routine is executed, including while the
 routines that it calls are executed. Those of a `converse` are in force
@@ -452,18 +465,18 @@ for the conversation's work.
 
 ### Context
 
-A context is a `context` element whose text states information. A
+A **context** is a `context` element whose text states information. A
 context is not an instruction, and requests nothing: while it is in
 force, the agent reads the text of the prompt in the light of it, and
 while it is not, the context does not change what that text means.
 
 ### Rule
 
-A rule is a `rule` element whose text states a constraint. A rule is not
-an instruction: it restricts everything that the agent does while the
-rule is in force, including what no instruction requests. A rule permits
-nothing that would otherwise be forbidden, and it does not prevail over
-the harness, or over what the user or the project's instructions
-require. Where one of them requires what a rule forbids, the prompt
-cannot be executed as it states. So too where a rule forbids the work of
-an instruction executed while the rule is in force.
+A **rule** is a `rule` element whose text states a constraint. A rule is
+not an instruction: it restricts everything that the agent does while
+the rule is in force, including what no instruction requests. A rule
+permits nothing that would otherwise be forbidden, and it does not
+prevail over the harness, or over what the user or the project's
+instructions require. Where one of them requires what a rule forbids,
+the prompt cannot be executed as it states. So too where a rule forbids
+the work of an instruction executed while the rule is in force.

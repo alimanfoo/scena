@@ -14,6 +14,7 @@
 At the start of every session, read these documents in full:
 
 - [docs/goal.md](docs/goal.md)
+- [docs/vocabulary.md](docs/vocabulary.md)
 - [docs/use-cases.md](docs/use-cases.md)
 - [docs/standard.md](docs/standard.md)
 - [docs/proposals.md](docs/proposals.md)
