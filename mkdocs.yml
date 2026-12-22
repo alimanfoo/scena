@@ -59,6 +59,7 @@ nav:
       - Command line and hooks: command-line.md
       - Changelog: changelog.md
   - Development:
+      - Documentation guide: development/documentation.md
       - Goal: development/goal.md
       - Vocabulary: development/vocabulary.md
       - Use cases: development/use-cases.md
