@@ -5,18 +5,14 @@ statement of practices: it lists each practice, and links to each
 document that a practice requires. Before a first change, read the
 documents that `AGENTS.md` lists.
 
-The first four practices are taken from
+The first three practices below, and the
+[Practices](https://github.com/alimanfoo/igata/blob/v0.1.0/docs/practices.md)
+practice that this document follows, are taken from
 [Igata](https://github.com/alimanfoo/igata/tree/v0.1.0), version 0.1.0.
 Scena adopts each with its recommendations, except where an adaptation
 is stated with its reason. The documents in this repository state what a
 change must follow, so the links to Igata are for reference. The other
 practices are Scena's own.
-
-## Practices
-
-Scena adopts Igata's
-[Practices](https://github.com/alimanfoo/igata/blob/v0.1.0/docs/practices.md)
-practice, which this document follows.
 
 ## Documentation
 
