@@ -1,6 +1,58 @@
 # Development practices
 
-Every change to Scena follows these practices.
+Every change to Scena follows these practices. This document is Scena's
+statement of practices: it lists each practice, and links to each
+document that a practice requires.
+
+The first four practices are taken from
+[Igata](https://github.com/alimanfoo/igata/tree/v0.1.0), version 0.1.0.
+Scena adopts each with its recommendations, except where an adaptation
+is stated with its reason. The others are Scena's own.
+
+## Practices
+
+Scena adopts Igata's
+[Practices](https://github.com/alimanfoo/igata/blob/v0.1.0/docs/practices.md)
+practice, which this document follows.
+
+## Documentation
+
+The [documentation guide](documentation.md) guides those who write
+Scena's documents. Scena adapts Igata's
+[Documentation](https://github.com/alimanfoo/igata/blob/v0.1.0/docs/documentation.md)
+practice:
+
+- **Recommendation 2.** The records in `specs/` are developer
+  documentation, but are kept outside `docs/development/`. They do not
+  describe Scena as it is, and their place shows that.
+- **Recommendation 4.** `AGENTS.md` does not direct agents to read all
+  the developer documentation. It leaves out the measurement and the
+  release document, which only a release needs. It adds the
+  specification, which is user documentation, because the developer
+  documentation uses the terms that it defines.
+
+## Vocabulary
+
+The [vocabulary](vocabulary.md) says which terms Scena controls and
+lists the deprecated ones. Scena adapts Igata's
+[Vocabulary](https://github.com/alimanfoo/igata/blob/v0.1.0/docs/vocabulary.md)
+practice:
+
+- **Requirement 1.** The vocabulary covers the concepts of the language,
+  its execution and its semantics. Words for the tools and the project
+  keep their ordinary meanings.
+- **Requirement 1 and recommendation 2.** The vocabulary refers to the
+  specification and the semantics as a whole, and has no entry for each
+  term. Those two documents define each term once, and an agent reads
+  both before it starts work, so an entry would only repeat or link to a
+  definition.
+
+## Release
+
+The [release document](release.md) states how a release of Scena is
+made. Scena adopts Igata's
+[Release](https://github.com/alimanfoo/igata/blob/v0.1.0/docs/release.md)
+practice.
 
 ## Standard
 
@@ -100,7 +152,3 @@ Say what the pull request changes for a user, and whether it changes
 [the interface](release.md#versions): a release chooses its version and
 writes the changelog from these descriptions. Leave the version and the
 changelog alone, since both change only at a release.
-
-## Releases
-
-To make a release, follow [release.md](release.md).
