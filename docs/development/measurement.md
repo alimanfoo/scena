@@ -130,9 +130,9 @@ scope.
 
 - **Machine-checked rules.** Compare this measurement's findings with
   those of earlier measurements, which
-  `git log -p -- docs/development/measurement.md` shows, and with the
-  issues opened since `$last` that report a violation. A rule violated
-  in more than one of them has failed review more than once.
+  `git log --follow -p -- docs/development/measurement.md` shows, and
+  with the issues opened since `$last` that report a violation. A rule
+  violated in more than one of them has failed review more than once.
 
 - **Current tracker.** Read every open issue against the criterion's
   measure, a page of 100 at a time, from page 1 until a page is empty:
