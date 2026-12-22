@@ -1,8 +1,6 @@
 # Documentation guide
 
-This guide is for those who write Scena's documents. It says where each
-kind of document is kept, how it is written, and which documents are
-maintained.
+This guide is for those who write Scena's documents.
 
 ## Locations
 
@@ -18,8 +16,8 @@ maintained.
   before it starts work. `CLAUDE.md` imports `AGENTS.md`.
 
 The documentation site publishes the documents in `docs/` and
-`docs/development/`. `mkdocs.yml` lists each in the section for its
-kind.
+`docs/development/`. Add each new document to `mkdocs.yml`, in the
+section for its kind. The site does not build without it.
 
 ## Register
 
@@ -30,11 +28,11 @@ describes.
 ## Maintained documents
 
 A maintained document describes Scena as it is, and changes with it. The
-maintained documents are every document in `docs/` and
-`docs/development/`, the README and `AGENTS.md`, with two exceptions,
-which are records:
+maintained documents are the README, `AGENTS.md`, and every document and
+prompt in `docs/` and `docs/development/`, with two exceptions, which
+are records:
 
 - the changelog's section for each release;
 - the measurement's [results](measurement.md#results).
 
-The documents in `specs/` are not maintained. They are kept as written.
+The documents in `specs/` are records too.

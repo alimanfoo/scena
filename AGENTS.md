@@ -8,6 +8,8 @@
   searching, reading or editing any code.
 - Load the `uncoded-doc-navigation` skill once per session, before
   searching, reading or editing any docs.
+- Run `uv run pre-commit install` once per session, so that the hooks
+  run on every commit.
 
 ## Documents to read
 
@@ -23,4 +25,8 @@ them. The first states the practices that every change follows.
 - [docs/development/proposals.md](docs/development/proposals.md)
 - [docs/development/architecture.md](docs/development/architecture.md)
 - [docs/development/semantics.md](docs/development/semantics.md)
+- [docs/development/release.md](docs/development/release.md)
 - [docs/spec.md](docs/spec.md)
+
+Before you run evals or open a pull request, read the practices again if
+they are no longer in your context window.
