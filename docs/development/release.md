@@ -1,4 +1,4 @@
-# Releasing
+# Release
 
 A release of Scena is a commit on main, tagged `v<version>`, in which:
 

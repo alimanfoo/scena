@@ -96,8 +96,8 @@ runtime dependencies.
 
 The `alimanfoo` marketplace in
 [alimanfoo/marketplace](https://github.com/alimanfoo/marketplace) lists
-the plugin, pinned to the commit of its latest release, as
-[releasing](release.md) describes.
+the plugin, pinned to the commit of its latest release, as the
+[release document](release.md) describes.
 
 ## Tests and evals
 

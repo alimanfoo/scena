@@ -69,4 +69,4 @@ nav:
       - Engineering standard: development/standard.md
       - Proposals: development/proposals.md
       - Measurement: development/measurement.md
-      - Releasing: development/release.md
+      - Release: development/release.md
