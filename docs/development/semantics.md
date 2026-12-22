@@ -5,7 +5,7 @@ its dynamic semantics, the executions of a prompt by an agent, their
 observable behaviour, and the conformance of an execution to a prompt.
 It is minimally sufficient for the language as it stands, and each
 change to the language revises it, together with the
-[specification](spec.md).
+[specification](../spec.md).
 
 The specification governs the language. It is the language reference,
 written for the author of a prompt, and where this document states a
@@ -150,7 +150,7 @@ The static semantics of a prompt is the properties that the
 specification requires of it, such as that no two routines have the same
 name, that no routine calls itself, and that no prompt executes itself
 as a subagent. A subagent's prompt must be
-[non-interactive](spec.md#subagent). The checker decides whether a
+[non-interactive](../spec.md#subagent). The checker decides whether a
 prompt meets all these requirements, and so whether it is valid.
 
 The dynamic semantics is defined only for valid prompts, and the
@@ -328,7 +328,7 @@ Each occurrence requests something of the agent:
   this task until the next user turn;
 - an occurrence of a `converse` element requests conversation with the
   user and the work the conversation calls for, as the
-  [specification](spec.md#converse) describes;
+  [specification](../spec.md#converse) describes;
 - an occurrence of a `subagent` with a callback requests the launch with
   its arguments and association of the callback with that launch;
 - an occurrence of a synchronous `subagent` requests that the caller

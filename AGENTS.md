@@ -13,13 +13,13 @@
 
 At the start of every session, read these documents in full:
 
-- [docs/goal.md](docs/goal.md)
-- [docs/vocabulary.md](docs/vocabulary.md)
-- [docs/use-cases.md](docs/use-cases.md)
-- [docs/standard.md](docs/standard.md)
-- [docs/proposals.md](docs/proposals.md)
-- [docs/architecture.md](docs/architecture.md)
-- [docs/semantics.md](docs/semantics.md)
+- [docs/development/goal.md](docs/development/goal.md)
+- [docs/development/vocabulary.md](docs/development/vocabulary.md)
+- [docs/development/use-cases.md](docs/development/use-cases.md)
+- [docs/development/standard.md](docs/development/standard.md)
+- [docs/development/proposals.md](docs/development/proposals.md)
+- [docs/development/architecture.md](docs/development/architecture.md)
+- [docs/development/semantics.md](docs/development/semantics.md)
 - [docs/spec.md](docs/spec.md)
 
 ## Checks
@@ -86,24 +86,25 @@ records' commit on `eval-results`.
 ## Proposals
 
 Before you propose a change, however small, answer the questions in
-[docs/proposals.md](docs/proposals.md) for it.
+[docs/development/proposals.md](docs/development/proposals.md) for it.
 
 ## Pull requests
 
 Before you open a pull request, review its diff against
-[the standard](docs/standard.md), as its Review check requires, and fix
-what you find. Answer
-[the definition of done](docs/standard.md#definition-of-done) in the
-pull request description where the standard requires it. Keep the rest
-of the description short and current: say what the pull request does and
-why, and leave line-by-line detail to the diff. Update the description
-whenever a later commit changes what the pull request does.
+[the standard](docs/development/standard.md), as its Review check
+requires, and fix what you find. Answer
+[the definition of done](docs/development/standard.md#definition-of-done)
+in the pull request description where the standard requires it. Keep the
+rest of the description short and current: say what the pull request
+does and why, and leave line-by-line detail to the diff. Update the
+description whenever a later commit changes what the pull request does.
 
 Say what the pull request changes for a user, and whether it changes
-[the interface](docs/releasing.md#versions): a release chooses its
-version and writes the changelog from these descriptions. Leave the
+[the interface](docs/development/release.md#versions): a release chooses
+its version and writes the changelog from these descriptions. Leave the
 version and the changelog alone, since both change only at a release.
 
 ## Releases
 
-To make a release, follow [docs/releasing.md](docs/releasing.md).
+To make a release, follow
+[docs/development/release.md](docs/development/release.md).

@@ -59,12 +59,12 @@ nav:
       - Command line and hooks: command-line.md
       - Changelog: changelog.md
   - Development:
-      - Goal: goal.md
-      - Vocabulary: vocabulary.md
-      - Use cases: use-cases.md
-      - Architecture: architecture.md
-      - Semantics: semantics.md
-      - Engineering standard: standard.md
-      - Proposals: proposals.md
-      - Measurement: measurement.md
-      - Releasing: releasing.md
+      - Goal: development/goal.md
+      - Vocabulary: development/vocabulary.md
+      - Use cases: development/use-cases.md
+      - Architecture: development/architecture.md
+      - Semantics: development/semantics.md
+      - Engineering standard: development/standard.md
+      - Proposals: development/proposals.md
+      - Measurement: development/measurement.md
+      - Releasing: development/release.md

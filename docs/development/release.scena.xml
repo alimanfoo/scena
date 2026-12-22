@@ -20,7 +20,7 @@
       Identify the current main commit and the PRs merged since the last
       release tag, or since the start for a first release. Read their
       descriptions and diffs and choose the version by the policy in
-      docs/releasing.md.
+      docs/development/release.md.
     </do>
     <do>
       Start a release branch from that main commit and open a draft
@@ -31,7 +31,8 @@
       Add the newest section to docs/changelog.md with the version and
       date. Describe the changes for users, name each language change,
       and link each change to its PR. Set the plugin and package
-      versions, and run `uv lock`, as specified in `docs/releasing.md`.
+      versions, and run `uv lock`, as specified in
+      `docs/development/release.md`.
     </do>
     <if>
       <test>The chosen version is a minor or major release.</test>
@@ -76,9 +77,10 @@
         </choose>
       </for-each>
       <do>
-        Replace the Results section of docs/measurement.md with the
-        results in the reviewer's report, leaving out the findings that
-        did not hold, and saying which revision was measured.
+        Replace the Results section of docs/development/measurement.md
+        with the results in the reviewer's report, leaving out the
+        findings that did not hold, and saying which revision was
+        measured.
       </do>
       <if>
         <test>
@@ -118,15 +120,15 @@
         <items select="The failed runs listed in the eval report."/>
         <do>
           Diagnose and record the failed run as specified under
-          Conforming executions in docs/measurement.md.
+          Conforming executions in docs/development/measurement.md.
         </do>
       </for-each>
       <do>
         Add the eval results to the Results section of
-        docs/measurement.md. Include the report's count of unusable
-        records and run totals, and the cause and owning issue of each
-        failed run. Include any shortfalls of Fair evals that the
-        diagnoses identify.
+        docs/development/measurement.md. Include the report's count of
+        unusable records and run totals, and the cause and owning issue
+        of each failed run. Include any shortfalls of Fair evals that
+        the diagnoses identify.
       </do>
       <say>
         Give the maintainer the link and summarise the results,
@@ -149,7 +151,7 @@
       Merging the release PR into current main would leave the protected
       release inputs as they are in the revision that the evals
       measured, or, for a patch release, would still qualify as a patch
-      under `docs/releasing.md`.
+      under `docs/development/release.md`.
     </assert>
     <do>
       Merge the verified release PR into main with a merge commit.
@@ -190,7 +192,7 @@
         <if>
           <test>
             The issue meets the closure condition under Conforming
-            executions in `docs/measurement.md`.
+            executions in `docs/development/measurement.md`.
           </test>
           <do>
             Close the issue with the comment that method requires.
