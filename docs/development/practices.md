@@ -5,7 +5,7 @@ statement of practices: it lists each practice, and links to each
 document that a practice requires. Before a first change, read the
 documents that `AGENTS.md` lists.
 
-The first seven practices below, and the
+The first eight practices below, and the
 [Practices](https://github.com/alimanfoo/igata/blob/v0.4.0/docs/practices/practices.md)
 practice that this document follows, are taken from
 [Igata](https://github.com/alimanfoo/igata/tree/v0.4.0), version 0.4.0.
@@ -25,6 +25,18 @@ practice.
 Scena's [product](product.md) document adopts Igata's
 [Product](https://github.com/alimanfoo/igata/blob/v0.4.0/docs/practices/product.md)
 practice.
+
+## Behaviour
+
+Scena's [behaviour](behaviour.md) document adapts Igata's
+[Behaviour](https://github.com/alimanfoo/igata/blob/v0.4.0/docs/practices/behaviour.md)
+practice:
+
+- **The permission after the requirements**, that behaviour which the
+  document does not describe may change without notice. Scena's
+  [interface](release.md#versions) includes behaviour that the use cases
+  do not describe, such as the output formats of `scena-lang`. A change
+  to the interface needs a minor or major release.
 
 ## Principles
 
@@ -82,11 +94,6 @@ The [engineering standard](standard.md) sets the criteria that Scena
 meets, how each is checked, and the definition of done for a pull
 request. Scena is [measured](measurement.md) against it before each
 minor or major release.
-
-## Behaviour
-
-The [use cases](use-cases.md) specify Scena's behaviour as its users see
-it. A change to that behaviour revises them.
 
 ## Architecture
 

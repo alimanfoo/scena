@@ -19,7 +19,7 @@ take these steps:
    - [docs/development/product.md](docs/development/product.md)
    - [docs/development/principles.md](docs/development/principles.md)
    - [docs/development/vocabulary.md](docs/development/vocabulary.md)
-   - [docs/development/use-cases.md](docs/development/use-cases.md)
+   - [docs/development/behaviour.md](docs/development/behaviour.md)
    - [docs/development/standard.md](docs/development/standard.md)
    - [docs/development/proposals.md](docs/development/proposals.md)
    - [docs/development/architecture.md](docs/development/architecture.md)
