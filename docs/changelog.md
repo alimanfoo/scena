@@ -14,14 +14,14 @@ versions.
 
 ### Changed
 
-- The language reference defines each of its terms once, in bold. A
-  prompt is now what its file holds together with what the files that it
-  includes hold, and the file itself is called a prompt file. A valid
-  prompt, a task, a group and a conversation have definitions for the
-  first time. The section on failure lists two cases that were stated
-  only elsewhere: a `subagent` with a callback whose launch fails, and a
-  `parallel` or a `for-all` with a child that fails. The language is
-  unchanged.
+- The language reference defines each of its terms once, in bold. The
+  language is unchanged. A prompt is now what its file holds together
+  with what the files that it includes hold, and the file itself is
+  called a prompt file. A valid prompt, a task, a group and a
+  conversation have definitions for the first time. The section on
+  failure lists two cases that were stated only elsewhere: a `subagent`
+  with a callback whose launch fails, and a `parallel` or a `for-all`
+  with a child that fails.
 - The documentation site's pages for those who develop Scena have moved
   to addresses under `/development/`, where `releasing` is now
   `release`, `use-cases` is `behaviour`, and `purpose` replaces `goal`.
