@@ -6,26 +6,31 @@ reach users in the next release. Changes to this site are already live.
 The [release document](development/release.md) gives the rules for
 versions.
 
-## Unreleased
+## 0.17.0 (2026-12-23)
 
 ### Added
 
 - The documentation site has a page for the security policy.
+  ([#284](https://github.com/alimanfoo/scena/pull/284))
 
 ### Changed
 
-- The language reference defines each of its terms once, in bold. The
-  language is unchanged. A prompt is now what its file holds together
-  with what the files that it includes hold, and the file itself is
-  called a prompt file. A valid prompt, a task, a group and a
-  conversation have definitions for the first time. The section on
+- The language reference puts each term that it defines in bold, and
+  defines it once. The language is unchanged. A prompt is now what its
+  file holds together with what the files that it includes hold, and the
+  file itself is called a prompt file. A valid prompt, a task, a group
+  and a conversation have definitions for the first time. The section on
   failure lists two cases that were stated only elsewhere: a `subagent`
   with a callback whose launch fails, and a `parallel` or a `for-all`
   with a child that fails.
+  ([#279](https://github.com/alimanfoo/scena/pull/279))
 - The documentation site's pages for those who develop Scena have moved
   to addresses under `/development/`, where `releasing` is now
   `release`, `use-cases` is `behaviour`, and `purpose` replaces `goal`.
   The old addresses do not redirect.
+  ([#284](https://github.com/alimanfoo/scena/pull/284),
+  [#286](https://github.com/alimanfoo/scena/pull/286),
+  [#287](https://github.com/alimanfoo/scena/pull/287))
 
 ## 0.16.0 (2026-12-19)
 

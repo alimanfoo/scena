@@ -18,9 +18,8 @@
   <routine name="main">
     <do>
       Identify the current main commit and the PRs merged since the last
-      release tag, or since the start for a first release. Read their
-      descriptions and diffs and choose the version by the policy in
-      docs/development/release.md.
+      release tag. Read their descriptions and diffs and choose the
+      version by the policy in docs/development/release.md.
     </do>
     <do>
       Start a release branch from that main commit and open a draft
