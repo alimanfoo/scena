@@ -10,25 +10,26 @@ history.
 
 Measured at cd66955, on the release branch for 0.17.0 (#289), with
 `$last` at v0.16.0. A shortfall marked "fixed in #289" was fixed on the
-release branch after the measurement.
+release branch after the measurement. The evals ran afterwards, at
+dbc8447, the release branch with those fixes.
 
-| Criterion             | Measured (previous)                                               | Bar met |
-| --------------------- | ----------------------------------------------------------------- | ------- |
-| Nothing unnecessary   | 3 removable places (3)                                            | No      |
-| Small skills          | play 9,409 bytes, author 1,092, check 439, format 367 (unchanged) | Yes     |
-| Small specification   | 23,895 bytes (23,147)                                             | Yes     |
-| No suppressions       | 0 comments, 0 waivers short (0 comments, 0 waivers short)         | Yes     |
-| Precise register      | 4 places (4)                                                      | No      |
-| True documents        | 1 statement (0)                                                   | No      |
-| True names            | 1 name (1)                                                        | No      |
-| One vocabulary        | 16 things (12)                                                    | No      |
-| Machine-checked rules | 0 rules (0)                                                       | Yes     |
-| Current tracker       | 2 of 16 open issues (0 of 11)                                     | No      |
-| Reviewed changes      | 0 of 5 pull requests (0 of 5)                                     | Yes     |
-| True generality       | 4 statements (4)                                                  | No      |
-| Full coverage         | 0 lines or branches missed; 382 tests passed (0; 378)             | Yes     |
-| Conforming executions | not yet measured: the evals follow                                | -       |
-| Fair evals            | 1 eval (1)                                                        | No      |
+| Criterion             | Measured (previous)                                                      | Bar met |
+| --------------------- | ------------------------------------------------------------------------ | ------- |
+| Nothing unnecessary   | 3 removable places (3)                                                   | No      |
+| Small skills          | play 9,409 bytes, author 1,092, check 439, format 367 (unchanged)        | Yes     |
+| Small specification   | 23,895 bytes (23,147)                                                    | Yes     |
+| No suppressions       | 0 comments, 0 waivers short (0 comments, 0 waivers short)                | Yes     |
+| Precise register      | 4 places (4)                                                             | No      |
+| True documents        | 1 statement (0)                                                          | No      |
+| True names            | 1 name (1)                                                               | No      |
+| One vocabulary        | 16 things (12)                                                           | No      |
+| Machine-checked rules | 0 rules (0)                                                              | Yes     |
+| Current tracker       | 2 of 16 open issues (0 of 11)                                            | No      |
+| Reviewed changes      | 0 of 5 pull requests (0 of 5)                                            | Yes     |
+| True generality       | 4 statements (4)                                                         | No      |
+| Full coverage         | 0 lines or branches missed; 382 tests passed (0; 378)                    | Yes     |
+| Conforming executions | 0 failing runs without an issue, 0 of 376 records unusable (0, 0 of 376) | Yes     |
+| Fair evals            | 1 eval (1)                                                               | No      |
 
 The measure of One vocabulary is wider than it was for 0.16.0: #279
 added uses of a deprecated term, and terms of the vocabulary used in
@@ -62,7 +63,20 @@ another sense.
 - **Current tracker.** #280 and #281 described the vocabulary as it was
   before #279: both rewritten.
 - **True generality.** Four docstrings in `src/scena_lang/`: #262.
-- **Conforming executions.** Not yet measured: the evals follow.
+- **Conforming executions.** No shortfall. Every record names dbc8447
+  ([records](https://github.com/alimanfoo/scena/commit/778f7f4)), and
+  every run passed:
+
+  | Skill  | Claude Code | Codex      |
+  | ------ | ----------- | ---------- |
+  | play   | 226 of 226  | 226 of 226 |
+  | author | 148 of 148  | 148 of 148 |
+  | check  | 2 of 2      | 2 of 2     |
+
+  The Claude Code runs were the first on Claude Sonnet 5.6. The logs of
+  the runs for 0.16.0 name Claude Sonnet 5.5. The Codex runs were on
+  GPT-6.1 Terra, as before.
+
 - **Fair evals.** `think-before-do` expects the conclusion of a `think`,
   which the specification says Scena does not guarantee: #264.
 
