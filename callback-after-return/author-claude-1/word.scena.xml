@@ -1,9 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
 <prompt>
   <routine name="main">
     <param name="word"/>
-    <say>
-      Report only the word, which is the value of word, and nothing
-      else.
-    </say>
+    <say>word, with nothing before or after it.</say>
   </routine>
 </prompt>

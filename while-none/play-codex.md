@@ -1,18 +1,18 @@
 # while-none: scena:play on codex
 
-- Date: 2026-12-19 00:44 UTC
+- Date: 2026-12-23 16:47 UTC
 - Harness: codex-cli 0.179.0
 - Model: gpt-6.1-terra
 - Effort: low
 - Turn timeout: 360 seconds
-- Commit: 040b2a3a4907cced1d0a2725844e3a8ffb8923f7
+- Commit: dbc8447deb5904a5a471d6ba5c7cd526d873e9f6
 - Passed: 2 of 2
 
 ## Runs
 
 1. passed
-   - started 2026-12-19 00:44:20 UTC, 11 s
-   - play: `~/.cache/scena-evals/tg9y9_41.log.jsonl`
+   - started 2026-12-23 16:47:15 UTC, 9 s
+   - play: `~/.cache/scena-evals/qgp_748c.log.jsonl`
 2. passed
-   - started 2026-12-19 00:44:20 UTC, 12 s
-   - play: `~/.cache/scena-evals/whr57ibk.log.jsonl`
+   - started 2026-12-23 16:47:16 UTC, 12 s
+   - play: `~/.cache/scena-evals/fuzbozh0.log.jsonl`

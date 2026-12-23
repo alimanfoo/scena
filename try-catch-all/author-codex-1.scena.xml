@@ -1,4 +1,6 @@
 <prompt>
+  <context>The file missing.txt does not exist.</context>
+
   <routine name="main">
     <try>
       <do>Copy missing.txt to copy.txt.</do>

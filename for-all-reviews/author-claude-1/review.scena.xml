@@ -2,13 +2,9 @@
   <routine name="main">
     <param name="pr"/>
     <do>
-      Read the file named by the pull request number pr followed by
-      ".txt", for instance "42.txt" for pull request 42, and find the
-      word on its first line.
+      Review PR pr: read the word on the first line of the file named pr
+      followed by ".txt".
     </do>
-    <say>
-      Report only the word on the first line of the file, and nothing
-      else.
-    </say>
+    <say>Only that word, in lowercase.</say>
   </routine>
 </prompt>

@@ -1,20 +1,20 @@
 # parallel-do: scena:author on codex
 
-- Date: 2026-12-19 00:49 UTC
+- Date: 2026-12-23 16:44 UTC
 - Harness: codex-cli 0.179.0
 - Model: gpt-6.1-terra
 - Effort: low
 - Turn timeout: 360 seconds
-- Commit: 040b2a3a4907cced1d0a2725844e3a8ffb8923f7
+- Commit: dbc8447deb5904a5a471d6ba5c7cd526d873e9f6
 - Passed: 2 of 2
 
 ## Runs
 
 1. passed
-   - started 2026-12-19 00:48:45 UTC, 26 s
-   - write: `~/.cache/scena-evals/z4853vuo.log.jsonl`
-   - play: `~/.cache/scena-evals/0zacaml4.log.jsonl`
+   - started 2026-12-23 16:43:45 UTC, 31 s
+   - write: `~/.cache/scena-evals/wz3p3nyh.log.jsonl`
+   - play: `~/.cache/scena-evals/_4_xqlir.log.jsonl`
 2. passed
-   - started 2026-12-19 00:48:51 UTC, 25 s
-   - write: `~/.cache/scena-evals/lw2ybe7p.log.jsonl`
-   - play: `~/.cache/scena-evals/8o4xx7xx.log.jsonl`
+   - started 2026-12-23 16:43:51 UTC, 25 s
+   - write: `~/.cache/scena-evals/36lze966.log.jsonl`
+   - play: `~/.cache/scena-evals/995wqh5l.log.jsonl`

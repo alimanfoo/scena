@@ -11,12 +11,12 @@
         <item>58</item>
       </items>
       <subagent from="review.scena.xml">
-        <with-param name="number" select="the current item"/>
+        <with-param name="pr" select="the current item"/>
       </subagent>
     </for-all>
     <do>
-      Write the words reported by the preceding for-all to result.txt in
-      report order, one lowercase word per line, replacing its contents.
+      Write the words reported by the for-all to result.txt in their
+      list order, one lowercase word per line, replacing its contents.
     </do>
   </routine>
 </prompt>

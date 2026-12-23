@@ -1,10 +1,8 @@
 <prompt>
   <routine name="main">
     <do>Append the line "before" to log.txt.</do>
-    <say>Ask the user which colour to record.</say>
-    <converse>
-      <until>The user has replied with a colour.</until>
-    </converse>
+    <say>Ask which colour to record.</say>
+    <yield/>
     <do>Append the line "after" to log.txt.</do>
   </routine>
 </prompt>

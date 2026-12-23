@@ -1,18 +1,18 @@
 # yield-branch: scena:play on codex
 
-- Date: 2026-12-19 00:44 UTC
+- Date: 2026-12-23 16:47 UTC
 - Harness: codex-cli 0.179.0
 - Model: gpt-6.1-terra
 - Effort: low
 - Turn timeout: 360 seconds
-- Commit: 040b2a3a4907cced1d0a2725844e3a8ffb8923f7
+- Commit: dbc8447deb5904a5a471d6ba5c7cd526d873e9f6
 - Passed: 2 of 2
 
 ## Runs
 
 1. passed
-   - started 2026-12-19 00:44:24 UTC, 13 s
-   - play: `~/.cache/scena-evals/e20wqrvf.log.jsonl`
+   - started 2026-12-23 16:47:19 UTC, 13 s
+   - play: `~/.cache/scena-evals/cc1y5jae.log.jsonl`
 2. passed
-   - started 2026-12-19 00:44:28 UTC, 13 s
-   - play: `~/.cache/scena-evals/kmwg3my5.log.jsonl`
+   - started 2026-12-23 16:47:24 UTC, 13 s
+   - play: `~/.cache/scena-evals/g4nwmv0j.log.jsonl`

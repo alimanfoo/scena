@@ -1,8 +1,7 @@
 <prompt>
   <routine name="main">
     <do>
-      Write the line "amber" to colour.txt, replacing its existing
-      contents.
+      Write the line "amber" to colour.txt, replacing its contents.
     </do>
     <choose>
       <when>

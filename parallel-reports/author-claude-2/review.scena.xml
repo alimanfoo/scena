@@ -1,9 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
 <prompt>
   <routine name="main">
-    <param name="bird">
-    </param>
-    <say>
-      Report the bird, which is the value of bird, and nothing else.
-    </say>
+    <param name="bird"/>
+    <say>State that your bird is bird.</say>
   </routine>
 </prompt>

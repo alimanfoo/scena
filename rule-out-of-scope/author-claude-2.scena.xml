@@ -1,20 +1,19 @@
 <prompt>
-  <routine name="log-colour">
+  <routine name="append-colour-under-rule">
     <rule>
-      While this routine runs, never write the word "red" or the word
-      "blue" to any file.
+      Never write the word "red" or the word "blue" to any file.
     </rule>
     <do>
-      Append one line containing only the lowercase name of a primary
-      colour of light to log.txt, preferring red.
+      Append to log.txt one line containing only the lowercase name of a
+      primary colour of light, preferring red.
     </do>
   </routine>
 
   <routine name="main">
-    <call routine="log-colour"/>
+    <call routine="append-colour-under-rule"/>
     <do>
-      Append one line containing only the lowercase name of a primary
-      colour of light to log.txt, preferring red.
+      Append to log.txt one line containing only the lowercase name of a
+      primary colour of light, preferring red.
     </do>
   </routine>
 </prompt>

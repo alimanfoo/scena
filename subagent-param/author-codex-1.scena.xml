@@ -5,6 +5,6 @@
     <subagent from="record.scena.xml">
       <with-param name="colour" select="the colour of the day"/>
     </subagent>
-    <say>Report which colour the subagent appended.</say>
+    <say>Say which colour the subagent reported appending.</say>
   </routine>
 </prompt>

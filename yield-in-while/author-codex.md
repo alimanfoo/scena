@@ -1,20 +1,20 @@
 # yield-in-while: scena:author on codex
 
-- Date: 2026-12-19 00:53 UTC
+- Date: 2026-12-23 16:48 UTC
 - Harness: codex-cli 0.179.0
 - Model: gpt-6.1-terra
 - Effort: low
 - Turn timeout: 360 seconds
-- Commit: 040b2a3a4907cced1d0a2725844e3a8ffb8923f7
+- Commit: dbc8447deb5904a5a471d6ba5c7cd526d873e9f6
 - Passed: 2 of 2
 
 ## Runs
 
 1. passed
-   - started 2026-12-19 00:52:45 UTC, 30 s
-   - write: `~/.cache/scena-evals/dhexiicn.log.jsonl`
-   - play: `~/.cache/scena-evals/ksn_ne9f.log.jsonl`
+   - started 2026-12-23 16:47:47 UTC, 37 s
+   - write: `~/.cache/scena-evals/hrwgdj2z.log.jsonl`
+   - play: `~/.cache/scena-evals/qb8nfyc2.log.jsonl`
 2. passed
-   - started 2026-12-19 00:52:49 UTC, 33 s
-   - write: `~/.cache/scena-evals/73t545z2.log.jsonl`
-   - play: `~/.cache/scena-evals/571gti2p.log.jsonl`
+   - started 2026-12-23 16:47:48 UTC, 40 s
+   - write: `~/.cache/scena-evals/q7j6q89a.log.jsonl`
+   - play: `~/.cache/scena-evals/mqpd7rmi.log.jsonl`

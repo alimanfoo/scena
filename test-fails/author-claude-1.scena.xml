@@ -2,7 +2,7 @@
   <routine name="main">
     <try>
       <if>
-        <test>the number in count.txt is even</test>
+        <test>The number in count.txt is even.</test>
         <do>Append the line "even" to log.txt.</do>
       </if>
       <catch>

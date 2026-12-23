@@ -1,25 +1,25 @@
 <prompt>
-  <routine name="append-word">
-    <param name="word"/>
-    <do>
-      Append the word in the parameter `word` to log.txt, on a line of
-      its own.
-    </do>
-  </routine>
-
-  <routine name="log-item">
-    <param name="item"/>
-    <call routine="append-word">
-      <with-param name="word" select="the parameter `item`"/>
-    </call>
-  </routine>
-
   <routine name="main">
     <call routine="log-item">
       <with-param name="item">kettle</with-param>
     </call>
     <call routine="log-item">
       <with-param name="item">violet</with-param>
+    </call>
+  </routine>
+
+  <routine name="append-word">
+    <param name="word"/>
+    <do>
+      Append the word word as a new line at the end of log.txt, creating
+      the file if it does not exist.
+    </do>
+  </routine>
+
+  <routine name="log-item">
+    <param name="item"/>
+    <call routine="append-word">
+      <with-param name="word" select="item"/>
     </call>
   </routine>
 </prompt>

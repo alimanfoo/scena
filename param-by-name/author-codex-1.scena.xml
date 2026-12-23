@@ -1,15 +1,15 @@
 <prompt>
-  <routine name="append">
+  <routine name="append-entry">
     <param name="badge"/>
     <param name="token"/>
     <do>
-      Append the value of badge, then the value of token, to log.txt,
-      each on a line of its own.
+      Append the value of badge to log.txt on its own line, followed by
+      the value of token on its own line.
     </do>
   </routine>
 
   <routine name="main">
-    <call routine="append">
+    <call routine="append-entry">
       <with-param name="token">pencil</with-param>
       <with-param name="badge">harbour</with-param>
     </call>

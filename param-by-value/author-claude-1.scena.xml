@@ -1,8 +1,8 @@
 <prompt>
   <routine name="main">
     <do>
-      Write the line "amber" to current.txt, replacing any previous
-      contents.
+      Write the line "amber" to current.txt, replacing any contents it
+      has.
     </do>
     <call routine="record">
       <with-param name="label" select="the word in current.txt"/>
@@ -12,6 +12,6 @@
   <routine name="record">
     <param name="label"/>
     <do>Replace the contents of current.txt with the line "slate".</do>
-    <do>Append label to log.txt as a line.</do>
+    <do>Append label to log.txt, as a line of its own.</do>
   </routine>
 </prompt>

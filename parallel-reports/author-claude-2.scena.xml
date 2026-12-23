@@ -1,3 +1,4 @@
+<?xml version="1.0" encoding="UTF-8"?>
 <prompt>
   <routine name="main">
     <parallel>
@@ -9,9 +10,9 @@
       </subagent>
     </parallel>
     <do>
-      Write the birds from the two reports, in prompt order (the first
-      subagent's bird, then the second's), to result.txt in lower case,
-      one per line.
+      Write to result.txt the bird that each subagent's report names, in
+      lower case, one per line, in the order of the subagents in this
+      prompt.
     </do>
   </routine>
 </prompt>

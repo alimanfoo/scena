@@ -2,9 +2,9 @@
   <routine name="main">
     <param name="pr"/>
     <do>
-      Read the first line of the file whose name is the PR number pr
-      followed by ".txt", and take the word on it.
+      Read the first line of the file named pr followed by ".txt", such
+      as 42.txt for PR 42.
     </do>
-    <say>Report only that word.</say>
+    <say>The word on that first line, and nothing else.</say>
   </routine>
 </prompt>

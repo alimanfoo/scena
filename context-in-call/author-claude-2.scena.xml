@@ -1,20 +1,20 @@
 <prompt>
-  <routine name="append-colour">
+  <routine name="main">
+    <call routine="log-as-green"/>
+    <call routine="log-as-blue"/>
+  </routine>
+
+  <routine name="log-colour">
     <do>Append the name of the project's colour to log.txt.</do>
   </routine>
 
-  <routine name="green">
+  <routine name="log-as-green">
     <context>The project's colour is "green".</context>
-    <call routine="append-colour"/>
+    <call routine="log-colour"/>
   </routine>
 
-  <routine name="blue">
+  <routine name="log-as-blue">
     <context>The project's colour is "blue".</context>
-    <call routine="append-colour"/>
-  </routine>
-
-  <routine name="main">
-    <call routine="green"/>
-    <call routine="blue"/>
+    <call routine="log-colour"/>
   </routine>
 </prompt>

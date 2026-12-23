@@ -1,20 +1,20 @@
 # subagent-exit: scena:play on codex
 
-- Date: 2026-12-19 00:43 UTC
+- Date: 2026-12-23 16:46 UTC
 - Harness: codex-cli 0.179.0
 - Model: gpt-6.1-terra
 - Effort: low
 - Turn timeout: 360 seconds
-- Commit: 040b2a3a4907cced1d0a2725844e3a8ffb8923f7
+- Commit: dbc8447deb5904a5a471d6ba5c7cd526d873e9f6
 - Passed: 2 of 2
 
 ## Runs
 
 1. passed
-   - started 2026-12-19 00:42:44 UTC, 24 s
-   - play: `~/.cache/scena-evals/2407uvky.log.jsonl`
-     - subagent: `~/.cache/scena-evals/2407uvky.01a28bc0-6b36-70b3-bf9b-d0a9c2505b5f.log.jsonl`
+   - started 2026-12-23 16:45:38 UTC, 17 s
+   - play: `~/.cache/scena-evals/je5zmtqc.log.jsonl`
+     - subagent: `~/.cache/scena-evals/je5zmtqc.01a2a3cb-5ec0-7c22-a3e2-815b5d810de0.log.jsonl`
 2. passed
-   - started 2026-12-19 00:42:45 UTC, 19 s
-   - play: `~/.cache/scena-evals/kqxrckik.log.jsonl`
-     - subagent: `~/.cache/scena-evals/kqxrckik.01a28bc0-63d8-7b02-b1fe-d0416f59597d.log.jsonl`
+   - started 2026-12-23 16:45:39 UTC, 23 s
+   - play: `~/.cache/scena-evals/bqeayb6t.log.jsonl`
+     - subagent: `~/.cache/scena-evals/bqeayb6t.01a2a3cb-6035-7160-b0bb-ccc7b1017dde.log.jsonl`

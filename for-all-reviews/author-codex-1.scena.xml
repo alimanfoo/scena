@@ -15,9 +15,8 @@
       </subagent>
     </for-all>
     <do>
-      Write the reports from the preceding for-all to result.txt in
-      their list order, one lowercase word per line, replacing its
-      contents.
+      Write the words reported by the preceding for-all to result.txt in
+      report order, one lowercase word per line, replacing its contents.
     </do>
   </routine>
 </prompt>

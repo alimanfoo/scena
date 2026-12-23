@@ -11,8 +11,8 @@
     <if>
       <test>The user has replied with the name of a colour.</test>
       <do>
-        Append the colour the user named to log.txt as a line of its
-        own.
+        Append the colour that the user named to log.txt on a line of
+        its own.
       </do>
     </if>
   </routine>

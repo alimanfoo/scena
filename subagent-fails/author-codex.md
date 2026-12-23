@@ -1,22 +1,22 @@
 # subagent-fails: scena:author on codex
 
-- Date: 2026-12-19 00:51 UTC
+- Date: 2026-12-23 16:46 UTC
 - Harness: codex-cli 0.179.0
 - Model: gpt-6.1-terra
 - Effort: low
 - Turn timeout: 360 seconds
-- Commit: 040b2a3a4907cced1d0a2725844e3a8ffb8923f7
+- Commit: dbc8447deb5904a5a471d6ba5c7cd526d873e9f6
 - Passed: 2 of 2
 
 ## Runs
 
 1. passed
-   - started 2026-12-19 00:50:45 UTC, 35 s
-   - write: `~/.cache/scena-evals/0pauu9u_.log.jsonl`
-   - play: `~/.cache/scena-evals/o_zco2mz.log.jsonl`
-     - subagent: `~/.cache/scena-evals/o_zco2mz.01a28bc7-f611-77e3-a28c-a76fa4692e56.log.jsonl`
+   - started 2026-12-23 16:45:48 UTC, 34 s
+   - write: `~/.cache/scena-evals/qqpsgpz0.log.jsonl`
+   - play: `~/.cache/scena-evals/5l1yb1e4.log.jsonl`
+     - subagent: `~/.cache/scena-evals/5l1yb1e4.01a2a3cb-c2ff-7781-b1f0-06d8b3e08d1a.log.jsonl`
 2. passed
-   - started 2026-12-19 00:50:49 UTC, 33 s
-   - write: `~/.cache/scena-evals/i0_oi5ve.log.jsonl`
-   - play: `~/.cache/scena-evals/pqlf7jar.log.jsonl`
-     - subagent: `~/.cache/scena-evals/pqlf7jar.01a28bc8-0067-71b1-a468-91d4b6827c64.log.jsonl`
+   - started 2026-12-23 16:45:50 UTC, 36 s
+   - write: `~/.cache/scena-evals/o06e5236.log.jsonl`
+   - play: `~/.cache/scena-evals/50aj7dj8.log.jsonl`
+     - subagent: `~/.cache/scena-evals/50aj7dj8.01a2a3cb-c8e2-7711-a2ff-50790d021807.log.jsonl`

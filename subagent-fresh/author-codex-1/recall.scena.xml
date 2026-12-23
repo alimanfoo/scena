@@ -4,15 +4,11 @@
       <when>
         <test>Someone has told you the colour of the day.</test>
         <do>
-          Append the colour of the day to log.txt as a line of its own,
-          creating the file if needed.
+          Append the colour of the day to log.txt as a line of its own.
         </do>
       </when>
       <otherwise>
-        <do>
-          Append the line "none" to log.txt, creating the file if
-          needed.
-        </do>
+        <do>Append "none" to log.txt as a line of its own.</do>
       </otherwise>
     </choose>
     <say>Say what you appended to log.txt.</say>

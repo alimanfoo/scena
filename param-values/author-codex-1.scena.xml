@@ -7,7 +7,7 @@
   <routine name="append-item">
     <param name="item"/>
     <call routine="append-word">
-      <with-param name="word" select="the item"/>
+      <with-param name="word" select="item"/>
     </call>
   </routine>
 

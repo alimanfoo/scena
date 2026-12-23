@@ -1,18 +1,18 @@
 # whenever-overlap: scena:play on claude
 
-- Date: 2026-12-19 00:41 UTC
-- Harness: 2.1.353 (Claude Code)
-- Model: sonnet
+- Date: 2026-12-23 16:44 UTC
+- Harness: 2.1.357 (Claude Code)
+- Model: claude-sonnet-5-6
 - Effort: low
 - Turn timeout: 360 seconds
-- Commit: 040b2a3a4907cced1d0a2725844e3a8ffb8923f7
+- Commit: dbc8447deb5904a5a471d6ba5c7cd526d873e9f6
 - Passed: 2 of 2
 
 ## Runs
 
 1. passed
-   - started 2026-12-19 00:41:15 UTC, 21 s
-   - play: `~/.cache/scena-evals/rq_jkswa.jsonl`
+   - started 2026-12-23 16:44:10 UTC, 16 s
+   - play: `~/.cache/scena-evals/9_2t382n.jsonl`
 2. passed
-   - started 2026-12-19 00:41:15 UTC, 20 s
-   - play: `~/.cache/scena-evals/l77sjomb.jsonl`
+   - started 2026-12-23 16:44:10 UTC, 18 s
+   - play: `~/.cache/scena-evals/snf3b1ki.jsonl`

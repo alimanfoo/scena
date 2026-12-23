@@ -2,7 +2,7 @@
   <routine name="main">
     <do>
       Write the lines "red", "green" and "blue", in that order, to
-      colours.txt.
+      colours.txt, replacing any existing content.
     </do>
     <for-each>
       <items select="the lines of colours.txt, in order"/>

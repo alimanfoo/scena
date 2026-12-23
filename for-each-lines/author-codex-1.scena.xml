@@ -1,8 +1,8 @@
 <prompt>
   <routine name="main">
     <do>
-      Write the following lines to colours.txt, replacing its contents:
-
+      Write the following lines to colours.txt, replacing its existing
+      contents:
       ```
       red
       green

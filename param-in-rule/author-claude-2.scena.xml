@@ -1,27 +1,20 @@
 <prompt>
-  <routine name="main">
-    <call routine="avoid-word">
-      <with-param name="banned-word">red</with-param>
-    </call>
-  </routine>
-
-  <routine name="append-colour">
-    <think>
-      Choose the first of "red" and "blue", in that order, that no rule
-      in force forbids writing to a file.
-    </think>
+  <routine name="log-colour">
     <do>
-      Append one line to log.txt that contains only the chosen name, in
-      lowercase.
+      Append to log.txt one line containing only the lowercase name of a
+      primary colour of light, preferring red, then blue.
     </do>
   </routine>
 
-  <routine name="avoid-word">
+  <routine name="log-colour-without">
     <param name="banned-word"/>
-    <rule>
-      While this routine runs, never write the word in banned-word to
-      any file.
-    </rule>
-    <call routine="append-colour"/>
+    <rule>Never write the word banned-word to any file.</rule>
+    <call routine="log-colour"/>
+  </routine>
+
+  <routine name="main">
+    <call routine="log-colour-without">
+      <with-param name="banned-word">red</with-param>
+    </call>
   </routine>
 </prompt>

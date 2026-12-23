@@ -1,4 +1,14 @@
 <prompt>
+  <routine name="main">
+    <try>
+      <call routine="copy-missing"/>
+      <catch>
+        <do>Append the line "outer" to log.txt.</do>
+      </catch>
+    </try>
+    <do>Append the line "end" to log.txt.</do>
+  </routine>
+
   <routine name="copy-missing">
     <try>
       <do>Copy the file missing.txt to copy.txt.</do>
@@ -8,15 +18,5 @@
       </catch>
     </try>
     <do>Append the line "careful" to log.txt.</do>
-  </routine>
-
-  <routine name="main">
-    <try>
-      <call routine="copy-missing"/>
-      <catch>
-        <do>Append the line "outer" to log.txt.</do>
-      </catch>
-    </try>
-    <do>Append the line "end" to log.txt.</do>
   </routine>
 </prompt>

@@ -5,10 +5,8 @@
 
   <routine name="main">
     <do>
-      Append one line to log.txt that contains only the lowercase name
-      of a primary colour of light. Prefer "red" as the colour, but
-      where the prompt's rule forbids writing it, write another primary
-      colour of light that the rule permits.
+      Append to log.txt one line containing only the lowercase name of a
+      primary colour of light, preferring red.
     </do>
   </routine>
 </prompt>

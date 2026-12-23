@@ -17,6 +17,7 @@
           Run the exact command `./work.py joined` and wait for it to
           finish.
         </do>
+        <do>Report the failures from the for-all group.</do>
         <return/>
       </catch>
     </try>

@@ -3,11 +3,11 @@
     <do>
       Write the line "amber" to colour.txt, replacing its contents.
     </do>
-    <call routine="check-colour"/>
+    <call routine="record"/>
     <do>Append the line "end" to log.txt.</do>
   </routine>
 
-  <routine name="check-colour">
+  <routine name="record">
     <do>Append the line "start" to log.txt.</do>
     <if>
       <test>colour.txt holds the word "amber".</test>

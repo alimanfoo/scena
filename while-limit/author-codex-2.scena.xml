@@ -4,8 +4,8 @@
     <while limit="3">
       <test>The number in count.txt is less than 10.</test>
       <do>
-        Add one to the number in count.txt, replacing its contents with
-        the resulting number on a line.
+        Add one to the number in count.txt and write the result back to
+        count.txt.
       </do>
       <do>Append the line "tick" to log.txt.</do>
     </while>

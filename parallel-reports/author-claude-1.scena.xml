@@ -10,7 +10,8 @@
     </parallel>
     <do>
       Write the bird from each subagent's report to result.txt, in the
-      order of the subagents in the prompt, in lower case, one per line.
+      order of the subagents in this prompt, in lower case, one per
+      line.
     </do>
   </routine>
 </prompt>

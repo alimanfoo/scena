@@ -2,8 +2,7 @@
   <routine name="main">
     <param name="word"/>
     <say>
-      Report only the word, which is the value of word, and nothing
-      else.
+      Only the word given as word, with nothing before or after it.
     </say>
   </routine>
 </prompt>

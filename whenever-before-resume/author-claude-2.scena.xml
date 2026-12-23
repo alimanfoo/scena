@@ -1,16 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
 <prompt>
-  <rule>
-    Only append to log.txt. Never remove or change its existing lines.
-  </rule>
-
   <routine name="main">
-    <say>Waiting for your reply.</say>
-    <converse>
-      <until>
-        The user has sent a reply that is not exactly "ping".
-      </until>
-    </converse>
-    <do>Append the user's reply as a line to log.txt.</do>
+    <yield/>
+    <do>
+      Append the user's reply to log.txt as a line, exactly as written.
+    </do>
   </routine>
 
   <whenever>

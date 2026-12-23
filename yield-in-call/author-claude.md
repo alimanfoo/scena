@@ -1,20 +1,20 @@
 # yield-in-call: scena:author on claude
 
-- Date: 2026-12-19 00:47 UTC
-- Harness: 2.1.353 (Claude Code)
-- Model: sonnet
+- Date: 2026-12-23 16:45 UTC
+- Harness: 2.1.357 (Claude Code)
+- Model: claude-sonnet-5-6
 - Effort: low
 - Turn timeout: 360 seconds
-- Commit: 040b2a3a4907cced1d0a2725844e3a8ffb8923f7
+- Commit: dbc8447deb5904a5a471d6ba5c7cd526d873e9f6
 - Passed: 2 of 2
 
 ## Runs
 
 1. passed
-   - started 2026-12-19 00:47:24 UTC, 20 s
-   - write: `~/.cache/scena-evals/n908_nu3.jsonl`
-   - play: `~/.cache/scena-evals/44dm49w6.jsonl`
+   - started 2026-12-23 16:45:11 UTC, 18 s
+   - write: `~/.cache/scena-evals/q6i3kzrc.jsonl`
+   - play: `~/.cache/scena-evals/lt1bja80.jsonl`
 2. passed
-   - started 2026-12-19 00:47:30 UTC, 21 s
-   - write: `~/.cache/scena-evals/smugyk1r.jsonl`
-   - play: `~/.cache/scena-evals/z3uh_omh.jsonl`
+   - started 2026-12-23 16:45:12 UTC, 22 s
+   - write: `~/.cache/scena-evals/8_t700_i.jsonl`
+   - play: `~/.cache/scena-evals/_w_2hc_3.jsonl`

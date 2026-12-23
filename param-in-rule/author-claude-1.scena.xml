@@ -1,24 +1,20 @@
 <prompt>
-  <routine name="append-colour">
-    <do>
-      Append one line to log.txt, creating the file if it does not
-      exist. The line contains only the lowercase name of one primary
-      colour of light. Prefer "red", then "blue", then "green": use the
-      first of them that no rule in force forbids writing.
-    </do>
+  <routine name="main">
+    <call routine="guard-word">
+      <with-param name="banned">red</with-param>
+    </call>
   </routine>
 
-  <routine name="run-without-banned-word">
-    <param name="banned-word"/>
-    <rule>
-      While this routine runs, never write the banned-word to any file.
-    </rule>
+  <routine name="guard-word">
+    <param name="banned"/>
+    <rule>Never write the banned word to any file.</rule>
     <call routine="append-colour"/>
   </routine>
 
-  <routine name="main">
-    <call routine="run-without-banned-word">
-      <with-param name="banned-word">red</with-param>
-    </call>
+  <routine name="append-colour">
+    <do>
+      Append to log.txt one line containing only the lowercase name of a
+      primary colour of light, preferring "red", then "blue".
+    </do>
   </routine>
 </prompt>

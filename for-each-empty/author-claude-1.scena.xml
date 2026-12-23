@@ -1,6 +1,6 @@
 <prompt>
   <routine name="main">
-    <do>Create colours.txt as an empty file.</do>
+    <do>Create `colours.txt` as an empty file.</do>
     <for-each>
       <items select="the lines of colours.txt"/>
       <do>Append the line to log.txt.</do>

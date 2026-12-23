@@ -4,7 +4,6 @@
     <do>Write the line "gamma" to c.txt.</do>
     <do>
       Write these lines to files.txt, in order:
-
       ```
       a.txt
       missing.txt
@@ -13,7 +12,7 @@
     </do>
     <try>
       <for-each>
-        <items select="the lines of files.txt, in order"/>
+        <items select="the lines of files.txt"/>
         <do>
           Append the first line of the file named by the current item to
           log.txt.

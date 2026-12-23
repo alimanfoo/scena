@@ -1,12 +1,11 @@
 <prompt>
   <routine name="main">
+    <do>Write the line "alpha" to a.txt.</do>
+    <do>Write the line "gamma" to c.txt.</do>
     <do>
-      Write the line "alpha" to a.txt and the line "gamma" to c.txt.
-    </do>
-    <do>
-      Write these lines to files.txt, in order:
+      Write these lines to files.txt:
 
-      ```
+      ```text
       a.txt
       missing.txt
       c.txt

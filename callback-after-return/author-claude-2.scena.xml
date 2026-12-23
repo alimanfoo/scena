@@ -10,7 +10,7 @@
       <with-param name="word">wren</with-param>
       <callback>
         <do>
-          Append the word that the report gives, in lower case, to
+          Append the word that the subagent reported, in lower case, to
           log.txt on its own line.
         </do>
       </callback>

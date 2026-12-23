@@ -1,4 +1,9 @@
 <prompt>
+  <routine name="main">
+    <call routine="letters"/>
+    <do>Append the line "end" to log.txt.</do>
+  </routine>
+
   <routine name="letters">
     <for-each>
       <items>
@@ -6,17 +11,12 @@
         <item>b</item>
         <item>c</item>
       </items>
-      <do>Append a line holding the current item to log.txt.</do>
+      <do>Append a line containing the current item to log.txt.</do>
       <if>
         <test>The current item is "b".</test>
         <return/>
       </if>
     </for-each>
     <do>Append the line "after" to log.txt.</do>
-  </routine>
-
-  <routine name="main">
-    <call routine="letters"/>
-    <do>Append the line "end" to log.txt.</do>
   </routine>
 </prompt>

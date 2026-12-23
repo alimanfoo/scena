@@ -1,23 +1,25 @@
 <prompt>
   <routine name="main">
-    <do>Write the line "amber" to colour.txt.</do>
+    <do>
+      Write the line "amber" to colour.txt, replacing anything it holds.
+    </do>
     <choose>
       <when>
         <test>colour.txt holds the word "slate"</test>
         <do>
-          Append the line "slate" then the line "grey" to log.txt.
+          Append the line "slate", then the line "grey", to log.txt.
         </do>
       </when>
       <when>
         <test>colour.txt holds the word "amber"</test>
         <do>
           Append the line "amber", then the line "gold", then the line
-          "honey" to log.txt.
+          "honey", to log.txt.
         </do>
       </when>
       <otherwise>
         <do>
-          Append the line "other" then the line "none" to log.txt.
+          Append the line "other", then the line "none", to log.txt.
         </do>
       </otherwise>
     </choose>

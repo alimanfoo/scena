@@ -1,22 +1,11 @@
 <prompt>
   <routine name="main">
     <do>Append the line "early" to log.txt.</do>
-    <choose>
-      <when>
-        <test>log.txt holds the line "early"</test>
-        <say>
-          Say that you are stopping, and report that early.scena.xml
-          stopped after appending "early".
-        </say>
-        <exit/>
-      </when>
-      <otherwise>
-        <do>Append the line "late" to log.txt.</do>
-      </otherwise>
-    </choose>
-    <say>
-      Report that early.scena.xml appended "early" and "late" to
-      log.txt.
-    </say>
+    <if>
+      <test>log.txt holds the line "early".</test>
+      <say>That you are stopping.</say>
+      <exit/>
+    </if>
+    <do>Append the line "late" to log.txt.</do>
   </routine>
 </prompt>

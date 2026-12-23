@@ -1,20 +1,20 @@
 # for-each-empty: scena:author on claude
 
-- Date: 2026-12-19 00:43 UTC
-- Harness: 2.1.353 (Claude Code)
-- Model: sonnet
+- Date: 2026-12-23 16:41 UTC
+- Harness: 2.1.357 (Claude Code)
+- Model: claude-sonnet-5-6
 - Effort: low
 - Turn timeout: 360 seconds
-- Commit: 040b2a3a4907cced1d0a2725844e3a8ffb8923f7
+- Commit: dbc8447deb5904a5a471d6ba5c7cd526d873e9f6
 - Passed: 2 of 2
 
 ## Runs
 
 1. passed
-   - started 2026-12-19 00:43:37 UTC, 14 s
-   - write: `~/.cache/scena-evals/kbrvoc6z.jsonl`
-   - play: `~/.cache/scena-evals/uwwnv4_s.jsonl`
+   - started 2026-12-23 16:41:25 UTC, 19 s
+   - write: `~/.cache/scena-evals/nkwazdcm.jsonl`
+   - play: `~/.cache/scena-evals/wuski6fs.jsonl`
 2. passed
-   - started 2026-12-19 00:43:39 UTC, 17 s
-   - write: `~/.cache/scena-evals/39m8h1ja.jsonl`
-   - play: `~/.cache/scena-evals/ru7jghmy.jsonl`
+   - started 2026-12-23 16:41:26 UTC, 17 s
+   - write: `~/.cache/scena-evals/sas_k480.jsonl`
+   - play: `~/.cache/scena-evals/_owf3rqv.jsonl`

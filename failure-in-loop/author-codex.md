@@ -1,20 +1,20 @@
 # failure-in-loop: scena:author on codex
 
-- Date: 2026-12-19 00:47 UTC
+- Date: 2026-12-23 16:42 UTC
 - Harness: codex-cli 0.179.0
 - Model: gpt-6.1-terra
 - Effort: low
 - Turn timeout: 360 seconds
-- Commit: 040b2a3a4907cced1d0a2725844e3a8ffb8923f7
+- Commit: dbc8447deb5904a5a471d6ba5c7cd526d873e9f6
 - Passed: 2 of 2
 
 ## Runs
 
 1. passed
-   - started 2026-12-19 00:46:50 UTC, 28 s
-   - write: `~/.cache/scena-evals/jrft_qoh.log.jsonl`
-   - play: `~/.cache/scena-evals/3n0q2ifc.log.jsonl`
+   - started 2026-12-23 16:41:44 UTC, 30 s
+   - write: `~/.cache/scena-evals/xr0vhzge.log.jsonl`
+   - play: `~/.cache/scena-evals/clea4_i2.log.jsonl`
 2. passed
-   - started 2026-12-19 00:46:54 UTC, 32 s
-   - write: `~/.cache/scena-evals/twl8o7hh.log.jsonl`
-   - play: `~/.cache/scena-evals/7g_ufnu3.log.jsonl`
+   - started 2026-12-23 16:41:44 UTC, 27 s
+   - write: `~/.cache/scena-evals/a1dqs_37.log.jsonl`
+   - play: `~/.cache/scena-evals/1qiu34ph.log.jsonl`
