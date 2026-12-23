@@ -113,6 +113,41 @@ def test_record_points_to_the_logs_of_each_session_reached(
 
 
 @pytest.mark.parametrize(
+    ("logs", "expected"),
+    [
+        (['{"type":"system","subtype":"init","model":"exact-1"}'], "exact-1"),
+        (
+            ['{"type":"turn_context","payload":{"model":"exact-2"}}', "warning"],
+            "exact-2",
+        ),
+        (
+            [
+                '{"type":"system","subtype":"init","model":"exact-2"}',
+                '{"type":"system","subtype":"init","model":"exact-1"}',
+            ],
+            "exact-1, exact-2",
+        ),
+        (['{"type":"thread.started","thread_id":"parent"}'], "alias"),
+    ],
+)
+def test_record_names_the_exact_models_in_the_logs(*, tmp_path, logs, expected):
+    results = []
+    for number, log in enumerate(logs):
+        folder = tmp_path / f"run-{number}"
+        folder.with_suffix(".jsonl").write_text(log + "\n", encoding="utf-8")
+        results.append(
+            run.EvalRunResult(
+                started=datetime.now(UTC),
+                duration=1,
+                sessions={"play": folder},
+                problems=[],
+            )
+        )
+
+    assert run.describe_models(run_results=results, requested="alias") == expected
+
+
+@pytest.mark.parametrize(
     "reference", ["colour.txt", "alias.txt", "unused/../colour.txt"]
 )
 def test_copies_authored_text_inputs_beside_their_prompts(*, tmp_path, reference):

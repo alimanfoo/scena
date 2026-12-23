@@ -132,10 +132,11 @@ worktree's records reach the one branch. The record is
 run, and its result recorded, apart from the others. The runner does not
 commit the records. A record gives the commit that was checked out when the
 runs began, and whether the working tree had changes that were not
-committed. It lists each run with its problems, numbered in scheduling
-order. Each entry gives the run's start time in UTC,
-its duration in whole seconds and the paths of its session logs, with
-Codex subagent logs listed after their session's log. An author's sessions
+committed. It names the exact model that the session logs give, since the
+model that a name such as `sonnet` means can change. It lists each run with
+its problems, numbered in scheduling order. Each entry gives the run's start
+time in UTC, its duration in whole seconds and the paths of its session logs,
+with Codex subagent logs listed after their session's log. An author's sessions
 are labelled `write` and `play`. For an eval of `scena:author`, the prompt that
 the author wrote in run n, if any, is copied beside the record, as
 `<eval>/author-<harness>-<n>.scena.xml`, and each other prompt or referenced
@@ -187,6 +188,7 @@ from session_log import (
     read_quota_rejection,
     read_session_log,
     read_session_logs,
+    read_session_models,
     show_session_log,
 )
 
@@ -1293,6 +1295,17 @@ def format_eval_record_title(*, name: str, skill: str, harness: str) -> str:
     return f"{name}: scena:{skill} on {harness}"
 
 
+def describe_models(*, run_results: list[EvalRunResult], requested: str) -> str:
+    """Name the exact models that the runs' logs give, or else the one requested."""
+    models = {
+        model
+        for result in run_results
+        for folder in result.sessions.values()
+        for model in read_session_models(stream=find_session_log(folder=folder))
+    }
+    return ", ".join(sorted(models)) or requested
+
+
 def write_eval_record(
     *,
     args: argparse.Namespace,
@@ -1318,7 +1331,7 @@ def write_eval_record(
         metadata={
             "Date": f"{when:%Y-%m-%d %H:%M} UTC",
             "Harness": read_harness_version(harness=args.harness),
-            "Model": args.model,
+            "Model": describe_models(run_results=run_results, requested=args.model),
             "Effort": args.effort,
             "Turn timeout": f"{TURN_TIMEOUT} seconds",
         },

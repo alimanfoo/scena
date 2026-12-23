@@ -128,6 +128,19 @@ def iter_json_entries(*, stream: Path, offset: int = 0) -> Iterator[dict]:
                 yield entry
 
 
+def read_session_models(*, stream: Path) -> set[str]:
+    """Read the exact model that the harness logs at the start of each turn."""
+    models = set()
+    for entry in iter_json_entries(stream=stream):
+        match entry:
+            case {"type": "system", "subtype": "init", "model": str(model)} | {
+                "type": "turn_context",
+                "payload": {"model": str(model)},
+            }:
+                models.add(model)
+    return models
+
+
 def split_message_lines(
     *, text: str, response: str, subagent: str | None = None
 ) -> list[SessionEvent]:
