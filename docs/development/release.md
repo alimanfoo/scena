@@ -44,13 +44,12 @@ highest of these increments that any of its changes calls for:
 In Claude Code or Codex, invoke the `release` skill from this
 repository, which plays the [release prompt](release.scena.xml).
 
-Before the first release that publishes to PyPI, create the `pypi`
-environment in GitHub and register a
-[pending trusted publisher](https://docs.pypi.org/trusted-publishers/creating-a-project-through-oidc/)
-on PyPI. Set the project name to `scena-lang`, the owner to `alimanfoo`,
-the repository to `scena`, the workflow filename to `ci.yml`, and the
-environment to `pypi`. In the environment's deployment policy, allow
-only tags matching `v*`.
+CI publishes to PyPI through the `pypi` environment in GitHub, whose
+deployment policy allows only tags matching `v*`, and a
+[trusted publisher](https://docs.pypi.org/trusted-publishers/) on PyPI.
+The publisher's project name is `scena-lang`, its owner `alimanfoo`, its
+repository `scena`, its workflow filename `ci.yml` and its environment
+`pypi`.
 
 Pushing the release tag starts the publishing jobs in CI. The workflow
 checks that the tagged commit is on main and the built distributions

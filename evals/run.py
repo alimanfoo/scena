@@ -1458,7 +1458,7 @@ def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     mode = parser.add_mutually_exclusive_group(required=True)
     mode.add_argument("--harness", choices=MODELS)
-    mode.add_argument("--show", type=Path, help="print a session log as a conversation")
+    mode.add_argument("--show", type=Path, help="print the session in a log")
     mode.add_argument(
         "--report", action="store_true", help="summarize eval records for HEAD"
     )

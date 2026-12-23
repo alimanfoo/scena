@@ -598,7 +598,7 @@ def shorten_log_text(*, text: str) -> str:
 
 
 def show_session_log(*, stream: Path) -> None:
-    """Print the conversation with complete tool inputs and shortened results."""
+    """Print the session with complete tool inputs and shortened results."""
     calls = {}
     for event in read_session_log(stream=stream, should_include_codex_cli=True).events:
         speaker = f"Subagent {event.subagent}" if event.subagent else "Agent"
