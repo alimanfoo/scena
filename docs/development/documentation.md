@@ -27,8 +27,8 @@ plainly rather than through metaphor.
 
 The [tutorial](../guide.md) is the exception. It is playful, and teaches
 the language through scenes from comedy and literature, so that learning
-it is a pleasure. What it says about Scena is as exact as in any other
-document.
+it is a pleasure. What it says about Scena is as accurate as in any
+other document.
 
 ## Maintained documents
 
