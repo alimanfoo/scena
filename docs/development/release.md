@@ -3,7 +3,9 @@
 A release of Scena is a commit on main, tagged `v<version>`, in which:
 
 - `.claude-plugin/plugin.json` sets the plugin's `version`;
-- [`docs/changelog.md`](../changelog.md) has a section for the version;
+- [`docs/changelog.md`](../changelog.md) has a section for the version,
+  which was its "Unreleased" section, completed with any change that a
+  user would notice and that it lacked, and given the version and date;
 - `pyproject.toml` sets the package's `version`. Run `uv lock` after
   setting it to update the package version in `uv.lock`.
 

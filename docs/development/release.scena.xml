@@ -28,13 +28,16 @@
       needed to open the PR.
     </do>
     <do>
-      Complete the Unreleased section of docs/changelog.md: add an entry
+      Complete the Unreleased section of docs/changelog.md, adding the
+      section if there is none. Compare the changelog with its state at
+      the last release tag, and move to the section any entry that a PR
+      has since added to the section of an earlier release. Add an entry
       for each change in the merged PRs that a user would notice and
-      that has none, name each language change, and link each entry to
-      its PR. Then replace the section's heading with the version and
-      date, in the form of the earlier headings. In the same commit, set
-      the plugin and package versions, and run `uv lock`, as specified
-      in `docs/development/release.md`.
+      that has none. Make sure that the entries name each language
+      change, and link each entry to its PR. Then replace the section's
+      heading with the version and date, in the form of the earlier
+      headings. In the same commit, set the plugin and package versions,
+      and run `uv lock`, as specified in `docs/development/release.md`.
     </do>
     <if>
       <test>The chosen version is a minor or major release.</test>

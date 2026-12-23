@@ -32,11 +32,17 @@ Scena's [behaviour](behaviour.md) document adapts Igata's
 [Behaviour](https://github.com/alimanfoo/igata/blob/v0.4.0/docs/practices/behaviour.md)
 practice:
 
-- **The permission after the requirements**, that behaviour which the
-  document does not describe may change without notice. Scena's
-  [interface](release.md#versions) includes behaviour that the use cases
-  do not describe, such as the output formats of `scena-lang`. A change
-  to the interface needs a minor or major release.
+- **Requirement 1**, to describe the behaviour in one document. The use
+  cases say what users do and what they have at the end. The
+  [command line page](../command-line.md) describes the options, output
+  and exit statuses of `scena-lang`, and the [specification](../spec.md)
+  describes what executing a prompt does. Users read those two, so the
+  behaviour document does not repeat them. Only behaviour that none of
+  the three describes may change without notice.
+- **Recommendation 3**, to describe the errors that users make and the
+  expected faults. Some use cases do not yet say what happens when uv,
+  the network or a named file is missing:
+  [#288](https://github.com/alimanfoo/scena/issues/288).
 
 ## Principles
 
@@ -93,11 +99,16 @@ practice.
 The [changelog](../changelog.md) records each change that Scena's users
 would notice. Scena adopts Igata's
 [Changelog](https://github.com/alimanfoo/igata/blob/v0.4.0/docs/practices/changelog.md)
-practice. A pull request that makes such a change adds its entry to the
-section headed "Unreleased", which comes first, under the heading for
-its kind: Added, Changed, Deprecated, Removed, Fixed or Security. Add
-the section or the heading if the changelog lacks it. The release links
-each entry to its pull request.
+practice. The sections up to 0.16.0, which came before it, are kept as
+written.
+
+A pull request that makes such a change adds its entry to the section
+headed "Unreleased", which comes first, under the heading for its kind:
+Added, Changed, Deprecated, Removed, Fixed or Security. Add the section
+or the heading if the changelog lacks it. Write the entry for users.
+Name each change to the language, and if a change breaks existing
+prompts or uses of `scena-lang`, say what to do about it. The release
+links each entry to its pull request.
 
 ## Standard
 
