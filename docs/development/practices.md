@@ -194,7 +194,8 @@ description short and current: say what the pull request does and why,
 and leave line-by-line detail to the diff. Update the description
 whenever a later commit changes what the pull request does.
 
-Say what the pull request changes for a user, and whether it changes
+Say whether the pull request changes
 [the interface](release.md#versions): a release chooses its version from
-these descriptions. Leave the version alone, since it changes only at a
-release.
+these descriptions. What it changes for a user goes in the
+[changelog](#changelog). Leave the version alone, since it changes only
+at a release.
