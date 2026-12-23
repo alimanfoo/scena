@@ -28,10 +28,13 @@
       needed to open the PR.
     </do>
     <do>
-      Add the newest section to docs/changelog.md with the version and
-      date. Describe the changes for users, name each language change,
-      and link each change to its PR. Set the plugin and package
-      versions, and run `uv lock`, as specified in
+      Make the Unreleased section of docs/changelog.md record every
+      change since the last release tag that a user would notice,
+      whether its entry is missing or was merged into the section of an
+      earlier release. Name each language change, and link each entry to
+      its PR. Then head the section with the version and date, as the
+      earlier sections are headed. In the same commit, set the plugin
+      and package versions, and run `uv lock`, as specified in
       `docs/development/release.md`.
     </do>
     <if>
