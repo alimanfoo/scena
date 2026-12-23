@@ -56,6 +56,10 @@ Scena's [documentation guide](documentation.md) adapts Igata's
 [Documentation](https://github.com/alimanfoo/igata/blob/v0.4.0/docs/practices/documentation.md)
 practice:
 
+- **Requirement 2**, to give each kind of documentation one register.
+  The tutorial is user documentation, but has a playful register of its
+  own, so that learning the language is a pleasure. The rest of the user
+  documentation is for reference, and needs a precise one.
 - **Recommendation 2**, to keep developer documentation in
   `docs/development/`. The records of planned work are developer
   documentation, but are kept in `specs/`. They do not describe Scena as

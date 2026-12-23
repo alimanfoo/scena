@@ -98,7 +98,8 @@ Nothing is suppressed.
 Writing is in the [register](documentation.md#register) that the
 documentation guide defines.
 
-- **Measure:** informal phrasing, and claims made through metaphor.
+- **Measure:** outside the tutorial, informal phrasing, and claims made
+  through metaphor.
 - **Bar:** zero.
 - **Check:** review.
 
