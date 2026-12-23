@@ -39,10 +39,6 @@ practice:
   describes what executing a prompt does. Users read those two, so the
   behaviour document does not repeat them. Only behaviour that none of
   the three describes may change without notice.
-- **Recommendation 3**, to describe the errors that users make and the
-  expected faults. Some use cases do not yet say what happens when uv,
-  the network or a named file is missing:
-  [#288](https://github.com/alimanfoo/scena/issues/288).
 
 ## Principles
 
