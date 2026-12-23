@@ -1,10 +1,12 @@
-# Use cases
+# Behaviour
 
-These use cases specify Scena's behaviour as the user sees it. Each one
-states the user's goal, its preconditions, a main success scenario in
-numbered steps, any extensions, and its success guarantee. An extension
-is numbered by the step it branches from. A bug is behaviour that
-contradicts a use case, including its extensions.
+This document specifies Scena's behaviour as the user sees it, in use
+cases. Each one states the user's goal, its preconditions, a main
+success scenario in numbered steps, any extensions, and its success
+guarantee. An extension is numbered by the step it branches from. A bug
+is behaviour that contradicts a use case, including its extensions, the
+[command line page](../command-line.md) or the
+[specification](../spec.md).
 
 ## Actors
 
@@ -139,7 +141,7 @@ Codex, and the checker finds no error in the prompt.
 **Extensions:**
 
 - **2a. The prompt has no routine named `main`.** The player installs
-  any handlers. There is no initial routine to execute.
+  any handlers, and executes no routine.
 - **2b. An element fails, and no `try` catches the failure.** The player
   ends the failing task and reports which element failed and why.
 - **2c. The player reaches a `yield`.** The player suspends the current
@@ -149,13 +151,13 @@ Codex, and the checker finds no error in the prompt.
   executed the prompt as far as the `yield`.
 - **2d. The player reaches a synchronous `subagent` outside a group.**
   The player launches a fresh subagent with the named non-interactive
-  prompt and arguments, sharing none of its conversation, and waits for
-  it to finish. Later instructions can refer to the subagent's report.
+  prompt and arguments, sharing none of its session, and waits for it to
+  finish. Later instructions can refer to the subagent's report.
 - **2e. A parameter of `main` with no default lacks an argument, or an
   argument name is unknown or repeated.** The player says so, and
   executes nothing.
 - **2f. The player reaches a `parallel`.** It establishes the arguments
-  of all subagents before starting any work. It performs each `do`
+  of all subagents before starting any work. It executes each `do`
   itself and launches each subagent as capacity permits, waiting for all
   started work. Later instructions can refer to subagent reports in
   document order. If one or more children fail, the group reports their
@@ -170,10 +172,11 @@ Codex, and the checker finds no error in the prompt.
 - **2h. The player launches a subagent with a callback.** The player
   carries on. It executes that launch's callback once when the subagent
   finishes, even after the initial task has ended.
-- **2i. A user message begins a later turn.** The player tests the
-  installed handlers in order and starts a task for each match. It then
-  resumes the tasks already waiting for this input, each in its own
-  calls. A handler can itself suspend and resume on a later turn.
+- **2i. A user message begins a later turn.** The player decides the
+  tests of the installed handlers in order and starts a task for each
+  match. It then resumes the tasks already waiting for this input, each
+  in its own calls. A handler can itself suspend and resume on a later
+  turn.
 - **2j. The player reaches a `converse`.** The player waits for the
   user's reply. If the `until` condition holds, the player continues
   after the instruction. If the reply shows that the condition can no

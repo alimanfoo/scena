@@ -1,6 +1,10 @@
 config:
   # Prettier owns prose wrapping.
   MD013: false
+  # The changelog repeats the headings for its kinds of change, such as
+  # Added, under each release.
+  MD024:
+    siblings_only: true
   # A skill's front matter names it, so its body needs no heading.
   MD041:
     front_matter_title: "^\\s*name\\s*:"

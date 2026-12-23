@@ -62,7 +62,7 @@ FIXTURES = Path(__file__).with_name("fixtures")
         ),
     ],
 )
-def test_show_prints_a_conversation(*, log, expected):
+def test_show_prints_a_session(*, log, expected):
     result = subprocess.run(
         [sys.executable, run.__file__, "--show", str(FIXTURES / log)],
         check=True,

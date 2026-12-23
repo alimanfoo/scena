@@ -12,18 +12,6 @@ This standard covers every tracked file with five exceptions.
 The standard gives each criterion's measure and check. It ends with the
 definition of done that pull requests answer.
 
-## Qualities
-
-The criteria are grouped by the quality they serve:
-
-- **Simplicity**: the contents are no larger than their purpose needs.
-- **Clarity**: a reader can determine what each part says and means from
-  the text alone.
-- **Consistency**: the same idea is expressed the same way everywhere.
-- **Elegance**: each statement holds generally, not for a single case.
-- **Correctness**: the plugin and the package do what the documents say
-  they do.
-
 ## Checks
 
 Each criterion has one of four checks:
@@ -50,6 +38,10 @@ the check would be small and exact. Adding checks is not progress
 towards the standard. Meeting the criteria is.
 
 ## Criteria
+
+The criteria are grouped by the [principle](principles.md) that they
+serve, except those under Correctness, which is not a principle. No
+criterion measures naturalness.
 
 Each criterion opens with its statement, then gives its **measure**,
 what is read; its **bar**, what value passes; and its **check**, hooks,
@@ -103,22 +95,23 @@ Nothing is suppressed.
 
 #### Precise register
 
-Writing is in a precise technical register, as one experienced developer
-writes for another, and states claims plainly rather than through
-metaphor.
+Writing is in the [register](documentation.md#register) that the
+documentation guide defines.
 
-- **Measure:** informal phrasing, and claims made through metaphor.
+- **Measure:** outside the tutorial, informal phrasing, and claims made
+  through metaphor.
 - **Bar:** zero.
 - **Check:** review.
 
 #### True documents
 
-The enduring documents are true.
+The [maintained documents](documentation.md#maintained-documents) are
+true.
 
-- **Measure:** statements in an enduring document that another enduring
-  document or the repository contradicts.
-- **Bar:** zero. A change that makes a statement false corrects it in
-  the same change.
+- **Measure:** statements in a maintained document that another
+  maintained document or the repository contradicts.
+- **Bar:** zero. A change that makes a maintained document inaccurate or
+  incomplete corrects it in the same change.
 - **Check:** review.
 
 #### True names
@@ -141,11 +134,14 @@ The enduring documents are true.
 
 #### One vocabulary
 
-Each thing has one term, and that term is the established one where a
-field has one.
+Each concept has one term, and that term is the established one where a
+field has one. The terms of [the vocabulary](vocabulary.md) are used as
+it says.
 
-- **Measure:** things named by more than one term, and terms used in
-  place of a field's established term.
+- **Measure:** concepts named by more than one term, terms defined more
+  than once, uses of a deprecated term, terms of the vocabulary used in
+  another sense where they could be misread, and terms used in place of
+  a field's established term.
 - **Bar:** zero.
 - **Check:** review.
 
@@ -165,7 +161,7 @@ The open issues are consistent with the repository and its documents.
 
 - **Measure:** open issues that ask for work already done, concern
   something the repository no longer holds, ask for behaviour that a use
-  case excludes, or name a thing by a term that the enduring documents
+  case excludes, or name a thing by a term that the maintained documents
   do not use for it.
 - **Bar:** zero.
 - **Check:** review, in the measurement before each minor or major
@@ -196,6 +192,8 @@ example appears only where it makes the general statement clearer.
 - **Check:** review.
 
 ### Correctness
+
+The plugin and the package do what the documents say they do.
 
 #### Full coverage
 
@@ -238,11 +236,11 @@ can find is a violation.
 ## Measurement
 
 Before each minor or major release, every criterion is measured and the
-enduring documents are read against the repository. The results replace
-the previous ones in [the measurement](measurement.md), which records
-how each measure was taken, so that the next measurement can repeat it.
-Each shortfall is filed as an issue unless an open issue already covers
-it. A shortfall does not hold a release back.
+maintained documents are read against the repository. The results
+replace the previous ones in [the measurement](measurement.md), which
+records how each measure was taken, so that the next measurement can
+repeat it. Each shortfall is filed as an issue unless an open issue
+already covers it. A shortfall does not hold a release back.
 
 ## Definition of done
 
@@ -254,8 +252,8 @@ answer yes to each of these questions.
    it relates to.
 2. **Checks pass.** The hooks and the tests pass, locally and in CI, and
    none is skipped or bypassed.
-3. **Documents still true.** Any enduring document it makes false, it
-   corrects.
+3. **Documents still true.** Any maintained document it makes inaccurate
+   or incomplete, it corrects.
 4. **Replaced things removed.** It removes what it replaces.
 
 The description answers each question under a "Definition of done"

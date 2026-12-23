@@ -58,12 +58,18 @@ nav:
       - Language reference: spec.md
       - Command line and hooks: command-line.md
       - Changelog: changelog.md
+      - Security policy: SECURITY.md
   - Development:
-      - Goal: goal.md
-      - Use cases: use-cases.md
-      - Architecture: architecture.md
-      - Semantics: semantics.md
-      - Engineering standard: standard.md
-      - Proposals: proposals.md
-      - Measurement: measurement.md
-      - Releasing: releasing.md
+      - Practices: development/practices.md
+      - Documentation guide: development/documentation.md
+      - Purpose: development/purpose.md
+      - Product: development/product.md
+      - Principles: development/principles.md
+      - Vocabulary: development/vocabulary.md
+      - Behaviour: development/behaviour.md
+      - Architecture: development/architecture.md
+      - Semantics: development/semantics.md
+      - Engineering standard: development/standard.md
+      - Proposals: development/proposals.md
+      - Measurement: development/measurement.md
+      - Release: development/release.md
