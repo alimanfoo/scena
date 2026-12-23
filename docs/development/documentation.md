@@ -25,6 +25,11 @@ Both kinds of documentation are written in a precise technical register,
 as one experienced developer writes for another. Claims are stated
 plainly rather than through metaphor.
 
+The [tutorial](../guide.md) is the exception. It is playful, and teaches
+the language through scenes from comedy and literature, so that learning
+it is a pleasure. What it says about Scena is as exact as in any other
+document.
+
 ## Maintained documents
 
 A maintained document describes Scena as it is, and changes with it. The
