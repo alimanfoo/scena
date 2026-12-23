@@ -5,7 +5,7 @@ statement of practices: it lists each practice, and links to each
 document that a practice requires. Before a first change, read the
 documents that `AGENTS.md` lists.
 
-The first eight practices below, and the
+The first nine practices below, and the
 [Practices](https://github.com/alimanfoo/igata/blob/v0.4.0/docs/practices/practices.md)
 practice that this document follows, are taken from
 [Igata](https://github.com/alimanfoo/igata/tree/v0.4.0), version 0.4.0.
@@ -87,6 +87,17 @@ To make a release, follow the [release document](release.md). Scena
 adopts Igata's
 [Release](https://github.com/alimanfoo/igata/blob/v0.4.0/docs/practices/release.md)
 practice.
+
+## Changelog
+
+The [changelog](../changelog.md) records each change that Scena's users
+would notice. Scena adopts Igata's
+[Changelog](https://github.com/alimanfoo/igata/blob/v0.4.0/docs/practices/changelog.md)
+practice. A pull request that makes such a change adds its entry to the
+section headed "Unreleased", which comes first, under the heading for
+its kind: Added, Changed, Deprecated, Removed, Fixed or Security. Add
+the section or the heading if the changelog lacks it. The release links
+each entry to its pull request.
 
 ## Standard
 
@@ -173,6 +184,6 @@ and leave line-by-line detail to the diff. Update the description
 whenever a later commit changes what the pull request does.
 
 Say what the pull request changes for a user, and whether it changes
-[the interface](release.md#versions): a release chooses its version and
-writes the changelog from these descriptions. Leave the version and the
-changelog alone, since both change only at a release.
+[the interface](release.md#versions): a release chooses its version from
+these descriptions. Leave the version alone, since it changes only at a
+release.

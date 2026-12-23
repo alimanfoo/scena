@@ -4,6 +4,23 @@ Each release of Scena, newest first, with what it changed for a user.
 The [release document](development/release.md) gives the rules for
 versions.
 
+## Unreleased
+
+### Added
+
+- The documentation site has a page for the security policy.
+
+### Changed
+
+- The language reference defines each of its terms once, in bold. It now
+  defines a prompt, a valid prompt, a group and a conversation, and its
+  section on failure lists two cases that it stated only elsewhere: a
+  `subagent` with a callback whose launch fails, and a `parallel` or a
+  `for-all` with a child that fails. The language is unchanged.
+- The documentation site's pages for those who develop Scena have moved
+  to addresses under `/development/`, and the old addresses do not
+  redirect.
+
 ## 0.16.0 (2026-12-19)
 
 The `goal` element of a `converse` is now `until`, and it states the
